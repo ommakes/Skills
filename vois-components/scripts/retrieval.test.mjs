@@ -89,6 +89,28 @@ test("a scoped category reaches its components and no others", () => {
   assert.equal(modal("Button"), 0);
 });
 
+test("rule links: a rule named in lowercase reaches its components, and a bad link is an error that adds nothing", () => {
+  const { index, problems } = build(fresh());
+  assert.deepEqual(problems, []);
+  const via = (cid, rid) => index.components.find((c) => c.id === cid).rules.find((r) => r.rule === rid)?.via;
+  assert.deepEqual(via("Tooltip", "DS-A11Y-029"), ["authored"]);
+  assert.ok(via("Table", "DS-A11Y-033") && via("Input", "DS-A11Y-031"));
+  assert.equal(via("Button", "DS-A11Y-029"), undefined, "only the named components get it");
+  let s = fresh(); s.names.ruleLinks.links["DS-NOPE-001"] = ["Tooltip"];
+  assert.ok(has(problemsOf(s), /ruleLinks names DS-NOPE-001, which is not a rule/));
+  s = fresh(); s.names.ruleLinks.links["DS-A11Y-029"] = ["Tooltip", "Tooltipp"];
+  assert.ok(has(problemsOf(s), /names Tooltipp, which is not a component/));
+  for (const bad of ["all", [], [3]]) {
+    s = fresh(); s.names.ruleLinks.links["DS-A11Y-029"] = bad;
+    const r = build(s);
+    assert.ok(has(r.problems, /DS-A11Y-029 must be a non-empty list/), JSON.stringify(bad));
+    assert.equal(r.index.components.find((c) => c.id === "Button").rules.some((x) => x.rule === "DS-A11Y-029"), false);
+    assert.equal(r.index.components.find((c) => c.id === "Tooltip").rules.some((x) => x.rule === "DS-A11Y-029"), false, "a bad list adds nothing");
+  }
+  s = fresh(); s.names.ruleLinks = ["DS-A11Y-029"];
+  assert.ok(has(problemsOf(s), /ruleLinks.links must be an object/));
+});
+
 test("registry: a value naming a missing item fails; with no registry folder the check is skipped", () => {
   let s = fresh(); entry(s, "Tabs").registry = "vois-tabz";
   assert.ok(has(problemsOf(s), /vois-tabz, which registry\/registry.json does not have/));

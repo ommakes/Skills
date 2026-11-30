@@ -16,9 +16,9 @@
 //   registry/registry.json                      optional: checks that each `registry` value names a real item, and
 //                                               that every registry:ui item is some component's `registry`
 //
-// A component reaches a rule four ways, each kept as provenance: its category is in `ruleScopes` (category), its
+// A component reaches a rule five ways, each kept as provenance: its category is in `ruleScopes` (category), its
 // behavior card cites it (card), a lookalike row that names it as the fix, or lists it in `components`, cites it (lookalike), or the rule text names
-// it as a whole word (mentions). Every other rule is cross-cutting and stays out of packets. See prds/jit-retrieval.md.
+// it as a whole word (mentions), or `ruleLinks` names it (authored). Every other rule is cross-cutting and stays out of packets. See prds/jit-retrieval.md.
 import { readFileSync, readdirSync, writeFileSync, existsSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -240,6 +240,20 @@ export function build({ names, rules, tokens, patterns, fields, cards, registry 
     }
   }
 
+  // Rule links. One rule to the components it governs, for a rule whose text says "tooltip" or "table" in lowercase
+  // and so never matches a component name. A bad entry is an error and adds nothing.
+  const authored = []; // [component id, rule id]
+  const linkMap = isObj(names.ruleLinks) ? names.ruleLinks.links : undefined;
+  if (names.ruleLinks !== undefined && !isObj(linkMap)) problems.push("component-names.json: ruleLinks.links must be an object");
+  for (const [rid, list] of Object.entries(isObj(linkMap) ? linkMap : {})) {
+    if (!dsById.has(rid)) { problems.push(`component-names.json: ruleLinks names ${rid}, which is not a rule in vois-rules.json`); continue; }
+    if (!Array.isArray(list) || !list.length || list.some((x) => typeof x !== "string")) { problems.push(`component-names.json: ruleLinks ${rid} must be a non-empty list of component ids`); continue; }
+    for (const id of list) {
+      if (!compIds.has(id)) { problems.push(`component-names.json: ruleLinks ${rid} names ${id}, which is not a component`); continue; }
+      authored.push([id, rid]);
+    }
+  }
+
   // Links.
   const links = new Map(comps.map((c) => [c.id, { rules: new Map(), lookalikes: new Set(), jobs: new Set() }]));
   const addRule = (cid, rid, via, where) => {
@@ -247,6 +261,7 @@ export function build({ names, rules, tokens, patterns, fields, cards, registry 
     const m = links.get(cid).rules;
     m.set(rid, new Set([...(m.get(rid) || []), via]));
   };
+  for (const [cid, rid] of authored) addRule(cid, rid, "authored", "ruleLinks");
   for (const [cid, cats] of scopeOf) for (const r of dsRules) if (cats.includes(r.category)) addRule(cid, r.id, "category", "ruleScopes");
   for (const c of comps) {
     if (typeof c.card !== "string" || !cardById.has(c.card)) continue;
