@@ -25,6 +25,8 @@ export function skillFolders(root) {
 }
 
 const norm = (p) => String(p).replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
+/** A path that leaves the repo root or starts at a drive or root is never a skill folder here. */
+const escapes = (p) => p.startsWith("/") || /^[A-Za-z]:/.test(p) || p.split("/").includes("..");
 
 /** Problems with a parsed manifest, as strings. An empty list means it passes. Bad types fail, never pass. */
 export function check(manifest, folders, existsFn) {
@@ -45,10 +47,11 @@ export function check(manifest, folders, existsFn) {
     names.add(s.name);
     if (paths.has(p)) problems.push(`skills.json: path ${p} is listed twice (${paths.get(p)} and ${s.name})`);
     paths.set(p, s.name);
-    if (!existsFn(p)) problems.push(`skills.json: ${s.name} points at ${p}, which has no SKILL.md here`);
+    if (escapes(p)) problems.push(`skills.json: ${s.name} has a path outside the repo: ${p}`);
+    else if (!existsFn(p)) problems.push(`skills.json: ${s.name} points at ${p}, which has no SKILL.md here`);
     const tags = s.tags;
     if (tags !== undefined && !Array.isArray(tags)) problems.push(`skills.json: ${s.name} tags is not a list`);
-    else if ((tags ?? []).some((t) => String(t).toLowerCase() === "premium")) problems.push(`skills.json: ${s.name} has the premium tag, which is private-only`);
+    else if ((tags ?? []).some((t) => String(t).trim().toLowerCase() === "premium") || Object.keys(s).some((k) => k.trim().toLowerCase() === "premium")) problems.push(`skills.json: ${s.name} is marked premium, which is private-only`);
   });
   for (const f of folders.map(norm)) {
     if (!paths.has(f)) problems.push(`skills.json: ${f}/SKILL.md exists but no entry has that path`);
@@ -58,6 +61,7 @@ export function check(manifest, folders, existsFn) {
 
 function main() {
   const i = process.argv.indexOf("--root");
+  if (i > 0 && !process.argv[i + 1]) { console.error("check-manifest: --root needs a folder"); process.exit(1); }
   const root = i > 0 ? resolve(process.argv[i + 1]) : resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const file = join(root, "skills.json");
   if (!existsSync(file)) { console.error("check-manifest: skills.json is missing"); process.exit(1); }

@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { check, PUBLIC } from "./check-manifest.mjs";
+import { check, skillFolders, PUBLIC } from "./check-manifest.mjs";
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "check-manifest.mjs");
 const good = () => ({ ...PUBLIC, description: "x", skills: [{ name: "a", path: "a", tags: ["design"] }, { name: "b", path: "grp/b" }] });
@@ -22,6 +22,16 @@ test("the private manifest identity fails: repository, url and license", () => {
 test("a premium tag fails, in any casing", () => {
   const m = good(); m.skills[0].tags = ["design", "Premium"];
   assert.match(check(m, folders, exists).join("\n"), /premium/);
+  for (const t of [" premium", "premium "]) { const n = good(); n.skills[0].tags = [t]; assert.match(check(n, folders, exists).join("\n"), /premium/, JSON.stringify(t)); }
+  const k = good(); k.skills[0].premium = true;
+  assert.match(check(k, folders, exists).join("\n"), /premium/);
+});
+
+test("a path that leaves the repo fails even if a SKILL.md exists there", () => {
+  for (const bad of ["../x", "a/../../x", "/tmp/x", "C:/x", "C:\\x"]) {
+    const m = good(); m.skills.push({ name: "esc", path: bad });
+    assert.match(check(m, folders, () => true).join("\n"), /outside the repo/, bad);
+  }
 });
 
 test("an entry whose folder is missing fails (private-only skills)", () => {
@@ -67,4 +77,20 @@ test("a missing or malformed file exits 1 on a real checkout", () => {
   writeFileSync(join(root, "skills.json"), JSON.stringify({ ...PUBLIC, skills: [{ name: "a", path: "a" }] }));
   execFileSync("git", ["add", "."], { cwd: root });
   const ok = run(); assert.equal(ok.status, 0, ok.stderr);
+});
+
+test("folder listing finds a nested skill and a SKILL.md at the repo root", () => {
+  const root = mkdtempSync(join(tmpdir(), "manifest-nest-"));
+  execFileSync("git", ["init", "-q"], { cwd: root });
+  for (const d of ["", "grp/deep"]) { mkdirSync(join(root, d), { recursive: true }); writeFileSync(join(root, d, "SKILL.md"), "---\nname: x\n---\n"); }
+  execFileSync("git", ["add", "."], { cwd: root });
+  assert.deepEqual(skillFolders(root).sort(), [".", "grp/deep"]);
+  const run = (skills) => { writeFileSync(join(root, "skills.json"), JSON.stringify({ ...PUBLIC, skills })); return spawnSync("node", [SCRIPT, "--root", root], { encoding: "utf8" }); };
+  assert.equal(run([{ name: "r", path: "." }]).status, 1, "the nested folder is not listed");
+  assert.equal(run([{ name: "r", path: "." }, { name: "d", path: "grp/deep" }]).status, 0);
+});
+
+test("--root with no value exits 1 with a message, not a stack", () => {
+  const r = spawnSync("node", [SCRIPT, "--root"], { encoding: "utf8" });
+  assert.equal(r.status, 1); assert.match(r.stderr, /--root needs a folder/); assert.doesNotMatch(r.stderr, /at .*check-manifest/);
 });
