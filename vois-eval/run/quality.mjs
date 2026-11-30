@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copySkills, extractCode, invokeClaude, outsideAccess, renderPrompt } from "./run.mjs";
-import { installQueryOnlyHook, RETRIEVAL_ALLOWED, RETRIEVAL_HINT } from "./baseline.mjs";
+import { installQueryOnlyHook, RETRIEVAL_ALLOWED, RETRIEVAL_HINT, tokensOf } from "./baseline.mjs";
 import { loadTasks } from "./tasks.mjs";
 import { answeredByOtherModel, scoreSample } from "./score.mjs";
 
@@ -68,7 +68,7 @@ export async function runOne({ task, arm, sample }, o, invoke = invokeClaude, sk
     const file = join(dir, "out.tsx");
     const src = r.error ? null : extractCode(existsSync(file) ? readFileSync(file, "utf8") : "", r.result);
     const queries = (r.tool_uses ?? []).filter((u) => u.name === "Bash").length;
-    const base = { cost_usd: r.cost_usd ?? 0, turns: r.turns ?? 0, duration_ms: r.duration_ms ?? 0, queries, truncated: Boolean(r.truncated), cost_unknown: Boolean(r.cost_unknown),
+    const base = { cost_usd: r.cost_usd ?? 0, turns: r.turns ?? 0, duration_ms: r.duration_ms ?? 0, tokens: tokensOf(r.usage), queries, truncated: Boolean(r.truncated), cost_unknown: Boolean(r.cost_unknown),
       model_mismatch: answeredByOtherModel(r.models, o.model), outside_cwd_access: outsideAccess(r.tool_uses, dir) };
     if (!src) return failed(r.error ?? "the agent wrote no ./out.tsx and gave no code block", base);
     try { const s = scoreSample(src, task); return { task: task.id, arm, sample, ...base, ...s }; }
@@ -77,7 +77,10 @@ export async function runOne({ task, arm, sample }, o, invoke = invokeClaude, sk
   finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-/** Per arm: samples, errors, pass rate over all samples (an error counts as a fail), decision rate, mean cost, mean turns, mean queries. */
+/** The median of a list of numbers, or null when the list is empty (no sample reported usage). */
+export const medianOf = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+
+/** Per arm: samples, errors, pass rate over all samples (an error counts as a fail), decision rate, mean cost, mean turns, mean queries, and the median input and output tokens of the samples that reported usage. */
 export function summarizeArms(rows) {
   const out = {};
   for (const arm of ARMS) {
@@ -86,6 +89,7 @@ export function summarizeArms(rows) {
     const n = r.length, mean = (f) => Math.round((r.reduce((s, x) => s + (f(x) || 0), 0) / n) * 1000) / 1000;
     out[arm] = { samples: n, errors: r.filter((x) => x.error).length, truncated: r.filter((x) => x.truncated).length, model_mismatch: r.filter((x) => x.model_mismatch).length,
       pass_rate: mean((x) => (x.pass ? 1 : 0)), decision_rate: mean((x) => (x.decision ? 1 : 0)), mean_cost_usd: mean((x) => x.cost_usd), mean_turns: mean((x) => x.turns), mean_queries: mean((x) => x.queries),
+      median_in_tokens: medianOf(r.map((x) => x.tokens?.total_in).filter((v) => v > 0)), median_out_tokens: medianOf(r.map((x) => x.tokens?.output_tokens).filter((v) => v > 0)),
       total_cost_usd: Math.round(r.reduce((s, x) => s + (x.cost_usd || 0), 0) * 100) / 100 };
   }
   return out;

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { armPrompt, buildPlan, parseArgs, runOne, summarizeArms, main } from "./quality.mjs";
+import { armPrompt, buildPlan, medianOf, parseArgs, runOne, summarizeArms, main } from "./quality.mjs";
 import { loadTasks } from "./tasks.mjs";
 import { RETRIEVAL_ALLOWED, RETRIEVAL_HINT } from "./baseline.mjs";
 
@@ -70,4 +70,16 @@ test("main writes the file, and refuses to overwrite an existing one", async () 
   assert.equal(f.results.length, 2); assert.ok(JSON.parse(readFileSync(out, "utf8")).summary.skills);
   await assert.rejects(() => main(args, { invoke, log, skillsRepo: REPO }), /EEXIST/);
   rmSync(dir, { recursive: true });
+});
+
+test("tokens: a sample keeps its usage, and the arm summary reports medians, null when nothing reported usage", async () => {
+  const usage = { input_tokens: 10, cache_creation_input_tokens: 5, cache_read_input_tokens: 85, output_tokens: 7 };
+  const invoke = async () => ({ result: "```tsx\nexport default function A(){return null}\n```", cost_usd: 0.1, turns: 1, tool_uses: [], usage });
+  const r = await runOne({ task, arm: "skills", sample: 1 }, parseArgs(["--model", "m"]), invoke, REPO);
+  assert.equal(r.tokens.total_in, 100); assert.equal(r.tokens.output_tokens, 7);
+  const rows = [{ arm: "skills", tokens: { total_in: 100, output_tokens: 7 } }, { arm: "skills", tokens: { total_in: 300, output_tokens: 9 } }, { arm: "skills", tokens: { total_in: 200, output_tokens: 8 } }, { arm: "retrieval" }];
+  const s = summarizeArms(rows);
+  assert.equal(s.skills.median_in_tokens, 200); assert.equal(s.skills.median_out_tokens, 8);
+  assert.equal(s.retrieval.median_in_tokens, null, "no usage reported is null, never 0");
+  assert.equal(medianOf([]), null);
 });
