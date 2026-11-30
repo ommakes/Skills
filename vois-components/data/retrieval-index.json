@@ -5,8 +5,8 @@
     "jobs": 24,
     "cards": 18,
     "rules": 250,
-    "linkedRules": 77,
-    "globalRules": 173,
+    "linkedRules": 80,
+    "globalRules": 170,
     "pathNodes": 246,
     "fieldRules": 23
   },
@@ -1473,6 +1473,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "authored"
+          ]
+        },
+        {
           "rule": "DS-RESPONSIVE-008",
           "via": [
             "card"
@@ -1524,6 +1530,12 @@
         "JOB-VISUALIZE-DATA"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-033",
+          "via": [
+            "authored"
+          ]
+        },
         {
           "rule": "DS-COMPONENT-001",
           "via": [
@@ -2055,6 +2067,12 @@
         "JOB-ACCEPT-TEXT"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "authored"
+          ]
+        },
         {
           "rule": "DS-COMPONENT-007",
           "via": [
@@ -2677,6 +2695,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "authored"
+          ]
+        },
+        {
           "rule": "DS-COMPONENT-007",
           "via": [
             "mentions"
@@ -2981,6 +3005,12 @@
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-033",
+          "via": [
+            "authored"
+          ]
+        },
+        {
           "rule": "DS-COLOR-002",
           "via": [
             "lookalike"
@@ -3169,7 +3199,14 @@
       "jobs": [
         "JOB-ACCEPT-TEXT"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "authored"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -3335,6 +3372,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-029",
+          "via": [
+            "authored"
+          ]
+        },
+        {
           "rule": "DS-COMPONENT-001",
           "via": [
             "lookalike"
@@ -3482,17 +3525,35 @@
       "verification": "judgment",
       "rule": "Anything the user can do by dragging can also be done with a single tap or the arrow keys (WCAG 2.2 criterion 2.5.7, Dragging Movements)."
     },
+    "DS-A11Y-029": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "A tooltip trigger can take keyboard focus, and the tooltip opens on focus as well as hover. A tooltip never holds the only copy of information a person needs (touch has no hover). Don't put one on a disabled control: it can't take focus, so say why it is disabled in text beside it."
+    },
     "DS-A11Y-030": {
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
       "rule": "A Select, Combobox or Command input has an accessible name from its visible label (`<label htmlFor>` or `aria-labelledby`). Use `aria-label` only when the design shows no label. The chosen value shown in the trigger is not a name."
     },
+    "DS-A11Y-031": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Helper and error text under an input is linked to it with `aria-describedby`, and an input that failed its check has `aria-invalid=\"true\"`. The error text itself follows DS-A11Y-009."
+    },
     "DS-A11Y-032": {
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
       "rule": "Every tab has a text name (`aria-label` when the tab is an icon). When a page has more than one tab list, each tab list has its own `aria-label`."
+    },
+    "DS-A11Y-033": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "A data table has a name (`<caption>`, `aria-label` or `aria-labelledby`). Header cells are `<th>`, with `scope=\"col\"` for a column header and `scope=\"row\"` for a row header."
     },
     "DS-A11Y-034": {
       "category": "DS-A11Y",

@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.45.4] - 2026-11-30
+
+### Fixed
+- **`DS-A11Y-029` (tooltip), `DS-A11Y-031` (helper and error text) and `DS-A11Y-033` (data table name and headers) were in no component's packet.** Their text says "tooltip", "input" and "table" in lowercase, so the whole-word match never linked them. `component-names.json` has a new `ruleLinks` list that links one rule to the components it governs (Tooltip; Input, Textarea, Select, Combobox; Table, DataTable). `retrieval.mjs` reads it, shows the link as `authored`, and reports a missing rule, a missing component or a wrong type as an error that adds nothing. No packet grew past 40 lines.
+
 ## [1.45.3] - 2026-11-27
 
 ### Fixed
