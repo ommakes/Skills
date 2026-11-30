@@ -13,6 +13,58 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.45.3] - 2026-11-27
+
+### Fixed
+- **`query.mjs IconButton` (and ButtonGroup, SwatchPicker, DataTable, InputGroupButton) said "not a component in the index … say the skills have no rule".** 1.45.0 made `query.mjs` the way to look a component up, but nine `registry:ui` items had no entry in `component-names.json`. They are now under `outsideInventory`: IconButton, ButtonGroup, InputGroup, SwatchPicker, ChoiceList, ChoiceCard, PageGrid, PanelLayout and Inspector, each with its registry item. InputGroupButton (covered by InputGroup) and DataTable (no registry item) are added because job trees recommend them by name. `JOB-TRIGGER-ACTION` now lists IconButton and ButtonGroup, and `JOB-DISPLAY-DATA` lists DataTable.
+- **`retrieval.mjs` fails when a `registry:ui` item is not some component's `registry`,** so a new registry item cannot again be unreachable by name. Theme and lib items are not checked, and the check is skipped without a `registry/` folder. Two components that name the same registry item also fail.
+- **"see Job 8", "Job 15", "Job 6", "Job 5" and "Job 1" are `JOB-*` ids** in `components-rules.json` (six recommendations), `SKILL.md` ("Icons in Labeled Buttons") and the registry. The number table went in 1.45.0 and `query.mjs --job` resolves only ids. `retrieval.mjs` now fails on a job or lookalike that cites a job by number (`Job 8`, `Jobs 22`, `JOB 8`, `Job #8`, `Job-8`, or after a line break); lowercase "job 5 of the batch" is not a citation.
+- **A symlinked install, or a path with a space, no longer makes `query.mjs`, `retrieval.mjs` or `behaviors.mjs` print nothing and exit 0.** The entry-point check compared `process.argv[1]` with `import.meta.url` as raw strings. `npx skills add` links a skill as a symlink, so Node gives the script its real path and `argv[1]` the link path, and a path with a space or `%` is percent-encoded in the URL. Either way the script skipped `main()`, and an agent read the empty output as "no findings". Both sides now go through `realpathSync`, as `elevation-map.mjs` already did. An `argv[1]` that does not resolve (an import from `node -e` with arguments) no longer runs `main()`. `scripts/entry-points.test.mjs` runs every skill CLI from its real path, through a symlink and from a path with a space, `%` and `#`, and requires the same output each time. It also imports each one with another file as `argv[1]` and requires that nothing runs.
+- The index `note` names all six sources; it left out `patterns-rules.json` and `fields-rules.json`.
+
+`component-names.json`, `components-rules.json`, `retrieval-index.json`, `query.mjs`, `retrieval.mjs` and `retrieval.test.mjs` are shared code: port them to the public mirror byte for byte.
+
+---
+
+## [1.45.2] - 2026-11-26
+
+Mirrors the public `ommakes/Skills` 1.44.7 (PR 211); private takes the next patch after 1.45.1.
+
+### Changed
+- **`SKILL.md` again states what to use for a raw button with its own focus ring (`LOOKALIKE-001`).** The thin lookalikes paragraph named the case and dropped the "use instead" line. That line is back, and only that line: Button, `variant="link"` for text, `asChild` as a trigger, IconButton with its required `label`, InputGroupButton inside a field, or the registry's `vois-button`. The line listing the 24 job ids stays.
+
+---
+
+## [1.45.1] - 2026-11-26
+
+Mirrors the public `ommakes/Skills` 1.44.5 and 1.44.6 (PRs 208 and 209). The public mirror numbers these 1.44.5 and 1.44.6 because its `SKILL.md` is thicker; private takes the next patch after 1.45.0.
+
+### Added
+- **`LOOKALIKE-014`: a hand-built pill chip** (a `span` or `div` with `rounded-full` or `rounded-md`, horizontal padding and small text, used as a tag, a category or status label, or a chip holding a name) is now a lookalike row that points at Badge (read-only, with a dismiss button for a removable one, `asChild` for a link). Tier `observed`, verification `judgment`. Seen in 2 of 24 retrieval samples in the two 4-task quality reruns of 2026-11-26, both on DT-05, where no row matched. The row names Badge, so it reaches the Badge packet and `DS-COMPONENT-001` joins that packet. `SKILL.md` names the case in its lookalikes paragraph.
+
+### Changed
+- **`query.mjs --jobs` carries the 14th strip row inside the 40-line cap.** The "Before you write markup" header continues the `--patterns` and `--fields` line above it instead of taking a line of its own.
+- **`LOOKALIKE-013` (palette class for status) says what to use for each case:** a status dot reads the role token directly, a status label is a Badge with a status color, a status message is an Alert with a status role. `DS-COLOR-002` is added to its `rule_ids`, so Badge and Alert packets list it under `validate`, and every packet's `global` line reads 171 where it read 172.
+- **`LOOKALIKE-013` now has `components`: Table, Checkbox, List,** so a table with a status dot sees it (Table 34 lines, Checkbox 18, List 14; all within 40). New test pins the row in those packets.
+- **A default `--group` packet stays within 40 lines, header and cutoff included.** It lists 38 nodes and says how many remain (`+26 more; add --full`); `--full` still lists every node.
+- `data/components-rules.json`, `data/retrieval-index.json`, `scripts/query.mjs` and `scripts/retrieval.test.mjs` are copied as-is from the public mirror (branch `cursor/group-packet-40-lines-4532`, which contains PR 208). `SKILL.md` is hand-edited (the lookalikes sentence); the 24 job-id line stays.
+
+---
+
+## [1.45.0] - 2026-11-26
+
+### Changed
+- **`SKILL.md` tells the model to run `query.mjs`** (a plain script, no MCP): `--jobs`, `--job <ID>`, a component name, `--full`, `--id`. "Before You Pick a Component" steps 2 and 3 now say that. They used to point at the Quick Reference table and at reference files that were removed earlier.
+- **Cut, and where the content still lives** (not yet measured by a quality run; the 45-task answer-quality comparison was not repeated for these cuts):
+  - The 48-row Quick Reference table. Each row is a branch in a `data/components-rules.json` job tree (`--job <ID>`, with the "why not" answers under `--full`).
+  - The icon walk-through, group consistency, one icon per button, ellipsis and icon accessibility rules in "Icons in Labeled Buttons": `JOB-TRIGGER-ACTION` tree. The loading, destructive, RTL and copy rules stay, because the data does not carry them.
+  - Six rows of "What You Must Supply" (Select, Combobox and Command names, Tabs, Toast, Switch, Checkbox and Radio labels, DropdownMenu and Popover, Spinner and Skeleton, Dialog titles): returned with the rule text in `query.mjs <Component>` (`DS-A11Y-030`, `032`, `034` to `037`, `019`). The Tooltip, Input and Textarea, Table and Icon Button rows stay; `query.mjs IconButton` is not in the index.
+  - The behavior card component list and tag legend: `query.mjs <Component>` names the card and counts its rows by tag.
+- The thin Lookalikes and Job Index paragraphs from 1.44.4 and the line listing the 24 job ids (`validate-data.py` needs it) are kept. No rule ID or rule content changed; `registry/README.md` and `data/component-names.json` no longer name the removed Quick Reference table.
+- Found while checking: `DS-A11Y-029`, `031` and `033` are not linked to any component, so their rows stay in `SKILL.md`.
+
+---
+
 ## [1.44.9] - 2026-11-27
 
 ### Fixed

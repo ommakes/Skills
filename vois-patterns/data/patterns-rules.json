@@ -1052,6 +1052,15 @@
       "outcome": "Use video/demo only when a sequence, transition, or continuous motion is necessary to understand the claim. Prefer static media for states and outcomes; use optional entrance motion for reveal."
     },
     {
+      "id": "PATH-M-VIDEO",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/marketing-feature-media.md",
+      "rule_name": "Video in feature media",
+      "condition": "Feature media uses video or a demo.",
+      "outcome": "Use a poster frame that works without playback. Mute the video, set playsinline, add captions or a transcript when speech is present, and never autoplay with sound. Do not start playback before the media enters view. Reduced motion shows the poster and does not autoplay."
+    },
+    {
       "id": "PATH-M-REDUCED-MOTION",
       "node_type": "cross_cutting_rule",
       "parent": null,

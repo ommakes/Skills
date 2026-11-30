@@ -4,10 +4,10 @@
     "components": 88,
     "jobs": 24,
     "cards": 18,
-    "rules": 247,
+    "rules": 250,
     "linkedRules": 77,
-    "globalRules": 170,
-    "pathNodes": 245,
+    "globalRules": 173,
+    "pathNodes": 246,
     "fieldRules": 23
   },
   "aliases": {
@@ -4835,6 +4835,14 @@
       "parent": "PATH-M",
       "condition": "Exactly three parallel claims have equal weight and each has distinct supporting media.",
       "outcome": "Use three equal columns. Reject when three images merely decorate one claim or substantially repeat the same state."
+    },
+    "PATH-M-VIDEO": {
+      "kind": "cross_cutting_rule",
+      "name": "Video in feature media",
+      "group": "marketing-feature-media",
+      "parent": null,
+      "condition": "Feature media uses video or a demo.",
+      "outcome": "Use a poster frame that works without playback. Mute the video, set playsinline, add captions or a transcript when speech is present, and never autoplay with sound. Do not start playback before the media enters view. Reduced motion shows the poster and does not autoplay."
     },
     "PATH-NATIVE-BACK": {
       "kind": "cross_cutting_rule",

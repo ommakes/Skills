@@ -24,7 +24,7 @@ PATH-M has four layers:
 
 **One primary treatment per section does not mean one visual primitive.** A split row can contain a device frame, chrome, blend, and one focal callout.
 
-PATH-G still owns page structure: one idea per section, three blocks max, no dividers, left-align by default.
+**Builds on PATH-G [PATH-M-BUILDS-G].** PATH-G still owns page structure: one idea per section, three blocks max, no dividers, left-align by default.
 
 ## 2. Choose the primary treatment
 
@@ -139,7 +139,7 @@ When one control or region needs emphasis, use one static ring, magnifier, or la
 
 Interactive callouts must be keyboard reachable. Static callouts must meet DS-A11Y contrast requirements.
 
-## 8. Choose static media vs motion
+## 8. Choose static media vs motion [PATH-M-STATE-VS-FLOW]
 
 | Claim depends on | Media |
 |---|---|
@@ -164,7 +164,7 @@ Use a poster frame that works without playback. Video should be muted, playsinli
 
 Ambient loops should remain short. If a sequence needs substantial duration or user control, treat it as a demo rather than ambient decoration.
 
-## 9. Evidence: claim → media
+## 9. Evidence: claim → media [PATH-M-EVIDENCE]
 
 The media must prove the section headline.
 
@@ -180,7 +180,7 @@ CLAIM → EXPECTED EVIDENCE → MEDIA STATE → CROP → OPTIONAL CALLOUT
 
 If the screenshot does not show the thing the copy claims, change the screenshot rather than weakening the copy.
 
-## 10. Responsive behavior
+## 10. Responsive behavior [PATH-M-RESPONSIVE]
 
 Shared defaults:
 - desktop preserves the intended primary treatment;
@@ -193,7 +193,7 @@ Shared defaults:
 
 Do not repeat these defaults in every treatment unless there is an exception.
 
-## 11. Accessibility and reduced motion
+## 11. Accessibility and reduced motion [PATH-M-REDUCED-MOTION]
 
 - Informative media alt text describes what the media proves, not merely what it is.
 - Decorative frames, chrome, and backdrop shapes are hidden from assistive technology.
