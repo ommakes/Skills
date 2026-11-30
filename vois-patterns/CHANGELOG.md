@@ -1,3 +1,8 @@
+## [1.23.10] - 2026-11-30
+
+### Fixed
+- PATH-M data and doc were out of sync after the 1.23.9 rewrite. Tagged the doc sections for PATH-M-BUILDS-G, STATE-VS-FLOW, EVIDENCE, RESPONSIVE and REDUCED-MOTION, and added the missing PATH-M-VIDEO rule. No rule wording changed.
+
 ## [1.23.9] - 2026-11-27
 
 ### Changed
