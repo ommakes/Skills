@@ -345,6 +345,20 @@
         "orchestration",
         "router"
       ]
+    },
+    {
+      "name": "storyboard",
+      "path": "storyboard",
+      "version": "1.0.0",
+      "author": "Personify Labs",
+      "description": "Turn job stories (When / I want to / So I can) into a visual storyboard of up to six beats, from Context to Relief. Use when someone wants to storyboard, sketch or visualize a job story or Jobs to Be Done scenario, even if they don't say \"storyboard\". Not for writing job stories from scratch or designing UI screens.",
+      "tags": [
+        "design",
+        "ux",
+        "storyboard",
+        "jobs-to-be-done",
+        "figma"
+      ]
     }
   ]
 }

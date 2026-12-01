@@ -198,6 +198,15 @@ Help designers articulate their design decisions using cognitive science, behavi
 
 ---
 
+### Storyboard
+Turns job stories (When / I want to / So I can) into a visual storyboard of up to six beats, from Context to Relief. It labels what you supplied and what it assumed, and gets your approval on captions and style before it draws the rest. The default style is a loose pencil sketch with candid poses and clear depth. Works with different agents, including in Figma, and falls back to simple vector frames or a text storyboard when image tools are missing. Image tools without reference image input can change how a character looks between frames. See [`storyboard/CHANGELOG.md`](./storyboard/CHANGELOG.md) for version history.
+
+**Use when:** you want to storyboard, sketch or visualize a job story or Jobs to Be Done scenario. Not for writing job stories from scratch or designing UI screens.
+
+→ [`storyboard/`](./storyboard)
+
+---
+
 ## UX Research Skills
 
 Four skills that work together as a research team — programming
