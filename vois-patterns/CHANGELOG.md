@@ -1,3 +1,9 @@
+## [1.24.0] - 2026-11-30
+
+### Changed
+- Thinned `SKILL.md` (204 to about 143 lines) as Phase 4 of the JIT retrieval plan. Removed the "Quick Checklist Before Implementation" (it repeated "Before You Write Anything" and the reference table), compressed the telemetry call bodies (`vois-loop` lists every argument), turned "Relationship to Other Skills" into one line per skill, and shortened the longest "Covers" cells in the reference table. No rule, path ID or reference file changed.
+- Not yet measured. The Phase 2 and 3 gate (required-rule recall, eval score, packet size) has no held-out task set for `vois-patterns`, so this change is a draft until one exists.
+
 ## [1.23.10] - 2026-11-30
 
 ### Fixed
