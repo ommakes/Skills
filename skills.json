@@ -7,7 +7,7 @@
     {
       "name": "vois-patterns",
       "path": "vois-patterns",
-      "version": "1.23.10",
+      "version": "1.24.0",
       "author": "Personify Labs",
       "description": "Structural decision trees for container types, form states, table layouts, page-level patterns, and marketing feature media. Use before vois-tokens. Routes to righter skill for all microcopy (labels, errors, buttons, helpers). Works standalone — telemetry tool calls are optional. Use when building pages, forms, features, workflows. PATH-M provides explicit marketing media treatment selection and evidence-driven media composition.",
       "tags": [
