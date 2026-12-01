@@ -1,3 +1,9 @@
+## [1.24.1] - 2026-11-30
+
+### Changed
+- Reverted the 1.24.0 thinning of `SKILL.md` (143 lines back to 204): the checklist, telemetry call bodies, relationship section and long reference-table cells are restored to their 1.23.10 text. No rule, path ID or reference file changed.
+- Why: thinning `vois-components` `SKILL.md` showed no cost or token saving on the `skills` arm (see `vois-components` 1.45.5), and no held-out tasks exist to measure this one.
+
 ## [1.24.0] - 2026-11-30
 
 ### Changed

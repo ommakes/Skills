@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.45.5] - 2026-11-30
+
+### Changed
+- Reverted the 1.45.x thinning of `SKILL.md` (112 lines back to 176): the Quick Reference, icon walk-through, a11y rows and behavior card list are restored to their 1.44.9 text. The retrieval tooling (`query.mjs`, the index, `ruleLinks`) is unchanged and still available.
+- Why: a 45-task run of the `skills` arm showed no saving from the thinned text. Old 178-line text: pass 91.1%, mean cost $0.173, median input 137,193 tokens. Thinned text: pass 93.3%, $0.207, 150,785. One sample per task, so the pass rates are a tie and the cost gap is within noise, but there is no saving to keep. The restored text is the 1.44.9 version that was measured, not the older 224-line text, which predates later fixes. One line from the thinned file stays: the list of `JOB-*` ids that `validate-data.py` checks against each job's `source_file`.
+
 ## [1.45.4] - 2026-11-30
 
 ### Fixed
