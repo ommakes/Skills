@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.45.4
+version: 1.45.5
 ---
 
 # Vois Component Selection Skill
@@ -10,15 +10,15 @@ You are picking specific components from the workspace manifest. This skill answ
 
 Read this skill after `vois-patterns` has determined the container type. If a `vois_record_component_choice` tool is available in your environment, call it for every component you pick before moving to `vois-tokens`; if not, just make the selection and move on.
 
-To find the component, run the lookup. It is a plain script, so it needs no MCP. `node vois-components/scripts/query.mjs --jobs` lists the 24 jobs, one line each. Name the job IDs that fit, then run `node vois-components/scripts/query.mjs --job <ID>` for each to get its decision tree. Once you have picked a component, run `node vois-components/scripts/query.mjs <Component>` for its rules, behavior card, lookalikes and registry item. Add `--full` for the "why not the others" answers, or use `--id <ID>` for one rule or job. If no job fits, say so; do not use the nearest one.
+The Quick Reference table below resolves most cases on its own. When it doesn't — ambiguous case, need the full decision tree, or need to justify the choice — read the matching reference file.
 
 ---
 
 ## Before You Pick a Component
 
 1. Identify the **job-to-be-done** — phrase it as a verb plus object: "confirm a destructive action", "show transient feedback", "group related controls"
-2. Run `query.mjs --jobs` and name the matching job IDs, or run `query.mjs <Component>` if you already know the component
-3. Run `query.mjs --job <ID>` and walk its decision tree. If it is ambiguous, add `--full` for the rationale
+2. Find the matching row in Quick Reference, or the matching job in the index below
+3. If ambiguous, read the matching reference file and walk its decision tree
 4. If a `vois_record_component_choice` tool is available, call it with your selection:
 
    ```
@@ -49,14 +49,75 @@ To find the component, run the lookup. It is a plain script, so it needs no MCP.
 
 ---
 
+## Quick Reference
+
+| Job | Use | Not |
+|-----|-----|-----|
+| Confirm destructive action | AlertDialog | Dialog, Toast |
+| Fixed-length one-time code | InputOTP | Input |
+| Transient feedback, no action needed | Toast | Alert, Banner |
+| Transient feedback, action required | Alert (persistent) | Toast |
+| Focused overlay, exactly one field anchored to a row/item | Popover | Sheet, Dialog |
+| Focused overlay, short task | Dialog | Drawer, Sheet |
+| Focused overlay, a handful of fields or more, contextual to a list item | Sheet | Dialog, Popover |
+| Group content, interactive item | Card | div, Surface |
+| Switch between major content areas | Tabs | Segmented Control |
+| Filter a list, 2–4 options | Segmented Control | Tabs |
+| Choose from short list | Select | Combobox |
+| Choose from long list / search | Combobox | Select |
+| Search + trigger actions | Command | Select, Combobox |
+| Short label, no interaction | Tooltip | Popover |
+| Rich content, triggered by click | Popover | Tooltip |
+| Immediate-effect binary setting | Switch | Checkbox |
+| Form field binary / consent | Checkbox | Switch |
+| Page load or content fetch | Skeleton | Spinner |
+| Action in progress | Spinner (inline) | Skeleton |
+| Measurable long operation | Progress | Spinner |
+| True zero state | EmptyState with CTA | Blank space |
+| Filtered to zero results | Inline message + clear | EmptyState |
+| Row-level actions | DropdownMenu | ContextMenu, Command |
+| Icon-only action | IconButton (required `label`) | Button with an icon size and no name, a bare icon |
+| A few related actions as one control | ButtonGroup | Separate Buttons with gaps, SegmentedControl |
+| Pick one color from a fixed set | SwatchPicker | Select with colored dots, a hex input |
+| Content taller than a fixed region (panel, menu, list) | ScrollArea | `overflow: auto` with the browser scrollbar |
+| Right-click enhancement | ContextMenu | DropdownMenu |
+| 2–5 sequential required steps, each fits a page container | Stepper (`references/stepper.md`) | Progress, Tabs, Wizard |
+| 6+ steps, or a step that needs its own full page | Wizard | Stepper |
+| 3+ levels deep, counting Home | Breadcrumb | Back link |
+| 2 levels deep, counting Home | Back link | Breadcrumb |
+| Simple collection, no sorting | List | Table |
+| Comparable attributes, < 100 rows | Table | DataTable |
+| One headline number | Stat tile in a Card (see vois-dataviz) | A one-bar chart |
+| Trend, comparison, share, distribution | Chart: walk the vois-dataviz decision tree | A table of raw rows |
+| 100+ rows, sortable, bulk actions | DataTable | Table |
+| Open a record from a table row | Sheet (full page if the record is big) | Dialog |
+| Table first load | Skeleton rows under real headers | Spinner |
+| Persistent app navigation | Sidebar | Drawer |
+| Contextual tools for selected item | Sheet or Panel | Sidebar, Drawer |
+| Button opens a menu or navigates away | Button with trailing icon | Leading icon |
+| Button with a familiar action symbol | Button with leading icon (approved list only) | Custom or unfamiliar icon |
+| Button needs more input before it runs | Label ends with an ellipsis | Icon |
+
+---
+
 ## Icons in Labeled Buttons (extends `JOB-TRIGGER-ACTION`)
 
 Default: no icon. A button with a clear label does not need one. Add an icon only when a rule below says so. Icon-only buttons are a different case (see `JOB-TRIGGER-ACTION`). Icon size and stroke live in vois-tokens.
 
-The decision tree for this (`JOB-TRIGGER-ACTION`) has the walk-through, group consistency, one icon per button and the ellipsis. These rules apply on top:
+Walk these in order. Stop at the first yes.
 
+1. Does it open a menu or navigate away? Use a trailing icon. Chevron down for a menu, arrow for an external link. Example: Export with a chevron.
+2. Is its symbol on the approved list? Use a leading icon. Approved list: plus (create), download, upload, share, trash (delete), copy (duplicate), edit, search, filter. Add to this list in one place only. If the symbol is not on the list, do not add an icon.
+3. Otherwise: no icon. Example: Publish.
+
+Rules that apply on top:
+
+- **Group consistency.** Inside one group of actions, every button has an icon or none does. If one action has no good symbol, drop all the icons in that group. Do not force an icon onto a button just to match its neighbors.
+- **One icon per button.** Never a leading and a trailing icon together.
+- **Ellipsis is label punctuation, not an icon.** End the label with "..." when the action needs more input before it happens (a dialog, a name field, a choice). "Rename..." opens a prompt. A Delete that goes straight to a confirm dialog does not need one. Apply this rule on its own, whatever the icon decision was.
 - **Loading.** While the action runs, show only a spinner. Hide the label and any icon, and keep the button width fixed so nothing jumps. Keep the label in the markup so the button keeps its name, and set `aria-busy`. The registry Button's `loading` prop does all of this.
 - **Destructive buttons.** Trash icon is allowed. Color and variant come from vois-tokens, not from the icon.
+- **Accessibility.** The label already names the action, so the icon is decorative. Give it `aria-hidden="true"`. This matches the existing decorative-icon rule in vois-tokens (`DS-A11Y-008`).
 - **RTL.** Mirror directional icons (arrows, chevrons) and swap leading and trailing sides. Do not mirror symbols like plus or download.
 - **Copy.** Label text goes through righter. This section says nothing about words.
 
@@ -71,11 +132,16 @@ Radix and native elements give roles and keyboard behavior. These parts are the 
 | Component | You supply | Rule |
 |-----------|------------|------|
 | Tooltip | A focusable trigger. Nothing essential only in the tooltip. Not on a disabled control | `DS-A11Y-029` |
+| Select, Combobox, Command | A name from the visible label, not the chosen value | `DS-A11Y-030` |
 | Input, Textarea | `aria-describedby` to helper and error text, `aria-invalid` on failure | `DS-A11Y-031` |
+| Tabs | A text name per tab (`aria-label` if an icon). A name per tab list if there are several | `DS-A11Y-032` |
 | Table | A caption or name. `<th>` with `scope` | `DS-A11Y-033` |
-| Icon Button | `aria-label` (IconButton requires it as `label`, so it cannot be left out) | `DS-A11Y-007` |
+| Toast | A polite live region. No sole copy of a result or action | `DS-A11Y-034` |
+| Switch, Checkbox, Radio | A tied visible label. A switch label names the setting | `DS-A11Y-035` |
+| DropdownMenu, Popover | Radix, so Escape and focus return work | `DS-A11Y-036` |
+| Spinner, Skeleton | A text name in a live region, or `aria-busy` | `DS-A11Y-037` |
+| Icon Button, Dialog | `aria-label` (IconButton requires it as `label`, so it cannot be left out); a Dialog title | `DS-A11Y-007`, `DS-A11Y-019` |
 
-The other rows (Select, Combobox and Command names, Tabs, Toast, Switch, Checkbox and Radio labels, DropdownMenu and Popover, Spinner and Skeleton, Dialog titles) come back in `query.mjs <Component>` with their rules (`DS-A11Y-030`, `032`, `034` to `037`, `019`).
 
 ---
 
@@ -91,13 +157,13 @@ When the prompt describes how something looks ("a red × in the corner", "a pill
 
 `data/components-rules.json` holds the decision tree (condition, recommended component, nested thresholds and edge cases) and every "why not X" rationale for all 24 jobs. Do not read it whole. Query it: `node vois-components/scripts/query.mjs --jobs` lists the jobs with a one-line summary, `--job` with a job id prints one job's tree, and a component name prints where each job puts it. It is the only source for this content. Each job's `source_file` points here.
 
-The job ids, which `validate-data.py` checks against each job's `source_file`: `JOB-CONTEXTUAL-INFO`, `JOB-TRIGGER-ACTION`, `JOB-EXPOSE-ACTIONS`, `JOB-LABEL-CONTENT`, `JOB-REPRESENT-USER`, `JOB-DISPLAY-DATA`, `JOB-CONFIRM-DESTRUCTIVE`, `JOB-TRANSIENT-FEEDBACK`, `JOB-LOADING-STATE`, `JOB-EMPTY-CONTENT`, `JOB-MULTISTEP-GUIDE`, `JOB-DATA-ENTRY`, `JOB-SWITCH-VIEWS`, `JOB-NAVIGATION-POSITION`, `JOB-OVERLAY-INTERACTION`, `JOB-CONTAIN-CONTENT`, `JOB-SECONDARY-CONTENT`, `JOB-CHOOSE-FROM-LIST`, `JOB-ACCEPT-TEXT`, `JOB-BINARY-PREFERENCE`, `JOB-VISUALIZE-DATA`, `JOB-ANSWER-CHOICE-QUESTION`, `JOB-ANSWER-SCALE-OR-RANK`, `JOB-SHOW-POLL-RESULTS`.
+The job ids, which `scripts/check-rule-sync.mjs` checks against each job's `source_file`: `JOB-CONTEXTUAL-INFO`, `JOB-TRIGGER-ACTION`, `JOB-EXPOSE-ACTIONS`, `JOB-LABEL-CONTENT`, `JOB-REPRESENT-USER`, `JOB-DISPLAY-DATA`, `JOB-CONFIRM-DESTRUCTIVE`, `JOB-TRANSIENT-FEEDBACK`, `JOB-LOADING-STATE`, `JOB-EMPTY-CONTENT`, `JOB-MULTISTEP-GUIDE`, `JOB-DATA-ENTRY`, `JOB-SWITCH-VIEWS`, `JOB-NAVIGATION-POSITION`, `JOB-OVERLAY-INTERACTION`, `JOB-CONTAIN-CONTENT`, `JOB-SECONDARY-CONTENT`, `JOB-CHOOSE-FROM-LIST`, `JOB-ACCEPT-TEXT`, `JOB-BINARY-PREFERENCE`, `JOB-VISUALIZE-DATA`, `JOB-ANSWER-CHOICE-QUESTION`, `JOB-ANSWER-SCALE-OR-RANK`, `JOB-SHOW-POLL-RESULTS`.
 
 **Component specs:** when a pick has no shadcn component and agents hand-build it, the spec lives in `references/`. `references/stepper.md` (the Stepper that `JOB-MULTISTEP-GUIDE` picks); `references/motion-morphs.md` (the core eight morphs), `references/motion-tray.md` (a tray and its lifecycle), `references/motion-context.md` (shared element context, chart range change, collapse to indicator, small state changes); `references/motion-logic.md` (the code for the parts that are easy to get wrong: reading motion tokens, reduced motion; copy it when you build a morph). Pick the morph with `vois-patterns/references/motion.md` first.
 
 **Component names:** `data/component-names.json` maps every component in the UI SDK behavior inventory to its canonical name, its shadcn/ui source and its Vois registry item, with a status (`have`, `covered`, `build`, `compose`, `defer`, `skip`).
 
-**Behavior cards:** After you pick a component, read its card if one exists: `behaviors/<id>.md`. `query.mjs <Component>` names the card and counts its rows by support tag (the card explains each tag). If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
+**Behavior cards (pilot):** After you pick a component, read its card if one exists: `behaviors/<id>.md` for Tabs, Dialog, Combobox, Popover, Accordion, Toggle group, Alert dialog, Menubar, Pagination, Toast, Navigation menu, Calendar, Progress, Separator, InputOTP, Carousel, Drawer and Resizable so far. A card lists how the component must behave (keyboard, focus, state, accessibility), each line with an ID like `BHV-TABS-004` and a support tag. `native` means the library does it, so do not undo it. `differs` means the library does something else, so read the note. `supply` means you build it. `decide` means a product or design choice is open, so ask. `unchecked` means nobody has checked the library yet, so test it before you rely on it. If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
 
 ---
 
@@ -105,7 +171,7 @@ The job ids, which `validate-data.py` checks against each job's `source_file`: `
 
 **Read `vois-patterns` first.** That skill determines the container type — settings page, form, table, dialog. Once you know the structure, come here to pick the specific components that fill it.
 
-**`vois-dataviz` for charts.** `JOB-VISUALIZE-DATA` picks the container (Card, Tabs, filter row, states). The chart form, chart colors, honesty rules and dashboard structure come from `vois-dataviz`; record the form it picks with `vois_record_component_choice` as usual.
+**`vois-dataviz` for charts.** `JOB-VISUALIZE-DATA` picks the container (Card, Tabs, filter row, states). The chart form, chart colors, honesty rules and dashboard structure come from `vois-dataviz`.
 
 **`vois-fields` for specialized inputs.** `JOB-ACCEPT-TEXT` picks the component (Input, Textarea, InputOTP). For an email, phone, URL, postal code, name, VIN, driver's license, SSN, money, percent, date or one-time code value, a prefilled value or a record picker, `vois-fields` gives the input type, keyboard, autofill, check timing and privacy handling. A one-time code input must take a pasted or autofilled whole code.
 

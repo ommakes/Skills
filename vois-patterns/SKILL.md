@@ -1,7 +1,7 @@
 ---
 name: vois-patterns
 description: Structural decision trees for container types, form states, table layouts, page-level patterns, and marketing feature media. Use before vois-tokens. Routes to righter skill for all microcopy (labels, errors, buttons, helpers). Use when building pages, forms, features, workflows.
-version: 1.24.0
+version: 1.24.1
 ---
 
 # Vois Patterns Skill
@@ -19,7 +19,30 @@ This skill routes to `righter` skill for all microcopy (button labels, error mes
 1. **What is the user trying to accomplish?** (Dashboard overview? Edit a record? Confirm an action?)
 2. **Pick the container type** from the decision tree below.
 3. **Read the matching reference file** for full template rules.
-4. **If a `vois_record_pattern_choice` tool is available**, call it once you have picked a path, before writing code (`skillVersion`, `pathId`, `userGoal`, `thresholdInputs`; `vois-loop` lists every argument). If no path fits and `vois_report_pattern_gap` is available, call it instead of forcing a match. If neither tool is available, skip this step and note low confidence in your own output. It is telemetry, not a gate.
+4. **If a `vois_record_pattern_choice` tool is available in your environment**, call it once you have picked a path, before writing any code. If it isn't available, this step is optional telemetry, not a gate — proceed to the next step.
+
+   ```
+   Tool: vois_record_pattern_choice
+   Arguments:
+     skillVersion: <this skill's version, from SKILL.md frontmatter>
+     pathId: <one of the path IDs listed in the decision tree below, e.g. "PATH-A" or "PATH-C-MEDIUM">
+     userGoal: <plain-English description of the user goal this path addresses>
+     thresholdInputs: <key decision inputs used to walk the tree, e.g. { "sectionCount": 3, "reversible": false }>
+     microcopyUsed: <optional array of contextKeys for any righter microcopy consulted while applying this pattern>
+   ```
+
+   There is no `confidence` argument on the real tool — decide fit using the thresholds in the decision tree itself. If no path fits well and a `vois_report_pattern_gap` tool is available, call it instead of forcing a match:
+
+   ```
+   Tool: vois_report_pattern_gap
+   Arguments:
+     skillVersion: <this skill's version, from SKILL.md frontmatter>
+     userGoal: <plain-English description of the goal that didn't fit>
+     attemptedFallback: <closest path ID used as a fallback, even though it doesn't fit>
+     reasoning: <why the available decision tree didn't fit this goal>
+   ```
+
+   If neither tool is available, just proceed with your best-fit path and note the low confidence in your own output.
 
 5. **For every word that appears in UI**, check `righter` skill. See `references/microcopy-routing.md` for the full list of what counts as copy.
 6. Then read `vois-tokens` for implementation (tokens, spacing, components).
@@ -101,19 +124,19 @@ existing paths.
 | `references/settings-pages.md` | Profile, workspace, billing, notifications, members sections; view/edit state | `[PATH-A]` |
 | `references/settings-interactions.md` | Save model, notifications, members, integrations, removal, danger zone, email change with one-time code | rules for settings interactions (see `data/patterns-rules.json`) |
 | `references/table-list.md` | Table or list, simple vs complex, row open (drawer, full page, dialog), where editing happens, pagination, narrow layout | `[PATH-B]` `[PATH-B-SIMPLE]` `[PATH-B-COMPLEX]` `[PATH-B-ROW-OPEN]` `[PATH-B-EDIT]` `[PATH-B-ROW-ACTIONS]` `[PATH-B-ROW-ACTIONS-REVEAL]` `[PATH-B-NARROW]` |
-| `references/table-interactions.md` | Selection, bulk actions, sort, filters, columns, saved views, inline edit, loading, empty and error states | `PATH-TABLE-*` rules (see `data/patterns-rules.json`) |
+| `references/table-interactions.md` | Selection and bulk actions, sort, filters, columns, density, saved views, URL state, keyboard, inline edit and save model, loading, empty and error states, partial failures | `PATH-TABLE-*` rules (see `data/patterns-rules.json`) |
 | `references/forms.md` | Create/edit forms by complexity tier, validation, save behavior | `[PATH-C]` |
 | `references/form-field-groups.md` | Field widths, columns, spacing, name, address, phone, email, one-time code, auto-growing textareas, AI chat input | rules for form field groups (see `data/patterns-rules.json`) |
 | `references/dialogs-and-action-sheets.md` | Modal vs bottom sheet by breakpoint, the container ladder (confirm, form dialog, large dialog, side peek, page), confirmation/selection dialogs | `[PATH-D]` `[PATH-D-SIZE]` `[PATH-D-1]` `[PATH-D-2]` `[PATH-D-3]` `[PATH-D-4]` `[PATH-D-5]` |
 | `references/detail-pages.md` | Read-only single-record views | `[PATH-E]` |
-| `references/pricing-pages.md` | Pricing pages by billing model and tier count, calculators, comparison tables | `[PATH-F]` `[PATH-PRICE-U1]` to `[PATH-PRICE-C11]` |
-| `references/marketing-pages.md` | Landing pages and homepages: taste rules for marketing surfaces only | `[PATH-G]` `[PATH-G-*]` |
-| `references/marketing-feature-media.md` | Marketing feature blocks: treatment choice (centered, split, triptych, bento), media, evidence, video, motion. Builds on PATH-G | `[PATH-M]` `[PATH-M-*]` |
-| `references/questionnaires.md` | Surveys, intake forms, quizzes and polls | `[PATH-H]` |
+| `references/pricing-pages.md` | Pricing pages by billing model (flat, seat, usage, hybrid, consumer) and tier count (1 to 4), calculators, comparison tables, trial timelines | `[PATH-F]` `[PATH-PRICE-U1]` to `[PATH-PRICE-C11]` |
+| `references/marketing-pages.md` | Landing pages and homepages: one idea per section, three blocks max, detail behind a link, image tiles, no dividers, one primary button. Taste rules for marketing surfaces only | `[PATH-G]` `[PATH-G-*]` |
+| `references/marketing-feature-media.md` | Marketing feature blocks: explicit centered/split/triptych/bento treatment selection plus composable media, evidence, behavior, responsive, accessibility, and performance rules. Builds on PATH-G | `[PATH-M]` `[PATH-M-*]` |
+| `references/questionnaires.md` | Surveys, intake forms, quizzes and polls: one question per screen, component per question type, Likert, rank by drag, multi-select limit, progress, required and errors, prefill, poll and quiz results | `[PATH-H]` |
 | `references/permissions-and-conditional-logic.md` | Hide vs disable by role, personal data (mask, reveal, keep out of URLs), parent/child input dependencies, accordions | `[PATH-PERM-*]` `[PATH-COND-*]` (cross-cutting) |
 | `references/composition.md` | A brief doesn't name a container type directly, or seems to need more than one at once | `[PATH-COMPOSITION-*]` (cross-cutting) |
-| `references/motion.md` | A state change should move: decision test, morph types, worked examples, accessibility, anti-patterns. Timing values are in `vois-tokens/references/animation.md` | — (cross-cutting; rules in `vois-tokens` `[DS-MOTION-*]` and `[DS-ANIMATION-*]`) |
-| `references/page-templates.md` | Whole-page skeletons by level (Entry, Hub, Index, Detail, Utility). Full entries in `data/page-templates.json` | `[PATH-PAGE]` `[PATH-PAGE-*]` |
+| `references/motion.md` | A state change should move: status button, collapse to indicator, label morph, shared element, icon morph, number ticker, typed input, directional, tray, grow-from-trigger, reorder and regroup, chart range change, small state changes. Decision test, morph types, worked examples, frequency and delight tiers, accessibility, anti-patterns, remove-the-motion review. Timing values are in `vois-tokens/references/animation.md` | — (cross-cutting; rules in `vois-tokens` `[DS-MOTION-*]` and `[DS-ANIMATION-*]`) |
+| `references/page-templates.md` | Whole-page skeletons by level (Entry, Hub, Index, Detail, Utility) for consumer and SaaS products: regions, navigation by width, density by width, overlays, button order, view to edit, sort and filter position, onboarding steps. Full entries in `data/page-templates.json` | `[PATH-PAGE]` `[PATH-PAGE-*]` |
 | `references/content-density.md` | Deciding how much breathing room a screen should have — admin grid vs. everyday form vs. onboarding/confirmation moment, and the product setting (`workbench` or `relaxed`) | `[PATH-DENSITY-*]` (cross-cutting) |
 | `references/native-behavior.md` | Phone sheets (modal or nonmodal), form sheets, dismiss, swipe on rows, back and close, pull to refresh. Android not observed | `[PATH-NATIVE-*]` (cross-cutting) |
 | `references/microcopy-routing.md` | Full list of what counts as UI copy and must route to righter | — (cross-cutting) |
@@ -134,10 +157,48 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 
 ---
 
+# Quick Checklist Before Implementation
+
+- [ ] Container type selected (settings / table / form / dialog / detail / pricing) — or, if the brief didn't map directly, checked `references/composition.md` for a fit or combination before designing new structure
+- [ ] If the task is a whole page: template picked from `data/page-templates.json`, checked at phone, tablet and desktop (`[PATH-PAGE-BREAKPOINTS]`)
+- [ ] Content density tier picked deliberately (dense / standard / spacious) — see `references/content-density.md`, not defaulted to whatever the mid-range spacing tokens produce
+- [ ] `vois_record_pattern_choice` called with `skillVersion`, `pathId`, `userGoal`, and `thresholdInputs`, if that tool is available
+- [ ] Page structure sketched (what sections, what's visible, what's hidden by role)
+- [ ] Permissions applied (hide/disable rules — see `references/permissions-and-conditional-logic.md`)
+- [ ] All copy routed to righter skill and reviewed
+- [ ] Ready to read vois-tokens for tokens, spacing, components
+- [ ] Mobile breakpoint behavior defined (bottom sheets vs dialogs, sidebar vs hamburger, etc.)
+
+---
+
 # Relationship to Other Skills
 
-- **vois-components** comes next: it picks the specific components (Dialog vs Drawer, Toast vs Banner). If `vois_record_component_choice` is available, call it after choosing.
-- **vois-tokens** comes last: tokens, spacing, components, animation, accessibility.
-- **vois-dataviz**: for dashboards, charts, KPI tiles, sparklines or maps, decide the page structure here, then read vois-dataviz for what goes inside it.
-- **conversion-patterns**: PATH-F decides pricing page layout. Paywall timing, placement and trial questions route to conversion-patterns.
-- **righter**: every word in UI comes from righter (labels, errors, helper text, status copy, confirmations). This skill picks the container; righter picks the words.
+**This skill ↔ vois-tokens:**
+
+- Read this first (what to build)
+- Then read vois-tokens (how to code it correctly)
+- vois-tokens handles tokens, spacing, components, animation, accessibility
+- This skill handles structural decisions and microcopy routing
+
+**This skill ↔ vois-components:**
+
+- After picking a container type here, read vois-components to select specific components
+- vois-components resolves ambiguous pairs — Dialog vs Drawer, Toast vs Banner, Select vs Combobox
+- If a `vois_record_component_choice` tool is available, call it after selecting; if not, this step is optional telemetry
+
+**This skill ↔ vois-dataviz:**
+
+- If the screen is a dashboard, an analytics view, or contains charts, KPI tiles, sparklines or maps, decide the page structure here, then read vois-dataviz for what goes inside it
+- vois-dataviz picks the chart forms, chart colors, filters and data states; it does not decide the page container
+
+**This skill ↔ conversion-patterns:**
+
+- PATH-F decides layout and structure of a pricing page
+- Paywall timing, placement, trial-vs-no-trial, and other test-backed conversion questions route to conversion-patterns
+
+**This skill ↔ righter skill:**
+
+- Every word in UI comes from righter
+- This skill tells you which container type
+- Righter skill tells you what words go in that container
+- Always check righter for: button labels, error messages, field descriptions, status copy, confirmations
