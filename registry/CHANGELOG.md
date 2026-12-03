@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.34.0] - 2026-12-03
+
+- **`vois-dropdown-menu`: submenus use the safe polygon.** Crossing an item on the way to an open submenu no longer picks it or closes the submenu, however slowly the pointer travels (Radix's own shape expired after 300 ms). A pointer that turns away picks the item at once, and one that stops inside the shape picks it after 50 ms. The item needs `vois-safe-polygon`, which `registryDependencies` installs. Mouse only.
+- **`vois-dropdown-menu`: Escape in a submenu closes only the submenu**, with focus back on its trigger. A second Escape closes the menu. Radix closed the whole menu on the first. `DropdownMenuSub` is controlled inside for this and still takes `open`, `defaultOpen` and `onOpenChange`.
+- A held item that the pointer leaves for the submenu no longer lets Radix focus the menu. That focus move would close the submenu, so without this the shape held the item but the submenu still closed on arrival.
+- New `npm run dropdown-menu:test`: a real-browser test on a clock the page cannot move. It covers the diagonal, a path slower than 300 ms, the stop, the turn away, and both Escapes. Each guard was removed in a copy and its test failed.
+- Port to the public repo byte for byte after this merges: `scripts/check-mirror.mjs` fails if anything tracked in `registry/` differs.
+
 ## [0.33.0] - 2026-12-03
 
 - **New item: `vois-safe-polygon`** (`registry:lib`, installs as `lib/safe-polygon.ts`). The hover rule for a pointer that travels toward an open popup, with no dependency: the hull of the pointer and all 4 popup corners, drawn again on every move; a move inside it holds back the item the pointer crosses, a move outside it, such as a turn away, lets that item respond at once, and a pointer that stops inside it lets the item respond after 50 ms. No close delay. A missing, non-finite, empty or inverted rect holds nothing. `npm run safe-polygon:test` tests the geometry and the timing on a fake clock.

@@ -13,6 +13,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.46.1] - 2026-12-03
+
+### Changed
+- **The three `decide` rows from 1.46.0 are decided.** `BHV-DROPDOWN-MENU-007` and `BHV-DROPDOWN-MENU-006` are now `differs`: dropdown submenus use `vois-safe-polygon` (the pointer can cross an item on the way to the submenu however slowly, a stop inside the shape hands over after 50 ms, a turn away at once). `BHV-DROPDOWN-MENU-018` is now `differs`: Escape inside a submenu closes only the submenu and puts focus on its trigger, and a second Escape closes the menu. Each row names the real-browser test that proves it.
+- **`BHV-HOVER-CARD-003` is now `native`: hover cards keep Radix's 300 ms close delay** and do not use the safe polygon. `BHV-HOVER-CARD-002` points at it.
+- `BHV-DROPDOWN-MENU-017` now says Escape in a submenu closes only the submenu.
+- Needs `registry` 0.34.0 (`vois-dropdown-menu` with the safe polygon, and Escape in a submenu).
+
+Port to the public mirror after this merges: the cards, and with them the registry change, are shared content.
+
 ## [1.46.0] - 2026-12-03
 
 ### Added

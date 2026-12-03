@@ -56,16 +56,17 @@
       "text": "The pointer can cross the gap between the link and the card without the card closing.",
       "support": "native",
       "evidence": "react-hover-card: Trigger onPointerLeave starts the close timer and Content onPointerEnter clears it; in a real browser with the pointer in the 17 px gap the card was open after 290 ms and closed after 310 ms",
-      "note": "This works by time, not by shape. A pointer that takes longer than 300 ms to cross finds the card closing. See the row that asks about the safe polygon.",
+      "note": "This works by time, not by shape. A pointer that takes longer than 300 ms to cross finds the card closing. Decided to keep this: see BHV-HOVER-CARD-003.",
       "rules": []
     },
     {
       "id": "BHV-HOVER-CARD-003",
       "group": "interaction",
-      "text": "Hover cards use the safe polygon: the shape is drawn again on each move, a pointer that stops inside it hands over after 50 ms, and there is no fixed close delay.",
-      "support": "decide",
-      "note": "Radix uses a 300 ms close delay and no shape. vois-safe-polygon exists and the menubar item uses it. Open: wire it into HoverCard, or keep the delay. The 50 ms comes from a design post that quotes a CHI 2015 study that was not checked here. Ask before changing it.",
-      "rules": []
+      "text": "Hover cards keep Radix's 300 ms close delay. They do not use the safe polygon.",
+      "support": "native",
+      "note": "Decided on 2026-12-03: hover cards do not get the safe polygon that the menubar and the dropdown submenus use. A pointer that takes longer than 300 ms to cross the gap finds the card closing. Ask before changing it.",
+      "rules": [],
+      "evidence": "react-hover-card: closeDelay defaults to 300 and Trigger onPointerLeave starts that timer; vois-hover-card passes no closeDelay"
     },
     {
       "id": "BHV-HOVER-CARD-004",

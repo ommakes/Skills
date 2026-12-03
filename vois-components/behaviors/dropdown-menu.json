@@ -138,19 +138,20 @@
     {
       "id": "BHV-DROPDOWN-MENU-006",
       "group": "interaction",
-      "text": "The pointer can travel diagonally into a submenu without choosing an item it passes over.",
-      "support": "native",
-      "evidence": "react-menu: when the pointer leaves a SubTrigger, it stores a shape from the exit point and the 4 corners of the submenu, and item hover is ignored while the pointer moves toward the submenu inside that shape",
-      "note": "The shape is drawn once, when the pointer leaves, and dropped after 300 ms. It is not drawn again on each move, and nothing responds to a pointer that stops inside it. The menubar item uses vois-safe-polygon instead. See the row that asks whether dropdown submenus should.",
+      "text": "The pointer can travel diagonally into a submenu without choosing an item it passes over, however long the trip takes.",
+      "support": "differs",
+      "evidence": "react-menu: SubTrigger onPointerLeave stores a shape from the exit point and the 4 corners of the submenu and drops it after 300 ms; vois-dropdown-menu holds the crossed item with vois-safe-polygon instead; in a real browser a pointer that went from Share across Delete to Email kept the submenu open and did not pick Delete, also over 480 ms (registry/scripts/dropdown-menu.test.mjs)",
+      "note": "Radix draws its shape once and drops it after 300 ms, so a slow path finds the item responding and the submenu closing. vois draws the shape again on each move (hull of the pointer and all 4 submenu corners), as the menubar does. Radix's own shape stays on, and the item the pointer leaves for the submenu is kept from Radix's leave handler, which would otherwise focus the menu and close the submenu. Mouse only.",
       "rules": []
     },
     {
       "id": "BHV-DROPDOWN-MENU-007",
       "group": "interaction",
-      "text": "Submenus use the same hover rule as the menubar: the shape is drawn again on each move, a pointer that stops inside it hands over after 50 ms, and there is no fixed time window.",
-      "support": "decide",
-      "note": "Radix gives submenus a fixed 300 ms window. The menubar item already uses vois-safe-polygon. Open: wire the same rule into DropdownMenuSubTrigger, or keep Radix's window. The 50 ms comes from a design post that quotes a CHI 2015 study that was not checked here. Ask before changing it.",
-      "rules": []
+      "text": "A pointer that stops inside the shape on an item it was crossing hands over to that item after 50 ms, and a pointer that turns away hands over at once. There is no fixed time window.",
+      "support": "differs",
+      "note": "Radix gives a still pointer no response while its shape lasts. Decided on 2026-12-03 (hover cards stay on Radix's delay: see BHV-HOVER-CARD-003). The 50 ms comes from a design post that quotes a CHI 2015 study that was not checked here; the UI SDK gives no number.",
+      "rules": [],
+      "evidence": "registry/scripts/dropdown-menu.test.mjs, with a clock the page could not move: stopped on Delete, held at 49 ms and picked at 50 ms; turned away on Delete, picked at once, with no wait"
     },
     {
       "id": "BHV-DROPDOWN-MENU-008",
@@ -233,7 +234,7 @@
       "text": "Escape closes the menu and returns focus to its trigger.",
       "support": "native",
       "evidence": "react-dropdown-menu: Content onCloseAutoFocus focuses the trigger; in a real browser Escape on the top menu left focus on the trigger",
-      "note": "Escape inside a submenu closes the whole menu in Radix. See the row on Escape in a submenu.",
+      "note": "Escape inside a submenu closes only the submenu. See the row on Escape in a submenu.",
       "rules": [
         "DS-A11Y-036"
       ]
@@ -241,10 +242,11 @@
     {
       "id": "BHV-DROPDOWN-MENU-018",
       "group": "keyboard",
-      "text": "Should Escape in a submenu close only the submenu, as the SDK says, or the whole menu, as Radix does?",
-      "support": "decide",
-      "note": "Both fit DS-A11Y-036. The SDK way takes one more key press to leave a deep menu. The Radix way closes everything at once. Ask which one the product wants, then apply it to every menu.",
-      "rules": []
+      "text": "Escape inside a submenu closes only that submenu and puts focus on its trigger. A second Escape closes the menu and returns focus to its trigger.",
+      "support": "differs",
+      "note": "The UI SDK says Escape closes the submenu. Decided on 2026-12-03. It takes one more key press to leave a deep menu. In the test, a second Escape pressed while the submenu was still fading did not close the menu, so the test waits for the fade to end. Both ways fit DS-A11Y-036.",
+      "rules": [],
+      "evidence": "react-menu: SubContent onEscapeKeyDown calls the root onClose, so Escape closes the whole menu; vois-dropdown-menu prevents that, closes the submenu and focuses its trigger; in a real browser the first Escape left the menu open with focus on Share, and the second closed it with focus on Options (registry/scripts/dropdown-menu.test.mjs)"
     },
     {
       "id": "BHV-DROPDOWN-MENU-019",

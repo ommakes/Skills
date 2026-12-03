@@ -27,12 +27,25 @@
 // Inside a Dialog: Radix puts the menu on the page, outside the dialog, so it relies on --z-dropdown (1400) being
 // above --z-modal (1300). The Select, the HoverCard and the Tooltip rely on the same order.
 //
+// Submenus (UI SDK Menu: "the pointer can travel diagonally into the submenu without accidentally choosing an item it
+// passes over"). Radix draws a shape once, when the pointer leaves the submenu trigger, and drops it after 300 ms.
+// Here each menu level uses lib/safe-polygon.ts, as the Menubar does: the shape is the hull of the last pointer
+// position and all 4 corners of the open submenu, drawn again on every move. An item or submenu trigger the pointer
+// crosses on the way is held back (its pointermove is prevented, so Radix does not focus it). A move outside the shape
+// lets it respond at once, and a pointer that stops inside it lets it respond after 50 ms. There is no fixed window.
+// Radix's own 300 ms shape stays on. The release focuses the item itself, so that shape does not delay it. Mouse only.
+//
+// Escape inside a submenu closes only that submenu and puts focus on its trigger. Radix closes the whole menu. A second
+// Escape closes the menu. DropdownMenuSub is controlled inside for this, and still takes open, defaultOpen and
+// onOpenChange as before.
+//
 // Serves vois-components JOB-EXPOSE-ACTIONS (a set of actions behind one trigger). For choosing a value for a field,
 // use the Select.
 import * as React from "react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { createSafePolygon, type SafePolygonController } from "@/lib/safe-polygon"
 
 function Check(props: React.ComponentProps<"svg">) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d="M20 6 9 17l-5-5" /></svg>
@@ -78,6 +91,87 @@ const itemBase = [
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
 ]
 
+// One level is the root menu or one submenu. It holds the controller for the items in it, and which of its submenus is open.
+type OpenSub = { trigger: React.RefObject<HTMLElement | null>; content: React.RefObject<HTMLElement | null> }
+type Level = { safe: SafePolygonController<HTMLElement>; open: { current: OpenSub | null } }
+type SubState = { setOpen: (open: boolean) => void; trigger: React.RefObject<HTMLElement | null>; content: React.RefObject<HTMLElement | null> }
+const LevelContext = React.createContext<Level | null>(null)
+const SubContext = React.createContext<SubState | null>(null)
+
+function useLevel(): Level {
+  const [level] = React.useState<Level>(() => {
+    const open: Level["open"] = { current: null }
+    const safe = createSafePolygon<HTMLElement>({
+      rect: () => {
+        const r = open.current?.content.current?.getBoundingClientRect()
+        return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null
+      },
+      // The held item may respond. A submenu trigger responds by opening its submenu, as it does after Radix's own hover wait.
+      release: (item) => {
+        if (!item.isConnected || item.hasAttribute("data-disabled")) return
+        item.focus({ preventScroll: true })
+        if (item.dataset.slot === "dropdown-menu-sub-trigger") item.click()
+      },
+    })
+    return { safe, open }
+  })
+  React.useEffect(() => level.safe.cancel, [level])
+  return level
+}
+
+// The pointer handlers of a menu level's content. Every mouse move redraws the shape from the last point. The submenu is
+// inside its parent's content, so its moves reach the parent's handler too, with a target that is not the held item.
+function levelPointer<E extends HTMLElement>(level: Level, onPointerMove?: React.PointerEventHandler<E>, onPointerLeave?: React.PointerEventHandler<E>) {
+  return {
+    onPointerMove: (event: React.PointerEvent<E>) => {
+      onPointerMove?.(event)
+      if (event.pointerType !== "mouse") return
+      const over = event.target instanceof Element ? event.target.closest<HTMLElement>('[role^="menuitem"]') : null
+      level.safe.move({ x: event.clientX, y: event.clientY }, over)
+    },
+    onPointerLeave: (event: React.PointerEvent<E>) => {
+      onPointerLeave?.(event)
+      if (event.pointerType === "mouse") level.safe.reset()
+    },
+  }
+}
+
+// The pointer handlers of an item (or submenu trigger) in a level. Radix focuses an item on every pointer move, so a held
+// item is prevented on every move, not only on the first.
+function useHold<E extends HTMLElement>(onPointerMove?: React.PointerEventHandler<E>, onPointerLeave?: React.PointerEventHandler<E>) {
+  const level = React.useContext(LevelContext)
+  const held = React.useRef(false)
+  return {
+    onPointerMove: (event: React.PointerEvent<E>) => {
+      onPointerMove?.(event)
+      held.current = false
+      const item = event.currentTarget
+      if (!level || event.defaultPrevented || event.pointerType !== "mouse" || item.hasAttribute("data-disabled")) return
+      // The trigger of the open submenu is where the pointer starts from. It is never held.
+      if (level.open.current?.trigger.current === item) return
+      if (level.safe.enter(item, { x: event.clientX, y: event.clientY })) {
+        held.current = true
+        event.preventDefault()
+      }
+    },
+    onPointerLeave: (event: React.PointerEvent<E>) => {
+      onPointerLeave?.(event)
+      const item = event.currentTarget
+      const wasHeld = held.current && document.activeElement !== item
+      held.current = false
+      level?.safe.leave(item)
+      // Radix answers a pointer that leaves an item by focusing the menu itself, and that focus move closes the open
+      // submenu. A pointer that leaves a held item is on its way to the submenu, so Radix is not told.
+      if (event.pointerType === "mouse" && wasHeld) event.preventDefault()
+    },
+  }
+}
+
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value)
+  else if (ref) (ref as React.MutableRefObject<T | null>).current = value
+}
+
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
@@ -96,8 +190,11 @@ function DropdownMenuContent({
   collisionPadding = 8,
   material = "solid",
   children,
+  onPointerMove,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & { material?: Material }) {
+  const level = useLevel()
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -112,11 +209,12 @@ function DropdownMenuContent({
           className
         )}
         {...props}
+        {...levelPointer(level, onPointerMove, onPointerLeave)}
       >
         <style href="vois-menu-keyframes" precedence="default">
           {menuKeyframes}
         </style>
-        {children}
+        <LevelContext.Provider value={level}>{children}</LevelContext.Provider>
       </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
   )
@@ -131,8 +229,11 @@ function DropdownMenuItem({
   inset,
   size = "default",
   variant = "default",
+  onPointerMove,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & { inset?: boolean; size?: "default" | "sm"; variant?: "default" | "destructive" }) {
+  const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -148,12 +249,14 @@ function DropdownMenuItem({
         className
       )}
       {...props}
+      {...hold}
     />
   )
 }
 
 // Checked items show their mark at the start, in a 20 box, so labels line up with plain items that have an icon.
-function DropdownMenuCheckboxItem({ className, children, checked, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+function DropdownMenuCheckboxItem({ className, children, checked, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+  const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -165,6 +268,7 @@ function DropdownMenuCheckboxItem({ className, children, checked, ...props }: Re
         className
       )}
       {...props}
+      {...hold}
     >
       <span className="flex size-[var(--size-20)] items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
@@ -180,7 +284,8 @@ function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuP
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
 }
 
-function DropdownMenuRadioItem({ className, children, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+function DropdownMenuRadioItem({ className, children, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -191,6 +296,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: React.Componen
         className
       )}
       {...props}
+      {...hold}
     >
       <span className="flex size-[var(--size-20)] items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
@@ -237,17 +343,56 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   )
 }
 
-function DropdownMenuSub(props: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
-  return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />
+// Controlled inside, so that Escape in the submenu can close it alone. open, defaultOpen and onOpenChange work as they do in Radix.
+function DropdownMenuSub({ open: openProp, defaultOpen = false, onOpenChange, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
+  const level = React.useContext(LevelContext)
+  const [inner, setInner] = React.useState(defaultOpen)
+  const open = openProp ?? inner
+  const trigger = React.useRef<HTMLElement | null>(null)
+  const content = React.useRef<HTMLElement | null>(null)
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      setInner(next)
+      onOpenChange?.(next)
+    },
+    [onOpenChange]
+  )
+  // While this submenu is open, its level holds items for the pointer that is heading to it. Closing ends the hold.
+  React.useEffect(() => {
+    if (!level || !open) return
+    const mine: OpenSub = { trigger, content }
+    level.open.current = mine
+    return () => {
+      if (level.open.current === mine) level.open.current = null
+      level.safe.cancel()
+    }
+  }, [level, open])
+  const state = React.useMemo(() => ({ setOpen, trigger, content }), [setOpen])
+  return (
+    <SubContext.Provider value={state}>
+      <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" open={open} onOpenChange={setOpen} {...props} />
+    </SubContext.Provider>
+  )
 }
 
-function DropdownMenuSubTrigger({ className, inset, children, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }) {
+function DropdownMenuSubTrigger({ className, inset, children, ref, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }) {
+  const sub = React.useContext(SubContext)
+  const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
+  const setTrigger = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      if (sub) sub.trigger.current = el
+      setRef(ref, el)
+    },
+    [sub, ref]
+  )
   return (
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset ? "" : undefined}
       className={cn(itemBase, "min-h-[var(--size-40)]", "data-[state=open]:bg-[color:var(--select-hover)]", inset && "pl-[var(--space-40)]", className)}
       {...props}
+      {...hold}
+      ref={setTrigger}
     >
       {children}
       <ChevronRight className="ml-auto" />
@@ -255,7 +400,16 @@ function DropdownMenuSubTrigger({ className, inset, children, ...props }: React.
   )
 }
 
-function DropdownMenuSubContent({ className, collisionPadding = 8, material = "solid", children, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent> & { material?: Material }) {
+function DropdownMenuSubContent({ className, collisionPadding = 8, material = "solid", children, ref, onEscapeKeyDown, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent> & { material?: Material }) {
+  const level = useLevel()
+  const sub = React.useContext(SubContext)
+  const setContent = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      if (sub) sub.content.current = el
+      setRef(ref, el)
+    },
+    [sub, ref]
+  )
   const content = (
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
@@ -263,11 +417,21 @@ function DropdownMenuSubContent({ className, collisionPadding = 8, material = "s
       collisionPadding={collisionPadding}
       className={cn(surface, fill(material), "origin-(--radix-dropdown-menu-content-transform-origin)", className)}
       {...props}
+      {...levelPointer(level, onPointerMove, onPointerLeave)}
+      ref={setContent}
+      // Radix closes the whole menu on Escape here. Close this submenu alone, and leave focus on its trigger.
+      onEscapeKeyDown={(event) => {
+        onEscapeKeyDown?.(event)
+        if (event.defaultPrevented || !sub) return
+        event.preventDefault()
+        sub.setOpen(false)
+        sub.trigger.current?.focus()
+      }}
     >
       <style href="vois-menu-keyframes" precedence="default">
         {menuKeyframes}
       </style>
-      {children}
+      <LevelContext.Provider value={level}>{children}</LevelContext.Provider>
     </DropdownMenuPrimitive.SubContent>
   )
   // A glass menu's backdrop-filter clips anything fixed inside it, and a glass submenu inside it would be glass on glass
