@@ -32,15 +32,17 @@
 //   - Up on a trigger opens its menu on the last item.
 //   - Tab inside an open menu closes it and moves focus to the next tab stop after the bar (Shift+Tab, the one
 //     before it). Radix blocks Tab in a menu.
-//   - A safe triangle for hover. While a menu is open, moving the mouse from its trigger toward the menu does not
-//     switch to a trigger the pointer crosses on the way. The triangle runs from where the pointer left to the
-//     near corners of the open menu. A move along the bar is outside it, so switching still works.
+//   - A safe polygon for hover (lib/safe-polygon.ts). While a menu is open, moving the mouse toward the menu does not
+//     switch to a trigger the pointer crosses on the way. The shape joins the pointer to all 4 corners of the open
+//     menu and is drawn again on every move, so a move along the bar, or a turn away, switches at once. A pointer
+//     that stops on a trigger inside the shape switches after 50 ms. There is no close delay.
 //
 // Use it for a row of command menus at the top of an app or editor (File, Edit, View). For one menu behind one
 // button use DropdownMenu. For links to pages use NavigationMenu.
 import * as React from "react"
 import { Menubar as MenubarPrimitive } from "radix-ui"
 
+import { createSafePolygon, type SafePolygonController } from "@/lib/safe-polygon"
 import { cn } from "@/lib/utils"
 
 function Check(props: React.ComponentProps<"svg">) {
@@ -81,25 +83,14 @@ const checkedItem =
 // Shared by the bar, its triggers and its menus.
 type MenubarIntent = {
   setValue: (value: string) => void
-  lastPoint: React.MutableRefObject<{ x: number; y: number } | null>
+  getValue: () => string
+  safe: SafePolygonController<HTMLElement>
+  bar: React.MutableRefObject<Element | null>
   entry: React.MutableRefObject<"first" | "last">
 }
 const IntentContext = React.createContext<MenubarIntent | null>(null)
 const MenuValueContext = React.createContext<string>("")
 
-type Point = { x: number; y: number }
-function cross(a: Point, b: Point, c: Point) {
-  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
-}
-// True when p is inside the triangle a, b, c (edges count as inside).
-function inTriangle(p: Point, a: Point, b: Point, c: Point) {
-  const d1 = cross(a, b, p)
-  const d2 = cross(b, c, p)
-  const d3 = cross(c, a, p)
-  const neg = d1 < 0 || d2 < 0 || d3 < 0
-  const pos = d1 > 0 || d2 > 0 || d3 > 0
-  return !(neg && pos)
-}
 // The open menu of this bar, found through the trigger it is labelled by.
 function openContentFor(bar: Element | null): HTMLElement | null {
   if (!bar) return null
@@ -125,6 +116,7 @@ function Menubar({
   defaultValue = "",
   onValueChange,
   onPointerMove,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Root>) {
   // The bar owns the open value so a trigger can open its own menu from a key Radix does not handle.
@@ -137,19 +129,53 @@ function Menubar({
     },
     [valueProp, onValueChange],
   )
-  const lastPoint = React.useRef<Point | null>(null)
   const entry = React.useRef<"first" | "last">("first")
-  const intent = React.useMemo(() => ({ setValue, lastPoint, entry }), [setValue])
+  const bar = React.useRef<Element | null>(null)
+  // The controller lives as long as the bar, so it reads the latest value and setter through refs.
+  const latest = React.useRef({ value, setValue })
+  latest.current = { value, setValue }
+  const [safe] = React.useState(() =>
+    createSafePolygon<HTMLElement>({
+      rect: () => {
+        const content = openContentFor(bar.current)
+        return content && content.dataset.state === "open" ? content.getBoundingClientRect() : null
+      },
+      // The pointer is still on this trigger and has stopped or turned away: let it take over now, as Radix does.
+      release: (trigger) => {
+        const { value: open, setValue: set } = latest.current
+        const next = trigger.dataset.menuValue ?? ""
+        // Nothing open means the bar closed meanwhile. The same value means a click or a key got there first, and
+        // focus is already where the person put it.
+        if (!open || open === next || !trigger.isConnected || trigger.hasAttribute("data-disabled")) return
+        set(next)
+        trigger.focus()
+      },
+    }),
+  )
+  // Whatever changes the open menu (a click, a key, the bar closing) ends a hold.
+  React.useEffect(() => {
+    safe.cancel()
+  }, [value, safe])
+  React.useEffect(() => safe.cancel, [safe])
+  const intent = React.useMemo(() => ({ setValue, getValue: () => latest.current.value, safe, bar, entry }), [setValue, safe])
   return (
     <IntentContext.Provider value={intent}>
       <MenubarPrimitive.Root
         data-slot="menubar"
         value={value}
         onValueChange={setValue}
-        // The point before the pointer entered a trigger is the tip of the safe triangle.
+        // Every mouse move redraws the safe polygon from the last point. The menus are portaled, but React sends their
+        // events here too, and there the pointer is over no trigger.
+        onPointerLeave={(event) => {
+          onPointerLeave?.(event)
+          if (event.pointerType === "mouse") safe.reset()
+        }}
         onPointerMove={(event) => {
           onPointerMove?.(event)
-          if (event.pointerType === "mouse") lastPoint.current = { x: event.clientX, y: event.clientY }
+          if (event.pointerType !== "mouse") return
+          bar.current = event.currentTarget
+          const over = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-slot="menubar-trigger"]') : null
+          safe.move({ x: event.clientX, y: event.clientY }, over)
         }}
         className={cn(
           "flex w-fit items-center justify-center gap-[var(--space-4)] rounded-[var(--shape-subtle)] border border-[color:var(--border-default)] bg-[color:var(--bg-card)] p-[var(--space-4)]",
@@ -187,6 +213,7 @@ function MenubarRadioGroup(props: React.ComponentProps<typeof MenubarPrimitive.R
 function MenubarTrigger({
   className,
   onPointerEnter,
+  onPointerLeave,
   onKeyDown,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Trigger>) {
@@ -195,18 +222,19 @@ function MenubarTrigger({
   return (
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
+      data-menu-value={menuValue}
       onPointerEnter={(event) => {
         onPointerEnter?.(event)
-        if (event.defaultPrevented || event.pointerType !== "mouse" || !intent?.lastPoint.current) return
-        // Entering a trigger while another menu is open: if the pointer is heading for that menu, stay put.
-        const bar = event.currentTarget.closest('[data-slot="menubar"]')
-        const content = openContentFor(bar)
-        if (!content || content.dataset.state !== "open") return
-        const from = intent.lastPoint.current
-        const rect = content.getBoundingClientRect()
-        const edgeY = rect.top >= from.y ? rect.top : rect.bottom
-        const here = { x: event.clientX, y: event.clientY }
-        if (inTriangle(here, from, { x: rect.left, y: edgeY }, { x: rect.right, y: edgeY })) event.preventDefault()
+        const trigger = event.currentTarget
+        if (event.defaultPrevented || event.pointerType !== "mouse" || !intent || trigger.dataset.state === "open") return
+        // Entering a trigger while another menu is open: if the pointer is heading for that menu, hold the switch.
+        // The bar's pointer move releases it when the pointer turns away, and a timer when it stops.
+        intent.bar.current = trigger.closest('[data-slot="menubar"]')
+        if (intent.safe.enter(trigger, { x: event.clientX, y: event.clientY })) event.preventDefault()
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event)
+        intent?.safe.leave(event.currentTarget)
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event)
@@ -263,13 +291,25 @@ function MenubarContent({
   collisionPadding = 8,
   children,
   onKeyDown,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Content>) {
   const intent = React.useContext(IntentContext)
+  const menuValue = React.useContext(MenuValueContext)
   return (
     <MenubarPrimitive.Portal>
       <MenubarPrimitive.Content
         data-slot="menubar-content"
+        // A menu that is closing stays mounted until its exit animation ends, and it still listens for presses and focus
+        // outside itself. When the pointer or an arrow key moves to the next menu, that menu is "outside" the closing
+        // one. Radix then dismisses the closing menu, which closes the whole bar, the new menu too. Once another menu
+        // is the open one, a menu with a different value has nothing left to dismiss. (When the bar is closed
+        // altogether it is left alone: Radix's note that focus moved on stops it pulling focus back to its trigger.)
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          const open = intent?.getValue()
+          if (open && open !== menuValue) event.preventDefault()
+        }}
         onKeyDown={(event) => {
           onKeyDown?.(event)
           if (event.defaultPrevented || event.key !== "Tab" || !intent) return

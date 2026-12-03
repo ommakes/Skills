@@ -13,6 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.45.6] - 2026-12-03
+
+### Changed
+- **Menubar card: hover switching is a safe polygon, not a safe triangle.** `BHV-MENUBAR-011` now says what the UI SDK Menubar page says (a trigger the pointer is only passing over on its way into the open menu does not take the menu) and how `vois-menubar` does it: the pointer is held inside the hull of its last position and all 4 corners of the open menu, the hull is drawn again on each move, a pointer that stops inside it switches after 50 ms, and nothing waits to close. A triangle to the 2 nearest corners is not enough, because a popup that opens under a wide trigger has a straight path that leaves it.
+- **New rows.** `BHV-MENUBAR-022` (`decide`) is the 50 ms. The UI SDK gives no number, and the figure comes from a design post that quotes a CHI 2015 study that was not checked here. `BHV-MENUBAR-023` (`differs`) says moving to the next menu, by pointer or arrow key, leaves the next menu open. With the exit animation every Vois menu has, Radix closed the whole bar when you hovered from File to Edit, and the new menu with it. Reduced motion hid it. `vois-menubar` fixes it.
+- Needs `registry` 0.33.0 (`vois-menubar` and the new `vois-safe-polygon` item).
+
+Port to the public mirror after this merges: the card is shared content.
+
 ## [1.45.5] - 2026-11-30
 
 ### Changed

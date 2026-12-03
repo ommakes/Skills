@@ -53,6 +53,19 @@
       ]
     },
     {
+      "name": "vois-safe-polygon",
+      "type": "registry:lib",
+      "title": "Vois safe polygon",
+      "description": "The hover rule for a pointer that travels toward an open popup: the hull of the pointer and all 4 popup corners, drawn again on every move, with a 50 ms wait when the pointer stops inside. No fixed close delay. Pure logic with no dependency; the Menubar uses it.",
+      "files": [
+        {
+          "path": "vois/safe-polygon/safe-polygon.ts",
+          "type": "registry:lib",
+          "target": "lib/safe-polygon.ts"
+        }
+      ]
+    },
+    {
       "name": "vois-spinner",
       "type": "registry:ui",
       "title": "Vois Spinner",
@@ -773,7 +786,8 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "vois-safe-polygon"
       ],
       "files": [
         {

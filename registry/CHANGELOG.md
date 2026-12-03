@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.33.0] - 2026-12-03
+
+- **New item: `vois-safe-polygon`** (`registry:lib`, installs as `lib/safe-polygon.ts`). The hover rule for a pointer that travels toward an open popup, with no dependency: the hull of the pointer and all 4 popup corners, drawn again on every move; a move inside it holds back the item the pointer crosses, a move outside it, such as a turn away, lets that item respond at once, and a pointer that stops inside it lets the item respond after 50 ms. No close delay. A missing, non-finite, empty or inverted rect holds nothing. `npm run safe-polygon:test` tests the geometry and the timing on a fake clock.
+- **`vois-menubar`: the safe triangle is replaced by the safe polygon.** The triangle ran from the pointer to the 2 nearest corners of the menu. It held a trigger the pointer crossed on the way, but a pointer that stopped on that trigger sent no more events, so the trigger never responded. The shape now joins all 4 corners and is drawn again on each move, so a turn away switches at once and a stop switches after 50 ms. Mouse only, as before. The item needs `vois-safe-polygon`, which `registryDependencies` installs.
+- **`vois-menubar`: hovering from one menu to the next no longer closes the bar.** With the exit animation, the menu that was closing stayed mounted, and when focus entered the next menu it dismissed itself, and Radix closed the whole bar, the new menu too. It showed only with motion on, because reduced motion unmounts the old menu at once. The same happened for Arrow Right from an open menu. `MenubarContent` now ignores a press or focus outside itself once another menu is the open one, so the menu that is closing has nothing left to dismiss. The same dismissal also closed the bar when you clicked an item in the new menu while the old one was still fading. This was in every earlier version, and the old test only checked `preventDefault`, so it never saw it.
+- **A hold ends when anything else changes the open menu.** A click or a key on the held trigger within the 50 ms, or the bar closing, cancels the hold, so the timer cannot pull focus out of a menu the person just opened. A pointer that leaves the bar and its menus forgets its last position (`reset`), so one that comes back is not drawn from where it left.
+- The menubar browser test now runs on a clock the page cannot move by itself, so "after 50 ms" and "at once" are exact. It covers the diagonal, the stop, the turn away, a move along the bar, a pointer that leaves a held trigger for the page, a click during the hold, a pointer that comes back from the page, Arrow Right from an open menu, Escape and an outside click.
+- The count in `README.md` is 53 items (49 components, 2 theme items and 2 libs).
+- Port to the public repo byte for byte after this merges: `scripts/check-mirror.mjs` fails if anything tracked in `registry/` differs.
+
+---
+
 ## [0.32.2] - 2026-11-27
 
 Docs and comments only; no item changes.

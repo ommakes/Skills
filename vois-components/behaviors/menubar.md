@@ -9,7 +9,7 @@ A row of top-level menus for commands in a tool, such as File, Edit and View. It
 - DropdownMenu: One menu is enough, or the menu opens from a button rather than a bar.
 - NavigationMenu: The items are links that change the page.
 
-**Basis:** radix-ui, checked 2026-11-24. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source.
+**Basis:** radix-ui, checked 2026-11-24. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source. BHV-MENUBAR-011, 022 and 023 were checked on 2026-12-03 against radix-ui 1.8.1 and in a real browser.
 
 **Support tags**
 
@@ -37,11 +37,13 @@ A row of top-level menus for commands in a tool, such as File, Edit and View. It
 
 ## Interaction
 
-- **BHV-MENUBAR-011** `differs` Pointing at a trigger while another menu is open switches to that menu. Pointing at one while the bar is closed does nothing. Radix has no safe-triangle check, so a diagonal move toward the open menu can switch menus by mistake. vois-menubar adds one: the triangle runs from where the pointer left to the near corners of the open menu. A move along the bar is outside it, so switching still works. Mouse only.
+- **BHV-MENUBAR-011** `differs` Pointing at a trigger while another menu is open switches to that menu. Pointing at one while the bar is closed does nothing. A pointer that is only passing over a trigger on its way into the open menu does not switch to it. A pointer that stops on that trigger switches to it after 50 ms. The UI SDK Menubar page says a trigger the pointer is only passing over does not take the menu. Radix has no such check, so a diagonal move toward the open menu can switch menus by mistake. vois-menubar holds the switch while the pointer is inside the hull of its last position and all 4 corners of the open menu. The hull is drawn again on each move, so a move along the bar or a turn away switches at once, and a pointer that stops inside it switches after 50 ms. There is no close delay. A triangle to the 2 nearest corners is not enough: a popup that opens under a wide trigger has a straight path that leaves it. Mouse only.
 - **BHV-MENUBAR-012** `differs` Clicking an open trigger closes it. Clicking an outside element closes the menu and the click goes through to that element. Radix does not block the outside click. Do not rely on the first click being swallowed.
 - **BHV-MENUBAR-013** `supply` The whole bar can be disabled in one prop. Radix Menubar has no disabled prop. Disable each trigger, or wrap the bar and set aria-disabled yourself.
 - **BHV-MENUBAR-014** `native` The bar reports which menu is open, and it can be controlled. The value is the id of the open menu, or empty when none is open.
 - **BHV-MENUBAR-015** `supply` A reason comes with every close: outside press, Escape, item chosen. onValueChange gives the new value only. Track the reason in your own handlers.
+- **BHV-MENUBAR-022** `decide` A pointer that stops on a trigger inside the held area waits this long before that trigger responds. The UI SDK gives no number. vois-menubar uses 50 ms (SAFE_POLYGON_SETTLE_MS in lib/safe-polygon.ts). The figure comes from a design post that quotes Deber et al., CHI 2015: a delay is first noticed at about 55 ms for a drag and about 96 ms for a tap. The study was not checked here. Change it in one place, and keep it well under the 100 ms a submenu waits to open.
+- **BHV-MENUBAR-023** `differs` Moving to the next menu, by pointer or by arrow key, leaves the next menu open. With the exit animation every Vois menu has, Radix closes the whole bar when you hover from File to Edit, the new menu too, and the same when you click a menu item in the new menu while the old one is still fading. It is hidden if motion is reduced, because then the old menu unmounts at once. Found in a real browser. vois-menubar makes a menu that is no longer the open one ignore presses and focus outside it, while another menu is open. If you pass your own onInteractOutside to MenubarContent, it runs first.
 
 ## Keyboard
 
