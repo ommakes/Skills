@@ -1,0 +1,425 @@
+{
+  "id": "dropdown-menu",
+  "name": "Dropdown menu",
+  "purpose": "A menu offers actions and settings from a button or a context menu, handling focus, arrow keys, typeahead, and dismissal.",
+  "notFor": [
+    {
+      "use": "Popover",
+      "when": "a text field sits beside a list of choices, such as a search box or a rename field. The field keeps its keys in a popover, while in a menu the pointer moves focus from item to item"
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-03",
+    "source": "radix-ui 1.8.1 as installed in registry/node_modules: @radix-ui/react-menu, react-dropdown-menu and react-context-menu (dist/index.mjs and index.d.ts), and registry/vois/dropdown-menu/dropdown-menu.tsx",
+    "note": "Behaviors come from the Menu page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix source on the checked date. Rows that say a real browser were also run in Chromium with Playwright 1.63, on the harness story for the dropdown menu, with a clock the page could not move where timing matters. The Menu page covers the context menu too. vois has no context-menu item yet, so those rows are tagged supply."
+  },
+  "anatomy": [
+    {
+      "part": "DropdownMenu (root)",
+      "required": true,
+      "note": "Holds the open state. Run an action in the item's onSelect, since Radix has no onAction on the root."
+    },
+    {
+      "part": "DropdownMenuTrigger",
+      "required": true,
+      "note": "The button that opens the menu."
+    },
+    {
+      "part": "ContextMenuTrigger",
+      "required": false,
+      "note": "The area that opens a context menu at a right-click or long press. Radix has it. vois has no context-menu item yet."
+    },
+    {
+      "part": "DropdownMenuContent",
+      "required": true,
+      "note": "The popup that holds the items."
+    },
+    {
+      "part": "DropdownMenuItem",
+      "required": true,
+      "note": "A plain action."
+    },
+    {
+      "part": "DropdownMenuGroup",
+      "required": false,
+      "note": "Organizes related actions."
+    },
+    {
+      "part": "DropdownMenuLabel",
+      "required": false,
+      "note": "Names a group. The SDK calls it a group label."
+    },
+    {
+      "part": "DropdownMenuSeparator",
+      "required": false,
+      "note": "Divides groups. It is not a focus stop."
+    },
+    {
+      "part": "DropdownMenuCheckboxItem",
+      "required": false,
+      "note": "Toggles on its own. It closes the menu in Radix unless you prevent it."
+    },
+    {
+      "part": "DropdownMenuRadioGroup",
+      "required": false,
+      "note": "Holds radio items that choose one value."
+    },
+    {
+      "part": "DropdownMenuRadioItem",
+      "required": false,
+      "note": "One choice in a radio group. It closes the menu in Radix unless you prevent it."
+    },
+    {
+      "part": "DropdownMenuItemIndicator",
+      "required": false,
+      "note": "Draws the check or dot. Radix has it. vois draws the check and dot inside the item and does not export this part."
+    },
+    {
+      "part": "Item icon",
+      "required": false,
+      "note": "A decorative icon. The SDK has a part for it. In vois it is any svg inside an item, so mark it aria-hidden."
+    },
+    {
+      "part": "DropdownMenuShortcut",
+      "required": false,
+      "note": "Shows the keys for an item. It is a plain span and does not bind the keys."
+    },
+    {
+      "part": "DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent",
+      "required": false,
+      "note": "Add another level of menu."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-DROPDOWN-MENU-001",
+      "group": "interaction",
+      "text": "Pressing the trigger opens the menu. Choosing an item closes it and runs its action.",
+      "support": "native",
+      "evidence": "react-dropdown-menu: Trigger opens on pointer down and on Enter, Space and ArrowDown; react-menu: MenuItem handleSelect calls rootContext.onClose after the item's onSelect",
+      "note": "Run the action in the item's onSelect. Radix has no onAction on the root.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-002",
+      "group": "interaction",
+      "text": "Choosing an action closes the whole menu, including any open submenu.",
+      "support": "native",
+      "evidence": "react-menu: items inside SubContent use the same root context, and handleSelect calls rootContext.onClose, which closes the root",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-003",
+      "group": "interaction",
+      "text": "Plain items close the menu when chosen. Checkbox and radio items stay open by default, so several settings can be changed in one visit.",
+      "support": "differs",
+      "evidence": "react-menu: CheckboxItem and RadioItem wrap MenuItem and do not prevent its close; in a real browser (Chromium) a click on a checkbox item and on a radio item each closed the menu",
+      "note": "In Radix every item closes the menu. To keep it open, call event.preventDefault() in that item's onSelect. There is no setting for the whole menu, so do it on every checkbox and radio item, or write one wrapper that does.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-004",
+      "group": "interaction",
+      "text": "An item's select handler can prevent the close to keep the menu open for one action.",
+      "support": "native",
+      "evidence": "react-menu: handleSelect closes only when the itemSelect event is not defaultPrevented",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-005",
+      "group": "interaction",
+      "text": "Hovering a submenu trigger opens its submenu, and so does pressing the arrow toward it.",
+      "support": "native",
+      "evidence": "react-menu: SubTrigger onPointerMove opens after a timer, and SUB_OPEN_KEYS are Enter, Space and the arrow toward the submenu (ArrowRight, or ArrowLeft in right-to-left text); in a real browser the submenu was closed at 90 ms of hover and open at 120 ms",
+      "note": "The wait is fixed. See the row on the submenu delay.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-006",
+      "group": "interaction",
+      "text": "The pointer can travel diagonally into a submenu without choosing an item it passes over.",
+      "support": "native",
+      "evidence": "react-menu: when the pointer leaves a SubTrigger, it stores a shape from the exit point and the 4 corners of the submenu, and item hover is ignored while the pointer moves toward the submenu inside that shape",
+      "note": "The shape is drawn once, when the pointer leaves, and dropped after 300 ms. It is not drawn again on each move, and nothing responds to a pointer that stops inside it. The menubar item uses vois-safe-polygon instead. See the row that asks whether dropdown submenus should.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-007",
+      "group": "interaction",
+      "text": "Submenus use the same hover rule as the menubar: the shape is drawn again on each move, a pointer that stops inside it hands over after 50 ms, and there is no fixed time window.",
+      "support": "decide",
+      "note": "Radix gives submenus a fixed 300 ms window. The menubar item already uses vois-safe-polygon. Open: wire the same rule into DropdownMenuSubTrigger, or keep Radix's window. The 50 ms comes from a design post that quotes a CHI 2015 study that was not checked here. Ask before changing it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-008",
+      "group": "interaction",
+      "text": "A context trigger opens the menu at a right-click or a long press, a right-click elsewhere in the same area moves an open menu, and a disabled trigger leaves the browser's own menu.",
+      "support": "supply",
+      "note": "vois has no context-menu item yet. Radix has ContextMenu: its trigger opens at the pointer on every contextmenu event, so an open menu moves to the new spot, opens on a 700 ms press for touch and pen, and when disabled leaves the browser's own menu alone (react-context-menu, ContextMenuTrigger). Not run in a browser.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-009",
+      "group": "interaction",
+      "text": "On small touch screens the menu can show as a sheet instead of a popover, with a submenu replacing the current level, and the sheet can be dragged down to dismiss it.",
+      "support": "supply",
+      "note": "Radix has no sheet form for a menu. Nobody has built one in vois.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-010",
+      "group": "interaction",
+      "text": "The menu flips or shifts when it does not fit, and reports which side it landed on.",
+      "support": "native",
+      "evidence": "react-menu: MenuContent renders PopperPrimitive.Content, which flips and shifts and sets data-side and data-align; dropdown-menu.tsx sets collisionPadding 8 and a max height from --radix-dropdown-menu-content-available-height",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-011",
+      "group": "interaction",
+      "text": "An item's shortcut shows a hint that fits the platform: Command plus the key on Apple devices and Control plus the key elsewhere. Shortcuts for items declared as data also work while the menu is closed.",
+      "support": "supply",
+      "note": "DropdownMenuShortcut is a plain span. It shows the text you give it and binds no key. Radix has no shortcut handling.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-012",
+      "group": "interaction",
+      "text": "An item shown as a link follows the link on Enter, the same as a click, keeping its target and modifier keys.",
+      "support": "unchecked",
+      "note": "Radix runs click() on Enter, and a click made that way carries no Ctrl or Shift, so Ctrl+Enter probably does not open a new tab. Not run in a browser.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-013",
+      "group": "interaction",
+      "text": "One menu can be shared by many triggers, such as file rows. Each trigger passes its own item, and only the active trigger is marked expanded and gets focus back.",
+      "support": "supply",
+      "note": "In Radix each DropdownMenuTrigger belongs to its own DropdownMenu. Render one menu per row, or build the sharing yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-014",
+      "group": "keyboard",
+      "text": "Arrow keys move between items and wrap from the last to the first, unless looping is turned off.",
+      "support": "differs",
+      "evidence": "react-menu: MenuContent loop defaults to false; dropdown-menu.tsx does not set it; in a real browser ArrowDown on the last item stayed on it",
+      "note": "Pass loop on DropdownMenuContent and on DropdownMenuSubContent if you want the SDK's wrap. Do it in every menu, so they all act the same.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-015",
+      "group": "keyboard",
+      "text": "Typing finds an item by name. An explicit label sets what typeahead matches when an item has extra descriptive text.",
+      "support": "native",
+      "evidence": "react-menu: typeahead matches the item's textValue, which defaults to its text; in a real browser typing dup moved focus to Duplicate, and typing the name of the disabled item moved nothing",
+      "note": "Radix calls the label prop textValue.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-016",
+      "group": "keyboard",
+      "text": "Escape inside a submenu closes only the submenu and returns focus to its trigger.",
+      "support": "differs",
+      "evidence": "react-menu: SubContent onEscapeKeyDown calls rootContext.onClose; in a real browser Escape in a submenu closed both menus and focus went to the root trigger. ArrowLeft closed only the submenu and focus went to the submenu trigger",
+      "note": "Tested fix: control the submenu with the open prop on DropdownMenuSub, and in SubContent onEscapeKeyDown call event.preventDefault(), set it closed and focus the SubTrigger. The first Escape then closes the submenu and the second closes the menu. The SDK ties this row to DS-A11Y-036, but that rule asks only that Escape close a menu and return focus to its trigger, which Radix already does. See the row that asks which one to follow.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-017",
+      "group": "keyboard",
+      "text": "Escape closes the menu and returns focus to its trigger.",
+      "support": "native",
+      "evidence": "react-dropdown-menu: Content onCloseAutoFocus focuses the trigger; in a real browser Escape on the top menu left focus on the trigger",
+      "note": "Escape inside a submenu closes the whole menu in Radix. See the row on Escape in a submenu.",
+      "rules": [
+        "DS-A11Y-036"
+      ]
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-018",
+      "group": "keyboard",
+      "text": "Should Escape in a submenu close only the submenu, as the SDK says, or the whole menu, as Radix does?",
+      "support": "decide",
+      "note": "Both fit DS-A11Y-036. The SDK way takes one more key press to leave a deep menu. The Radix way closes everything at once. Ask which one the product wants, then apply it to every menu.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-019",
+      "group": "keyboard",
+      "text": "In a sheet presentation, Escape or the arrow toward the parent goes back one level.",
+      "support": "supply",
+      "note": "There is no sheet form in Radix or vois. See the row on sheets.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-020",
+      "group": "keyboard",
+      "text": "A context trigger area can be given a tab stop, so Shift+F10 and the context-menu key open it from the keyboard.",
+      "support": "supply",
+      "note": "Radix ContextMenu has no key handler for either key. vois has no context-menu item yet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-021",
+      "group": "focus",
+      "text": "When the menu closes with focus inside it, focus returns to the trigger.",
+      "support": "native",
+      "evidence": "react-dropdown-menu: Content onCloseAutoFocus focuses the trigger, except after an outside press when modal is false or after a right-click; in a real browser focus was on the trigger after Escape and after choosing an item",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-022",
+      "group": "focus",
+      "text": "If an action removes the trigger or sends the user on, the final focus target can be set to a selector, an element, a function that returns one, or to nothing.",
+      "support": "supply",
+      "note": "Radix has no such prop. Use onCloseAutoFocus on DropdownMenuContent, call event.preventDefault(), and move focus yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-023",
+      "group": "focus",
+      "text": "Disabled items stay focusable so people can find them, but cannot run or open a submenu.",
+      "support": "differs",
+      "evidence": "react-menu: MenuItemImpl sets focusable to not disabled, so arrow keys and typeahead skip a disabled item; in a real browser ArrowDown went from Duplicate to Show comments past the disabled Move item",
+      "note": "In Radix a disabled item is skipped by keys, so a keyboard or screen reader user may never hear it. To keep it findable, leave off the disabled prop, set aria-disabled, and call event.preventDefault() in onSelect. Ask first, since this changes what the menu announces.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-024",
+      "group": "focus",
+      "text": "A disabled trigger is a native disabled button and cannot take focus.",
+      "support": "native",
+      "evidence": "react-dropdown-menu: Trigger passes disabled to its button and sets data-disabled",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-025",
+      "group": "focus",
+      "text": "A disabled trigger can be kept in the tab order so it can hold a tooltip that says why it is disabled. Pressing it still does nothing.",
+      "support": "supply",
+      "note": "Radix has no prop for this. Use aria-disabled on the trigger in place of disabled, and stop the open yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-026",
+      "group": "state",
+      "text": "Every open and close carries a reason, and a change can be refused.",
+      "support": "differs",
+      "evidence": "react-dropdown-menu: onOpenChange receives only a boolean (index.d.ts)",
+      "note": "There is no reason. To refuse a change, control the open prop and ignore it. Work out the reason yourself from the event that caused it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-027",
+      "group": "state",
+      "text": "If an action returns a promise, its item stays pending while it runs: it is marked busy and disabled, the menu stays open, and choosing it again does nothing until the promise settles. The menu closes when it resolves. A rejection keeps it open and stores the reason on the item until the next try.",
+      "support": "supply",
+      "note": "Radix runs onSelect and closes at once. Prevent the close in onSelect, track the promise, and close the menu yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-028",
+      "group": "state",
+      "text": "After a second of waiting, screen readers hear a pending announcement. The default is Loading.",
+      "support": "supply",
+      "note": "Radix announces nothing. Add a live region, and word its text with the righter skill.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-029",
+      "group": "state",
+      "text": "The menu stays mounted through its exit animation.",
+      "support": "native",
+      "evidence": "react-menu: MenuContent and MenuPortal sit inside Presence, which waits for the animation; dropdown-menu.tsx adds exit keyframes for it",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-030",
+      "group": "state",
+      "text": "A callback reports when the exit animation has finished.",
+      "support": "supply",
+      "note": "Radix has no such callback. Listen for animationend on the content.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-031",
+      "group": "state",
+      "text": "The default outside-press behavior consumes the press while it closes the menu. A stricter mode also locks scrolling and makes the page inert. A looser mode lets the press reach its target after the menu closes.",
+      "support": "differs",
+      "evidence": "react-dropdown-menu: modal defaults to true; in a real browser, with the menu open, the body had pointer-events none, four other top-level page elements had aria-hidden, and a press outside closed the menu and did not reach a button behind it; react-menu: with modal false, disableOutsidePointerEvents is off",
+      "note": "Radix's default is already the SDK's stricter mode. For the looser one, pass modal={false}. There is no mode that consumes the press without also making the page inert. modal={false} was read from the source and not run.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-032",
+      "group": "state",
+      "text": "A submenu opens after a short hover wait, about a tenth of a second by default, and the wait can be changed for each level.",
+      "support": "differs",
+      "evidence": "react-menu: SubTrigger opens from a timer fixed at 100 ms; in a real browser the submenu was closed at 90 ms and open at 120 ms",
+      "note": "The time is right and cannot be changed. To change it, control the open prop on DropdownMenuSub and run your own timer.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-033",
+      "group": "accessibility",
+      "text": "Decorative icons are kept out of an item's accessible name and out of typeahead matching. An icon-only item still needs an accessible name.",
+      "support": "supply",
+      "note": "Typeahead reads the item's text, so an svg adds nothing to it. The check, dot and chevron inside dropdown-menu.tsx are aria-hidden. Add aria-hidden to your own icons, and give an icon-only item an aria-label.",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-034",
+      "group": "accessibility",
+      "text": "Directional icons flip in right-to-left text.",
+      "support": "supply",
+      "note": "The submenu chevron in dropdown-menu.tsx is a fixed right-pointing icon on ml-auto. Flip it and the item padding yourself for right-to-left.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-035",
+      "group": "accessibility",
+      "text": "Separators divide groups without becoming a focus stop.",
+      "support": "native",
+      "evidence": "react-menu: Separator has the separator role and is not an item; in a real browser ArrowDown skipped every separator",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-036",
+      "group": "accessibility",
+      "text": "The menu follows the WAI-ARIA menu button pattern.",
+      "support": "native",
+      "evidence": "react-dropdown-menu: Trigger has aria-haspopup menu and aria-expanded; react-menu: Content has the menu role and vertical orientation, and items have the menuitem, menuitemcheckbox and menuitemradio roles",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-DROPDOWN-MENU-037",
+      "group": "mistake",
+      "text": "Do not put a text field inside a menu. Use a Popover for a text field beside a list of choices.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-038",
+      "group": "mistake",
+      "text": "Do not leave an icon-only item without an accessible name.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-039",
+      "group": "mistake",
+      "text": "Do not rely on an item's label as its accessible name. In Radix the prop is textValue, and it only sets what typeahead matches. Use aria-label to change the name.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

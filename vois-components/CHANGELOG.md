@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.46.0] - 2026-12-03
+
+### Added
+- **Two behavior cards: `dropdown-menu` and `hover-card`.** Both come from the UI SDK inventory (the Menu and Hover Card pages). Each row was checked against radix-ui 1.8.1, and the ones that say so were also run in a real browser. `dropdown-menu` has 36 rows and 3 common mistakes. `hover-card` has 18 rows and 1.
+- **Where Radix does something other than the SDK page says** (`differs`, with the proof in each row): checkbox and radio items close the menu; arrow keys do not wrap; disabled items are skipped by the keys and by typeahead; Escape in a submenu closes the whole menu (the row has a tested fix); the submenu hover wait is fixed at 100 ms; the outside-press default already makes the page inert; a hover card removes everything inside it from the tab order, so Tab cannot reach it; a tap on a hover card link can still open the card through focus.
+- **Two `decide` rows.** `BHV-DROPDOWN-MENU-007` and `BHV-HOVER-CARD-003` ask whether dropdown submenus and hover cards should use `vois-safe-polygon`, as the menubar does. A third, `BHV-DROPDOWN-MENU-018`, asks whether Escape in a submenu should close only the submenu (the SDK) or the whole menu (Radix, and what `DS-A11Y-036` asks for). None is decided. No component changes with this card.
+- `component-names.json` names the new cards for `HoverCard` and `DropdownMenu`, and `retrieval-index.json` is rebuilt. `query.mjs` now prints the card for both.
+
+### Notes
+- The Menu page also covers the context menu. `vois` has no context-menu item, so those rows are `supply`. Radix has `ContextMenu`, and the rows say what it does.
+- No registry change. No script change.
+
+Port to the public mirror after this merges: the cards and data files are shared content.
+
 ## [1.45.6] - 2026-12-03
 
 ### Changed
