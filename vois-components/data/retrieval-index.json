@@ -3,7 +3,7 @@
   "counts": {
     "components": 88,
     "jobs": 24,
-    "cards": 18,
+    "cards": 20,
     "rules": 250,
     "linkedRules": 80,
     "globalRules": 170,
@@ -1898,15 +1898,32 @@
       "from": "names",
       "status": "have",
       "registry": "vois-dropdown-menu",
-      "card": null,
+      "card": {
+        "id": "dropdown-menu",
+        "rows": 39,
+        "support": {
+          "decide": 2,
+          "differs": 7,
+          "native": 13,
+          "supply": 16,
+          "unchecked": 1
+        }
+      },
       "jobs": [
         "JOB-EXPOSE-ACTIONS",
         "JOB-TRIGGER-ACTION"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-036",
           "via": [
+            "card",
             "mentions"
           ]
         }
@@ -1979,7 +1996,16 @@
       "from": "names",
       "status": "have",
       "registry": "vois-hover-card",
-      "card": null,
+      "card": {
+        "id": "hover-card",
+        "rows": 19,
+        "support": {
+          "decide": 1,
+          "differs": 4,
+          "native": 9,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-CONTEXTUAL-INFO"
       ],
