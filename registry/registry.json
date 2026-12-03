@@ -762,12 +762,13 @@
       "name": "vois-dropdown-menu",
       "type": "registry:ui",
       "title": "Vois Dropdown Menu",
-      "description": "shadcn/ui's DropdownMenu (Radix) on Vois tokens, from the Figma Dropdown Menu and Menu Item sets: the same list as the Select, with checked and radio items, destructive items, shortcuts, labels, separators and submenus. material=\"glass\" gives the standard glass tier; it needs the vois-tokens glass tokens, not vois-glass.",
+      "description": "shadcn/ui's DropdownMenu (Radix) on Vois tokens, from the Figma Dropdown Menu and Menu Item sets: the same list as the Select, with checked and radio items, destructive items, shortcuts, labels, separators and submenus that hold an item the pointer crosses on its way in, with Escape closing only the submenu. material=\"glass\" gives the standard glass tier; it needs the vois-tokens glass tokens, not vois-glass.",
       "dependencies": [
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "vois-safe-polygon"
       ],
       "files": [
         {

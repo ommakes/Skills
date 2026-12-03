@@ -1902,9 +1902,8 @@
         "id": "dropdown-menu",
         "rows": 39,
         "support": {
-          "decide": 2,
-          "differs": 7,
-          "native": 13,
+          "differs": 10,
+          "native": 12,
           "supply": 16,
           "unchecked": 1
         }
@@ -2000,9 +1999,8 @@
         "id": "hover-card",
         "rows": 19,
         "support": {
-          "decide": 1,
           "differs": 4,
-          "native": 9,
+          "native": 10,
           "supply": 5
         }
       },

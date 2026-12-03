@@ -513,6 +513,8 @@ Use it for a few related actions that read as one control. For a choice of one v
 
 Figma binds the label and shortcut to `--text-state-instruction`, which was gray-6 (under 4.5:1) until the change in `source/figma-pending.json`, so the code uses `--text-hint`, which always reached 4.5:1. The Figma Solid Active and Aux item states are not built. For choosing a value for a field, use the Select.
 
+Submenus use `vois-safe-polygon`, as the Menubar does. An item or submenu trigger the pointer crosses on its way to the open submenu is held back; a pointer that turns away picks the item at once, and one that stops inside the shape picks it after 50 ms. Radix's own 300 ms shape stays on; the release focuses the item itself, so that shape does not delay it. Escape inside a submenu closes only that submenu and puts focus on its trigger; a second Escape closes the menu (Radix closes everything on the first). `DropdownMenuSub` is controlled inside for this and still takes `open`, `defaultOpen` and `onOpenChange`. `npm run dropdown-menu:test` drives both in a real browser.
+
 ### `vois-dialog`
 
 `vois/dialog/dialog.tsx` is shadcn's Dialog (Radix) with `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogClose`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogTitle` and `DialogDescription`, from the Figma Dialog frames (`8305:27515`). Install `vois-button` with it.
@@ -539,7 +541,7 @@ Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this ite
 
 ### `vois-safe-polygon`
 
-`vois/safe-polygon/safe-polygon.ts` installs as `lib/safe-polygon.ts`. It is plain logic with no dependency, and `vois-menubar` needs it. It decides whether a pointer that moves toward an open popup should hold back the item it crosses.
+`vois/safe-polygon/safe-polygon.ts` installs as `lib/safe-polygon.ts`. It is plain logic with no dependency, and `vois-menubar` and `vois-dropdown-menu` need it. It decides whether a pointer that moves toward an open popup should hold back the item it crosses.
 
 - **The shape.** The hull of the pointer and all 4 corners of the popup, so a straight path to anywhere in the popup is inside it, on whichever side the popup opened. A triangle to the 2 nearest corners is not enough: a hover card that opens under a wide link has a straight path that leaves it.
 - **Drawn again on each move.** The check uses the last pointer position, so a move that turns away is outside at once and the item responds at once.
@@ -547,7 +549,7 @@ Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this ite
 - **No close delay.** Nothing stays open because of a timer.
 - **Bad input fails closed.** A missing, non-finite, empty or inverted rect holds nothing.
 
-It exports `safePolygon`, `isInsidePolygon`, `isHeadingTo` and `createSafePolygon`, whose controller has `enter`, `move`, `leave`, `cancel` and `reset`. `npm run safe-polygon:test` tests it, and `npm run menubar:test` drives it in a real browser. The 50 ms is a Vois choice: the UI SDK pages give no number.
+It exports `safePolygon`, `isInsidePolygon`, `isHeadingTo` and `createSafePolygon`, whose controller has `enter`, `move`, `leave`, `cancel` and `reset`. `npm run safe-polygon:test` tests it, and `npm run menubar:test` and `npm run dropdown-menu:test` drive it in a real browser. The 50 ms is a Vois choice: the UI SDK pages give no number.
 
 ### `vois-menubar`
 

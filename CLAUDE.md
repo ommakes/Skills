@@ -55,7 +55,7 @@ node vois-dataviz/scripts/build-reference.mjs --check
 node registry/scripts/build-tokens.test.mjs
 node registry/scripts/check-registry.test.mjs
 node registry/scripts/check-registry.mjs
-(cd registry && npm ci --ignore-scripts && npm run syntax && npm run syntax:test && npm run panel:test && npm run safe-polygon:test && npm run typecheck && npm run typecheck:test && npm run icon-button:test && npm run menubar:test && npm run input-otp:test && npm run drawer:test && npm run carousel:test && npm run resizable:test && npm run harness:test && npm run harness:check && npm run build)
+(cd registry && npm ci --ignore-scripts && npm run syntax && npm run syntax:test && npm run panel:test && npm run safe-polygon:test && npm run typecheck && npm run typecheck:test && npm run icon-button:test && npm run menubar:test && npm run dropdown-menu:test && npm run input-otp:test && npm run drawer:test && npm run carousel:test && npm run resizable:test && npm run harness:test && npm run harness:check && npm run build)
 # The five real-browser tests above skip without playwright; CI installs it at the repo root:
 # npm i --no-save --no-package-lock playwright@1.65.1 && npx playwright install --with-deps chromium
 node scripts/check-mirror.mjs --private <path to a checkout of ommakes/vois-skills>
