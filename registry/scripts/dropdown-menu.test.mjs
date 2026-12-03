@@ -175,12 +175,27 @@ test("Escape in a submenu closes only the submenu; a second Escape closes the me
   assert.equal(await c.page.locator('[data-slot="dropdown-menu-content"]').count(), 1, "the menu is still there");
   assert.equal(await shareState(c), "closed", "the submenu closed");
   assert.equal(await focused(c), "Share", "focus went back to the item that opened it");
-  // Radix keeps a closing layer for its exit animation, and an Escape that comes before it is gone goes to that layer.
+  // This one waits for the fade. The next test presses both Escapes with no wait.
   await c.page.waitForFunction(() => document.querySelector('[data-slot="dropdown-menu-sub-content"]') === null);
   await c.page.keyboard.press("Escape");
   await c.page.clock.runFor(500);
   await flush(c.page);
   await c.page.waitForFunction(() => document.querySelector('[data-slot="dropdown-menu-content"]') === null);
   assert.match(await focused(c), /Options$/, "the second Escape closed the menu and focus is on its trigger");
+  await c.page.close();
+});
+
+test("two Escapes in a row, with no wait for the submenu to fade, close the submenu and then the menu", { skip }, async () => {
+  const c = await openMenu();
+  const e = target(c);
+  await c.page.mouse.move(start(c).x, start(c).y);
+  await c.page.mouse.move(e.x, e.y, { steps: 4 });
+  await flush(c.page);
+  await c.page.keyboard.press("Escape");
+  await c.page.keyboard.press("Escape"); // the submenu is still mounted for its exit animation
+  await c.page.clock.runFor(500);
+  await flush(c.page);
+  await c.page.waitForFunction(() => document.querySelector('[data-slot="dropdown-menu-content"]') === null);
+  assert.match(await focused(c), /Options$/, "the menu closed and focus is on its trigger");
   await c.page.close();
 });

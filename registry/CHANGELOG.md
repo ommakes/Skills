@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.34.1] - 2026-12-03
+
+- **`vois-dropdown-menu`: a second Escape pressed while the submenu is still fading now closes the menu.** The submenu stays mounted for its exit animation and is still the top layer, so the second Escape reached it, and it only closed itself again. It now lets Radix close the menu when it is already closing. The browser test presses both Escapes with no wait between them, and failed before the fix.
+- Port to the public repo byte for byte after this merges.
+
 ## [0.34.0] - 2026-12-03
 
 - **`vois-dropdown-menu`: submenus use the safe polygon.** Crossing an item on the way to an open submenu no longer picks it or closes the submenu, however slowly the pointer travels (Radix's own shape expired after 300 ms). A pointer that turns away picks the item at once, and one that stops inside the shape picks it after 50 ms. The item needs `vois-safe-polygon`, which `registryDependencies` installs. Mouse only.
