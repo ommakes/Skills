@@ -16,7 +16,7 @@
     "library": "radix-ui",
     "checkedAt": "2026-11-24",
     "source": "radix-ui/primitives@eb3a2b7, packages/react/menubar and menu",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source."
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source. BHV-MENUBAR-011, 022 and 023 were checked on 2026-12-03 against radix-ui 1.8.1 and in a real browser."
   },
   "anatomy": [
     {
@@ -170,10 +170,10 @@
     {
       "id": "BHV-MENUBAR-011",
       "group": "interaction",
-      "text": "Pointing at a trigger while another menu is open switches to that menu. Pointing at one while the bar is closed does nothing.",
+      "text": "Pointing at a trigger while another menu is open switches to that menu. Pointing at one while the bar is closed does nothing. A pointer that is only passing over a trigger on its way into the open menu does not switch to it. A pointer that stops on that trigger switches to it after 50 ms.",
       "support": "differs",
-      "evidence": "menubar.tsx: pointer enter opens a menu only when the bar is already open and that menu is closed; registry/vois/menubar/menubar.tsx: MenubarTrigger onPointerEnter calls preventDefault inside the safe triangle",
-      "note": "Radix has no safe-triangle check, so a diagonal move toward the open menu can switch menus by mistake. vois-menubar adds one: the triangle runs from where the pointer left to the near corners of the open menu. A move along the bar is outside it, so switching still works. Mouse only.",
+      "evidence": "menubar.tsx: MenubarTrigger onPointerEnter opens a menu when the bar is open and that menu is closed, with no check of where the pointer is heading; registry/vois/menubar/menubar.tsx: MenubarTrigger onPointerEnter calls preventDefault while createSafePolygon (registry/vois/safe-polygon/safe-polygon.ts) says the pointer is heading for the open menu; scripts/menubar.test.mjs runs the diagonal, the stop and the turn away in a real browser",
+      "note": "The UI SDK Menubar page says a trigger the pointer is only passing over does not take the menu. Radix has no such check, so a diagonal move toward the open menu can switch menus by mistake. vois-menubar holds the switch while the pointer is inside the hull of its last position and all 4 corners of the open menu. The hull is drawn again on each move, so a move along the bar or a turn away switches at once, and a pointer that stops inside it switches after 50 ms. There is no close delay. A triangle to the 2 nearest corners is not enough: a popup that opens under a wide trigger has a straight path that leaves it. Mouse only.",
       "rules": []
     },
     {
@@ -234,6 +234,23 @@
       "support": "native",
       "evidence": "menubar.tsx and menu.tsx: dir is read from the Root and passed to the roving group and the submenu keys",
       "note": "Pass dir on the Root, or set it on the document.",
+      "rules": []
+    },
+    {
+      "id": "BHV-MENUBAR-022",
+      "group": "interaction",
+      "text": "A pointer that stops on a trigger inside the held area waits this long before that trigger responds.",
+      "support": "decide",
+      "note": "The UI SDK gives no number. vois-menubar uses 50 ms (SAFE_POLYGON_SETTLE_MS in lib/safe-polygon.ts). The figure comes from a design post that quotes Deber et al., CHI 2015: a delay is first noticed at about 55 ms for a drag and about 96 ms for a tap. The study was not checked here. Change it in one place, and keep it well under the 100 ms a submenu waits to open.",
+      "rules": []
+    },
+    {
+      "id": "BHV-MENUBAR-023",
+      "group": "interaction",
+      "text": "Moving to the next menu, by pointer or by arrow key, leaves the next menu open.",
+      "support": "differs",
+      "evidence": "menubar.tsx: MenubarMenu passes onOpenChange to Menu.Root, which calls context.onMenuClose for any menu that reports closed; menu.tsx and dismissable-layer: the menu that is closing stays mounted until its exit animation ends and its layer dismisses on a press or focus outside it; registry/vois/menubar/menubar.tsx: MenubarContent onInteractOutside; scripts/menubar.test.mjs fails without it",
+      "note": "With the exit animation every Vois menu has, Radix closes the whole bar when you hover from File to Edit, the new menu too, and the same when you click a menu item in the new menu while the old one is still fading. It is hidden if motion is reduced, because then the old menu unmounts at once. Found in a real browser. vois-menubar makes a menu that is no longer the open one ignore presses and focus outside it, while another menu is open. If you pass your own onInteractOutside to MenubarContent, it runs first.",
       "rules": []
     }
   ],

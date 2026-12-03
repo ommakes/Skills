@@ -182,6 +182,8 @@ jobs:
         run: npm run syntax:test
       - name: The panel layout's decision logic, against grid-logic.mjs
         run: npm run panel:test
+      - name: The safe polygon's hull and timing, on a fake clock
+        run: npm run safe-polygon:test
 
       # The syntax check does not read types. This compiles every component the way an app does (strict, React 19
       # types, @/ imports resolved to the registry files), so a wrong prop or a broken import between items fails here.
@@ -199,7 +201,7 @@ jobs:
         run: |
           npm i --no-save --no-package-lock playwright@1.65.1
           npx playwright install --with-deps chromium
-      - name: Menubar keys and safe triangle in a real browser
+      - name: Menubar keys and safe polygon in a real browser
         run: npm run menubar:test
       - name: InputOTP typing, paste and states in a real browser
         run: npm run input-otp:test

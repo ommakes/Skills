@@ -2,7 +2,7 @@
 
 A shadcn-style registry of Vois core components, so an agent can install a real component instead of hand-building a lookalike. It is a reference implementation of the Vois skills on shadcn/ui and Tailwind v4, not a competing component library.
 
-**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** Fifty-two items in `registry.json` (49 components, 2 theme items and 1 lib). Among them:
+**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** Fifty-three items in `registry.json` (49 components, 2 theme items and 2 libs). Among them:
 
 - `vois-tokens`: default values for every Vois token, plus the motion tokens.
 - `vois-theme`: shadcn's variables pointed at those tokens.
@@ -537,13 +537,25 @@ Number links are 32 by 32. Previous and Next are `h-7` with an icon. The active 
 
 Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected is `--select-solid-active`, the middle of a range is `--select-soft-active`, and today has a 1px `--border-default` edge.
 
+### `vois-safe-polygon`
+
+`vois/safe-polygon/safe-polygon.ts` installs as `lib/safe-polygon.ts`. It is plain logic with no dependency, and `vois-menubar` needs it. It decides whether a pointer that moves toward an open popup should hold back the item it crosses.
+
+- **The shape.** The hull of the pointer and all 4 corners of the popup, so a straight path to anywhere in the popup is inside it, on whichever side the popup opened. A triangle to the 2 nearest corners is not enough: a hover card that opens under a wide link has a straight path that leaves it.
+- **Drawn again on each move.** The check uses the last pointer position, so a move that turns away is outside at once and the item responds at once.
+- **A pointer that stops.** A still pointer sends no more events, so after `SAFE_POLYGON_SETTLE_MS` (50) the held item responds. Without this wait the item under a still pointer would never respond.
+- **No close delay.** Nothing stays open because of a timer.
+- **Bad input fails closed.** A missing, non-finite, empty or inverted rect holds nothing.
+
+It exports `safePolygon`, `isInsidePolygon`, `isHeadingTo` and `createSafePolygon`, whose controller has `enter`, `move`, `leave`, `cancel` and `reset`. `npm run safe-polygon:test` tests it, and `npm run menubar:test` drives it in a real browser. The 50 ms is a Vois choice: the UI SDK pages give no number.
+
 ### `vois-menubar`
 
 `vois/menubar/menubar.tsx` is shadcn's Menubar (Radix) with every shadcn part: `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarContent`, `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarGroup`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent` and `MenubarPortal`. Left and right arrows move between menus, and once one is open, hover opens its neighbors. Down opens a menu and Escape closes it. It is for an app's top-level command row (File, Edit, View). For one menu on one button use `vois-dropdown-menu`.
 
 Items are 40 tall with a `--space-4` gap and a full-width `--border-pretty` separator. The menu uses `--shadow-large` and shares its keyframes with the other menus (`vois-menu-keyframes`).
 
-Three behaviors are added on top of Radix: a safe triangle for mouse hover (moving toward the open menu does not switch to a trigger on the way), Arrow Up on a trigger opens the menu on its last item, and Tab inside a menu closes it and moves on to the next tab stop. The bar keeps the open value itself unless you pass `value`.
+Three behaviors are added on top of Radix: a safe polygon for mouse hover (moving toward the open menu does not switch to a trigger on the way, and a pointer that stops on one switches after 50 ms; see `vois-safe-polygon`), Arrow Up on a trigger opens the menu on its last item, and Tab inside a menu closes it and moves on to the next tab stop. The bar keeps the open value itself unless you pass `value`.
 
 ### `vois-navigation-menu`
 

@@ -2260,9 +2260,10 @@
       "registry": "vois-menubar",
       "card": {
         "id": "menubar",
-        "rows": 21,
+        "rows": 23,
         "support": {
-          "differs": 8,
+          "decide": 1,
+          "differs": 9,
           "native": 9,
           "supply": 4
         }
