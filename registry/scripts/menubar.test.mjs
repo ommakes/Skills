@@ -227,6 +227,9 @@ test("Escape in the open menu still closes the bar, and a click outside still cl
   assert.equal(await stateOf(triggers, 0), "closed");
   await triggers.nth(0).click();
   await page.waitForSelector('[data-slot="menubar-content"]');
+  // Radix attaches its outside-press listener one timer tick after the menu mounts. A click before that is ignored,
+  // so wait for a tick queued after Radix's own.
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
   await page.mouse.click(5, 480);
   await page.waitForFunction(() => document.querySelector('[data-slot="menubar-content"]') === null);
   assert.equal(await stateOf(triggers, 0), "closed");
