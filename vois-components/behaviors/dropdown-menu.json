@@ -244,7 +244,7 @@
       "group": "keyboard",
       "text": "Escape inside a submenu closes only that submenu and puts focus on its trigger. A second Escape closes the menu and returns focus to its trigger.",
       "support": "differs",
-      "note": "The UI SDK says Escape closes the submenu. Decided on 2026-12-03. It takes one more key press to leave a deep menu. In the test, a second Escape pressed while the submenu was still fading did not close the menu, so the test waits for the fade to end. Both ways fit DS-A11Y-036.",
+      "note": "The UI SDK says Escape closes the submenu. Decided on 2026-12-03. It takes one more key press to leave a deep menu. A second Escape closes the menu even when it comes while the submenu is still fading (tested with no wait between the two). Both ways fit DS-A11Y-036.",
       "rules": [],
       "evidence": "react-menu: SubContent onEscapeKeyDown calls the root onClose, so Escape closes the whole menu; vois-dropdown-menu prevents that, closes the submenu and focuses its trigger; in a real browser the first Escape left the menu open with focus on Share, and the second closed it with focus on Options (registry/scripts/dropdown-menu.test.mjs)"
     },

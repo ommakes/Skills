@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.46.2] - 2026-12-03
+
+### Fixed
+- `BHV-DROPDOWN-MENU-018` no longer lists a fast second Escape as a gap: it closes the menu even while the submenu is still fading. Needs `registry` 0.34.1.
+
 ## [1.46.1] - 2026-12-03
 
 ### Changed

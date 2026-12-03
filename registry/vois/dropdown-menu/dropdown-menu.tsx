@@ -36,8 +36,8 @@
 // Radix's own 300 ms shape stays on. The release focuses the item itself, so that shape does not delay it. Mouse only.
 //
 // Escape inside a submenu closes only that submenu and puts focus on its trigger. Radix closes the whole menu. A second
-// Escape closes the menu. DropdownMenuSub is controlled inside for this, and still takes open, defaultOpen and
-// onOpenChange as before.
+// Escape closes the menu, even one pressed while the submenu is still fading. DropdownMenuSub is controlled inside for
+// this, and still takes open, defaultOpen and onOpenChange as before.
 //
 // Serves vois-components JOB-EXPOSE-ACTIONS (a set of actions behind one trigger). For choosing a value for a field,
 // use the Select.
@@ -94,7 +94,7 @@ const itemBase = [
 // One level is the root menu or one submenu. It holds the controller for the items in it, and which of its submenus is open.
 type OpenSub = { trigger: React.RefObject<HTMLElement | null>; content: React.RefObject<HTMLElement | null> }
 type Level = { safe: SafePolygonController<HTMLElement>; open: { current: OpenSub | null } }
-type SubState = { setOpen: (open: boolean) => void; trigger: React.RefObject<HTMLElement | null>; content: React.RefObject<HTMLElement | null> }
+type SubState = { open: boolean; setOpen: (open: boolean) => void; trigger: React.RefObject<HTMLElement | null>; content: React.RefObject<HTMLElement | null> }
 const LevelContext = React.createContext<Level | null>(null)
 const SubContext = React.createContext<SubState | null>(null)
 
@@ -367,7 +367,7 @@ function DropdownMenuSub({ open: openProp, defaultOpen = false, onOpenChange, ..
       level.safe.cancel()
     }
   }, [level, open])
-  const state = React.useMemo(() => ({ setOpen, trigger, content }), [setOpen])
+  const state = React.useMemo(() => ({ open, setOpen, trigger, content }), [open, setOpen])
   return (
     <SubContext.Provider value={state}>
       <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" open={open} onOpenChange={setOpen} {...props} />
@@ -423,6 +423,9 @@ function DropdownMenuSubContent({ className, collisionPadding = 8, material = "s
       onEscapeKeyDown={(event) => {
         onEscapeKeyDown?.(event)
         if (event.defaultPrevented || !sub) return
+        // A submenu that is already closing is still mounted for its exit animation, and is still the top layer. An Escape
+        // that reaches it now is the second one, so let Radix close the menu.
+        if (!sub.open) return
         event.preventDefault()
         sub.setOpen(false)
         sub.trigger.current?.focus()
