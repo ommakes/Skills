@@ -51,7 +51,7 @@ function TabsList({
 // prefixes are written out in full because Tailwind finds classes only as literal text.
 
 const tabsTriggerClasses = [
-  "group/tab relative inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none [font-weight:var(--font-weight-semi-bold)]",
+  "group/tab relative inline-flex box-border appearance-none border-0 border-solid bg-transparent p-0 [font-family:inherit] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none [font-weight:var(--font-weight-semi-bold)]",
   "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)]",
   "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
   "disabled:cursor-not-allowed",
@@ -91,7 +91,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 rounded-[var(--radius-selectors)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]", className)}
+      className={cn("flex-1 [&[hidden]]:hidden rounded-[var(--radius-selectors)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]", className)}
       {...props}
     />
   )
