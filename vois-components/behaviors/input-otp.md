@@ -55,6 +55,7 @@ A field for a short one time code sent by text or email. Each character gets its
 - **BHV-INPUT-OTP-014** `differs` The completion event fires when the code becomes full by typing, pasting, autofill or an outside write. It does not fire again when a full code is replaced by another full code. The inventory says changing a full code fires it again. It does not. Select all and paste a new code and no event fires; handle the change event if you need it.
 - **BHV-INPUT-OTP-015** `supply` A partial code fails length validation. A required field blocks an empty submit. A form reset restores the default value. The library sets no minLength. Validate the length yourself and show the error through the field.
 - **BHV-INPUT-OTP-016** `supply` An invalid code shows an error message tied to the field and marks it invalid. Editing a digit clears the error. The library has no error state. vois-input-otp reads aria-invalid for the slot look. Connect the message with aria-describedby and clear it in onChange. (DS-A11Y-006)
+- **BHV-INPUT-OTP-025** `supply` A code the server rejects shakes the slots once. The error stays until a digit changes. The library has no shake. Apply it to the element around the groups and follow DS-ANIMATION-010 for focus, replay and reduced motion. (DS-ANIMATION-010)
 - **BHV-INPUT-OTP-017** `differs` Disabled blocks focus, changes and submission. Read-only keeps the field focusable and in the form data but blocks changes. vois-input-otp blocks typing and paste in read-only itself and draws a flat look with no edge.
 
 ## Accessibility

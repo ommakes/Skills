@@ -2,6 +2,13 @@
 
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
+## To do in Figma (error shake, registry 0.35.0)
+
+Create these in the motion variables, re-export, then remove them from `source/figma-pending.json`.
+
+- **`--motion-duration-shake`**: 280 (ms), both modes.
+- **`--motion-distance-shake`**: 6 (px), both modes.
+
 ## To do in Figma (toggle group, registry 0.25.0)
 
 The four variables below are in the Figma file (`Component/Toggle Group/...`, bound in the Toggle Group Button set `3488:2898`), but the export does not have them yet. Re-export, then remove them from `source/figma-pending.json` (the build fails once they match).

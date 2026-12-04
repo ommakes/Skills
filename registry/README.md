@@ -325,6 +325,8 @@ The group spaces items by `--space-v-between-items`. Pair each item with a `<lab
 
 Disabled wins over active. In Figma, the Tabs set (Selectors page, `8084:6370`) has Underline and Pill variants with a panel `Content` slot (code: `TabsContent`). Keep tabs visible all at once: for more than 5 or 6, use a Select (`vois-components` `JOB-SWITCH-VIEWS`).
 
+The trigger and the panel do not lean on a host's reset. The trigger sets its own box sizing, border, background, padding and font inheritance, so it does not show the browser's button look in an app that does not ship Tailwind's Preflight, and a panel with the `hidden` attribute stays hidden even if a host rule gives panels a display. `npm run tabs:test` checks both with Preflight cut out of the stylesheet.
+
 ### `vois-textarea` and `vois-field`
 
 `vois/textarea/textarea.tsx` is shadcn's Textarea on the Vois Input's box (`fieldClasses`), so the two can't drift. Same state order as the Input: disabled, read-only, error, focus, prefill, hover. Text is 16/24. `size="default"` pads like the Input (12 across, 8 down) so text lines up in one form, and `size="native"` pads 16 on every side, as in the Figma Text Box.
@@ -338,6 +340,8 @@ It grows with the text (`DS-LAYOUT-FIELD-001` to `004`): `field-sizing: content`
 - **Required.** The Figma asterisk, hidden from screen readers, who get `aria-required`. There is no "optional" marker, because Figma has none.
 - **Error.** `role="alert"`, rendered only while there is something to say, so it is read once when it appears.
 - **Figma.** The Field set (Inputs page, `8083:12252`) has `Status` (Default, Error), a `Control` slot (default: a field box) and a `Message` text property, around the Input Label. Drop an Input, Select or Textarea into `Control`. In code, that child goes inside `FieldControl`.
+
+**Error shake.** `Field` takes an optional `errorMotionEvent` number. Each time it changes, the control (or the `InputGroup` around it, which owns the visible border) shakes once, with the keyframes, `--motion-duration-shake`, `--motion-distance-shake` and `--motion-ease-emphasized` of `DS-ANIMATION-010`. Bump it for a rejected submit or a server rejection, for the first invalid field only (which should also take focus), whether the submit came from a pointer or the keyboard. Field cannot tell a rejected submit from anything else, so never bump it while the user types, on blur, on first render or for a network failure. The field must be invalid when the number changes: through `invalid`, or through a `FieldError` that shows in that same update (the shake waits for it for the rest of the same task, and no longer). Reduced motion, a disabled or read-only control and a missing or unreadable shake token mean no shake, and typing cancels one that is running. `npm run field:test` drives all of this in a real browser.
 
 ### `vois-input-group`
 

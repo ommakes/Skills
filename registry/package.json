@@ -1,6 +1,6 @@
 {
   "name": "vois-registry",
-  "version": "0.34.1",
+  "version": "0.36.0",
   "private": true,
   "description": "shadcn-style registry of Vois core components. Build output goes to public/r and is not committed.",
   "type": "module",
@@ -19,6 +19,8 @@
     "safe-polygon:test": "node scripts/safe-polygon.test.mjs",
     "menubar:test": "node scripts/menubar.test.mjs",
     "dropdown-menu:test": "node scripts/dropdown-menu.test.mjs",
+    "field:test": "node scripts/field.test.mjs",
+    "tabs:test": "node scripts/tabs.test.mjs",
     "input-otp:test": "node scripts/input-otp.test.mjs",
     "drawer:test": "node scripts/drawer.test.mjs",
     "carousel:test": "node scripts/carousel.test.mjs",

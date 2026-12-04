@@ -205,6 +205,10 @@ jobs:
         run: npm run menubar:test
       - name: Dropdown menu submenu safe polygon and Escape in a real browser
         run: npm run dropdown-menu:test
+      - name: Field error shake in a real browser
+        run: npm run field:test
+      - name: Tabs without a host reset in a real browser
+        run: npm run tabs:test
       - name: InputOTP typing, paste and states in a real browser
         run: npm run input-otp:test
       - name: Drawer focus, keys, drag and reduced motion in a real browser

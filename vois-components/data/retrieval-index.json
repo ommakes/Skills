@@ -4,8 +4,8 @@
     "components": 88,
     "jobs": 24,
     "cards": 20,
-    "rules": 250,
-    "linkedRules": 80,
+    "rules": 251,
+    "linkedRules": 81,
     "globalRules": 170,
     "pathNodes": 246,
     "fieldRules": 23
@@ -2163,11 +2163,11 @@
       "registry": "vois-input-otp",
       "card": {
         "id": "input-otp",
-        "rows": 24,
+        "rows": 25,
         "support": {
           "differs": 7,
           "native": 9,
-          "supply": 8
+          "supply": 9
         }
       },
       "jobs": [
@@ -2188,6 +2188,12 @@
         },
         {
           "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-010",
           "via": [
             "card"
           ]
@@ -3609,6 +3615,12 @@
       "severity": "required",
       "verification": "detector",
       "rule": "Always respect `prefers-reduced-motion`. Users who set this have real reasons — vestibular disorders, epilepsy, motion sensitivity."
+    },
+    "DS-ANIMATION-010": {
+      "category": "DS-ANIMATION",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Shake a field only after a rejected submit or a server rejection, never while typing or on blur. Shake only the first invalid field, which takes focus, whether the submit came from a pointer or the keyboard. Keep the error until the value is fixed, set `aria-invalid`, link the message with `aria-describedby`, and do not shake under reduced motion."
     },
     "DS-COLOR-002": {
       "category": "DS-COLOR",

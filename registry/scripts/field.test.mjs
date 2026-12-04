@@ -1,0 +1,243 @@
+// Drives vois-field's error shake (errorMotionEvent, DS-ANIMATION-010) in a real browser. It builds a small page from the real
+// registry files, so it needs no harness story: the Field is shown with a FieldError, with the `invalid` prop, with a ref, in an
+// InputGroup, disabled, and in a host with no shake tokens. Needs the `playwright` package and a Chromium; without them the
+// tests are skipped, not passed. Run: node registry/scripts/field.test.mjs
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const registryDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const require = createRequire(import.meta.url);
+const playwright = (() => {
+  for (const from of [import.meta.url, resolve(registryDir, "..", "package.json")]) {
+    try { return createRequire(from)("playwright"); } catch { /* try the next place */ }
+  }
+  return null;
+})();
+const browserOk = (() => {
+  if (!playwright) return false;
+  return spawnSync(process.execPath, ["-e", "const p=require('playwright');p.chromium.launch().then(b=>b.close()).then(()=>process.exit(0),()=>process.exit(1))"], { stdio: "ignore", cwd: registryDir }).status === 0;
+})();
+const skip = browserOk ? false : "playwright or its Chromium is not installed here, so the real-browser tests did not run";
+
+const ENTRY = `
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
+
+// Each case has a button that bumps the counter the way a submit handler would, and one that makes the field invalid.
+function Case({ name, mode = "error", initiallyInvalid = false, ...field }) {
+  const [n, setN] = React.useState(0)
+  const [bad, setBad] = React.useState(initiallyInvalid)
+  const fieldProps = mode === "error" ? {} : { invalid: bad }
+  // In a group, FieldControl wraps the input and the group around it owns the visible border.
+  const control = mode === "group" ? <InputGroup><FieldControl><InputGroupInput /></FieldControl></InputGroup> : <FieldControl><Input /></FieldControl>
+  return (
+    <div data-case={name}>
+      <Field errorMotionEvent={n} {...fieldProps} {...field}>
+        <FieldLabel>{name}</FieldLabel>
+        {control}
+        {mode === "error" && <FieldError>{bad ? "Wrong." : null}</FieldError>}
+      </Field>
+      <button data-act="reject" onClick={() => { setBad(true); setN((x) => x + 1) }}>reject</button>
+      <button data-act="bump-only" onClick={() => setN((x) => x + 1)}>bump</button>
+      <button data-act="invalidate" onClick={() => setBad(true)}>invalidate</button>
+    </div>
+  )
+}
+function WithRef() {
+  const ref = React.useRef(null)
+  window.__fieldRef = ref
+  return <Case name="ref" mode="prop" ref={ref} />
+}
+createRoot(document.getElementById("root")).render(
+  <>
+    <Case name="error" />
+    <Case name="prop" mode="prop" />
+    <Case name="group" mode="group" />
+    <Case name="disabled" mode="prop" />
+    <Case name="initial" mode="prop" initiallyInvalid />
+    <WithRef />
+    <div style={{ "--motion-duration-shake": "initial" }}><Case name="notokens" mode="prop" /></div>
+    <div style={{ "--motion-duration-shake": "xms" }}><Case name="baddur" mode="prop" /></div>
+    <div style={{ "--motion-distance-shake": "initial" }}><Case name="nodistance" mode="prop" /></div>
+  </>
+)
+`;
+
+let dir, server, browser, base;
+before(async () => {
+  if (skip) return;
+  const { build } = require("esbuild");
+  const { aliasMap } = await import(new URL("../harness/build.mjs", import.meta.url));
+  const aliases = aliasMap(JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8")));
+  dir = mkdtempSync(join(tmpdir(), "vois-field-"));
+  writeFileSync(join(dir, "entry.jsx"), ENTRY);
+  await build({
+    entryPoints: [join(dir, "entry.jsx")], outfile: join(dir, "app.js"), bundle: true, format: "iife", platform: "browser", target: "es2022",
+    jsx: "automatic", nodePaths: [join(registryDir, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent",
+    plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^@\// }, (a) => { const p = aliases.get(a.path); return p ? { path: p } : { errors: [{ text: `${a.path} is not a registry install target` }] }; }); } }],
+  });
+  const tokens = readFileSync(join(registryDir, "vois/tokens/motion-tokens.css"), "utf8");
+  writeFileSync(join(dir, "index.html"), `<!doctype html><html><head><meta charset="utf-8"><style>${tokens}</style></head><body><div id="root"></div><script src="/app.js"></script></body></html>`);
+  server = createServer((req, res) => {
+    const file = req.url.startsWith("/app.js") ? "app.js" : "index.html";
+    res.writeHead(200, { "content-type": file === "app.js" ? "text/javascript" : "text/html" });
+    res.end(readFileSync(join(dir, file)));
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  browser = await playwright.chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  server?.close();
+  if (dir) rmSync(dir, { recursive: true, force: true });
+});
+
+async function open(opts = {}) {
+  const page = await browser.newPage({ viewport: { width: 700, height: 900 }, ...opts });
+  await page.goto(base);
+  await page.locator("[data-case=error] input").waitFor();
+  return page;
+}
+
+// Records every shake animation (not a CSS transition) that runs on the case's border element, for 500 ms after `act`.
+async function shakes(page, name, act) {
+  await page.evaluate((name) => {
+    const root = document.querySelector(`[data-case=${name}]`);
+    const target = root.querySelector("[data-slot=input-group]") ?? root.querySelector("input");
+    window.__shakes = [];
+    const seen = new Set();
+    const tick = () => {
+      for (const a of target.getAnimations()) {
+        if (a instanceof CSSTransition || seen.has(a)) continue;
+        seen.add(a);
+        const k = a.effect.getKeyframes();
+        window.__shakes.push({ duration: a.effect.getTiming().duration, offsets: k.map((f) => +f.offset.toFixed(4)), translate: k.map((f) => f.translate), onGroup: target.dataset.slot === "input-group" });
+      }
+      if (performance.now() < window.__until) requestAnimationFrame(tick);
+    };
+    window.__until = performance.now() + 500;
+    requestAnimationFrame(tick);
+  }, name);
+  await act();
+  await page.waitForTimeout(520);
+  return page.evaluate(() => window.__shakes);
+}
+const press = (page, name, act) => () => page.locator(`[data-case=${name}] [data-act=${act}]`).click();
+
+test("a rejected submit with a FieldError shakes the control once, with the DS-ANIMATION-010 keyframes", { skip }, async () => {
+  const page = await open();
+  const out = await shakes(page, "error", press(page, "error", "reject"));
+  assert.equal(out.length, 1, "one shake, even though the error appears one render after the counter changes");
+  assert.equal(out[0].duration, 280);
+  assert.deepEqual(out[0].offsets, [0, 0.2857, 0.5714, 0.7857, 1]);
+  assert.deepEqual(out[0].translate.map((t) => parseFloat(t)), [0, 6, -6, 4, 0]);
+  await page.close();
+});
+
+test("a rejected submit with the invalid prop shakes", { skip }, async () => {
+  const page = await open();
+  assert.equal((await shakes(page, "prop", press(page, "prop", "reject"))).length, 1);
+  await page.close();
+});
+
+test("a second rejection while the field is still invalid shakes again", { skip }, async () => {
+  const page = await open();
+  await shakes(page, "prop", press(page, "prop", "reject"));
+  assert.equal((await shakes(page, "prop", press(page, "prop", "reject"))).length, 1);
+  await page.close();
+});
+
+test("a keyboard submit shakes too, because the rule makes this its one exception", { skip }, async () => {
+  const page = await open();
+  assert.equal((await shakes(page, "prop", async () => { await page.locator("[data-case=prop] [data-act=reject]").focus(); await page.keyboard.press("Enter"); })).length, 1);
+  await page.close();
+});
+
+test("a consumer's ref on Field still gets the element, and the shake still plays", { skip }, async () => {
+  const page = await open();
+  assert.equal(await page.evaluate(() => window.__fieldRef.current?.dataset.slot), "field", "the caller's ref points at the Field element");
+  assert.equal((await shakes(page, "ref", press(page, "ref", "reject"))).length, 1);
+  await page.close();
+});
+
+test("an InputGroup moves, not the input inside it", { skip }, async () => {
+  const page = await open();
+  const out = await shakes(page, "group", press(page, "group", "reject"));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].onGroup, true);
+  await page.close();
+});
+
+test("no shake without a counter change: typing, a field that becomes invalid, or a counter bump on a valid field", { skip }, async () => {
+  const page = await open();
+  assert.equal((await shakes(page, "prop", press(page, "prop", "invalidate"))).length, 0, "becoming invalid is not a rejected submit");
+  assert.equal((await shakes(page, "prop", async () => { await page.locator("[data-case=prop] input").fill("hello"); })).length, 0, "typing");
+  const valid = await open();
+  assert.equal((await shakes(valid, "prop", press(valid, "prop", "bump-only"))).length, 0, "a bump on a valid field");
+  // That bump must not stay armed: becoming invalid later, in a later task, still does not shake.
+  assert.equal((await shakes(valid, "prop", press(valid, "prop", "invalidate"))).length, 0, "the bump did not wait for a later error");
+  await valid.close();
+  await page.close();
+});
+
+test("reduced motion, a disabled control and a host with no shake tokens all mean no shake", { skip }, async () => {
+  const reduced = await open({ reducedMotion: "reduce" });
+  assert.equal((await shakes(reduced, "prop", press(reduced, "prop", "reject"))).length, 0, "reduced motion");
+  await reduced.close();
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluate(() => { document.querySelector("[data-case=disabled] input").disabled = true; });
+  assert.equal((await shakes(page, "disabled", press(page, "disabled", "reject"))).length, 0, "disabled control");
+  assert.equal((await shakes(page, "notokens", press(page, "notokens", "reject"))).length, 0, "missing --motion-duration-shake");
+  assert.equal((await shakes(page, "nodistance", press(page, "nodistance", "reject"))).length, 0, "missing --motion-distance-shake");
+  assert.equal((await shakes(page, "baddur", press(page, "baddur", "reject"))).length, 0, "a duration that is not a number");
+  assert.deepEqual(errors, [], "and none of these throws");
+  await page.close();
+});
+
+test("typing while the shake runs cancels it", { skip }, async () => {
+  const page = await open();
+  await page.locator("[data-case=prop] [data-act=reject]").click();
+  await page.locator("[data-case=prop] input").pressSequentially("a");
+  const left = await page.evaluate(() => [...document.querySelector("[data-case=prop] input").getAnimations()].filter((a) => !(a instanceof CSSTransition)).length);
+  assert.equal(left, 0);
+  await page.close();
+});
+
+test("a host with no matchMedia gets no shake and no error", { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 700, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => { delete window.matchMedia; });
+  await page.goto(base);
+  await page.locator("[data-case=error] input").waitFor();
+  assert.equal((await shakes(page, "prop", press(page, "prop", "reject"))).length, 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("a field that is invalid on first render does not shake", { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 700, height: 900 } });
+  await page.addInitScript(() => {
+    window.__animateCalls = 0;
+    const real = Element.prototype.animate;
+    Element.prototype.animate = function (...args) { window.__animateCalls++; return real.apply(this, args); };
+  });
+  await page.goto(base);
+  await page.locator("[data-case=initial] input").waitFor();
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.__animateCalls), 0);
+  await page.close();
+});

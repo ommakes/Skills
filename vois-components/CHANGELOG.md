@@ -13,6 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.47.0] - 2026-12-04
+
+### Added
+- `BHV-INPUT-OTP-025`: a rejected code shakes once and the error stays.
+
+---
+
 ## [1.46.2] - 2026-12-03
 
 ### Fixed
