@@ -97,11 +97,15 @@ type FieldProps = React.ComponentProps<"div"> &
     controlId?: string
     /** Marks the control invalid even when no FieldError is rendered. */
     invalid?: boolean
+    /** Increment only for an explicit pointer-triggered failed validation of this field. */
+    errorMotionEvent?: number
     /** Shows the required asterisk and sets aria-required on the control. */
     required?: boolean
   }
 
-function Field({ className, orientation = "vertical", controlId, invalid = false, required = false, ...props }: FieldProps) {
+function Field({ className, orientation = "vertical", controlId, invalid = false, required = false, errorMotionEvent, ...props }: FieldProps) {
+  const root = React.useRef<HTMLDivElement>(null)
+  const previousEvent = React.useRef(errorMotionEvent)
   const generated = React.useId()
   const id = controlId ?? generated
   const [parts, setParts] = React.useState<{ descriptions: string[]; error: string | null }>({ descriptions: [], error: null })
@@ -117,6 +121,27 @@ function Field({ className, orientation = "vertical", controlId, invalid = false
   }, [])
 
   const isInvalid = invalid || parts.error !== null
+  useIsoLayoutEffect(() => {
+    const changed = previousEvent.current !== errorMotionEvent
+    previousEvent.current = errorMotionEvent
+    if (!changed || errorMotionEvent == null || !isInvalid || !root.current) return
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (preference.matches) return
+    const control = document.getElementById(id)
+    if (!control || !root.current.contains(control) || control.matches(":disabled, [readonly], [aria-disabled=true], [aria-readonly=true]")) return
+    const target = control.closest<HTMLElement>("[data-slot=input-group]") ?? control
+    if (!root.current.contains(target) || typeof target.animate !== "function") return
+    const styles = getComputedStyle(target)
+    const duration = styles.getPropertyValue("--motion-duration-base").trim()
+    const ms = duration.endsWith("ms") ? parseFloat(duration) : duration.endsWith("s") ? parseFloat(duration) * 1000 : 0
+    const distance = parseFloat(styles.getPropertyValue("--space-4"))
+    if (!Number.isFinite(ms) || ms <= 0 || ms > 300 || !Number.isFinite(distance) || distance <= 0) return
+    const animation = target.animate([0, -1, 1, -.75, .5, -.25, 0].map(n => ({ translate: `${n * distance}px 0` })), { duration: ms, easing: "linear" })
+    const cancel = () => animation.cancel()
+    preference.addEventListener("change", cancel)
+    control.addEventListener("input", cancel)
+    return () => { cancel(); preference.removeEventListener("change", cancel); control.removeEventListener("input", cancel) }
+  }, [errorMotionEvent, isInvalid, id])
   const ids = [...parts.descriptions, ...(parts.error ? [parts.error] : [])]
   const value = React.useMemo<FieldContextValue>(
     () => ({ controlId: id, invalid: isInvalid, required, describedBy: ids.length ? ids.join(" ") : undefined, register }),
@@ -128,6 +153,7 @@ function Field({ className, orientation = "vertical", controlId, invalid = false
   return (
     <FieldContext.Provider value={value}>
       <div
+        ref={root}
         role="group"
         data-slot="field"
         data-orientation={orientation}
