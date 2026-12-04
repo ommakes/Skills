@@ -185,6 +185,16 @@
       ]
     },
     {
+      "id": "BHV-INPUT-OTP-025",
+      "group": "state",
+      "text": "A code the server rejects shakes the slots once. The error stays until a digit changes.",
+      "support": "supply",
+      "note": "The library has no shake. Apply it to the element around the groups and follow DS-ANIMATION-010 for focus, replay and reduced motion.",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
       "id": "BHV-INPUT-OTP-017",
       "group": "state",
       "text": "Disabled blocks focus, changes and submission. Read-only keeps the field focusable and in the form data but blocks changes.",

@@ -5,10 +5,12 @@
   The vois-tokens skill allows literal durations and curves only in a file named motion-tokens.css.
 */
 :root {
+  --motion-distance-shake: 6px;
   --motion-distance-short: 12px;
   --motion-duration-base: 250ms;
   --motion-duration-fast: 150ms;
   --motion-duration-instant: 100ms;
+  --motion-duration-shake: 280ms;
   --motion-duration-slow: 400ms;
   --motion-duration-spin: 800ms;
   --motion-ease-emphasized: cubic-bezier(.23, 1, .32, 1);

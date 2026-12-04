@@ -21,7 +21,7 @@ Walk the nodes in order. Take the first one that fits.
 1. **The user is still typing.** `[FIELD-TIMING-TYPING]` Show help only: a counter, a hint, what is left. Never an error. Never block a key.
 2. **The check calls a server or is slow.** `[FIELD-TIMING-PAUSE]` Wait 300 to 500 ms after the last keystroke. Ignore any answer for an older value.
 3. **A local format check on one field.** `[FIELD-TIMING-BLUR]` Check on blur.
-4. **The rule needs other fields, or the field was never visited.** `[FIELD-TIMING-SUBMIT]` Check on submit. Move focus to the first error. Never show a required error on a field the user has not reached.
+4. **The rule needs other fields, or the field was never visited.** `[FIELD-TIMING-SUBMIT]` Check on submit. Move focus to the first error. Never show a required error on a field the user has not reached. For motion on a rejected submit, follow `DS-ANIMATION-010` in vois-tokens.
 5. **The check sends something, costs something or needs proof.** `[FIELD-TIMING-ACTION]` Put it behind a button: Verify code, Look up VIN, Check availability. Do not run it on blur.
 
 ## Sensitive and personal data

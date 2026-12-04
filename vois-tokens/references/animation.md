@@ -4,7 +4,7 @@
 
 - **UI animations:** under `300ms` as a default. `[DS-ANIMATION-001]`
 - **Large elements** (drawers, bottom sheets, modals entering): up to `500ms`. `[DS-ANIMATION-002]`
-- **Never animate keyboard-triggered interactions.** Repeated actions feel slower when animated. Keyboard users feel this. `[DS-ANIMATION-003]`
+- **Never animate keyboard-triggered interactions.** Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit `[DS-ANIMATION-010]`. `[DS-ANIMATION-003]`
 
 ## Motion Tokens `[DS-MOTION-001]`
 
@@ -32,6 +32,8 @@ Starting points, to tune side by side in your own product. Token files are the o
   --motion-ease-standard: cubic-bezier(.165, .84, .44, 1);  /* ease-out-quart */
   --motion-ease-emphasized: cubic-bezier(.23, 1, .32, 1);   /* ease-out-quint */
   --motion-distance-short: 12px;    /* label rise and directional slide */
+  --motion-duration-shake: 280ms;   /* one error shake */
+  --motion-distance-shake: 6px;     /* first swing of the error shake */
 }
 ```
 
@@ -39,13 +41,13 @@ The TypeScript side of the same tokens, for Motion. Keep the values identical to
 
 ```ts
 // motion-tokens.ts (seconds, to match Motion's API)
-export const motionDuration = { instant: 0.1, fast: 0.15, base: 0.25, slow: 0.4, spin: 0.8 } as const;
+export const motionDuration = { instant: 0.1, fast: 0.15, base: 0.25, slow: 0.4, spin: 0.8, shake: 0.28 } as const;
 type Bezier = [number, number, number, number]; // mutable, so every version of Motion accepts it as `ease`
 export const motionEase: { standard: Bezier; emphasized: Bezier } = {
   standard: [0.165, 0.84, 0.44, 1],
   emphasized: [0.23, 1, 0.32, 1],
 };
-export const motionDistance = { short: 12 } as const; // px, same as --motion-distance-short
+export const motionDistance = { short: 12, shake: 6 } as const; // px, same as the --motion-distance-* tokens
 export const motionSpring = {
   standard: { type: "spring", bounce: 0, duration: motionDuration.base },
 } as const;
@@ -93,6 +95,28 @@ Delight is motion that goes beyond orientation or feedback: an easter egg, a par
 - Nothing flashes more than three times a second.
 - An occasion-level effect (confetti, a long sequence) plays once and can be skipped.
 - Text inside an easter egg goes through `righter`, and humor never appears in an error.
+
+## Error Shake `[DS-ANIMATION-010]`
+
+A short horizontal shake says "that was rejected". Use it only after a rejected submit or a server rejection, such as a wrong PIN. Never shake while the user types or on blur. Shake only the first invalid field, which also takes focus, and shake the element that owns the visible border. It runs the same for a pointer submit and an Enter submit, because it answers the result and does not decorate the key press. This is the one exception to `[DS-ANIMATION-003]`.
+
+The shake is never the only signal. The error border and message stay until the value is fixed, with no timed revert. The field sets `aria-invalid` and links the message with `aria-describedby`. Under reduced motion there is no shake, and everything else stays.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  [data-shake] { animation: error-shake var(--motion-duration-shake) var(--motion-ease-emphasized); }
+}
+@keyframes error-shake {
+  0%, 100% { translate: 0; }
+  28.57%   { translate: var(--motion-distance-shake); }
+  57.14%   { translate: calc(var(--motion-distance-shake) * -1); }
+  78.57%   { translate: calc(var(--motion-distance-shake) * 2 / 3); }
+}
+```
+
+The easing applies to each leg between keyframes. To replay, remove `data-shake`, force a reflow, and add it again. Remove it on `animationend`. Do not remount the input, which loses focus and the caret.
+
+Inspired by the error state shake on transitions.dev by Jakub Antalik. This is our own implementation.
 
 ## Reduced Motion
 

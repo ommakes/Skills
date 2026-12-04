@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.49.0] - 2026-12-04
+
+### Added
+- `DS-ANIMATION-010`, the error shake, with `--motion-duration-shake` and `--motion-distance-shake`. `DS-ANIMATION-003` now names it as its one exception.
+
+---
+
 ## [1.48.11] - 2026-11-27
 
 ### Added

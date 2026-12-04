@@ -288,7 +288,7 @@
       "category": "DS-ANIMATION",
       "category_label": "Animation",
       "source_file": "vois-tokens/references/animation.md",
-      "rule": "Never animate keyboard-triggered interactions. Repeated actions feel slower when animated. Keyboard users feel this.",
+      "rule": "Never animate keyboard-triggered interactions. Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit (`DS-ANIMATION-010`).",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment",
@@ -358,6 +358,17 @@
       "verification": "detector",
       "detector": "DS-ANIMATION-009",
       "applies_when": "only after first-frame stutter is actually observed on a GPU-compositable property — not preemptively"
+    },
+    {
+      "id": "DS-ANIMATION-010",
+      "category": "DS-ANIMATION",
+      "category_label": "Animation",
+      "source_file": "vois-tokens/references/animation.md",
+      "rule": "Shake a field only after a rejected submit or a server rejection, never while typing or on blur. Shake only the first invalid field, which takes focus, whether the submit came from a pointer or the keyboard. Keep the error until the value is fixed, set `aria-invalid`, link the message with `aria-describedby`, and do not shake under reduced motion.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a submitted value is rejected"
     },
     {
       "id": "DS-MOTION-001",

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.36.0] - 2026-12-04
+
+- **`vois-field`: optional error shake.** `Field` takes `errorMotionEvent`, a number the caller bumps for a rejected submit. Each change shakes the control once (the `InputGroup` around it when there is one), as `DS-ANIMATION-010` says: its keyframes, `--motion-duration-shake`, `--motion-distance-shake` and `--motion-ease-emphasized`, for a pointer or a keyboard submit. No shake under reduced motion, for a disabled or read-only control, or when a token is missing or not a number. Typing cancels a running shake. A bump on a field that is not invalid yet waits for the rest of the same task, so a `FieldError` that shows one render later still shakes, and a field that turns invalid later does not. A `ref` passed to `Field` still gets the element.
+- **`vois-tabs`: the trigger and the panel no longer rely on a host's reset.** The trigger sets box sizing, appearance, border, background, padding and font inheritance itself, and a panel with the `hidden` attribute stays hidden. Pill and underline look the same as before: the variant classes are more specific and still win.
+- New `npm run field:test` and `npm run tabs:test`, real-browser tests wired into CI. Each guard was removed in a copy and a test failed. `tabs:test` runs with Preflight cut out of the stylesheet.
+- Port to the public repo byte for byte after this merges.
+
+## [0.35.0] - 2026-12-04
+
+- `motion-tokens.css` adds `--motion-duration-shake` and `--motion-distance-shake` for the error shake (`DS-ANIMATION-010`). Pending in Figma.
+- Port to the public repo after this merges.
+
 ## [0.34.1] - 2026-12-03
 
 - **`vois-dropdown-menu`: a second Escape pressed while the submenu is still fading now closes the menu.** The submenu stays mounted for its exit animation and is still the top layer, so the second Escape reached it, and it only closed itself again. It now lets Radix close the menu when it is already closing. The browser test presses both Escapes with no wait between them, and failed before the fix.

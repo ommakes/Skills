@@ -24,6 +24,10 @@
 // control's aria-describedby, so it is read again whenever the control gets focus. Validate on blur or
 // submit, not on each keystroke, or the alert repeats while the user types.
 //
+// Error shake (DS-ANIMATION-010): `errorMotionEvent` is a number the caller bumps for a rejected submit. Each change shakes
+// the control once, or the InputGroup around it. It is off for reduced motion, a disabled or read-only control and a missing
+// shake token, and typing cancels it. See the prop's comment for when to bump it.
+//
 // It serves vois-components JOB-ACCEPT-TEXT and every form job: one label, helper and error per control.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -97,15 +101,32 @@ type FieldProps = React.ComponentProps<"div"> &
     controlId?: string
     /** Marks the control invalid even when no FieldError is rendered. */
     invalid?: boolean
-    /** Increment only for an explicit pointer-triggered failed validation of this field. */
+    /**
+     * Shakes the control once each time this number changes (DS-ANIMATION-010). Bump it for a rejected submit or a server
+     * rejection of this field, and only the first invalid field, which should also take focus. It runs the same for a
+     * pointer or a keyboard submit. Never bump it while the user types, on blur, on first render or for a network failure:
+     * Field cannot tell, so nothing else stops a shake there. The field must be invalid in the render the number changes,
+     * through `invalid` or a FieldError that shows in the same render. Reduced motion, a disabled or read-only control and
+     * a missing --motion-duration-shake or --motion-distance-shake token all mean no shake.
+     */
     errorMotionEvent?: number
     /** Shows the required asterisk and sets aria-required on the control. */
     required?: boolean
   }
 
-function Field({ className, orientation = "vertical", controlId, invalid = false, required = false, errorMotionEvent, ...props }: FieldProps) {
-  const root = React.useRef<HTMLDivElement>(null)
+function Field({ className, orientation = "vertical", controlId, invalid = false, required = false, errorMotionEvent, ref, ...props }: FieldProps) {
+  const root = React.useRef<HTMLDivElement | null>(null)
   const previousEvent = React.useRef(errorMotionEvent)
+  const pending = React.useRef(false)
+  // Field keeps its own ref to the root, and still hands the element to a ref the caller passes.
+  const setRoot = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      root.current = el
+      if (typeof ref === "function") ref(el)
+      else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = el
+    },
+    [ref]
+  )
   const generated = React.useId()
   const id = controlId ?? generated
   const [parts, setParts] = React.useState<{ descriptions: string[]; error: string | null }>({ descriptions: [], error: null })
@@ -121,26 +142,43 @@ function Field({ className, orientation = "vertical", controlId, invalid = false
   }, [])
 
   const isInvalid = invalid || parts.error !== null
+  // The error shake (DS-ANIMATION-010). The caller bumps errorMotionEvent for a rejected submit. A FieldError shows one
+  // render later than the bump, because it registers from a layout effect, so a bump that finds the field still valid
+  // stays pending for the render that follows in the same task, and no longer. Typing or a later change to invalid
+  // therefore never shakes.
   useIsoLayoutEffect(() => {
-    const changed = previousEvent.current !== errorMotionEvent
-    previousEvent.current = errorMotionEvent
-    if (!changed || errorMotionEvent == null || !isInvalid || !root.current) return
+    if (previousEvent.current !== errorMotionEvent) {
+      previousEvent.current = errorMotionEvent
+      pending.current = errorMotionEvent != null
+      if (pending.current) queueMicrotask(() => { pending.current = false })
+    }
+    if (!pending.current || !isInvalid || !root.current) return
+    pending.current = false
+    if (typeof window.matchMedia !== "function") return
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (preference.matches) return
     const control = document.getElementById(id)
     if (!control || !root.current.contains(control) || control.matches(":disabled, [readonly], [aria-disabled=true], [aria-readonly=true]")) return
+    // The element that owns the visible border moves, not the label or the message.
     const target = control.closest<HTMLElement>("[data-slot=input-group]") ?? control
     if (!root.current.contains(target) || typeof target.animate !== "function") return
     const styles = getComputedStyle(target)
-    const duration = styles.getPropertyValue("--motion-duration-base").trim()
+    const duration = styles.getPropertyValue("--motion-duration-shake").trim()
     const ms = duration.endsWith("ms") ? parseFloat(duration) : duration.endsWith("s") ? parseFloat(duration) * 1000 : 0
-    const distance = parseFloat(styles.getPropertyValue("--space-4"))
-    if (!Number.isFinite(ms) || ms <= 0 || ms > 300 || !Number.isFinite(distance) || distance <= 0) return
-    const animation = target.animate([0, -1, 1, -.75, .5, -.25, 0].map(n => ({ translate: `${n * distance}px 0` })), { duration: ms, easing: "linear" })
+    const distance = parseFloat(styles.getPropertyValue("--motion-distance-shake"))
+    const ease = styles.getPropertyValue("--motion-ease-emphasized").trim() || "ease-out"
+    if (!Number.isFinite(ms) || ms <= 0 || !Number.isFinite(distance) || distance <= 0) return
+    // The keyframes of DS-ANIMATION-010: out, back past the start, a short swing out, rest. The easing applies to each leg.
+    const swing = (offset: number, factor: number) => ({ offset, translate: `${factor * distance}px 0`, easing: ease })
+    const animation = target.animate([swing(0, 0), swing(0.2857, 1), swing(0.5714, -1), swing(0.7857, 2 / 3), { offset: 1, translate: "0px 0" }], { duration: ms })
     const cancel = () => animation.cancel()
     preference.addEventListener("change", cancel)
     control.addEventListener("input", cancel)
-    return () => { cancel(); preference.removeEventListener("change", cancel); control.removeEventListener("input", cancel) }
+    return () => {
+      cancel()
+      preference.removeEventListener("change", cancel)
+      control.removeEventListener("input", cancel)
+    }
   }, [errorMotionEvent, isInvalid, id])
   const ids = [...parts.descriptions, ...(parts.error ? [parts.error] : [])]
   const value = React.useMemo<FieldContextValue>(
@@ -153,7 +191,7 @@ function Field({ className, orientation = "vertical", controlId, invalid = false
   return (
     <FieldContext.Provider value={value}>
       <div
-        ref={root}
+        ref={setRoot}
         role="group"
         data-slot="field"
         data-orientation={orientation}

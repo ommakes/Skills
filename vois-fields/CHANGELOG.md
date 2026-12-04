@@ -4,6 +4,13 @@ All notable changes to the Vois Fields skill are documented here.
 
 ---
 
+## [1.0.2] - 2026-12-04
+
+### Changed
+- The submit timing rule points to `DS-ANIMATION-010` for motion.
+
+---
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed
