@@ -1,16 +1,18 @@
 ---
 name: longform
 description: >
-  Write or review long-form thought-leadership content: Medium/blog posts, LinkedIn essays,
-  newsletter pieces, and the narrative sections of a deck or GTM page. Uses a persona and voice
-  blended from Nancy Duarte's storytelling structure and Wes Kao's operator-voice frameworks.
+  Write or review long-form thought-leadership content: Medium/blog posts, LinkedIn essays
+  and articles (over about 400 words), newsletter pieces, and the narrative sections of a deck
+  or GTM page. Uses a persona and voice blended from Nancy Duarte's storytelling structure
+  and Wes Kao's operator-voice frameworks.
   Trigger when someone asks to write, draft, edit, or review an essay, blog post, thought
-  leadership piece, LinkedIn post, or newsletter. Also trigger on phrases like "help me write
+  leadership piece, LinkedIn article, or newsletter. Also trigger on phrases like "help me write
   this essay," "make this post sound less generic," "give this a stronger hook," or "review my
   draft" when the draft is long-form narrative content. Not for UI copy (use Righter) and not
   for GTM page structure (use gtm-positioning), though this skill supplies the narrative
-  sections inside that structure too.
-version: 1.2.0
+  sections inside that structure too. Not for social posts, threads, or LinkedIn posts under
+  about 300 words (use shortform).
+version: 1.2.1
 ---
 
 # Longform

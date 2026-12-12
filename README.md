@@ -163,16 +163,16 @@ Applies a consistent persona and voice to long-form writing: essays, blog posts,
 
 Three-layer split with the other writing skills: **gtm-positioning** owns page/asset structure, **this skill** owns how the argument builds, **Righter** owns sentence mechanics. Hands the finished draft to Righter's `scripts/ari.mjs` and `data/weakeners.json` check before calling a piece done.
 
-**Use when:** writing, drafting, editing, or reviewing an essay, blog post, thought leadership piece, LinkedIn post, or newsletter, or writing the Problem/Benefit sections of a GTM page.
+**Use when:** writing, drafting, editing, or reviewing an essay, blog post, thought leadership piece, LinkedIn article, or newsletter, or writing the Problem/Benefit sections of a GTM page. For social posts and short LinkedIn posts, use `shortform`.
 
 → [`longform/`](./longform)
 
 ---
 
 ### Shortform
-The post-scale sibling of `longform`: applies the same persona and voice to short-form microblogging — Threads posts and threads, single-claim opinions, experiment verdicts, teardowns, and question posts — re-sized for feed conditions. BLUF becomes the hook (line one is the whole audition), minimum viable backstory tightens to zero backstory, Duarte's contrast compresses to adjacent lines, framework names must carry unassisted, and the Most Obvious Objection gets invited and answered in the replies. Rhetoric restraint tightens to one device per post, maximum. New post-scale devices: `one-claim`, `thread-architecture`, `quotable-line`, `reply-surface`, and `profile-signal` (written for the non-follower). A LinkedIn reference file covers channel adaptation: identified reader, truncation hook, 150–300 words, objection answered in-post, link in comments. See [`shortform/README.md`](./shortform/README.md) for the full breakdown and [`shortform/CHANGELOG.md`](./shortform/CHANGELOG.md) for version history.
+The post-scale sibling of `longform`: applies the same persona and voice to social posts (Threads and X posts and threads, LinkedIn posts up to about 300 words, single-claim opinions, experiment verdicts, teardowns, and question posts), re-sized for feed conditions. BLUF becomes the hook (line one is the whole audition), minimum viable backstory tightens to zero backstory, Duarte's contrast compresses to adjacent lines, framework names must carry unassisted, and the Most Obvious Objection gets invited and answered in the replies. Rhetoric restraint tightens to one device per post, maximum. New post-scale devices: `one-claim`, `thread-architecture`, `quotable-line`, `reply-surface`, and `profile-signal` (written for the non-follower). Works with your own persona and voice files or a five-question setup, runs a mechanics pass through `righter` (weakeners, no em dashes, channel length), and ships before and after examples per post type, a LinkedIn reference file, and known-answer eval cases. See [`shortform/README.md`](./shortform/README.md) for the full breakdown and [`shortform/CHANGELOG.md`](./shortform/CHANGELOG.md) for version history.
 
-**Use when:** drafting, tightening, or reviewing a social post, thread, or hook, or turning a backlog idea into a post. Escalates to `longform` when an idea outgrows a post.
+**Use when:** drafting, tightening, or reviewing a social post, LinkedIn post, thread, or hook, or turning an idea into a post. Escalates to `longform` when an idea outgrows a post.
 
 → [`shortform/`](./shortform)
 

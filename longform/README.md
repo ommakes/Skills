@@ -31,7 +31,7 @@ For a standalone essay or post, apply this skill start to finish, then run the f
 
 ## How to use it
 
-1. Ask to write, draft, edit, or review an essay, blog post, LinkedIn post, or newsletter piece — or a GTM page's narrative sections
+1. Ask to write, draft, edit, or review an essay, blog post, LinkedIn article, or newsletter piece — or a GTM page's narrative sections
 2. The skill reads `references/persona.md` (stance and reader), `references/voice.md` (structural devices), and `references/rhetoric-and-rhythm.md` (device + rhythm layer) before writing or reviewing
 3. A review walks the piece against `voice.md`'s 9-item self-check and flags gaps by citing the relevant `id` (`bluf`, `contrast-sparkline`, `framework-naming`, `moo`, `paragraph-rhythm`, plus the rhetoric/rhythm checks), then folds in Righter's mechanical pass
 4. A fresh draft is delivered directly — no need to narrate which device was used where unless asked
