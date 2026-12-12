@@ -1,3 +1,12 @@
+## [1.25.1] - 2026-12-12
+
+This change merged earlier without a version bump.
+
+### Changed
+- Edit forms with user data: the final Cancel or Delete confirmation is a centered AlertDialog on desktop and a bottom sheet on phones (`PATH-D-1`). It says what data will be lost.
+
+---
+
 ## [1.25.0] - 2026-12-11
 
 ### Added
