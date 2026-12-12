@@ -167,7 +167,7 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 - [ ] Permissions applied (hide/disable rules — see `references/permissions-and-conditional-logic.md`)
 - [ ] All copy routed to righter skill and reviewed
 - [ ] Ready to read vois-tokens for tokens, spacing, components
-- [ ] Mobile breakpoint behavior defined (bottom sheets vs dialogs, sidebar vs hamburger, etc.)
+- [ ] Mobile breakpoint behavior defined (bottom sheets vs dialogs, sidebar, rail or bottom links, etc.)
 
 ---
 

@@ -73,7 +73,9 @@ Number the pages by level: 0 Entry, 1 Hub, 2 Index, 3 Detail, 4 Utility. Each pa
 
 ### App shell navigation by width `[PATH-PAGE-NAV]`
 
-Desktop: labeled sidebar. Tablet: icon rail. Phone: bottom tab bar with at most five slots, the last being More. The settings section menu is separate and follows PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.
+[Open the runnable example and regression checks](../../examples/navigation/README.md).
+
+Window width selects app navigation (DS-GRID-002). Below md show up to four frequent links plus More, from md use the rail, and from lg use the labeled sidebar by default. Keep global search and account controls in the app header or move them into More when space runs out. Keep local actions beside their view. Preserve routes and user collapse preference. Resolve push panels first (DS-PANEL-002 through 004). Measure the remaining main track for grid class, fluid margin and gutter (DS-GRID-001 through 005). Overlays consume no track. Generate the compact header condition from the same sm token as the grid. Give icon-only rail controls persistent accessible names. Skip to content moves focus to main without changing the URL or history. In a non-modal inspector, keep visible controls reachable and reveal focused controls behind it. A full-screen inspector makes the background inert. Escape closes the top layer and restores focus to a visible control, including after resize. See vois-tokens/scripts/app-layout.mjs. Settings sections follow PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.
 
 ### Density tier by page `[PATH-PAGE-DENSITY-MAP]`
 
