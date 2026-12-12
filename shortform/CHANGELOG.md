@@ -1,12 +1,41 @@
 # Changelog
 
+## 1.1.0 — 2026-12-12
+
+Brings the skill up to the bar of the other skills in this repo.
+
+- Added to `skills.json` (the manifest check failed without it) and to the
+  root README with LinkedIn named.
+- Description now covers LinkedIn posts and X; `longform`'s description
+  no longer claims short LinkedIn posts, so the two don't compete.
+- `social-content-pipeline` is now an optional "your pipeline, if you have
+  one" layer. That skill isn't in this repo, and this one works without it.
+- Written for any writer: new `source-files` setup (use your own persona
+  and voice files, a five-question setup, or the default). Personal stats,
+  pronouns and names removed from the persona, voice and LinkedIn files.
+- New `mechanics` pass: Righter's weakener categories and no em dashes;
+  reading level skipped; length checked against the channel limit. Added
+  to both workflows and as a Mechanics line in the review format.
+- Review format now covers all 10 self-check items (added
+  `zero-backstory` and `moo`).
+- Fixed contradictions: hashtags are off by default everywhere, with one
+  opt-in for LinkedIn; `rhetoric-restraint` now matches its own table
+  (framework names don't count, threads get two devices); the workflow
+  names every reference file.
+- New `references/examples.md`: before and after for opinion, experiment
+  verdict, teardown, question post, and thread.
+- LinkedIn worked example no longer invents a job claim; the situation line
+  is a named blank.
+- New `evals/cases.json`: 10 known-answer review cases.
+- Em dashes removed from example lines and reference prose.
+
 ## 1.0.0 — 2026-12-12
 
 Initial version. Post-scale adaptation of `longform` (v1.2.0), written
-against the @0mstagram baseline evidence: 96% non-follower views, flat
-followers, 0 link clicks, experiments-with-verdicts and sharp opinions as
-the proven formats, cryptic one-liners and point-free jokes as the proven
-failure modes.
+against one writer's Threads baseline: most views from non-followers, flat
+followers, almost no link clicks, experiments with verdicts and sharp
+opinions as the formats that worked, cryptic one-liners and jokes with no
+point as the ones that didn't.
 
 - Persona carried over; reader redefined as the scrolling non-follower.
 - Devices re-sized: `bluf` as hook, `minimum-viable-backstory` tightened

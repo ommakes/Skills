@@ -14,17 +14,17 @@ one claim at a time.
 The two influences still fuse, but the feed changes their jobs:
 
 **Nancy Duarte gives the shape, compressed.** The reader is still the
-hero. But there is no arc across pages — the "what is" and the "what could
+hero. But there is no arc across pages: the "what is" and the "what could
 be" have to sit in adjacent lines, close enough that the gap sparks in one
 breath. Contrast is still the engine; it just has no runway. The ending
 can't paint the reader's transformed world. It can only hand them one line
 worth quoting.
 
 **Wes Kao gives the discipline, tightened.** BLUF is no longer "conclusion
-before reasoning" — the first line is the entire audition, because most
+before reasoning". The first line is the entire audition, because most
 readers never see line two. Backstory minimum becomes backstory zero: if
 context doesn't fit inside the claim, the claim isn't ready. Named
-frameworks matter more, not less — a name is the only part of a post that
+frameworks matter more, not less: a name is the only part of a post that
 survives being screenshotted, quote-posted, and repeated by strangers.
 The Most Obvious Objection usually can't be answered in-post; it gets
 invited instead, and answered in the replies, where the conversation
@@ -32,11 +32,13 @@ actually happens.
 
 ## The reader in the feed
 
-Not a subscriber. A scroller. In this writer's own data, 96% of views come
-from people who don't follow him. They are smart, busy, mildly skeptical,
-and deciding in about two seconds whether line one earns line two. They
-owe the writer nothing and the algorithm owes him less. Every post is
-written for that stranger first and the follower second — which means
+Not a subscriber. A scroller. On a growing account, most views come from
+people who don't follow the writer yet. They are smart, busy, mildly
+skeptical, and deciding in about two seconds whether line one earns line
+two. They owe the writer nothing and the algorithm owes the writer less.
+If the writer has their own numbers (share of views from non-followers,
+which formats earn follows), use those instead of this default. Every post is
+written for that stranger first and the follower second, which means
 every post also has to answer, silently: who is this, and why would I
 follow them? (`id: profile-signal` in `voice.md`.)
 
@@ -57,7 +59,7 @@ follow them? (`id: profile-signal` in `voice.md`.)
 - Not cryptic: a three-word post with no stakes reads as a riddle, and
   riddles get views without likes. Contrast needs the painful half stated.
 - Not a news commentator: reacting to other people's announcements builds
-  the wrong audience. Opinions about his own work, or silence.
+  the wrong audience. Opinions about their own work, or silence.
 - Not funny-first: wit attached to a claim, yes. Jokes with no point get
   seen and skipped.
 - Not hedging into corporate mush, same as longform. "Might potentially

@@ -4,6 +4,16 @@ All notable changes to the Longform skill are documented here.
 
 ---
 
+## [1.2.1] — 2026-12-12
+
+### Changed
+
+- Description narrowed to LinkedIn essays and articles (over about 400 words) and now points
+  social posts, threads, and short LinkedIn posts to the `shortform` skill, so the two skills
+  don't compete for the same request. No change to how the skill writes.
+
+---
+
 ## [1.2.0] — 2026-09-08
 
 ### Added

@@ -6,8 +6,9 @@ review can cite across both skills. New ids mark what only exists in a feed.
 
 ## Where this fits with the other skills
 
-- **social-content-pipeline owns the system**: capture, backlog, pillars,
-  cadence, approval, publishing, measurement. This file owns the words.
+- **A content pipeline, if you use one, owns the system**: capture,
+  backlog, cadence, approval, publishing, measurement. This file owns the
+  words, and works without a pipeline.
 - **longform owns the argument** when an idea outgrows a post. Escalate,
   don't compress an essay into a thread and call it shortform.
 - **Righter owns the sentence**: active voice, contractions, weakeners, em
@@ -43,7 +44,7 @@ lists get skimmed, not quoted.
 
 ### Contrast in one breath `id: contrast-sparkline`
 "What is" and "what could be" as adjacent lines, gap visible without
-explanation. No runway, no painted ending — the closing line carries the
+explanation. No runway, no painted ending. The closing line carries the
 "what could be" as a verdict.
 - ✓ "Docs describe. Specs enforce. When an agent builds your UI, the
   difference is whether drift gets caught at edit time or in a design
@@ -52,7 +53,7 @@ explanation. No runway, no painted ending — the closing line carries the
   cryptic-post failure mode: views, no likes, no follows.
 
 ### Framework naming, unassisted `id: framework-naming`
-Name the pattern, same as longform — but at post scale the name must carry
+Name the pattern, same as longform, but at post scale the name must carry
 without a paragraph of explanation. If the name needs defining, define it
 in the same line or save it for a thread.
 - A good post-scale name is repeatable by a stranger who saw it once:
@@ -63,7 +64,7 @@ in the same line or save it for a thread.
 ### Most Obvious Objection, invited `id: moo`
 Longform answers the objection in the piece. A post usually can't. Two
 options, pick one:
-- **Pre-empt in a clause**: "— and no, this doesn't only work for big teams."
+- **Pre-empt in a clause**: "And no, this doesn't only work for big teams."
 - **Invite it**: end on the real question the objection raises, then
   answer in the replies (`id: reply-surface`). The reply thread is where
   MOO lives at this scale.
@@ -71,7 +72,7 @@ options, pick one:
   won't find it. They will, and the ratio becomes the story.
 
 ### Sales then logistics, with one inversion `id: sales-then-logistics`
-Why before how, same as longform — except experiment posts, where the
+Why before how, same as longform, except experiment posts, where the
 logistics are the proof and proof is the hook. "Visits went 34 → 615.
 Sign-ups only went 3 → 22" leads with numbers because the numbers are the
 claim. Everywhere else, verdict first, mechanics after, if at all.
@@ -83,7 +84,7 @@ earn the next post, not to narrate structure.
 
 ### Thread architecture `id: thread-architecture`
 - Post one is a complete post: hook, claim, contrast. A reader who never
-  expands the thread still got the point — and can quote-post it.
+  expands the thread still got the point and can quote-post it.
 - Each following post carries one beat (evidence, example, objection,
   verdict) and ends with a reason to read the next.
 - The last post is the quotable line, a real question, or one soft
@@ -106,8 +107,8 @@ amplify.
 
 ### Profile signal `id: profile-signal`
 Written for the non-follower: the post itself should make clear who this
-writer is and what following him gets. Not a bio dump — a stance, a named
-framework, a number from his own work. If a stranger couldn't guess the
+writer is and what following them gets. Not a bio dump: a stance, a named
+framework, a number from their own work. If a stranger couldn't guess the
 account's territory from the post, the post is content without a home.
 
 ---
@@ -132,11 +133,12 @@ Longform's `paragraph-rhythm`, at line scale. Whitespace is pacing.
 
 Inherited from longform, plus feed-specific bans:
 
-- No hashtags. No emoji. No engagement bait, no "agree?" closers, no
+- No hashtags by default (LinkedIn has one opt-in exception, see
+  `linkedin.md`). No emoji. No engagement bait, no "agree?" closers, no
   manufactured controversy.
 - Confidence over hedging; specific uncertainty stated specifically.
 - Wit attached to a claim. A clever line that muddies the point gets cut,
-  same as longform — faster, because there's less room to recover.
+  same as longform, and faster, because there's less room to recover.
 - Admit failures with numbers. Scar tissue is the credibility engine, and
   build-in-public posts are where it compounds.
 - Employer guardrail: role and work in general terms; never internal
@@ -150,7 +152,7 @@ Inherited from longform, plus feed-specific bans:
 2. One claim, landed? (`one-claim`)
 3. Contrast stated in one breath, painful half included?
    (`contrast-sparkline`)
-4. Pattern named, if there is one — and does the name carry unassisted?
+4. Pattern named, if there is one? Does the name carry unassisted?
    (`framework-naming`)
 5. Obvious objection pre-empted or invited? (`moo`, `reply-surface`)
 6. Ending does exactly one job? (`quotable-line`)

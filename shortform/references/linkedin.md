@@ -1,10 +1,13 @@
 # LinkedIn adaptation
 
-How a backlog item becomes a LinkedIn post. Same claim, same voice,
-different channel mechanics. Read with `voice.md` (post craft) and the
-longform skill (argument devices) — LinkedIn sits between them: longer
-than a Threads post, shorter than an essay, written for readers whose
-names, titles, and employers are attached to every reaction.
+How an idea becomes a LinkedIn post. Same claim, same voice, different
+channel mechanics. Read with `voice.md` (post craft) and the longform skill
+(argument devices). LinkedIn sits between them: longer than a Threads post,
+shorter than an essay, written for readers whose names, titles, and
+employers are attached to every reaction.
+
+Over about 400 words it stops being a post. Hand it to longform as a
+LinkedIn article.
 
 ## What actually differs
 
@@ -15,27 +18,28 @@ names, titles, and employers are attached to every reaction.
 - **Truncation is the hook test.** The feed shows roughly the first two to
   three lines before "see more." Line one still carries the claim
   (`bluf`), but now it must also earn the expand click.
-- **Length**: 150–300 words for thesis and leadership posts. Experiment
+- **Length**: 150 to 300 words for thesis and leadership posts. Experiment
   verdicts can run shorter with numbers up front. Under 100 words reads
   as a status update; over 400 is an article wearing a post's clothes.
 - **White space is pacing**, same as `line-rhythm`: one idea per short
   paragraph, blank lines between beats. Wall-of-text posts die unread.
-- **The objection gets answered in-post** (`moo`, longform style). The
+- **The objection gets answered in the post** (`moo`, longform style). The
   reply-surface trick from Threads still applies to comments, but the
-  post itself should already handle the obvious pushback — the audience
-  includes people who will silently judge whether he thought of it.
+  post itself should already handle the obvious pushback. The audience
+  includes people who will silently judge whether the writer thought of it.
 - **Links suppress reach when placed in the post body.** Soft pointer
   becomes "link in the comments" or no pointer at all. Ration pointers
   the same way as Threads: experiment and thesis posts only.
 - **Comments are the distribution engine.** End with a real question
   peers can answer from experience, and reply substantively to comments,
   especially in the first hours. Never "agree?" or "thoughts?" bait.
-- **Hashtags**: channel convention is 3–5; this writer's voice is none.
-  Compromise pending Om's call: maximum 3, specific over broad
-  (#DesignSystems, #DesignEngineering), placed at the end, never inline.
-- **Cadence and timing**: 2×/week to start, weekday mornings ET
-  (Tue/Thu as defaults). Consistency over volume; the audience is
-  smaller and remembers repetition better.
+- **Hashtags**: none by default, same as `tone-rules`. This is the one
+  channel where a writer can opt in, because LinkedIn convention expects
+  them. If the writer asks for them: 3 at most, specific over broad
+  (#DesignSystems, not #Design), at the end, never inline.
+- **Cadence and timing**: twice a week to start, weekday mornings in the
+  audience's time zone. Consistency over volume; the audience is smaller
+  and remembers repetition better.
 - **Profile signal is the headline.** Conversion happens on the profile
   page, not the post. Posts should stay inside the territory the
   headline claims; if the headline and the content diverge, fix the
@@ -44,8 +48,8 @@ names, titles, and employers are attached to every reaction.
 ## Structure (the 200-word Duarte arc)
 
 1. Hook line: the claim, standalone (`bluf`).
-2. Situation: two or three lines of concrete "what is" — a real moment,
-   a number, a failure. Scar tissue welcome.
+2. Situation: two or three lines of concrete "what is": a real moment,
+   a number, a failure. Scar tissue welcome. It must be the writer's own.
 3. Contrast: why the default doesn't hold (`contrast-sparkline`).
 4. Framework: the named pattern, defined in one line
    (`framework-naming`).
@@ -54,12 +58,16 @@ names, titles, and employers are attached to every reaction.
 
 ## Worked example
 
-Threads version (from the backlog):
+The bracketed line is a named blank. In a real draft it holds the writer's
+own situation, or the draft says it's missing. Never fill it with a
+believable guess.
+
+Threads version:
 
 > Your design system doesn't have a documentation problem. It has an
 > enforcement problem.
 >
-> Figma is the canvas. The codebase is where drift actually happens — and
+> Figma is the canvas. The codebase is where drift actually happens, and
 > now agents write most of that code. If your system can't catch a
 > hardcoded value at edit time, it's a style guide with extra steps.
 
@@ -68,12 +76,14 @@ LinkedIn adaptation:
 > Your design system doesn't have a documentation problem. It has an
 > enforcement problem.
 >
-> I audit design systems for a living, and the pattern is consistent: the
-> Figma library is immaculate, the docs are thorough, and the codebase is
-> full of hardcoded values nobody approved.
+> [Situation from the writer's own work: where they saw this, with a
+> number if they have one. For example: "Across the [N] systems I've
+> worked on, the pattern holds."] The Figma library is immaculate, the
+> docs are thorough, and the codebase is full of hardcoded values nobody
+> approved.
 >
 > That gap used to be a discipline problem. Now agents write most of the
-> code, and agents don't read documentation — they pattern-match whatever
+> code, and agents don't read documentation. They pattern-match whatever
 > is already in the repo. Drift compounds at machine speed.
 >
 > The fix isn't better docs. It's enforcement at edit time: checks that
@@ -96,7 +106,7 @@ rather than strangers.
 
 ## Formats to add later (not day one)
 
-- **Document/carousel teardowns**: the shareable format on LinkedIn, the
+- **Document or carousel teardowns**: the shareable format on LinkedIn, the
   equivalent of the Threads teardown. Needs visual production; add once
   text cadence holds.
-- **Native video**: only if Om wants to be on camera. Not assumed.
+- **Native video**: only if the writer wants to be on camera. Not assumed.
