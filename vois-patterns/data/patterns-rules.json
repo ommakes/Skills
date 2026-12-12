@@ -9,7 +9,7 @@
       "source_file": "vois-patterns/references/settings-pages.md",
       "pattern_name": "Settings Page",
       "condition": "User is managing profile, workspace, team, billing, notifications, or members. Multiple related sections that don't need to be edited simultaneously. Changes persist immediately or on explicit save.",
-      "outcome": "Use the Settings Page pattern. Depth (shallow vs. deep) is decided by PATH-A-DEPTH-SHALLOW / PATH-A-DEPTH-DEEP. Mobile: sidebar becomes a hamburger menu that slides out and overlaps content."
+      "outcome": "Use the Settings Page pattern. Depth (shallow vs. deep) is decided by PATH-A-DEPTH-SHALLOW / PATH-A-DEPTH-DEEP. Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits."
     },
     {
       "id": "PATH-A-DEPTH-DEEP",
@@ -17,7 +17,7 @@
       "parent": "PATH-A",
       "source_file": "vois-patterns/references/settings-pages.md",
       "condition": "4+ sections.",
-      "outcome": "Sidebar navigation + sub-pages. Structure: sidebar (pinned on desktop, hamburger on mobile) + main content area."
+      "outcome": "Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits. Measure the form inside its own track."
     },
     {
       "id": "PATH-A-DEPTH-SHALLOW",
@@ -1610,7 +1610,7 @@
       "source_file": "vois-patterns/references/page-templates.md",
       "rule_name": "App shell navigation by width",
       "condition": "A signed-in SaaS or consumer app has more than one section.",
-      "outcome": "Desktop: labeled sidebar. Tablet: icon rail. Phone: bottom tab bar with at most five slots, the last being More. The settings section menu is separate and follows PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.",
+      "outcome": "Window width selects app navigation (DS-GRID-002). Below md show up to four frequent links plus More, from md use the rail, and from lg use the labeled sidebar by default. Keep global search and account controls in the app header or move them into More when space runs out. Keep local actions beside their view. Preserve routes and user collapse preference. Resolve push panels first (DS-PANEL-002 through 004). Measure the remaining main track for grid class, fluid margin and gutter (DS-GRID-001 through 005). Overlays consume no track. See vois-tokens/scripts/app-layout.mjs. Settings sections follow PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.",
       "builds_on": [
         "PATH-A",
         "DS-RESPONSIVE-003"
@@ -1746,7 +1746,7 @@
       "source_file": "vois-patterns/references/page-templates.md",
       "pattern_name": "Settings",
       "condition": "Level 4 (Utility), both. Where people change how the product works for them or their team.",
-      "outcome": "Use the Settings skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: The section list moves behind a hamburger at the top of the page, and the page shows one section at a time (PATH-A). Fields are one column. Cancel and Save sit in a sticky bar, right-aligned with 20px between them and Save rightmost. Desktop: Sub navigation list on the left at 200px. Content is capped near 640px so lines stay readable. Save buttons sit at the end of the form.",
+      "outcome": "Use the Settings skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: Open a settings section list. A link opens one section with a Settings parent link (PATH-A). Fields are one column. Cancel and Save sit in a sticky bar, right-aligned with 20px between them and Save rightmost. Desktop: Use --region-subnav for a pinned list when space permits, otherwise a section picker. Content is capped near 640px so lines stay readable. Save buttons sit at the end of the form.",
       "builds_on": [
         "PATH-DENSITY-STANDARD",
         "PATH-A",
