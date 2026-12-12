@@ -67,7 +67,7 @@ try {
 
       // Spare width is shared, so the whole address comes back when there is room, and is cut again without it.
       await page.locator("main").evaluate(el => { el.style.maxWidth = "none" })
-      await page.setViewportSize({ width: 2600, height: 844 })
+      await page.setViewportSize({ width: 4000, height: 844 })
       await page.waitForFunction(() => !document.querySelector("tbody tr [title*='@']"))
       await page.setViewportSize({ width, height: 844 })
       await page.waitForFunction(() => document.querySelector("tbody tr [title*='@']"))
