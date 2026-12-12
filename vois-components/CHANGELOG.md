@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.52.0] - 2026-12-12
+
+### Added
+- `scripts/inventory.mjs` finds what a project already has before you install or build a component. It reads `components.json` and the tsconfig paths, walks the component folders, and finds a component by its name, by its file name, or as a wrapper that renders it. It reports `match`, `ambiguous` (two or more equally good candidates, none picked) or `not_found`, with the import line, and says when the scan was incomplete. It reads files as text. If the project has its own `typescript`, it uses that parser instead, and a test keeps the two in agreement. It reads only inside the project: a link, or an alias that climbs out of the folder, is not followed, and a skipped link, a file over 300 KB or an unreadable file marks the scan INCOMPLETE so a missing name is not read as proof. Loading the project's own `typescript` runs that package's code, so the output names the file it loaded and `--no-ts` keeps the scan to text. Nothing is installed.
+- `query.mjs --local <project dir> <Name>` puts the project's answer before the Vois packet, with `source` (`local`, `registry` or `none`) and what to do next. A name the Vois index does not list is found too. `--local <project dir>` alone lists the project's components. Exit code 2 now also means the project has two or more equally good components.
+
+### Changed
+- "Start From What Exists" step 1 uses it, and the last bullet of step 4 asks for the reason a new component was built.
+
+---
+
 ## [1.51.1] - 2026-12-12
 
 ### Changed

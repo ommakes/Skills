@@ -8,8 +8,13 @@
 //   node vois-components/scripts/query.mjs --group table-interactions  every PATH node from one pattern file, one line each
 //   node vois-components/scripts/query.mjs --fields                    the form field rules (FIELD-*), one line each
 //   node vois-components/scripts/query.mjs --audit                     coverage and gaps
-// Flags: --full adds the card's rows and the job rationale. --json prints the same data as JSON.
+//   node vois-components/scripts/query.mjs --local <project dir> Button   the packet, led by what the project already has (inventory.mjs)
+//   node vois-components/scripts/query.mjs --local <project dir>       every component the project has
+// Flags: --full adds the card's rows and the job rationale. --json prints the same data as JSON. --no-ts (with --local) skips the
+// project's own TypeScript and reads its files as text.
 // Exit codes: 0 found, 2 ambiguous (candidates listed), 3 not found (nearest names listed), 1 bad usage or a broken index.
+// With --local, 2 also means the project has two or more equally good components for the name: ask which, do not pick. A component
+// the index knows but the project lacks is still 0: the packet is the answer, and `local.source` says to install the registry item.
 // It never falls back to reading the whole skill. What it cannot provide, it says.
 //
 // It reads the index, the job file and the behavior cards, all inside vois-components, so an installed skill works alone.
@@ -18,6 +23,7 @@ import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { norm, byText } from "./retrieval.mjs";
+import { buildInventory, findLocal, textInventory } from "./inventory.mjs";
 
 /** An own key only, so "constructor" or "__proto__" never reads a built-in. */
 const own = (obj, k) => (obj && Object.hasOwn(obj, k) ? obj[k] : undefined);
@@ -320,22 +326,67 @@ function textOther(p) {
   return JSON.stringify(p, null, 2);
 }
 
+/** What the project at `dir` already has for `name`, as one object: the match, where it is from, and what to do next. */
+export function localLookup(all, name, r, dir, { noTs = false } = {}) {
+  const inv = buildInventory(dir, noTs ? { typescript: null } : {});
+  const own = new Set(r.state === "match" ? r.ids : []);
+  const names = [name];
+  const others = [];
+  // Only the component's own names count as it: its id and its registry item. Search words such as "menu" or "radio" (kind inventory
+  // or shadcn) and an alias two components share are not names, so a project's Radio is not taken for RadioGroup.
+  for (const [alias, owners] of Object.entries(all.index.aliases)) {
+    const mine = owners.filter((o) => own.has(o.component));
+    if (!mine.length) others.push(alias);
+    else if (owners.length === 1 && mine[0].kind !== "inventory" && mine[0].kind !== "shadcn") names.push(alias);
+  }
+  const res = findLocal(inv, { names, others });
+  const item = r.state === "match" ? compById(all.index, r.ids[0]).registry : null;
+  const source = res.state === "not_found" ? (item ? "registry" : "none") : "local";
+  const next = res.state === "match" ? "Reuse it. Do not install the registry item or write another."
+    : res.state === "ambiguous" ? "Ask which one the project means. Do not pick."
+    : item ? `The project has none. Install the registry item ${item} (SKILL.md, Start From What Exists, step 3).${res.complete ? "" : " The scan was incomplete: check by hand first."}`
+    : `The project has none and the registry has no item. Compose existing components, or build one and record why.${res.complete ? "" : " The scan was incomplete: check by hand first."}`;
+  const { root, engine, typescriptFrom, complete, problems, scanned, skipped } = inv;
+  return { source, registryItem: source === "registry" ? item : null, next, ...res, scan: { root, engine, typescriptFrom, complete, problems, scanned, skipped } };
+}
+
+function textLocal(l) {
+  const L = [`LOCAL  ${l.scan.root}  (${l.scan.engine} scan${l.scan.typescriptFrom ? ` using ${l.scan.typescriptFrom}` : ""}, ${l.scan.scanned.files} files in ${l.scan.scanned.dirs.join(", ") || "no folder"}${l.scan.complete ? "" : ", INCOMPLETE"})`];
+  for (const p of l.scan.problems) L.push(`problem    ${p}`);
+  L.push(`state      ${l.state}`, `source     ${l.source}${l.registryItem ? `  ${l.registryItem}` : ""}`);
+  if (l.selected) L.push(`use        ${l.selected.import || `${l.selected.name} from ${l.selected.file} (no path alias reaches it: use a relative import)`}`, `where      ${l.selected.file}  [${l.selected.via}]`, `declared   ${l.selected.declaration}`);
+  for (const c of l.candidates) L.push(`candidate  ${c.name}  ${c.file}  [${c.via}]`);
+  for (const w of l.also) L.push(`also       ${w.name}  ${w.file}  (renders <${w.renders}>)`);
+  if (l.similar.length) L.push(`similar    ${l.similar.map((s) => `${s.name} (${s.file})`).join(", ")}  (named alike, renders none of it; not a match)`);
+  L.push(`why        ${l.rationale}`, `next       ${l.next}`);
+  return L.join("\n");
+}
+
 export function main(argv, all = loadAll()) {
   const has = (f) => argv.includes(f);
-  const USAGE = "usage: query.mjs <component> | --jobs | --job <JOB-ID> [--job ...] | --id <id> | --patterns | --group <name> | --fields | --audit  [--full] [--json]";
-  const KNOWN = new Set(["--job", "--id", "--group", "--jobs", "--patterns", "--fields", "--audit", "--full", "--json"]);
-  const flagArgs = new Set(["--job", "--id", "--group"]);
+  const USAGE = "usage: query.mjs <component> | --jobs | --job <JOB-ID> [--job ...] | --id <id> | --patterns | --group <name> | --fields | --audit  [--local <project dir> [--no-ts]] [--full] [--json]";
+  const KNOWN = new Set(["--job", "--id", "--group", "--jobs", "--patterns", "--fields", "--audit", "--full", "--json", "--local", "--no-ts"]);
+  const flagArgs = new Set(["--job", "--id", "--group", "--local"]);
   for (let i = 0; i < argv.length; i++) {
     if (argv[i].startsWith("--") && !KNOWN.has(argv[i])) return { code: 1, out: `unknown flag ${argv[i]}\n${USAGE}` };
     if (flagArgs.has(argv[i]) && (argv[i + 1] === undefined || argv[i + 1].startsWith("--"))) return { code: 1, out: `${argv[i]} needs a value\n${USAGE}` };
   }
   const values = (f) => argv.flatMap((a, i) => (a === f ? [argv[i + 1]] : []));
   const positional = argv.filter((a, i) => !a.startsWith("--") && !flagArgs.has(argv[i - 1]));
-  const modes = [has("--jobs"), has("--patterns"), has("--fields"), has("--audit"), values("--group").length > 0, values("--id").length > 0, values("--job").length > 0, positional.length > 0].filter(Boolean).length;
-  if (modes > 1) return { code: 1, out: `pick one mode: a component name, --jobs, --job, --id, --patterns, --group, --fields or --audit\n${USAGE}` };
+  const localDir = values("--local")[0];
+  const listing = localDir !== undefined && !positional.length;
+  const modes = [has("--jobs"), has("--patterns"), has("--fields"), has("--audit"), values("--group").length > 0, values("--id").length > 0, values("--job").length > 0, positional.length > 0, listing].filter(Boolean).length;
+  if (modes > 1) return { code: 1, out: `pick one mode: a component name, --jobs, --job, --id, --patterns, --group, --fields, --audit or --local alone\n${USAGE}` };
+  if (values("--local").length > 1) return { code: 1, out: `--local takes one folder\n${USAGE}` };
+  if (has("--no-ts") && localDir === undefined) return { code: 1, out: `--no-ts goes with --local\n${USAGE}` };
+  const noTs = has("--no-ts");
   const full = has("--full");
   let result;
-  if (has("--jobs")) result = { kind: "joblist", state: "match", jobs: all.jobs.map((j) => ({ id: j.id, title: j.title, framing: j.framing })), lookalikes: Object.entries(all.index.lookalikes).map(([id, l]) => ({ id, short: l.short ?? cut(l.built, 80) })) };
+  if (listing) {
+    const inv = buildInventory(localDir, noTs ? { typescript: null } : {});
+    if (inv.problems.length === 1 && /: not a folder$/.test(inv.problems[0])) return { code: 1, out: inv.problems[0] };
+    result = { kind: "local-list", state: "match", inventory: inv };
+  } else if (has("--jobs")) result = { kind: "joblist", state: "match", jobs: all.jobs.map((j) => ({ id: j.id, title: j.title, framing: j.framing })), lookalikes: Object.entries(all.index.lookalikes).map(([id, l]) => ({ id, short: l.short ?? cut(l.built, 80) })) };
   else if (has("--patterns")) result = patternsList(all);
   else if (has("--fields")) result = fieldsList(all);
   else if (values("--group").length) result = groupPacket(all, values("--group")[0], { full });
@@ -345,17 +396,24 @@ export function main(argv, all = loadAll()) {
   else if (positional.length) {
     const name = positional.join(" ");
     const r = resolve(all.index, name);
-    if (r.state === "match") result = componentPacket(all, r.ids[0], { full });
-    else result = { kind: "component", state: r.state, query: name, candidates: r.ids, near: r.near };
+    const local = localDir === undefined || r.state === "ambiguous" ? null : localLookup(all, name, r, localDir, { noTs });
+    if (local && local.scan.problems.length === 1 && /: not a folder$/.test(local.scan.problems[0])) return { code: 1, out: local.scan.problems[0] };
+    if (r.state === "match") { result = componentPacket(all, r.ids[0], { full }); if (local) result.local = local; }
+    else if (local && local.state !== "not_found") result = { kind: "component", state: local.state, query: name, candidates: [], near: r.near, local, productOnly: true };
+    else result = { kind: "component", state: r.state, query: name, candidates: r.ids, near: r.near, ...(local ? { local } : {}) };
   } else return { code: 1, out: USAGE };
 
-  const code = result.state === "match" ? 0 : result.state === "ambiguous" ? 2 : 3;
+  let code = result.state === "match" ? 0 : result.state === "ambiguous" ? 2 : 3;
+  if (result.local && result.local.state === "ambiguous") code = 2;
   if (has("--json")) return { code, out: JSON.stringify(result, null, 2) };
   let out;
   if (result.kind === "joblist") out = ["Pick the job IDs that fit, then run --job <ID> for each. If no job fits, say the skills have no rule for this task. Do not use the nearest job.", ...result.jobs.map((j) => `${j.id}  ${j.title}. ${j.framing}`), "Landing, marketing, pricing or any page layout, and tables, forms and dialogs: run --patterns, and read the page's group before you build. For form field types and sensitive data run --fields. Before you write markup for any of the shortcuts below, use the component instead (--id LOOKALIKE-<n> for the row):", ...result.lookalikes.map((l) => `  ${l.id.replace("LOOKALIKE-", "")}  ${l.short}`)].join("\n");
-  else if (result.kind === "component" && result.state === "match") out = textComponent(result);
+  else if (result.kind === "local-list") out = textInventory(result.inventory);
+  else if (result.productOnly) out = `${textLocal(result.local)}\nnote       "${result.query}" is not in the Vois index: it is the project's own component.`;
+  else if (result.kind === "component" && result.state === "match") out = `${result.local ? `${textLocal(result.local)}\n` : ""}${textComponent(result)}`;
+  else if (result.kind === "component" && result.state === "ambiguous" && !result.candidates.length) out = textLocal(result.local);
   else if (result.kind === "component" && result.state === "ambiguous") out = `"${result.query}" names more than one component: ${result.candidates.join(", ")}. Run query.mjs with one of them.`;
-  else if (result.kind === "component") out = `"${result.query}" is not a component in the index.${result.near.length ? ` Nearest: ${result.near.join(", ")}.` : ""} To choose by need instead, run --jobs. If nothing fits, say the skills have no rule for it.`;
+  else if (result.kind === "component") out = `${result.local ? `${textLocal(result.local)}\n` : ""}"${result.query}" is not a component in the index.${result.near.length ? ` Nearest: ${result.near.join(", ")}.` : ""} To choose by need instead, run --jobs. If nothing fits, say the skills have no rule for it.`;
   else if (result.kind === "jobs") out = textJobs(result);
   else out = textOther(result);
   return { code, out };

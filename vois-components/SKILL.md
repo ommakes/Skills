@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.51.1
+version: 1.52.0
 ---
 
 # Vois Component Selection Skill
@@ -18,7 +18,11 @@ The Quick Reference table below resolves most cases on its own. When it doesn't 
 
 Do this before you write markup for any piece of UI.
 
-1. **Look in the project.** Search its components (usually `components/ui/`) and its component manifest. If one does the job, import it.
+1. **Look in the project.** Run `node vois-components/scripts/query.mjs --local <app dir> <Name>`. It reads `components.json`, the tsconfig paths and the component folders, and finds the component by its name, by its file name, or as a wrapper that renders it, so a renamed `Btn` or an `AcmeButton` is found too. It prints the Vois packet after the project's answer. `inventory.mjs <app dir> <Name>` gives only the project's answer, and `--local <app dir>` alone lists every component. Read `state`:
+   - `match`: import it from the path it prints, and skip steps 2 and 3. If a wrapper is listed beside it, the project's own component comes first.
+   - `ambiguous`: two or more fit equally. Ask which one the project means. Do not pick.
+   - `not_found`: go on to step 2. If the output says `INCOMPLETE`, the scan did not cover the project, so search by hand before you decide it has none.
+   A name the Vois index does not list is found the same way, which is how a product's own component is found.
 2. **Look in the Vois registry.** `data/component-names.json` ships with this skill. Its `registry` field names the Vois item for a component. If there is one and the project does not have it, install it instead of writing your own.
 3. **Install it.** The registry is hosted at `https://registry.voisdesign.com`:
    ```
@@ -30,7 +34,7 @@ Do this before you write markup for any piece of UI.
    - Use it as it is: props, variants and tokens.
    - Wrap it or combine it with other components in your own file.
    - If it lacks a feature that others would need, propose adding it to the component. Do not fork a copy.
-   - Build a new component only when none fits. Say which ones you checked and why they did not.
+   - Build a new component only when none fits. Record the reason: which project and registry components you checked, and why each did not fit.
 
 ---
 
