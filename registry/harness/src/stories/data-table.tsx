@@ -19,6 +19,7 @@ function Members() {
   const [relaxed, expand] = React.useState(false)
   const [stars, favorite] = React.useState<string[]>([])
   const [message, announce] = React.useState("")
+  const toggleStar = (email: string) => favorite(stars.includes(email) ? stars.filter(s => s !== email) : [...stars, email])
   async function copy(value: string) {
     try { await navigator.clipboard.writeText(value); announce("Copied") }
     catch { announce("Could not copy. Select this text manually — " + value) }
@@ -48,12 +49,16 @@ function Members() {
         actions={m => ({
           quick: [
             { label: "Favorite", "aria-pressed": stars.includes(m.email), icon: <span>{stars.includes(m.email) ? "★" : "☆"}</span>,
-              onClick: () => favorite(stars.includes(m.email) ? stars.filter(s => s !== m.email) : [...stars, m.email]) },
+              onClick: () => toggleStar(m.email) },
             { label: "Copy email", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 9H20V21H9Z M15 6V3H4V12H6"/></svg>, onClick: () => copy(m.email) },
           ],
           more: <DropdownMenu>
             <DropdownMenuTrigger asChild><IconButton label={"More actions for " + m.name} size="icon-sm" icon={<span>•••</span>} /></DropdownMenuTrigger>
-            <DropdownMenuContent><DropdownMenuItem onSelect={() => copy(m.name)}>Copy name</DropdownMenuItem></DropdownMenuContent>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => toggleStar(m.email)}>{stars.includes(m.email) ? "Remove favorite" : "Favorite"}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(m.email)}>Copy email</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(m.name)}>Copy name</DropdownMenuItem>
+            </DropdownMenuContent>
           </DropdownMenu>,
         })}
         bulkActions={list => <>

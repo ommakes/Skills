@@ -20,6 +20,7 @@ export type DataTableProps<T> = {
   rowLabel: (row: T) => string
   columns: readonly DataColumn<T>[]
   density?: "compact" | "relaxed"
+  /** Quick actions hide when the table is narrow, so repeat them inside `more`. */
   actions?: (row: T) => { quick: [Action, Action], more: React.ReactNode }
   bulkActions?: (selected: T[]) => React.ReactNode
   empty?: React.ReactNode
@@ -62,7 +63,7 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="relative min-w-0 w-full text-sm text-[color:var(--text-primary)]">
+    <div className="@container relative min-w-0 w-full text-sm text-[color:var(--text-primary)]">
       <div className="overflow-x-auto rounded-[var(--shape-rounded)]">
         <table aria-label={label} className="w-full border-collapse text-left whitespace-nowrap">
           <thead className="bg-[color:var(--bg-subtle)]">
@@ -105,10 +106,11 @@ export function DataTable<T>({
                       {column.cell(row)}
                     </td>
                   ))}
-                  {buttons && <td className="sticky right-0 w-px bg-[color:var(--bg-card)]">
-                    <div className="flex items-center justify-end gap-4 px-3 group-hover/row:bg-[color:var(--bg-hover)] group-data-[selected=true]/row:bg-[color:var(--bg-info)]">
-                      {/* Keep both slots in layout so More never shifts. Touch defaults to visible. */}
-                      <div className="flex gap-4 transition-[opacity,translate] duration-[var(--motion-duration-fast)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:translate-x-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover/row:pointer-events-auto group-hover/row:translate-x-0 group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:translate-x-0 group-focus-within/row:opacity-100">
+                  {/* Tint the whole cell. The tokens are see-through, so they sit as an image over a solid base. */}
+                  {buttons && <td className="sticky right-0 w-px bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]">
+                    <div className="group/actions flex items-center justify-end gap-4 px-3">
+                      {/* Keep both slots in layout so More never shifts. Touch defaults to visible. Narrow tables show More only. */}
+                      <div className="flex gap-4 @max-[30rem]:hidden transition-[opacity,translate] duration-[var(--motion-duration-fast)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:translate-x-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover/row:pointer-events-auto group-hover/row:translate-x-0 group-hover/row:opacity-100 group-focus-within/row:pointer-events-auto group-focus-within/row:translate-x-0 group-focus-within/row:opacity-100 group-has-[[aria-expanded=true]]/actions:opacity-100 group-has-[[aria-expanded=true]]/actions:translate-x-0">
                         {buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
                       </div>
                       {buttons.more}
@@ -121,9 +123,11 @@ export function DataTable<T>({
         </table>
         {!rows.length && <div role="status" className="p-6 text-center">{empty}</div>}
       </div>
+      {/* Always mounted: screen readers can miss a live region that arrives with its text already in it. */}
+      {bulkActions && <span role="status" className="sr-only">{selected.length > 0 ? selected.length + " selected" : ""}</span>}
       {bulkActions && selected.length > 0 && (
         <div role="group" aria-label="Selection actions" className="sticky bottom-4 z-10 mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-[var(--shape-rounded)] bg-[color:var(--bg-always-dark)] px-4 py-2 text-[color:var(--text-on-dark)] shadow-[var(--shadow-large)]">
-          <span aria-live="polite">{selected.length} selected</span>
+          <span>{selected.length} selected</span>
           {bulkActions(selected)}
           <button type="button" className="min-h-11 underline" onClick={() => {
             setIds(new Set())

@@ -116,7 +116,7 @@
       "source_file": "vois-patterns/references/table-list.md",
       "pattern_name": "Row actions on touch devices",
       "condition": "A row's quick actions are revealed on hover.",
-      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible.",
+      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible. Keep More at the trailing edge and reserve space for the quick actions before it. Keep them visible while the More menu is open. In a narrow table (under 30rem), show only More and repeat the quick actions in its menu.",
       "builds_on": [
         "PATH-B-ROW-ACTIONS",
         "DS-ANIMATION-007"

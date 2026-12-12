@@ -75,8 +75,8 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 - Header row: pinned. On a simple table it sticks to the page. On a complex table it sticks inside the table's own scroll area. See `vois-tokens/references/data-tables.md`.
 - Row hover state → click opens the row's drawer. The first column is the real link, so keyboard and middle-click work.
 - Quick action buttons `[PATH-B-ROW-ACTIONS]`: 2 visible is preferred and 3 is the maximum. Everything beyond that, including secondary and destructive actions, goes in a DropdownMenu (see vois-components `JOB-EXPOSE-ACTIONS`)
-- Quick actions are right-aligned and float above content
-- `[PATH-B-ROW-ACTIONS-REVEAL]`: Keep More at the trailing edge. Reserve space for up to two quick actions to its left so revealing them on row hover or keyboard focus never moves More. Keep the actions visible on touch devices and respect reduced motion. See `vois-data-table` in the registry.
+- Quick actions are right-aligned in a column pinned to the trailing edge
+- `[PATH-B-ROW-ACTIONS-REVEAL]`: Reveal on hover only where the device supports hover. On touch devices the actions are always visible. Keep More at the trailing edge and reserve space for up to two quick actions before it, so revealing them never moves More. Keep them visible while the More menu is open. In a narrow table (under 30rem), show only More and repeat the quick actions in its menu. See `vois-data-table` in the registry.
 
 **Pagination:**
 

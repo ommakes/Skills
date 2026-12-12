@@ -21,6 +21,7 @@
     "dropdown-menu:test": "node scripts/dropdown-menu.test.mjs",
     "field:test": "node scripts/field.test.mjs",
     "tabs:test": "node scripts/tabs.test.mjs",
+    "data-table:test": "node harness/build.mjs && node scripts/data-table.test.mjs",
     "input-otp:test": "node scripts/input-otp.test.mjs",
     "drawer:test": "node scripts/drawer.test.mjs",
     "carousel:test": "node scripts/carousel.test.mjs",
