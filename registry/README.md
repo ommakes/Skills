@@ -42,10 +42,10 @@ This folder is canonical in the private `ommakes/vois-skills` repo. The public `
 
 ## Install
 
-The registry is hosted at `https://registry.vois.design`. Add the namespace to your app's `components.json` once:
+The registry is hosted at `https://registry.voisdesign.com`. Add the namespace to your app's `components.json` once:
 
 ```json
-"registries": { "@vois": "https://registry.vois.design/r/{name}.json" }
+"registries": { "@vois": "https://registry.voisdesign.com/r/{name}.json" }
 ```
 
 Then add what you need:
@@ -54,7 +54,7 @@ Then add what you need:
 npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
 ```
 
-Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has one of these files, such as your own `vois-tokens.css`, shadcn asks before it overwrites it. Answer no to keep yours. In a script, pipe `yes n` into the command: with only `-y`, it stops at the question, exits 0 and installs nothing. Without the namespace, pass the full URL, for example `https://registry.vois.design/r/vois-button.json`.
+Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has one of these files, such as your own `vois-tokens.css`, shadcn asks before it overwrites it. Answer no to keep yours. In a script, pipe `yes n` into the command: with only `-y`, it stops at the question, exits 0 and installs nothing. Without the namespace, pass the full URL, for example `https://registry.voisdesign.com/r/vois-button.json`.
 
 To test a change that is not deployed yet, run `npm ci --ignore-scripts && npm run build`, serve `public/` on your machine, and point `@vois` at it. The dependencies inside the built files still use the hosted URL, so replace it in `public/r/*.json` first.
 

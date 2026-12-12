@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.50.0] - 2026-12-12
 
 ### Changed
-- Install steps use the hosted registry at `registry.vois.design`. One item now brings its tokens, theme and imported items, so no checkout or local build is needed.
+- Install steps use the hosted registry at `registry.voisdesign.com`. One item now brings its tokens, theme and imported items, so no checkout or local build is needed.
 
 ---
 

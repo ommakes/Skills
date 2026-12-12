@@ -6,7 +6,7 @@
 
 ## [0.37.0] - 2026-12-12
 
-- The registry is hosted at `registry.vois.design`.
+- The registry is hosted at `registry.voisdesign.com`.
 - Every item declares what it needs, so one `shadcn add` installs the tokens, theme and imported items. Before, some names (such as `vois-input`) pointed at shadcn's own registry.
 - Add the shadcn/ui MIT notice. It installs with `vois-tokens`.
 
