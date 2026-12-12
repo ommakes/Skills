@@ -12,6 +12,7 @@
 //      what build-tokens.mjs writes. The motion values must also equal animation.md's starter block.
 //   3. Every registry file is a type the vois-tokens detector reads, and it has no findings.
 //   4. package.json's version is the newest version in CHANGELOG.md.
+//   5. Each item's registryDependencies are exactly what its files import, plus tokens and theme.
 //
 // Bad input fails closed: an unknown type, an odd path or an unparseable line is a problem, never a skip.
 // The schema check proper is `npm run build` (shadcn build), which needs the CLI installed.
@@ -19,7 +20,7 @@
 // Usage: node registry/scripts/check-registry.mjs
 
 import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectFile } from "../../vois-tokens/scripts/detect.mjs";
 import { rulesForFile } from "../../vois-tokens/scripts/registry.mjs";
@@ -428,6 +429,7 @@ export function checkRegistry(registryDir) {
     if (todo === null) problems.push("FIGMA-TODO.md: missing; it lists what source/figma-pending.json still needs in Figma");
     else problems.push(...pendingLogProblems(pending, todo));
   }
+  problems.push(...dependencyProblems(registryDir, reg.items));
   problems.push(...versionProblems(readOrNull("package.json") ?? "", readOrNull("CHANGELOG.md")));
   const seen = new Set();
   for (const { file } of accepted) {
@@ -445,6 +447,52 @@ export function checkRegistry(registryDir) {
   // Every mapping must actually be in a theme file, so "maps every DS-TOKEN-005 variable" stays true.
   for (const name of Object.keys(MAPPINGS)) if (!seen.has(name)) problems.push(`MAPPINGS.${name}: no theme file maps --${name}`);
   return problems;
+}
+
+// Where the registry is hosted. A dependency on another Vois item is a full URL, so installing works with no
+// namespace configured in the app's components.json.
+export const REGISTRY_URL = "https://registry.vois.design/r/";
+
+// Every item's registryDependencies must be exactly what its files need: the items that install what they
+// import from "@/", shadcn's "utils" for "@/lib/utils", and the tokens and theme for anything styled.
+// An import no item installs is a problem, never a skip.
+export function dependencyProblems(registryDir, items) {
+  const problems = [];
+  const list = Array.isArray(items) ? items.filter((i) => i && typeof i.name === "string") : [];
+  const owner = new Map();
+  const filesOf = (item) => (Array.isArray(item.files) ? item.files : []);
+  const specOf = (target) => "@/" + target.replace(/\.d\.ts$|\.(tsx?|jsx?)$/, "").replace(/\/index$/, "");
+  for (const item of list) for (const f of filesOf(item)) {
+    if (typeof f?.target === "string") owner.set(specOf(f.target), item.name);
+  }
+  for (const item of list) {
+    const want = new Set();
+    let styled = item.type === "registry:ui";
+    for (const f of filesOf(item)) {
+      if (typeof f?.path !== "string" || !/\.(tsx?|jsx?)$/.test(f.path) || kindAt(registryDir, f.path) !== "file") continue;
+      const code = readFileSync(join(registryDir, f.path), "utf8").replace(/^\s*\/\/.*$/gm, "");
+      // A token read, in CSS (`var(--x)`) or as a Tailwind class (`bg-(--x)`).
+      if (/\(\s*(?:[a-z-]+:)?--[a-z]/i.test(code)) styled = true;
+      for (const [, written] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`]((?:@|\.{1,2})\/[^"'`]+)["'`]/g)) {
+        // A relative import is resolved against where the file installs, so it cannot skip the check.
+        const spec = written.startsWith("@/") || typeof f.target !== "string" ? written : "@/" + posix.join(posix.dirname(f.target), written);
+        if (spec === "@/lib/utils") want.add("utils");
+        else if (!owner.has(spec)) problems.push(`${item.name}: ${f.path} imports ${spec}, which no registry item installs`);
+        else if (owner.get(spec) !== item.name) want.add(REGISTRY_URL + owner.get(spec) + ".json");
+      }
+    }
+    if (item.name === "vois-theme") want.add(REGISTRY_URL + "vois-tokens.json");
+    else if (styled) for (const n of ["vois-tokens", "vois-theme"]) want.add(REGISTRY_URL + n + ".json");
+    const have = item.registryDependencies ?? [];
+    const same = Array.isArray(have) && have.length === want.size && new Set(have).size === want.size && have.every((d) => want.has(d));
+    if (!same) problems.push(`${item.name}: registryDependencies must be ${JSON.stringify(sortDependencies(want))}`);
+  }
+  return problems;
+}
+
+export function sortDependencies(deps) {
+  const rank = (d) => (d === "utils" ? 0 : d.endsWith("/vois-tokens.json") ? 1 : d.endsWith("/vois-theme.json") ? 2 : 3);
+  return [...deps].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
 function main() {

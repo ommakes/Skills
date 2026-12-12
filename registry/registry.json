@@ -23,6 +23,11 @@
           "path": "vois/tokens/shape-tokens.css",
           "type": "registry:file",
           "target": "src/styles/shape-tokens.css"
+        },
+        {
+          "path": "vois/notices/shadcn-ui.ts",
+          "type": "registry:file",
+          "target": "lib/vois-third-party-notices.ts"
         }
       ]
     },
@@ -37,6 +42,9 @@
           "type": "registry:file",
           "target": "src/styles/vois-theme.css"
         }
+      ],
+      "registryDependencies": [
+        "https://registry.vois.design/r/vois-tokens.json"
       ]
     },
     {
@@ -50,6 +58,10 @@
           "type": "registry:lib",
           "target": "lib/glass.ts"
         }
+      ],
+      "registryDependencies": [
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ]
     },
     {
@@ -74,7 +86,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -94,7 +108,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-spinner.json"
       ],
       "files": [
         {
@@ -113,7 +130,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -133,7 +152,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-input.json"
       ],
       "files": [
         {
@@ -153,7 +175,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -173,7 +197,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -193,7 +219,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -213,7 +241,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -232,7 +262,10 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-input.json"
       ],
       "files": [
         {
@@ -252,7 +285,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -271,7 +306,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -291,7 +328,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -311,7 +350,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -330,7 +371,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -346,7 +389,12 @@
       "title": "Vois Icon Button",
       "description": "An icon-only Button with a required label: the label is the accessible name and the tooltip, the variant defaults to ghost, sizes are the Button's icon sizes (28, 36 and 48, each a step up on a coarse pointer, and 56 circular, which stays 56), it is type button by default, and a disabled button's tooltip never opens. Install vois-button and vois-tooltip with it: it imports both.",
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-button.json",
+        "https://registry.vois.design/r/vois-tooltip.json"
+      ],
       "files": [
         {
           "path": "vois/icon-button/icon-button.tsx",
@@ -364,7 +412,10 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-input.json"
       ],
       "files": [
         {
@@ -383,7 +434,9 @@
         "input-otp"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -402,7 +455,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -421,7 +476,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -440,7 +497,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -460,7 +519,11 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-checkbox.json",
+        "https://registry.vois.design/r/vois-radio-group.json"
       ],
       "files": [
         {
@@ -479,7 +542,10 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-choice-list.json"
       ],
       "files": [
         {
@@ -498,7 +564,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -517,7 +585,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -536,7 +606,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -555,7 +627,9 @@
         "react-day-picker"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -572,7 +646,9 @@
       "description": "shadcn/ui's Pagination parts (a nav of links, no Radix) from the Figma Pagination: 32 by 32 numbers with an --action-icon-hover fill on hover, a filled active page, 28 tall Previous and Next with 16 chevrons, and an ellipsis. The active page uses --select-solid-active, not Figma's --action-icon-selected, which gives white text about 3.4:1.",
       "dependencies": [],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -591,7 +667,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -610,7 +688,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -626,7 +706,9 @@
       "title": "Vois Page Grid",
       "description": "The page grid of vois-tokens grid.md: PageFrame (a size container, the content max, safe-area aware margins from --grid-margin, a fill opt-out) and CollectionGrid (a column count from the DS-GRID-007 formula in CSS, a cap per grid class, a gap from --grid-gutter).",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -648,7 +730,9 @@
       "description": "Places a vois-panel beside the main area by the DS-PANEL rules: push when it fits, a non-modal docked overlay with the Large side shadow when it does not, full screen below md. The numbers come from the token variables. usePanelLayout says whether the app shell shows a sidebar, a rail or a bottom bar.",
       "registryDependencies": [
         "utils",
-        "vois-panel"
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-panel.json"
       ],
       "files": [
         {
@@ -672,7 +756,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -691,7 +777,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -710,7 +798,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -729,7 +819,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -748,7 +840,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -768,7 +862,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "vois-safe-polygon"
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-safe-polygon.json"
       ],
       "files": [
         {
@@ -788,7 +884,9 @@
       ],
       "registryDependencies": [
         "utils",
-        "vois-safe-polygon"
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-safe-polygon.json"
       ],
       "files": [
         {
@@ -807,7 +905,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-button.json"
       ],
       "files": [
         {
@@ -826,7 +927,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-button.json"
       ],
       "files": [
         {
@@ -845,7 +949,10 @@
         "vaul"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-button.json"
       ],
       "files": [
         {
@@ -864,7 +971,10 @@
         "embla-carousel-react"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-button.json"
       ],
       "files": [
         {
@@ -883,7 +993,9 @@
         "react-resizable-panels"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -902,7 +1014,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -921,7 +1035,10 @@
         "cmdk"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-dialog.json"
       ],
       "files": [
         {
@@ -937,7 +1054,9 @@
       "title": "Vois Slider",
       "description": "Two sliders on a native range input: Slider for a continuous value (a 4px track and a 20 thumb on the Control tokens) and StepSlider for a short named scale (the Segments geometry with stop dots and the step's label in the thumb). Keyboard, touch and the slider role come from the browser.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -956,7 +1075,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-collapsible.json"
       ],
       "files": [
         {
@@ -976,7 +1098,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-input.json"
       ],
       "files": [
         {
@@ -997,7 +1122,9 @@
         "@dnd-kit/utilities"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json"
       ],
       "files": [
         {
@@ -1073,7 +1200,13 @@
       "title": "Vois Data Table",
       "description": "Typed, sortable table with a pinned header, first column and row actions, one-axis scrolling, middle truncation, striped rows, cell hover cards, range selection, a floating bulk toolbar, keyboard row movement, paging, loading and error states, and stacked rows on a phone. Install vois-checkbox, vois-hover-card, vois-icon-button, vois-button and vois-tooltip alongside it.",
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "https://registry.vois.design/r/vois-tokens.json",
+        "https://registry.vois.design/r/vois-theme.json",
+        "https://registry.vois.design/r/vois-checkbox.json",
+        "https://registry.vois.design/r/vois-hover-card.json",
+        "https://registry.vois.design/r/vois-icon-button.json"
+      ],
       "files": [
         {
           "path": "vois/data-table/data-table.tsx",

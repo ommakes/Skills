@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.49.0
+version: 1.50.0
 ---
 
 # Vois Component Selection Skill
@@ -20,12 +20,12 @@ Do this before you write markup for any piece of UI.
 
 1. **Look in the project.** Search its components (usually `components/ui/`) and its component manifest. If one does the job, import it.
 2. **Look in the Vois registry.** `data/component-names.json` ships with this skill. Its `registry` field names the Vois item for a component. If there is one and the project does not have it, install it instead of writing your own.
-3. **Install it.** The registry is not hosted yet, so it needs a checkout of `ommakes/Skills`:
+3. **Install it.** The registry is hosted at `https://registry.vois.design`:
    ```
-   cd <checkout>/registry && npm ci --ignore-scripts && npm run build
-   cd <your app> && npx shadcn@4.23.0 add <checkout>/registry/public/r/vois-tokens.json <checkout>/registry/public/r/vois-theme.json <checkout>/registry/public/r/<item>.json
+   cd <your app> && yes n | npx shadcn@4.23.0 add https://registry.vois.design/r/<item>.json
    ```
-   An item's `description` in `registry/registry.json` names the other items to install with it. Add them to the same command. If you have no checkout, tell the person which item the project needs and ask how to get it. Do not quietly build a copy.
+   `yes n` keeps files the project already has, such as its own token values. Without it the command can stop at an overwrite question, report success and install nothing. Never pass `--overwrite` unless the person asks. Then check that the component file exists, and that the app's CSS imports these after `@import "tailwindcss";`, in order: `vois-tokens.css`, `motion-tokens.css`, `shape-tokens.css`, `vois-theme.css` (all in `styles/`).
+   The item brings the tokens, the theme and the other items it imports. Some descriptions name companions that it does not import, such as a filter or empty state: add the ones your screen needs. If the install fails or you have no network, tell the person which item the project needs. Do not quietly build a copy.
 4. **Then build on it**, in this order (`DS-COMPONENT-008`):
    - Use it as it is: props, variants and tokens.
    - Wrap it or combine it with other components in your own file.
