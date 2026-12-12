@@ -1,0 +1,67 @@
+/* The registry's own tokens and theme first, then the vois.design look on top of them. */
+@import "tailwindcss";
+@import "../vois/tokens/vois-tokens.css";
+@import "../vois/tokens/motion-tokens.css";
+@import "../vois/tokens/shape-tokens.css";
+@import "../vois/theme/vois-theme.css";
+
+@source "../vois/button";
+@source "../vois/icon-button";
+@source "../vois/input";
+@source "../vois/tooltip";
+@source "../vois/spinner";
+@source "./";
+
+@theme inline {
+  --font-display: "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+}
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./familjen-grotesk-400.woff2") format("woff2");
+}
+
+/* vois.design is black and white. The Base layer sets the brand (vois-tokens DS-TOKEN-004), so only these change. */
+:root:root {
+  --bg-background: var(--white);
+  --action-primary-resting: var(--gray-12);
+  --action-primary-hover: var(--gray-11);
+  --action-primary-pressed: var(--gray-10);
+  --action-primary-focus: var(--gray-12);
+  --action-primary-text: var(--white);
+  --border-state-focus: var(--gray-12);
+  --site-h1: clamp(2rem, 2.5vw + 1.25rem, 3.5rem);
+  --site-h2: clamp(1.75rem, 1.5vw + 1.25rem, 2.75rem);
+}
+
+.dark.dark {
+  --bg-background: var(--warm-gray-12);
+  --action-primary-resting: var(--white);
+  --action-primary-hover: var(--gray-3);
+  --action-primary-pressed: var(--gray-5);
+  --action-primary-focus: var(--white);
+  --action-primary-text: var(--gray-12);
+  --border-state-focus: var(--white);
+}
+
+html {
+  scroll-padding-top: 4rem;
+}
+
+body {
+  background: var(--bg-background);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.site-dots {
+  background-image: radial-gradient(circle, var(--border-pretty) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

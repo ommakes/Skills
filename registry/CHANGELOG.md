@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.38.0] - 2026-12-12
+
+- `registry.voisdesign.com` has a home page: how to install, and a searchable list of every item with its command. It looks like vois.design and is built from the registry's own Button, Input and Icon Button. `npm run build` writes it to `public/`, from `site/` and `registry.json`.
+
 ## [0.37.1] - 2026-12-12
 
 - The registry is hosted at `registry.voisdesign.com`, not `registry.vois.design`.
