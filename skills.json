@@ -154,15 +154,29 @@
     {
       "name": "longform",
       "path": "longform",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "Personify Labs",
-      "description": "Write or review long-form thought-leadership content: Medium/blog posts, LinkedIn essays, newsletter pieces, and the narrative sections of a deck or GTM page. Uses a persona and voice blended from Nancy Duarte's storytelling structure and Wes Kao's operator-voice frameworks.",
+      "description": "Write or review long-form thought-leadership content: Medium/blog posts, LinkedIn essays and articles, newsletter pieces, and the narrative sections of a deck or GTM page. Uses a persona and voice blended from Nancy Duarte's storytelling structure and Wes Kao's operator-voice frameworks. For social posts and short LinkedIn posts, use shortform.",
       "tags": [
         "content",
         "writing",
         "essay",
         "blog",
         "narrative"
+      ]
+    },
+    {
+      "name": "shortform",
+      "path": "shortform",
+      "version": "1.2.0",
+      "author": "Personify Labs",
+      "description": "Write or review short-form social posts: Threads and X posts and threads, LinkedIn posts up to about 300 words, opinions, experiment verdicts, teardowns, and question posts. The post-scale sibling of longform: line one is the whole audition, one claim per post, one rhetorical device max. Routes to righter for mechanics and escalates to longform when an idea outgrows a post.",
+      "tags": [
+        "content",
+        "writing",
+        "social",
+        "linkedin",
+        "threads"
       ]
     },
     {

@@ -1,0 +1,141 @@
+{
+  "description": "Regression corpus for the shortform skill. Each case is a post or thread with the device ids a correct review should flag (see references/voice.md, references/rhetoric-and-rhythm.md and the mechanics pass in SKILL.md), and ids it must NOT flag. Use this by hand when editing SKILL.md or the reference files: re-review each `input` for its `channel`, and confirm the same ids come out. Not an automated test suite: there's no scorer here, just a fixed set of known-answer cases.",
+  "cases": [
+    {
+      "id": "good-opinion",
+      "channel": "threads",
+      "input": "Your design system doesn't have a documentation problem. It has an enforcement problem.\n\nDocs describe. Checks enforce. Only one of them runs when an agent writes the code.",
+      "expected_violations": [],
+      "must_not_flag": [
+        "bluf",
+        "one-claim",
+        "rhetoric-restraint",
+        "zero-backstory"
+      ],
+      "notes": "Known good post. Antithesis on the contrast pair is the one device; a review that flags device stacking or backstory here is wrong."
+    },
+    {
+      "id": "cryptic-one-liner",
+      "channel": "threads",
+      "input": "Specs > docs.",
+      "expected_violations": [
+        "contrast-sparkline",
+        "profile-signal"
+      ],
+      "must_not_flag": [
+        "one-claim"
+      ],
+      "notes": "The cryptic-post failure mode: the painful half is implied, not stated, and a stranger can't tell what the account is about. It is still only one claim."
+    },
+    {
+      "id": "throat-clearing-hook",
+      "channel": "threads",
+      "input": "I've been thinking a lot about design systems lately, and one thing keeps coming up. I feel like teams might be focusing too much on docs when the real issue is enforcement.",
+      "expected_violations": [
+        "bluf",
+        "zero-backstory",
+        "mechanics"
+      ],
+      "must_not_flag": [],
+      "notes": "Line one is setup, not the claim. 'might' and 'I feel like' are weakeners."
+    },
+    {
+      "id": "two-claims",
+      "channel": "threads",
+      "input": "Design tokens should live in code, not Figma.\n\nAlso, most design reviews happen too late to matter.",
+      "expected_violations": [
+        "one-claim"
+      ],
+      "must_not_flag": [
+        "bluf"
+      ],
+      "notes": "Two separate claims. Split into two posts, or a thread where each stands alone."
+    },
+    {
+      "id": "stacked-devices",
+      "channel": "threads",
+      "input": "Docs are the map, code is the territory, and drift is the flood.\n\nDocs describe. Specs enforce.\n\nWhat we enforce, we keep. What we document, we lose.",
+      "expected_violations": [
+        "rhetoric-restraint"
+      ],
+      "must_not_flag": [
+        "one-claim"
+      ],
+      "notes": "Three devices stacked: an extended metaphor, an antithesis, and a second antithesis on the close. One device max."
+    },
+    {
+      "id": "hashtags-and-bait",
+      "channel": "threads",
+      "input": "Enforcement beats documentation every time. Agree? 👇 #designsystems #ux #ai",
+      "expected_violations": [
+        "tone-rules",
+        "quotable-line"
+      ],
+      "must_not_flag": [
+        "bluf"
+      ],
+      "notes": "Three hashtags, emoji and 'agree?' bait are all banned. Threads allows one topic tag (topic-tag in threads.md), not a stack: only the first # becomes the tag. The hook itself is fine."
+    },
+    {
+      "id": "em-dash-and-length",
+      "channel": "x",
+      "input": "Your design system doesn't have a documentation problem — it has an enforcement problem — and until your checks run at edit time, every agent that writes code for you is going to quietly copy whatever hardcoded values already live in the repo, which means drift compounds faster than any review cycle can catch it, no matter how good your docs are.",
+      "expected_violations": [
+        "mechanics",
+        "line-rhythm"
+      ],
+      "must_not_flag": [
+        "one-claim"
+      ],
+      "notes": "Two em dashes and over 280 characters for X. One long run-on line with no short verdict line."
+    },
+    {
+      "id": "thread-recap-ending",
+      "channel": "threads",
+      "input": "Post 1: 🧵 5 lessons from building a design system with agents. Let's dive in 👇\n...\nPost 6: So to recap: tokens, spacing, states, copy, review. Follow me for more!",
+      "expected_violations": [
+        "thread-architecture",
+        "bluf",
+        "tone-rules"
+      ],
+      "must_not_flag": [],
+      "notes": "Post one isn't a complete post, the thread emoji is banned, and the last post is a recap plus a follow request."
+    },
+    {
+      "id": "experiment-numbers-first",
+      "channel": "threads",
+      "input": "Visits went 34 to 615. Sign-ups went 3 to 22.\n\nThe new hero did its job. The page under it didn't.\n\nTraffic is easy. Conversion is the product.",
+      "expected_violations": [],
+      "must_not_flag": [
+        "sales-then-logistics",
+        "bluf"
+      ],
+      "notes": "Experiment posts invert sales-then-logistics: numbers first is correct here, not a violation."
+    },
+    {
+      "id": "linkedin-link-in-body",
+      "channel": "linkedin",
+      "input": "Your design system doesn't have a documentation problem. It has an enforcement problem. Read my full breakdown here: https://example.com/post",
+      "expected_violations": [
+        "moo"
+      ],
+      "must_not_flag": [
+        "bluf"
+      ],
+      "notes": "The post is far under 150 words and the obvious objection ('we have design reviews') isn't answered in the post. Expect the review to flag length as a LinkedIn channel issue too. The link in the body is allowed (linkedin.md: no link by default, but when the link is the point it goes in the post, not the comments); the review may note its reach cost but must not tell the writer to move it to the comments."
+    },
+    {
+      "id": "threads-one-topic-tag",
+      "channel": "threads",
+      "input": "Your design system doesn't have a documentation problem. It has an enforcement problem.\n\nThe docs are thorough. The codebase is full of hardcoded values nobody approved. Agents copy whatever is in the repo, not what the docs say.\n\nWhat's the first rule your system failed to enforce? #DesignSystems",
+      "expected_violations": [],
+      "must_not_flag": [
+        "tone-rules",
+        "topic-tag",
+        "bluf",
+        "quotable-line"
+      ],
+      "notes": "A complete Threads post with one specific topic tag at the end. One topic tag is allowed on Threads (threads.md), so tone-rules must not flag it."
+    }
+  ]
+}
