@@ -6,7 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, sy
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pathProblem, checkRegistryJson, cssProblems, mappingProblems, ruleSection, versionProblems, checkRegistry, kindAt, token005Table, tableProblems, definedTokens, tokenRefProblems, motionProblems, pendingLogProblems, starterBlock, MAPPINGS, SHADCN_VARS, TOKENS_FILE } from "./check-registry.mjs";
+import { pathProblem, checkRegistryJson, cssProblems, mappingProblems, ruleSection, versionProblems, checkRegistry, kindAt, token005Table, tableProblems, definedTokens, tokenRefProblems, motionProblems, pendingLogProblems, starterBlock, MAPPINGS, SHADCN_VARS, TOKENS_FILE, dependencyProblems, REGISTRY_URL } from "./check-registry.mjs";
 import { PALETTE_HUES, isPaletteToken } from "../../vois-tokens/scripts/token-layer-checks.mjs";
 import { detectFile } from "../../vois-tokens/scripts/detect.mjs";
 
@@ -640,5 +640,57 @@ test("a registry component that names a palette step has a DS-TOKEN-001 finding"
     assert.ok(checkRegistry(dir).some((p) => /DS-TOKEN-001/.test(p)), "checkRegistry reports it");
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Dependencies: what an item imports is what it must declare.
+function depDir(files) {
+  const dir = mkdtempSync(join(tmpdir(), "vois-dep-"));
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(dir, path, ".."), { recursive: true });
+    writeFileSync(join(dir, path), text);
+  }
+  return dir;
+}
+const url = (n) => REGISTRY_URL + n + ".json";
+const STYLE = [url("vois-tokens"), url("vois-theme")];
+const uiItem = (name, deps) => ({ name, type: "registry:ui", files: [{ path: `vois/${name}.tsx`, target: `components/ui/${name}.tsx` }], registryDependencies: deps });
+
+test("dependencies: the exact list passes; a missing, bare, extra or repeated one fails", () => {
+  const dir = depDir({ "vois/a.tsx": 'import { cn } from "@/lib/utils"\nimport { B } from "@/components/ui/b"\n', "vois/b.tsx": "export const B = 1\n" });
+  const run = (deps) => dependencyProblems(dir, [uiItem("a", deps), uiItem("b", STYLE)]);
+  try {
+    assert.deepEqual(run(["utils", ...STYLE, url("b")]), []);
+    assert.deepEqual(run([url("b"), "utils", ...STYLE].reverse()), [], "order does not matter");
+    for (const bad of [undefined, [], ["utils", ...STYLE], ["utils", ...STYLE, "b"], ["utils", ...STYLE, url("b"), "button"], ["utils", "utils", ...STYLE], "utils"]) {
+      assert.equal(run(bad).length, 1, JSON.stringify(bad));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("dependencies: an import cannot skip the check by its form", () => {
+  for (const line of ['import("@/components/ui/b")', 'export * from "@/components/ui/b"', 'import "@/components/ui/b"', "import { B } from '@/components/ui/b'", 'import { B } from "./b"', 'import {\n  B,\n} from "@/components/ui/b"', 'require("@/components/ui/b")', 'import(`@/components/ui/b`)']) {
+    const dir = depDir({ "vois/a.tsx": line + "\n", "vois/b.tsx": "export const B = 1\n" });
+    try {
+      assert.deepEqual(dependencyProblems(dir, [uiItem("a", STYLE), uiItem("b", STYLE)]), [`a: registryDependencies must be ${JSON.stringify([...STYLE, url("b")])}`], line);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+});
+
+test("dependencies: an import nothing installs fails, and a commented one does not count", () => {
+  const dir = depDir({ "vois/a.tsx": '// import x from "@/components/ui/gone"\nimport y from "@/components/ui/nope"\n' });
+  try {
+    assert.deepEqual(dependencyProblems(dir, [uiItem("a", STYLE)]), ["a: vois/a.tsx imports @/components/ui/nope, which no registry item installs"]);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("dependencies: a lib file that reads a token in a Tailwind class needs the tokens and theme", () => {
+  const lib = (deps) => [{ name: "a", type: "registry:lib", files: [{ path: "vois/a.ts", target: "lib/a.ts" }], registryDependencies: deps }];
+  for (const line of ['export const c = "bg-(--bg-card)"', 'export const c = "rounded-(length:--radius)"', 'export const c = "var( --bg-card )"']) {
+    const dir = depDir({ "vois/a.ts": line + "\n" });
+    try {
+      assert.equal(dependencyProblems(dir, lib(undefined)).length, 1, line);
+      assert.deepEqual(dependencyProblems(dir, lib(STYLE)), [], line);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 });

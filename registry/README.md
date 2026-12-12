@@ -42,14 +42,21 @@ This folder is canonical in the private `ommakes/vois-skills` repo. The public `
 
 ## Install
 
-The built files are not committed. Build them, then add the items from the build output:
+The registry is hosted at `https://registry.vois.design`. Add the namespace to your app's `components.json` once:
 
-```bash
-cd registry && npm ci --ignore-scripts && npm run build      # writes public/r/*.json
-cd <your app> && npx shadcn@4.23.0 add <path to>/registry/public/r/vois-tokens.json <path to>/registry/public/r/vois-theme.json <path to>/registry/public/r/vois-spinner.json <path to>/registry/public/r/vois-button.json <path to>/registry/public/r/vois-input.json <path to>/registry/public/r/vois-select.json <path to>/registry/public/r/vois-checkbox.json <path to>/registry/public/r/vois-switch.json <path to>/registry/public/r/vois-radio-group.json <path to>/registry/public/r/vois-tabs.json <path to>/registry/public/r/vois-textarea.json <path to>/registry/public/r/vois-field.json <path to>/registry/public/r/vois-input-group.json <path to>/registry/public/r/vois-input-otp.json <path to>/registry/public/r/vois-progress.json <path to>/registry/public/r/vois-separator.json <path to>/registry/public/r/vois-avatar.json <path to>/registry/public/r/vois-badge.json <path to>/registry/public/r/vois-tooltip.json <path to>/registry/public/r/vois-icon-button.json <path to>/registry/public/r/vois-segmented-control.json <path to>/registry/public/r/vois-toggle-group.json <path to>/registry/public/r/vois-stepper.json <path to>/registry/public/r/vois-choice-list.json <path to>/registry/public/r/vois-choice-card.json <path to>/registry/public/r/vois-card.json <path to>/registry/public/r/vois-hover-card.json <path to>/registry/public/r/vois-pagination.json <path to>/registry/public/r/vois-calendar.json <path to>/registry/public/r/vois-navigation-menu.json <path to>/registry/public/r/vois-popover.json <path to>/registry/public/r/vois-accordion.json <path to>/registry/public/r/vois-panel.json <path to>/registry/public/r/vois-button-group.json <path to>/registry/public/r/vois-collapsible.json <path to>/registry/public/r/vois-scroll-area.json <path to>/registry/public/r/vois-dropdown-menu.json <path to>/registry/public/r/vois-menubar.json <path to>/registry/public/r/vois-dialog.json <path to>/registry/public/r/vois-alert-dialog.json <path to>/registry/public/r/vois-toast.json <path to>/registry/public/r/vois-command.json <path to>/registry/public/r/vois-slider.json <path to>/registry/public/r/vois-inspector.json <path to>/registry/public/r/vois-swatch-picker.json <path to>/registry/public/r/vois-glass.json <path to>/registry/public/r/vois-page-grid.json <path to>/registry/public/r/vois-panel-layout.json <path to>/registry/public/r/vois-questionnaire.json
+```json
+"registries": { "@vois": "https://registry.vois.design/r/{name}.json" }
 ```
 
-Where the built registry is hosted (so you can install by URL) is not decided yet.
+Then add what you need:
+
+```bash
+npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
+```
+
+Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has one of these files, such as your own `vois-tokens.css`, shadcn asks before it overwrites it. Answer no to keep yours. In a script, pipe `yes n` into the command: with only `-y`, it stops at the question, exits 0 and installs nothing. Without the namespace, pass the full URL, for example `https://registry.vois.design/r/vois-button.json`.
+
+To test a change that is not deployed yet, run `npm ci --ignore-scripts && npm run build`, serve `public/` on your machine, and point `@vois` at it. The dependencies inside the built files still use the hosted URL, so replace it in `public/r/*.json` first.
 
 Then import them right after Tailwind, tokens first:
 
@@ -699,3 +706,7 @@ Give a column a `preview` to show a hover card on its cells, and return null for
 Row action errors, inline editing, selecting across pages and URL state are yours. The full list is in `vois-components/behaviors/data-table.md`.
 
 Run `node harness/build.mjs && node scripts/data-table.test.mjs` in registry with Playwright and Chromium installed.
+
+## Credits
+
+Many components here are adapted from [shadcn/ui](https://ui.shadcn.com), used under the MIT License. The license text is in `vois/notices/shadcn-ui.ts`, and installing `vois-tokens` copies it to `lib/vois-third-party-notices.ts` in your app.
