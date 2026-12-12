@@ -20,6 +20,7 @@ writeFileSync(fixture, 'export const A = () => <div className="text-[#ff0000]" /
 const CLIS = [
   ["vois-components/scripts/query.mjs", ["Dialog"]],
   ["vois-components/scripts/retrieval.mjs", []],
+  ["vois-components/scripts/inventory.mjs", [work, "Button", "--no-ts"]],
   ["vois-components/scripts/behaviors.mjs", []],
   ["vois-fields/scripts/check-fields.mjs", []],
   ["vois-tokens/scripts/detect.mjs", [fixture]],

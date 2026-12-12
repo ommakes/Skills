@@ -44,6 +44,7 @@ node vois-eval/check-results.mjs
 node vois-eval/lookalike-pass/scan.test.mjs
 node vois-components/scripts/motion-logic.test.mjs
 node vois-components/scripts/retrieval.test.mjs
+node vois-components/scripts/inventory.test.mjs
 node vois-components/scripts/retrieval.mjs
 node vois-components/scripts/behaviors.test.mjs
 node vois-components/scripts/behaviors.mjs

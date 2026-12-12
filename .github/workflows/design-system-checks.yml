@@ -248,4 +248,7 @@ jobs:
       - name: Retrieval index and query tool (vois-components)
         run: |
           node vois-components/scripts/retrieval.test.mjs
+          # The inventory has two engines, and its parity test needs the real parser (same version as registry/).
+          npm i --no-save --no-package-lock typescript@5.9.3
+          node vois-components/scripts/inventory.test.mjs
           node vois-components/scripts/retrieval.mjs
