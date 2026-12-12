@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.51.0] - 2026-12-12
+
+### Added
+- `DS-COMPONENT-008`: build on top of an existing component. Do not copy or rewrite it.
+
+---
+
 ## [1.50.0] - 2026-12-11
 
 ### Changed

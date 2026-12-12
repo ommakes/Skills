@@ -1,7 +1,7 @@
 ---
 name: vois-components
-description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.48.0
+description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
+version: 1.49.0
 ---
 
 # Vois Component Selection Skill
@@ -11,6 +11,26 @@ You are picking specific components from the workspace manifest. This skill answ
 Read this skill after `vois-patterns` has determined the container type. If a `vois_record_component_choice` tool is available in your environment, call it for every component you pick before moving to `vois-tokens`; if not, just make the selection and move on.
 
 The Quick Reference table below resolves most cases on its own. When it doesn't — ambiguous case, need the full decision tree, or need to justify the choice — read the matching reference file.
+
+---
+
+## Start From What Exists
+
+Do this before you write markup for any piece of UI.
+
+1. **Look in the project.** Search its components (usually `components/ui/`) and its component manifest. If one does the job, import it.
+2. **Look in the Vois registry.** `data/component-names.json` ships with this skill. Its `registry` field names the Vois item for a component. If there is one and the project does not have it, install it instead of writing your own.
+3. **Install it.** The registry is not hosted yet, so it needs a checkout of `ommakes/Skills`:
+   ```
+   cd <checkout>/registry && npm ci --ignore-scripts && npm run build
+   cd <your app> && npx shadcn@4.23.0 add <checkout>/registry/public/r/vois-tokens.json <checkout>/registry/public/r/vois-theme.json <checkout>/registry/public/r/<item>.json
+   ```
+   An item's `description` in `registry/registry.json` names the other items to install with it. Add them to the same command. If you have no checkout, tell the person which item the project needs and ask how to get it. Do not quietly build a copy.
+4. **Then build on it**, in this order (`DS-COMPONENT-008`):
+   - Use it as it is: props, variants and tokens.
+   - Wrap it or combine it with other components in your own file.
+   - If it lacks a feature that others would need, propose adding it to the component. Do not fork a copy.
+   - Build a new component only when none fits. Say which ones you checked and why they did not.
 
 ---
 
@@ -147,7 +167,7 @@ Radix and native elements give roles and keyboard behavior. These parts are the 
 
 ## Lookalikes: Don't Hand-Build These
 
-Agents often write markup that looks like a component but isn't one: a raw `<button>` with its own focus ring, `Loader2` with `animate-spin`, buttons with `role="radio"`, numbered circles joined by lines, a round `div` holding an `<img>` as a person's picture, a rounded `span` with padding as a tag or label chip, `title="..."` as a tooltip. Before you write markup for something that looks like a component, use the component. If the project doesn't have one yet, check the registry (`registry/registry.json`) for a Vois version before reaching for stock shadcn. The full rows (what to write instead, why, rule IDs, a signal a script can match) are in `data/components-rules.json` under `lookalikes`. `node vois-components/scripts/query.mjs <ComponentName>` prints the ones that name that component.
+Agents often write markup that looks like a component but isn't one: a raw `<button>` with its own focus ring, `Loader2` with `animate-spin`, buttons with `role="radio"`, numbered circles joined by lines, a round `div` holding an `<img>` as a person's picture, a rounded `span` with padding as a tag or label chip, `title="..."` as a tooltip. Before you write markup for something that looks like a component, use the component. If the project doesn't have one yet, install the Vois version (see Start From What Exists) before reaching for stock shadcn. The full rows (what to write instead, why, rule IDs, a signal a script can match) are in `data/components-rules.json` under `lookalikes`. `node vois-components/scripts/query.mjs <ComponentName>` prints the ones that name that component.
 
 A raw `<button>` with your own focus ring, as a text link, an icon in an input, or a Tooltip or Popover trigger, is Button: `variant="link"` for text, `asChild` as a trigger. For an icon, IconButton with its required `label` (the registry's `vois-icon-button`); inside a field, InputGroupButton (vois-tokens `DS-ICON-006`). No project Button yet? Install the registry's `vois-button` item.
 
@@ -163,7 +183,7 @@ The job ids, which `scripts/check-rule-sync.mjs` checks against each job's `sour
 
 **Component names:** `data/component-names.json` maps every component in the UI SDK behavior inventory to its canonical name, its shadcn/ui source and its Vois registry item, with a status (`have`, `covered`, `build`, `compose`, `defer`, `skip`).
 
-**Behavior cards (pilot):** After you pick a component, read its card if one exists: `behaviors/<id>.md` for Tabs, Dialog, Combobox, Popover, Accordion, Toggle group, Alert dialog, Menubar, Pagination, Toast, Navigation menu, Calendar, Progress, Separator, InputOTP, Carousel, Drawer, Resizable, Dropdown menu and Hover card so far. A card lists how the component must behave (keyboard, focus, state, accessibility), each line with an ID like `BHV-TABS-004` and a support tag. `native` means the library does it, so do not undo it. `differs` means the library does something else, so read the note. `supply` means you build it. `decide` means a product or design choice is open, so ask. `unchecked` means nobody has checked the library yet, so test it before you rely on it. If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
+**Behavior cards (pilot):** After you pick a component, read its card if one exists: `behaviors/<id>.md` for Tabs, Dialog, Combobox, Popover, Accordion, Toggle group, Alert dialog, Menubar, Pagination, Toast, Navigation menu, Calendar, Progress, Separator, InputOTP, Carousel, Drawer, Resizable, Dropdown menu, Hover card and DataTable so far. A card lists how the component must behave (keyboard, focus, state, accessibility), each line with an ID like `BHV-TABS-004` and a support tag. `native` means the library does it, so do not undo it. `differs` means the library does something else, so read the note. `supply` means you build it. `decide` means a product or design choice is open, so ask. `unchecked` means nobody has checked the library yet, so test it before you rely on it. If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
 
 ---
 

@@ -3,6 +3,7 @@
 ## Rules
 
 - **Check the manifest first.** If `<Button>`, `<AlertBanner>`, or `<DataTable>` exists, use it. Don't rebuild it. `[DS-COMPONENT-001]`
+- **Build on top of it.** Use it through its props, variants and tokens, then wrap or combine it, then add a missing feature to the component itself. Do not copy or rewrite it. Build a new one only when none fits, and say why. `[DS-COMPONENT-008]`
 - Use a typed, centralized variant-authorship mechanism for all variant styling — **Class Variance Authority (cva)** under Tailwind, composed `stylex.create()` keys under StyleX. No ad-hoc className/style ternaries. `[DS-COMPONENT-002]`
 - Use `data-slot` attributes for styling component internals — don't reach into component children with arbitrary CSS selectors. `[DS-COMPONENT-003]`
 - **New-York style** is the default for shadcn. The "default" style is deprecated. `[DS-COMPONENT-004]`
