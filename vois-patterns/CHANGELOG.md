@@ -2,6 +2,7 @@
 
 ### Added
 - `PATH-TABLE-TRUNCATE`: cut table text in the middle.
+- `PATH-TABLE-STRIPE` and `PATH-TABLE-CELL-PREVIEW`: when to stripe rows, and hover cards on cells.
 
 ### Changed
 - `PATH-B-ROW-ACTIONS-REVEAL`: row actions are always shown, pinned to the trailing edge. A narrow table shows only More.

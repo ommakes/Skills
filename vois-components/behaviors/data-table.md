@@ -34,6 +34,8 @@ A table for working through many records: scroll, sort, select and act on rows w
 | pagination | no | page, pageSize, total and onPageChange. rows is the current page. |
 | sort and onSortChange | no | For sorting on the server, which paging needs. |
 | loading and error | no | Skeleton rows, an Updating badge, and a message with Retry. |
+| striped | no | Shades every other row. |
+| preview | no | On a column: returns the hover card for a cell, or null. Needs vois-hover-card. |
 
 ## Interaction
 
@@ -57,6 +59,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-043** `native` A new page starts at the top, and the selection does not carry over.
 - **BHV-DATA-TABLE-044** `supply` Keeping sort, filters, page and the open row in the URL. Pass them in from your router. See PATH-TABLE-URL-STATE.
 - **BHV-DATA-TABLE-045** `supply` The record itself: a side panel, or a full page for a large record, with a back control on a phone. The table only asks you to open it. See PATH-B-ROW-OPEN and PATH-TABLE-NARROW-OPEN.
+- **BHV-DATA-TABLE-051** `native` A column can show a hover card on chosen cells, on pointer rest or keyboard focus. Clicking the cell still opens the row.
 
 ## Keyboard
 
@@ -83,6 +86,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-029** `supply` A destructive bulk action confirms with the row count first. Use AlertDialog. See PATH-TABLE-BULK-DESTRUCTIVE.
 - **BHV-DATA-TABLE-047** `native` The open row stays marked with a tint and a bar at its leading edge. (DS-A11Y-017)
 - **BHV-DATA-TABLE-048** `supply` A failed row action marks its row and offers Retry, and a failed edit rolls back. See PATH-TABLE-ERROR-ROW-ACTION.
+- **BHV-DATA-TABLE-050** `native` Striped rows shade every other row, and hover, open and selected still show.
 
 ## Accessibility
 
@@ -92,6 +96,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-033** `supply` Sighted keyboard and touch users can read a cut value in full. The title tooltip needs a mouse. Show the full value in the row's record.
 - **BHV-DATA-TABLE-034** `native` The selection count is announced, including the first one.
 - **BHV-DATA-TABLE-035** `supply` Every row checkbox and icon button has a name that says which row or action. rowLabel names the checkbox. Name the row in each action label and in the More button. (DS-A11Y-007)
+- **BHV-DATA-TABLE-052** `supply` Hover cards do not open on touch. Everything in one must also be in the row's record. Put the same detail in your record view.
 
 ## Common mistakes
 
@@ -101,3 +106,4 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-039** `supply` Do not truncate numbers, dates or status. Give those columns a minWidth that fits them. (DS-TABLE-009)
 - **BHV-DATA-TABLE-040** `supply` Do not use it for a short read-only list. Use Table. (DS-TABLE-003)
 - **BHV-DATA-TABLE-049** `supply` Do not put a button, link or block element in the first column's cell when rows open. The table already wraps it in one. Use spans, and mark decoration such as avatars aria-hidden.
+- **BHV-DATA-TABLE-053** `supply` Do not put actions or the only copy of a detail in a cell's hover card. Keep it read-only.

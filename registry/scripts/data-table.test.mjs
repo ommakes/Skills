@@ -216,6 +216,92 @@ try {
     await page.close()
   }
 
+  // Stripes and cell previews.
+  {
+    const page = await open(1000)
+    const rows = page.locator("tbody tr")
+    const card = page.locator("[data-slot=hover-card-content]")
+    const none = () => page.waitForFunction(() => !document.querySelector("[data-slot=hover-card-content]"))
+    const paint = (row, cell) => rows.nth(row).evaluate((el, n) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.children[n]).backgroundColor], cell)
+    await page.mouse.move(0, 0)
+    for (const cell of [0, 1, 7]) assert.notEqual((await paint(0, cell))[1], (await paint(1, cell))[1], `pinned cell ${cell} is striped`)
+    const [odd, even] = [await paint(0, 3), await paint(1, 3)]
+    assert.notEqual(odd[0], even[0], "every other row is shaded")
+    await rows.nth(1).hover()
+    assert.notEqual((await paint(1, 3))[0], even[0], "hover shows on a shaded row")
+    await page.mouse.move(0, 0)
+    await rows.nth(1).getByRole("checkbox").click()
+    await page.mouse.move(0, 0)
+    assert.notEqual((await paint(1, 3))[0], even[0], "selected shows on a shaded row")
+    await rows.nth(1).getByRole("checkbox").click()
+    await page.getByRole("button", { name: "Stripes" }).click()
+    assert.deepEqual(await paint(1, 3), await paint(0, 3))
+
+    // Pointer rest opens the card. A cell that returns null has none.
+    const plan = row => rows.nth(row).locator("td").nth(3)
+    assert.equal(await plan(2).locator("[data-preview]").count(), 0)
+    await plan(0).locator("[data-preview]").hover()
+    await card.filter({ hasText: "Billed once a year" }).waitFor()
+    await page.mouse.move(0, 0)
+    await none()
+
+    // Keyboard focus opens it, Escape closes it, and the click still opens the row.
+    await rows.nth(1).focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab")
+    assert.equal(await plan(1).locator("[data-preview]").evaluate(el => el === document.activeElement), true)
+    await card.filter({ hasText: "Billed each month" }).waitFor()
+    await page.keyboard.press("Escape")
+    await none()
+    await page.keyboard.press("ArrowDown")
+    assert.equal(await focused(page), await rows.nth(2).getAttribute("data-row-id"))
+    await plan(0).locator("[data-preview]").click()
+    await dialog(page).waitFor()
+    await page.waitForTimeout(1200)
+    assert.equal(await card.count(), 0, "no card over the open record")
+    // Move the pointer off first, or resting on the cell would rightly open it again.
+    await page.mouse.move(0, 0)
+    await page.keyboard.press("Escape")
+    await gone(page)
+    await page.waitForTimeout(1200)
+    assert.equal(await card.count(), 0, "no card pops up as focus returns")
+
+    // The name carries a preview and is still the row's button.
+    const name = rows.nth(3).locator("[data-row-open]")
+    await name.hover()
+    await card.filter({ hasText: "visits" }).waitFor()
+    await name.click()
+    await dialog(page).waitFor()
+    await page.waitForTimeout(1200)
+    assert.equal(await card.count(), 0, "no card over the open record")
+    // Move the pointer off first, or resting on the cell would rightly open it again.
+    await page.mouse.move(0, 0)
+    await page.keyboard.press("Escape")
+    await gone(page)
+    await page.waitForTimeout(1200)
+    assert.equal(await card.count(), 0, "no card pops up as focus returns")
+    await page.close()
+  }
+
+  // Stripes show in the dark theme too.
+  {
+    const page = await open(1000)
+    await page.goto("http://localhost/data-table?theme=dark")
+    const color = row => page.locator("tbody tr").nth(row).locator("td").nth(1).evaluate(el => getComputedStyle(el).backgroundColor)
+    await page.locator("tbody tr").first().waitFor()
+    assert.notEqual(await color(0), await color(1))
+    await page.close()
+  }
+
+  // Touch never shows a card. A tap on a preview cell opens the row.
+  {
+    const page = await open(800, true)
+    await page.locator("tbody tr").first().locator("td").nth(3).locator("[data-preview]").tap()
+    await dialog(page).waitFor()
+    await page.waitForTimeout(1000)
+    assert.equal(await page.locator("[data-slot=hover-card-content]").count(), 0)
+    await page.close()
+  }
+
   // A real touch tap opens a row in the table layout.
   {
     const page = await open(800, true)

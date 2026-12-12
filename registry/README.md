@@ -676,7 +676,7 @@ CI runs all of these on every PR; the first three need no install, and the insta
 
 ### `vois-data-table`
 
-Install `vois-checkbox`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
+Install `vois-checkbox`, `vois-hover-card`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
 
 Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
 
@@ -691,6 +691,10 @@ For paging, pass `pagination={{ page, pageSize, total, onPageChange }}` with the
 `loading` shows skeleton rows when `rows` is empty and keeps the rows otherwise. `error={{ message, onRetry }}` replaces the rows and keeps the header.
 
 With 4 or fewer columns and under 600px the rows stack into a list: the first column is the title, the others sit under it, and `trailing` puts a value at the end. Selection becomes a mode there. With more columns the table scrolls sideways.
+
+`striped` shades every other row. Use it on wide, dense tables where the eye loses its line. Hover, open and selected rows still stand out.
+
+Give a column a `preview` to show a hover card on its cells, and return null for a cell with none. The trigger gets a dotted underline (the first column keeps its own look). It opens on hover or keyboard focus, never on touch, so show the same detail in the record. A preview is for reading: put no actions in it.
 
 Row action errors, inline editing, selecting across pages and URL state are yours. The full list is in `vois-components/behaviors/data-table.md`.
 

@@ -236,6 +236,18 @@ These extend `[PATH-B-NARROW]` in `table-list.md`. Mobbin shows phone apps, whic
 **Builds on:** DS-TABLE-009, PATH-TABLE-SEMANTICS
 **Basis:** decision. Set by Om.
 
+### `[PATH-TABLE-STRIPE]` Striped rows
+**When:** A table is wide or dense enough that people lose their line across it.
+**Do:** Shade every other row with a subtle surface. Keep the row borders. Hover, open and selected must still look different from both stripes. Leave stripes off short or narrow tables.
+**Builds on:** PATH-TABLE-ROW-STATES
+**Basis:** decision. Set by Om.
+
+### `[PATH-TABLE-CELL-PREVIEW]` Hover card on a cell
+**When:** People need a little more detail to decide whether to open a row.
+**Do:** Put a hover card on those cells only, and mark them with a dotted underline or a link. Open it on hover and on keyboard focus. Show a short, read-only summary with no actions. Everything in it is also in the row's record, because touch users never see the card. Clicking the cell still opens the row.
+**Builds on:** JOB-CONTEXTUAL-INFO, PATH-TABLE-ROW-CLICK
+**Basis:** decision. Set by Om.
+
 ### `[PATH-TABLE-ROW-CLICK]` Row click target
 **When:** A row opens a detail view when clicked.
 **Do:** The first-column value is the real link or button, so keyboard, screen readers, and middle-click work. The row click is an enhancement on top. Clicks on checkboxes, action menus, and links inside the row do not open the drawer.

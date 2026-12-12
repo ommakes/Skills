@@ -3256,6 +3256,37 @@
       "evidence": []
     },
     {
+      "id": "PATH-TABLE-STRIPE",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/table-interactions.md",
+      "pattern_name": "Striped rows",
+      "condition": "A table is wide or dense enough that people lose their line across it.",
+      "outcome": "Shade every other row with a subtle surface. Keep the row borders. Hover, open and selected must still look different from both stripes. Leave stripes off short or narrow tables.",
+      "builds_on": [
+        "PATH-TABLE-ROW-STATES"
+      ],
+      "basis": "decision",
+      "basis_note": "Set by Om.",
+      "evidence": []
+    },
+    {
+      "id": "PATH-TABLE-CELL-PREVIEW",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/table-interactions.md",
+      "pattern_name": "Hover card on a cell",
+      "condition": "People need a little more detail to decide whether to open a row.",
+      "outcome": "Put a hover card on those cells only, and mark them with a dotted underline or a link. Open it on hover and on keyboard focus. Show a short, read-only summary with no actions. Everything in it is also in the row's record, because touch users never see the card. Clicking the cell still opens the row.",
+      "builds_on": [
+        "JOB-CONTEXTUAL-INFO",
+        "PATH-TABLE-ROW-CLICK"
+      ],
+      "basis": "decision",
+      "basis_note": "Set by Om.",
+      "evidence": []
+    },
+    {
       "id": "PATH-TABLE-ROW-CLICK",
       "node_type": "cross_cutting_rule",
       "parent": null,

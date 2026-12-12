@@ -35,6 +35,7 @@ function Members() {
   const [pageSize, resize] = React.useState(25)
   const [state, simulate] = React.useState("")
   const [few, trim] = React.useState(false)
+  const [striped, stripe] = React.useState(true)
   const [open, show] = React.useState<Member | null>(null)
   const [query, search] = React.useState("")
   const [status, filter] = React.useState("")
@@ -60,11 +61,12 @@ function Members() {
         </select>
         <button type="button" aria-pressed={relaxed} onClick={() => expand(!relaxed)}>Relaxed rows</button>
         <button type="button" aria-pressed={few} onClick={() => trim(!few)}>Four columns</button>
+        <button type="button" aria-pressed={striped} onClick={() => stripe(!striped)}>Stripes</button>
         <select aria-label="Demo state" value={state} onChange={e => simulate(e.target.value)}>
           <option value="">Ready</option><option value="loading">Loading</option><option value="updating">Updating</option><option value="error">Load error</option>
         </select>
       </div>
-      <DataTable label="Members" density={relaxed ? "relaxed" : "compact"}
+      <DataTable label="Members" density={relaxed ? "relaxed" : "compact"} striped={striped}
         rows={rows}
         sort={sort} onSortChange={next => { setSort(next); turn(1) }}
         loading={state === "loading" || state === "updating"}
@@ -81,9 +83,16 @@ function Members() {
                 <strong><MiddleTruncate text={m.name} /></strong>
                 {relaxed && <MiddleTruncate text={m.email} />}
               </span>
-            </span>, minWidth: 180 },
+            </span>, minWidth: 180, preview: m => <>
+              <p className="[font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]">{m.name}</p>
+              <p>{m.email}</p>
+              <p>{m.visits} visits. Renews Dec {m.renewal}, 2026.</p>
+            </> },
           { id: "status", label: "Status", minWidth: 100, cell: m => <Badge variant="soft" color={m.status === "Active" ? "positive" : m.status === "Trial" ? "warning" : "neutral"}>{m.status}</Badge> },
-          { id: "plan", label: "Plan", cell: m => m.plan, minWidth: 130 },
+          { id: "plan", label: "Plan", cell: m => m.plan, minWidth: 130, preview: m => m.plan === "Starter" ? null : <>
+            <p className="[font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]">{m.plan}</p>
+            <p>{m.plan === "Pro monthly" ? "Billed each month." : "Billed once a year."} Renews Dec {m.renewal}, 2026.</p>
+          </> },
           { id: "email", label: "Email", cell: m => m.email, minWidth: 140 },
           { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: compare.visits, minWidth: 80 },
           { id: "renewal", label: "Renewal", compare: compare.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },

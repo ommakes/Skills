@@ -72,6 +72,16 @@
       "part": "loading and error",
       "required": false,
       "note": "Skeleton rows, an Updating badge, and a message with Retry."
+    },
+    {
+      "part": "striped",
+      "required": false,
+      "note": "Shades every other row."
+    },
+    {
+      "part": "preview",
+      "required": false,
+      "note": "On a column: returns the hover card for a cell, or null. Needs vois-hover-card."
     }
   ],
   "behaviors": [
@@ -255,6 +265,14 @@
       "rules": []
     },
     {
+      "id": "BHV-DATA-TABLE-051",
+      "group": "interaction",
+      "text": "A column can show a hover card on chosen cells, on pointer rest or keyboard focus. Clicking the cell still opens the row.",
+      "support": "native",
+      "evidence": "data-table.tsx: previewed()",
+      "rules": []
+    },
+    {
       "id": "BHV-DATA-TABLE-016",
       "group": "keyboard",
       "text": "Tab reaches the scroll area, and arrow keys then scroll it.",
@@ -401,6 +419,14 @@
       "rules": []
     },
     {
+      "id": "BHV-DATA-TABLE-050",
+      "group": "state",
+      "text": "Striped rows shade every other row, and hover, open and selected still show.",
+      "support": "native",
+      "evidence": "data-table.tsx: the striped prop",
+      "rules": []
+    },
+    {
       "id": "BHV-DATA-TABLE-030",
       "group": "accessibility",
       "text": "It is a real table with th and scope, and the sorted header carries aria-sort.",
@@ -453,6 +479,14 @@
       "rules": [
         "DS-A11Y-007"
       ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-052",
+      "group": "accessibility",
+      "text": "Hover cards do not open on touch. Everything in one must also be in the row's record.",
+      "support": "supply",
+      "note": "Put the same detail in your record view.",
+      "rules": []
     }
   ],
   "mistakes": [
@@ -507,6 +541,14 @@
       "text": "Do not put a button, link or block element in the first column's cell when rows open. The table already wraps it in one.",
       "support": "supply",
       "note": "Use spans, and mark decoration such as avatars aria-hidden.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-053",
+      "group": "mistake",
+      "text": "Do not put actions or the only copy of a detail in a cell's hover card.",
+      "support": "supply",
+      "note": "Keep it read-only.",
       "rules": []
     }
   ]

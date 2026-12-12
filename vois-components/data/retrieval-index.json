@@ -7,7 +7,7 @@
     "rules": 251,
     "linkedRules": 82,
     "globalRules": 169,
-    "pathNodes": 247,
+    "pathNodes": 249,
     "fieldRules": 23
   },
   "aliases": {
@@ -1532,10 +1532,10 @@
       "registry": "vois-data-table",
       "card": {
         "id": "data-table",
-        "rows": 49,
+        "rows": 53,
         "support": {
-          "native": 34,
-          "supply": 15
+          "native": 36,
+          "supply": 17
         }
       },
       "jobs": [
@@ -6293,6 +6293,18 @@
         "PATH-TABLE-BULK-BAR"
       ]
     },
+    "PATH-TABLE-CELL-PREVIEW": {
+      "kind": "cross_cutting_rule",
+      "name": "Hover card on a cell",
+      "group": "table-interactions",
+      "parent": null,
+      "condition": "People need a little more detail to decide whether to open a row.",
+      "outcome": "Put a hover card on those cells only, and mark them with a dotted underline or a link. Open it on hover and on keyboard focus. Show a short, read-only summary with no actions. Everything in it is also in the row's record, because touch users never see the card. Clicking the cell still opens the row.",
+      "builds_on": [
+        "JOB-CONTEXTUAL-INFO",
+        "PATH-TABLE-ROW-CLICK"
+      ]
+    },
     "PATH-TABLE-COLUMNS": {
       "kind": "cross_cutting_rule",
       "name": "Column management",
@@ -6670,6 +6682,17 @@
       "outcome": "Put a notice above the table that says so, with the upgrade action. Do not leave it to the footer.",
       "builds_on": [
         "JOB-CONTEXTUAL-INFO"
+      ]
+    },
+    "PATH-TABLE-STRIPE": {
+      "kind": "cross_cutting_rule",
+      "name": "Striped rows",
+      "group": "table-interactions",
+      "parent": null,
+      "condition": "A table is wide or dense enough that people lose their line across it.",
+      "outcome": "Shade every other row with a subtle surface. Keep the row borders. Hover, open and selected must still look different from both stripes. Leave stripes off short or narrow tables.",
+      "builds_on": [
+        "PATH-TABLE-ROW-STATES"
       ]
     },
     "PATH-TABLE-TRUNCATE": {

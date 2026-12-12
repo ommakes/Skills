@@ -8,13 +8,19 @@
 // With 4 or fewer columns and under 600px the rows stack as a list, with selection as a mode [PATH-B-NARROW].
 // The rows share one tab stop: Up, Down, Home and End move, Enter opens, Space selects [PATH-TABLE-KEYBOARD].
 // The controls inside a row stay in the Tab order.
+//
+// `striped` shades every other row. A column's `preview` puts a hover card on its cells, so people can check a
+// detail before they open the record. A hover card does not open on touch, so keep the same detail in the record.
 import * as React from "react"
 import { Checkbox } from "@/components/ui/checkbox"
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card"
 import { IconButton, type IconButtonProps } from "@/components/ui/icon-button"
 
 export type DataColumn<T> = {
   /** In stacked rows, put this value at the end of the row instead of under the title. */
   trailing?: boolean
+  /** A hover card for this column's cells. Return null for a cell that has none. Repeat only what the record shows. */
+  preview?: (row: T) => React.ReactNode
   id: string
   label: string
   /** A string is middle-truncated for you. In your own markup, wrap long text in MiddleTruncate. */
@@ -55,6 +61,8 @@ export type DataTableProps<T> = {
   empty?: React.ReactNode
   /** Any CSS length. The header can only stay put inside a bounded height. */
   maxHeight?: string
+  /** Shades every other row. */
+  striped?: boolean
   /** One wheel gesture scrolls one axis. Turn off to keep native wheel scrolling. */
   axisLock?: boolean
   /** Opens a row's record. The first column becomes its button, and a click on the row does the same. */
@@ -156,12 +164,39 @@ function useAxisLock(ref: React.RefObject<HTMLDivElement | null>, enabled: boole
   }, [ref, enabled])
 }
 
+/** A cell's hover card. It gets out of the way once the cell is pressed or the row's record is open. */
+function CellPreview({ card, blocked, children }: { card: React.ReactNode, blocked: boolean, children: React.ReactElement }) {
+  const [open, setOpen] = React.useState(false)
+  const pressed = React.useRef(false)
+  React.useEffect(() => { if (blocked) setOpen(false) }, [blocked])
+  return (
+    <HoverCard open={open && !blocked} onOpenChange={next => setOpen(next && !pressed.current && !blocked)}>
+      <HoverCardTrigger asChild
+        onClick={() => { pressed.current = true; setOpen(false) }}
+        // Only keyboard focus opens it, not focus handed back after a click.
+        onFocus={event => { if (!event.currentTarget.matches(":focus-visible")) event.preventDefault() }}
+        onPointerEnter={() => { pressed.current = false }}
+        // The record panel takes focus while the row is open, and that must not clear the press.
+        onBlur={() => { if (!blocked) pressed.current = false }}>
+        {children}
+      </HoverCardTrigger>
+      {/* Keys and clicks in the card stay in the card. */}
+      <HoverCardContent align="start" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{card}</HoverCardContent>
+    </HoverCard>
+  )
+}
+
 const CHECK = 48
 const MIN = 120
 const NARROW = 480
 const STACKED = 600
 const SKELETONS = 6
 const INTERACTIVE = "a,button,input,select,textarea,label,[role=checkbox],[role^=menuitem]"
+const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=middle-truncate-text]]:underline [&_[data-slot=middle-truncate-text]]:decoration-dotted [&_[data-slot=middle-truncate-text]]:underline-offset-4"
+// Mixed from the text color, because --bg-subtle is the same as the card in the dark theme.
+const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
+// Pinned cells paint over the row, so they carry the stripe themselves. Hover, open and selected sit on top of it.
+const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
 const BAR = "h-3 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--border-default)_30%,transparent)] motion-reduce:animate-none"
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
 
@@ -174,7 +209,7 @@ const EDGE_END = "group-data-[more-end=true]/table:shadow-[var(--shadow-base)]"
 
 export function DataTable<T>({
   label, rows, rowId, rowLabel, columns, density = "compact", actions, bulkActions, empty = "No results",
-  maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true,
+  maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true, striped = false,
   onRowOpen, rowHref, openId, sort: givenSort, onSortChange, loading = false, error, pagination,
 }: DataTableProps<T>) {
   const [ownSort, setOwnSort] = React.useState<DataSort>({ id: "", descending: false })
@@ -369,6 +404,33 @@ export function DataTable<T>({
     return onRowOpen ? <button type="button" {...shared} onClick={() => onRowOpen(row)}>{value}</button> : value
   }
 
+  /** Wraps a cell that has a preview. It takes focus, so the card also opens from the keyboard. */
+  function previewed(row: T, column: DataColumn<T>, value: React.ReactNode, trigger?: React.ReactElement) {
+    // While selecting, a tap or click only selects.
+    const card = selectMode ? null : column.preview?.(row)
+    if (card === null || card === undefined || card === false) return trigger ?? value
+    const Tag = opens ? "button" : "span"
+    return (
+      <CellPreview card={card} blocked={openId !== undefined}>
+        {trigger ?? (
+            <Tag data-preview type={opens ? "button" : undefined} tabIndex={0}
+              className={"block max-w-full min-w-0 rounded-[var(--shape-subtle)] text-inherit " + (column.align === "end" ? "ml-auto " : "text-left ") + (opens ? "cursor-pointer " : "") + DOTTED + " " + FOCUS}
+              onClick={opens ? (event: React.MouseEvent<HTMLElement>) => event.currentTarget.closest("[data-row]")!.querySelector<HTMLElement>("[data-row-open]")?.click() : undefined}>
+              {value}
+            </Tag>
+          )}
+      </CellPreview>
+    )
+  }
+
+  /** The first column: the row's link or button, with its preview if it has one. */
+  function lead(row: T) {
+    const column = columns[0]
+    if (!column) return null
+    const element = title(row)
+    return previewed(row, column, element, React.isValidElement(element) && (element.props as { "data-row-open"?: boolean })["data-row-open"] ? element : undefined)
+  }
+
   function clear() {
     setIds(new Set())
     anchor.current = null
@@ -401,7 +463,7 @@ export function DataTable<T>({
         const target = event.target as Element
         const onRow = target === item
         // Menus and buttons keep their own keys.
-        if (!onRow && !target.matches("[role=checkbox],[data-row-open]")) return
+        if (!onRow && !target.matches("[role=checkbox],[data-row-open],[data-preview]")) return
         const items = Array.from(item.parentElement!.querySelectorAll<HTMLElement>(":scope > [data-row]"))
         const to = event.key === "ArrowDown" ? items[index + 1] : event.key === "ArrowUp" ? items[index - 1]
           : event.key === "Home" ? items[0] : event.key === "End" ? items[items.length - 1] : undefined
@@ -468,16 +530,16 @@ export function DataTable<T>({
           ))}</div>}
           <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)]">
             {ordered.map((row, index) => (
-              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row flex min-h-14 items-center gap-3 border-b border-[color:var(--border-default)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", OPEN, opens || selectMode ? "cursor-pointer" : "", FOCUS].join(" ")}>
+              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row flex min-h-14 items-center gap-3 border-b border-[color:var(--border-default)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", OPEN, opens || selectMode ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
                 {selectMode && checkbox(row, index)}
                 <div className="min-w-0 flex-1">
-                  {title(row)}
+                  {lead(row)}
                   {columns.slice(1).filter(column => !column.trailing).map(column => (
-                    <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{content(column.cell(row))}</div>
+                    <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
                   ))}
                 </div>
                 {columns.slice(1).filter(column => column.trailing).map(column => (
-                  <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{column.cell(row)}</div>
+                  <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
                 ))}
                 {actions?.(row).more}
               </li>
@@ -543,16 +605,16 @@ export function DataTable<T>({
               const buttons = actions?.(row)
               const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-default)]"].join(" ")
               return (
-                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens ? "cursor-pointer" : "", FOCUS].join(" ")}>
-                  {bulkActions && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center"].join(" ")}>{checkbox(row, index)}</td>}
+                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
+                  {bulkActions && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
                   {columns.map((column, position) => (
                     <td key={column.id}
-                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (bulkActions ? "" : " " + OPEN) : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
+                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (bulkActions ? "" : " " + OPEN) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
                       style={position === 0 ? { left: checkWidth } : undefined}>
-                      {position === 0 ? title(row) : content(column.cell(row))}
+                      {position === 0 ? lead(row) : previewed(row, column, content(column.cell(row)))}
                     </td>
                   ))}
-                  {buttons && <td className={[cell, PINNED, "right-0 z-1 cursor-default", EDGE_END].join(" ")}>
+                  {buttons && <td className={[cell, PINNED, "right-0 z-1 cursor-default", EDGE_END, striped ? PINNED_STRIPE : ""].join(" ")}>
                     <div ref={index === 0 ? firstActions : undefined} className="ml-auto flex w-max items-center justify-end gap-4 px-3">
                       {!narrow && buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
                       {buttons.more}
