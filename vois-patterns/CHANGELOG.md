@@ -1,3 +1,10 @@
+## [1.25.2] - 2026-12-12
+
+### Changed
+- `PATH-PAGE-NAV`: the pointer to the runnable navigation example is now plain text. The example lives outside the skill folder, so a relative link broke for anyone who installs only the skill.
+
+---
+
 ## [1.25.1] - 2026-12-12
 
 This change merged earlier without a version bump.
