@@ -70,6 +70,10 @@ Then import them right after Tailwind, tokens first:
 
 `vois-button` overwrites `components/ui/button.tsx`. It needs both token files, because it reads the motion tokens and `--hit-area-min`, and it needs `vois-spinner`, which it imports from `components/ui/spinner`. Add them together. `registryDependencies` can't point one local item at another until the registry has a URL. The same goes for these pairs: `vois-textarea` and `vois-input-group` import the Input's field classes (add `vois-input`), and `vois-dialog` and `vois-alert-dialog` import `vois-button`, `vois-command` imports `vois-dialog` (for `CommandDialog`), and `vois-button-group` is meant for `vois-button`. `vois-icon-button` imports `vois-button` and `vois-tooltip`. `vois-choice-card` imports from `vois-choice-list`, which composes `vois-radio-group` and `vois-checkbox`. `vois-inspector` imports `vois-collapsible`, and `vois-swatch-picker` imports the Input's field classes (add `vois-input`).
 
+## The home page
+
+`npm run build` also writes the page at the root of `registry.voisdesign.com` into `public/`. Its source is in `site/`, and its list comes from `registry.json`, so a new item shows up without an edit. The build fails if an item is missing from the page. The page is not a registry item. The headline font is Familjen Grotesk (SIL Open Font License, copied next to the font in `public/`).
+
 ## Where the values come from
 
 The Vois tokens are Figma variables, and each one's CSS name is its Web code syntax in Figma (`vois-tokens/references/figma-variables.md`, `DS-TOKEN-002`).
