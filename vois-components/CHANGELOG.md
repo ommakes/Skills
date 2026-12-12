@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.49.0] - 2026-12-12
+
+### Added
+- Start From What Exists: look in the project, then the Vois registry, install the item, and build on it before building anything new.
+
+### Fixed
+- DataTable is in the list of behavior cards.
+- The lookalikes section no longer points at a registry file the installed skill does not have.
+
+---
+
 ## [1.48.0] - 2026-12-11
 
 ### Added

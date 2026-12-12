@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.50.0
+version: 1.51.0
 ---
 
 # Vois Tokens Skill
@@ -40,7 +40,7 @@ If no dials were passed, assume the mid defaults (V/M/D = 5/4/5).
 
 ## Before You Write Anything
 
-1. Check the component manifest. If a component exists for what you need, use it. Do not build a new one.
+1. Check what exists: the project's components, its component manifest, then the Vois registry (`vois-components`, Start From What Exists). If a component exists for what you need, use it and build on top of it `[DS-COMPONENT-008]`. Do not copy or rewrite it.
 2. Use the Vois token's name from Figma: its Web code syntax, in four layers (Global, Base, System, Component). The naming rules and the shadcn/ui mapping are in `references/figma-variables.md` `[DS-TOKEN-002]`. Check `data/tokens.json` for the value you need (spacing, type scale, color, elevation, icon size, breakpoints). If a token exists, use it. Do not hardcode anything. For a project that installs it, the registry's `vois-tokens` item (in the `ommakes/Skills` repo at `registry/vois/tokens/vois-tokens.css`) seeds defaults for the tokens that are Figma variables: colors in light and dark, radius, spacing, size, the grid and panel widths, and the five shadows. It does not hold type, motion, z-index or the other `data/tokens.json` values. If a `vois_get_tokens` tool is available, it serves your workspace's live values: prefer those.
 3. If neither exists, flag it — don't invent values or components.
 4. If a `vois_record_rule_usage` tool is available, call it after completing any UI work with the rule IDs you applied — this feeds the self-improving design system. If you violated a rule or found a rule unclear, include it with `violated: true` or `ambiguous: true`. If the tool isn't available, this step is optional telemetry — skip it and move on.
@@ -133,6 +133,7 @@ Run this regardless of which reference files you read — it's the universal gat
 
 **Components**
 - [ ] Checked component manifest before building anything new `[DS-COMPONENT-001]`
+- [ ] Built on existing components: used, wrapped or extended, not copied `[DS-COMPONENT-008]`
 - [ ] Variants used semantically, not just defaulted `[DS-COMPONENT-006]`
 - [ ] cva used for variant logic `[DS-COMPONENT-002]`
 - [ ] Modals use `inert` on background content `[DS-MODAL-001]`

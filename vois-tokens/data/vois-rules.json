@@ -636,6 +636,16 @@
       "verification": "judgment"
     },
     {
+      "id": "DS-COMPONENT-008",
+      "category": "DS-COMPONENT",
+      "category_label": "Components",
+      "source_file": "vois-tokens/references/components.md",
+      "rule": "Build on top of an existing component. Use it through its props, variants and tokens, then wrap or combine it, then add a missing feature to the component itself. Do not copy or rewrite it. Build a new one only when none fits, and say why.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
       "id": "DS-MODAL-001",
       "category": "DS-MODAL",
       "category_label": "Components",
