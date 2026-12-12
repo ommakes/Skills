@@ -167,6 +167,27 @@ def test_token_change(page):
     assert page.evaluate('layout.grid.id') == 'sm'
 
 
+def test_scrollbar(page):
+    # A classic scrollbar takes width from the scrolling page. The guide and the content must still
+    # sit on the same track, and that track must stay as wide as the grid says.
+    width(page, 1440)
+    page.goto(BASE + '#Profile')
+    page.add_style_tag(content='.settings{min-height:3000px}')
+    assert page.evaluate('main.offsetWidth - main.clientWidth') > 0, 'needs a classic scrollbar'
+    page.evaluate('lines.hidden = false')
+    page.wait_for_function("app.style.getPropertyValue('--scrollbar') === (main.offsetWidth - main.clientWidth) + 'px'")
+    edges = page.evaluate("""() => {
+      const s = document.querySelector('.settings').getBoundingClientRect();
+      const cols = [...lines.querySelectorAll('i')].map(i => i.getBoundingClientRect());
+      return [s.left, s.right, cols[0].left, cols.at(-1).right, layout.grid.inner]
+    }""")
+    left, right, guideLeft, guideRight, inner = edges
+    assert abs(left - guideLeft) < 1 and abs(right - guideRight) < 1, edges
+    # The margins stay put, so the scrollbar comes out of the content, never out of one side only.
+    bar, region, margin = page.evaluate('[main.offsetWidth - main.clientWidth, layout.region, layout.grid.margin]')
+    assert abs((right - left) - min(inner, region - bar - 2 * margin)) < 1, edges
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM', '/usr/bin/chromium'))
@@ -181,4 +202,15 @@ if __name__ == '__main__':
             assert not errors, errors
             page.close()
             print(test.__name__, 'passed')
+        browser.close()
+        # Headless Chromium hides scrollbars by default. Keep them, as most desktop browsers show them.
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM', '/usr/bin/chromium'),
+                                     ignore_default_args=['--hide-scrollbars'])
+        page = browser.new_page()
+        page.set_default_timeout(3000)
+        page.route('**/*', lambda route: route.fulfill(content_type='text/html', body=HTML))
+        page.goto(BASE)
+        test_scrollbar(page)
+        page.close()
+        print('test_scrollbar passed')
         browser.close()
