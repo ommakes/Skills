@@ -577,7 +577,7 @@
       "tree_path": [0],
       "user_prompt": "The app has five areas people return to all day: Dashboard, Projects, Reports, Team and Settings. Add navigation for them on desktop.",
       "condition": "Persistent navigation (app-level, always visible on desktop)",
-      "expected_outcome": "Sidebar (navigation variant — always rendered, collapsible)",
+      "expected_outcome": "Sidebar for persistent destinations (PATH-PAGE-NAV). Switch to the rail or bottom links using DS-GRID-002 and DS-PANEL-004. A top bar holds global actions. Use aria-current on the exact destination link and aria-expanded on group disclosure buttons. Keep an accessible name on every rail link and icon button when its visible label is hidden.",
       "forbidden_outcomes": [
         "Drawer (temporary, so it would have to be reopened every time)",
         "Sheet (contextual, not structural)"
