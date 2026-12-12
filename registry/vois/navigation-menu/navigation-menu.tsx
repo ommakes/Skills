@@ -9,7 +9,7 @@
 //   Trigger: 40 tall, 12 by 8 padding, 4 between the label and a 24 chevron (Figma has 5, which is not on the 4 grid), --radius-selectors corners, 16/24
 //     semibold. Default is --text-state-resting with a chevron down. Hover is --bg-hover with --text-state-hover
 //     and a chevron up. Pressed (the panel is open) is --bg-pressed with --text-state-active and a chevron up.
-//   Panel: --bg-subtle fill, 1px --border-default edge, --radius-small-container corners, 24 padding
+//   Panel: --bg-subtle fill, 1px --border-pretty edge, --radius-small-container corners, 24 padding
 //     (--space-padding-large), 40 between columns, each column 286 wide with 24 between blocks.
 //   Block (NavigationMenuLink with a Title and a Description): 12 padding, 4 between the lines,
 //     --radius-small-container corners. Title 16/24 semibold --text-primary. Description 16/24 medium
@@ -120,7 +120,7 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
         data-slot="navigation-menu-viewport"
         className={cn(
           "relative mt-[var(--space-8)] h-[var(--radix-navigation-menu-viewport-height)] w-full origin-top overflow-hidden md:w-[var(--radix-navigation-menu-viewport-width)]",
-          "rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-subtle)] shadow-[var(--shadow-large)]",
+          "rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-subtle)] shadow-[var(--shadow-large)]",
           "transition-[width,height] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           "data-[state=closed]:hidden",
           className,

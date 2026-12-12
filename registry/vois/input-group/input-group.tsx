@@ -133,7 +133,7 @@ function InputGroupAddon({ className, align = "inline-start", ...props }: React.
 
 const inputGroupButtonVariants = cva(
   [
-    "relative inline-flex shrink-0 items-center justify-center gap-[var(--space-4)] whitespace-nowrap select-none cursor-pointer",
+    "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none cursor-pointer",
     "transition-[color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
     // Focus ring (DS-A11Y-002): the button's own, never the group's.
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
@@ -147,12 +147,12 @@ const inputGroupButtonVariants = cva(
     variants: {
       size: {
         // Ghost buttons inside the box. Icon buttons take the addon's icon color, so they follow its states.
-        xs: "h-[var(--size-24)] rounded-[var(--radius-buttons-and-controls)] px-[var(--space-padding-x-small)] text-[color:var(--text-state-resting)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--text-state-hover)] active:bg-[color:var(--action-ghost-pressed)] disabled:bg-transparent disabled:text-[color:var(--text-state-disabled)]",
+        xs: "h-[var(--size-24)] rounded-[var(--radius-buttons-and-controls)] px-[var(--space-padding-2x-small)] text-[color:var(--text-state-resting)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--text-state-hover)] active:bg-[color:var(--action-ghost-pressed)] disabled:bg-transparent disabled:text-[color:var(--text-state-disabled)]",
         "icon-xs": "size-[var(--size-24)] rounded-[var(--radius-buttons-and-controls)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--icon-state-hover)] active:bg-[color:var(--action-ghost-pressed)] disabled:bg-transparent disabled:text-[color:var(--icon-state-disabled)]",
         "icon-sm": "size-[var(--size-28)] rounded-[var(--radius-buttons-and-controls)] hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--icon-state-hover)] active:bg-[color:var(--action-ghost-pressed)] disabled:bg-transparent disabled:text-[color:var(--icon-state-disabled)]",
         // The Figma Inline Input Button: full height at the box's edge, Secondary colors, 14px medium text.
         segment: [
-          "self-stretch rounded-[inherit] px-[var(--space-padding-small)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)]",
+          "self-stretch rounded-[inherit] px-[var(--space-padding-x-small)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)]",
           "border-l border-[color:var(--border-default)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)]",
           "hover:bg-[color:var(--action-secondary-hover)] hover:text-[color:var(--text-state-hover)] active:border-[color:var(--border-transparent)] active:bg-[color:var(--action-secondary-pressed)]",
           "disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
@@ -163,7 +163,13 @@ const inputGroupButtonVariants = cva(
   }
 )
 
-function InputGroupButton({ className, size = "xs", type = "button", ...props }: React.ComponentProps<"button"> & VariantProps<typeof inputGroupButtonVariants>) {
+type InputGroupButtonProps = React.ComponentProps<"button"> & VariantProps<typeof inputGroupButtonVariants> & {
+  leadingIcon?: React.ReactNode
+  trailingIcon?: React.ReactNode
+}
+
+function InputGroupButton({ className, size = "xs", type = "button", children, leadingIcon, trailingIcon, ...props }: InputGroupButtonProps) {
+  const iconOnly = size === "icon-xs" || size === "icon-sm"
   return (
     <button
       type={type}
@@ -172,7 +178,15 @@ function InputGroupButton({ className, size = "xs", type = "button", ...props }:
       data-segment={size === "segment" ? "true" : undefined}
       className={cn(inputGroupButtonVariants({ size }), className)}
       {...props}
-    />
+    >
+      {iconOnly ? children : (
+        <>
+          {leadingIcon != null && <span aria-hidden="true" className="inline-flex">{leadingIcon}</span>}
+          <span data-slot="button-label" className="inline-flex items-center gap-[var(--space-padding-2x-small)] px-[var(--space-padding-2x-small)]">{children}</span>
+          {trailingIcon != null && <span aria-hidden="true" className="inline-flex">{trailingIcon}</span>}
+        </>
+      )}
+    </button>
   )
 }
 

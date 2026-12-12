@@ -15,7 +15,12 @@ export const select: Story = {
   render: ({ id, state }) => (
     <div className="flex max-w-sm flex-col gap-4">
       <Field controlId={id("country")}>
-        <FieldLabel>Country</FieldLabel>
+        <FieldLabel
+          description="Choose the country for your billing address."
+          tooltip={{ label: "About billing country", content: "Use the country that appears on your payment method." }}
+        >
+          Country
+        </FieldLabel>
         <Select defaultOpen={state === "open"} defaultValue="uk">
           <FieldControl>
             <SelectTrigger className="w-full"><SelectValue placeholder="Choose a country" /></SelectTrigger>
@@ -82,6 +87,16 @@ export const tabs: Story = {
         <TabsContent value="activity">Recent changes.</TabsContent>
         <TabsContent value="files">Everything uploaded.</TabsContent>
         <TabsContent value="settings">Project options.</TabsContent>
+      </Tabs>
+      <Tabs defaultValue="comments">
+        <TabsList variant="attached" aria-label="Discussion sections">
+          <TabsTrigger value="post">Post</TabsTrigger>
+          <TabsTrigger value="comments">Comments</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
+        </TabsList>
+        <TabsContent value="post">Read the original post.</TabsContent>
+        <TabsContent value="comments">Read and reply to comments.</TabsContent>
+        <TabsContent value="history">Review changes to the post.</TabsContent>
       </Tabs>
       <Tabs defaultValue="a">
         <TabsList size="lg" aria-label="Large size">

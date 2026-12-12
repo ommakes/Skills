@@ -34,6 +34,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Label as LabelPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 type FieldContextValue = {
   controlId: string
@@ -218,9 +219,17 @@ function Asterisk(props: React.ComponentProps<"svg">) {
 const labelText =
   "text-[color:var(--text-secondary)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)]"
 
-function FieldLabel({ className, children, htmlFor, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
+type FieldLabelProps = React.ComponentProps<typeof LabelPrimitive.Root> & {
+  /** Show the required marker for a standalone label. Inside a Field, set required on the Field. */
+  required?: boolean
+  description?: React.ReactNode
+  tooltip?: { label: string; content: React.ReactNode }
+  trailing?: React.ReactNode
+}
+
+function FieldLabel({ className, children, htmlFor, required = false, description, tooltip, trailing, ...props }: FieldLabelProps) {
   const ctx = React.useContext(FieldContext)
-  return (
+  const label = (
     <LabelPrimitive.Root
       data-slot="field-label"
       htmlFor={htmlFor ?? ctx?.controlId}
@@ -228,8 +237,37 @@ function FieldLabel({ className, children, htmlFor, ...props }: React.ComponentP
       {...props}
     >
       {children}
-      {ctx?.required ? <Asterisk data-slot="field-required" className="size-[var(--size-16)] shrink-0 text-[color:var(--base-negative)]" /> : null}
+      {(ctx?.required ?? required) ? <Asterisk data-slot="field-required" className="size-[var(--size-16)] shrink-0 text-[color:var(--base-negative)]" /> : null}
     </LabelPrimitive.Root>
+  )
+
+  if (description == null && !tooltip && trailing == null) return label
+
+  return (
+    <div data-slot="field-label-block" className="min-w-0">
+      <div className="flex items-start justify-between gap-[var(--space-4)]">
+        <div className="flex min-w-0 items-start gap-[var(--space-4)]">
+          {label}
+          {tooltip && (
+            <Tooltip>
+              <TooltipTrigger
+                type="button"
+                aria-label={tooltip.label}
+                className="relative inline-flex size-[var(--size-20)] shrink-0 before:absolute before:inset-[-2px] items-center justify-center rounded-[var(--shape-subtle)] text-[color:var(--icon-state-resting)] hover:text-[color:var(--icon-primary)] focus-visible:outline-2 focus-visible:outline-[color:var(--border-state-focus)]"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-[var(--size-16)]">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5m0-8h.01" />
+                </svg>
+              </TooltipTrigger>
+              <TooltipContent>{tooltip.content}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+        {trailing != null && <div data-slot="field-label-trailing" className="shrink-0">{trailing}</div>}
+      </div>
+      {description != null && <FieldDescription className="mt-0">{description}</FieldDescription>}
+    </div>
   )
 }
 

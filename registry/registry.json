@@ -235,7 +235,7 @@
       "name": "vois-tabs",
       "type": "registry:ui",
       "title": "Vois Tabs",
-      "description": "shadcn/ui's Tabs (Radix) on Vois tokens, in two styles from Figma: pill (the default, the Tab set: 28 or 40 tall, --tab-* fills) and underline (the Tab Nav set: 48 tall, a 2px --border-accent edge when active). Disabled wins over active, and arrow keys move between tabs.",
+      "description": "shadcn/ui's Tabs (Radix) on Vois tokens, with pill (default), underline, and horizontal attached styles. Attached tabs join the selected tab to its panel with height-scaled corners (DS-SHAPE-009). Disabled wins over active, and arrow keys move between tabs.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -276,6 +276,24 @@
       ]
     },
     {
+      "name": "vois-specialized-inputs",
+      "type": "registry:ui",
+      "title": "Vois Specialized Inputs",
+      "description": "Email, phone, URL, US ZIP code, and person name inputs with the keyboard and autofill defaults from vois-fields. Compose with vois-field for visible labels and validation feedback.",
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-input.json"
+      ],
+      "files": [
+        {
+          "path": "vois/specialized-inputs/specialized-inputs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/specialized-inputs.tsx"
+        }
+      ]
+    },
+    {
       "name": "vois-field",
       "type": "registry:ui",
       "title": "Vois Field",
@@ -287,7 +305,8 @@
       "registryDependencies": [
         "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
-        "https://registry.voisdesign.com/r/vois-theme.json"
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-tooltip.json"
       ],
       "files": [
         {
@@ -922,7 +941,7 @@
       "name": "vois-alert-dialog",
       "type": "registry:ui",
       "title": "Vois Alert Dialog",
-      "description": "shadcn/ui's AlertDialog (Radix) on the Vois Dialog surface from the Figma Dialog: a --width-dialog-sm (344) card on --z-modal over a scrim, no close button, the alertdialog role, a press on the scrim does nothing, and Action and Cancel as Buttons (Cancel is focused on open). Install vois-button with it. For a destructive confirmation, pass variant=\"destructive\" to the Action.",
+      "description": "shadcn/ui's AlertDialog (Radix) on the Vois Dialog surface from the Figma Dialog: a --width-dialog-sm (344) centered card on desktop and a bottom sheet below 768px, on --z-modal over a scrim, no close button, the alertdialog role, a press on the scrim does nothing, and Action and Cancel as Buttons (Cancel is focused on open). Install vois-button with it. For a destructive confirmation, pass variant=\"destructive\" to the Action.",
       "dependencies": [
         "radix-ui"
       ],

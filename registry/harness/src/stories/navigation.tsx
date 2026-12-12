@@ -147,12 +147,11 @@ export const calendar: Story = {
   items: ["vois-calendar"],
   render: () => (
     <div className="flex flex-wrap items-start gap-6">
-      <Calendar mode="single" month={new Date(2024, 5, 1)} selected={new Date(2024, 5, 7)} defaultMonth={new Date(2024, 5, 1)} />
+      <Calendar mode="single" selected={new Date(2024, 5, 7)} defaultMonth={new Date(2024, 5, 1)} />
       <Calendar
         mode="range"
-        month={new Date(2024, 5, 1)}
         defaultMonth={new Date(2024, 5, 1)}
-        selected={{ from: new Date(2024, 5, 10), to: new Date(2024, 5, 14) }}
+        selected={{ from: new Date(2024, 5, 4), to: new Date(2024, 5, 14) }}
         disabled={[{ before: new Date(2024, 5, 3) }, new Date(2024, 5, 20)]}
       />
     </div>

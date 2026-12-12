@@ -16,7 +16,7 @@
 //     --select-soft-active with --text-accent and a check mark. Disabled has no fill and --text-state-disabled.
 //     variant="destructive" is the Figma Error state: --text-negative, and --select-negative when highlighted.
 //   Label: 14/20 semibold, the Figma section helper text. Separator: the Figma Menu List Divider, a 1px
-//     --border-default line inset 24 with 12 above and below.
+//     --border-pretty line inset 24 with 12 above and below.
 // Gaps in Figma, with the choice made here: the shortcut and the label are bound to --text-state-instruction, which was
 // gray-6, under 4.5:1 on a card, until the change in source/figma-pending.json. They use --text-hint, which always reached it. Figma's Solid Active and Aux item
 // states are not built: nothing in a menu needs them yet.
@@ -327,7 +327,7 @@ function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typ
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("mx-[var(--space-24)] my-[var(--space-12)] h-px bg-[color:var(--border-default)]", className)}
+      className={cn("mx-[var(--space-24)] my-[var(--space-12)] h-px bg-[color:var(--border-pretty)]", className)}
       {...props}
     />
   )

@@ -2,7 +2,7 @@
 // parts: HoverCard, HoverCardTrigger, HoverCardContent. HoverCardContent adds `arrow`.
 //
 // From the Figma Popover set (Indicators page, 5938:11483), which is the same surface: --elevation-surface-popup (white in light, the lightest step in dark) with
-// a 1px --border-default edge, --shape-rounded corners (--radius-small-container), --shadow-small
+// a 1px --border-pretty edge, --shape-rounded corners (--radius-small-container), --shadow-small
 // (Figma's Elevation/Small), 16 padding, 320 wide, and a tail on the side that faces the trigger. Text
 // inside follows the Popover: 14/20 --text-secondary for the body. Put a title (16/24 semibold
 // --text-primary) first if there is one. The tail is 20 wide and 10 tall and is on by default
@@ -51,7 +51,7 @@ function HoverCardContent({
         collisionPadding={collisionPadding}
         className={cn(
           "z-[var(--z-overlay)] w-80 max-w-[var(--radix-hover-card-content-available-width)] break-words p-[var(--space-padding-medium)]",
-          "rounded-[var(--shape-rounded)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-small)]",
+          "rounded-[var(--shape-rounded)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-small)]",
           "text-[color:var(--text-secondary)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-regular)]",
           "origin-(--radix-hover-card-content-transform-origin) outline-hidden",
           // motion-safe: guards each state's animation, because a data-* variant would win over motion-reduce:animate-none.
@@ -72,7 +72,7 @@ function HoverCardContent({
           <HoverCardPrimitive.Arrow data-slot="hover-card-arrow" asChild width={20} height={10}>
             <svg viewBox="0 0 20 10" aria-hidden="true" focusable="false" className="-mt-px">
               <path d="M0 0 L10 10 L20 0 Z" className="fill-[color:var(--elevation-surface-popup)]" />
-              <path d="M0 0 L10 10 L20 0" fill="none" strokeWidth="1" className="stroke-[color:var(--border-default)]" />
+              <path d="M0 0 L10 10 L20 0" fill="none" strokeWidth="1" className="stroke-[color:var(--border-pretty)]" />
             </svg>
           </HoverCardPrimitive.Arrow>
         ) : null}

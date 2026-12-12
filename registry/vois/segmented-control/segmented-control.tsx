@@ -8,7 +8,7 @@
 //     --radius-buttons-and-controls, 6px; the set is not a capsule).
 //   Inactive: label --text-state-resting, 16/24 medium.
 //   Active: a 28 tall indicator (--size-28) inset 2px in the cell (half of 32 minus 28), --radii-6 corners, --segment-active fill,
-//     1px --border-default edge, --shadow-base (Figma's Elevation/Base style), label --text-on-light.
+//     1px --border-pretty edge, --shadow-base (Figma's Elevation/Base style), label --text-on-light.
 //   Active focus: the indicator edge becomes 2px --segment-focus-ring.
 //   Inactive focus: the cell fills with --segment-focus-inactive and gets a 2px --segment-focus-ring ring
 //     inside it.
@@ -85,7 +85,7 @@ const toggleGroupItemClasses = [
 const toggleGroupIndicatorClasses = [
   "inline-flex h-[var(--size-28)] w-full items-center justify-center gap-[var(--space-8)] rounded-[var(--radii-6)] px-[var(--space-12)]",
   "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
-  "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]",
+  "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-enabled/segment:group-focus-visible/segment:shadow-[inset_0_0_0_2px_var(--segment-focus-ring),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-disabled/segment:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
 ]

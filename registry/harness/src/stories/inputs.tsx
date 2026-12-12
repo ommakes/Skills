@@ -1,7 +1,9 @@
 import * as React from "react"
 import { Input } from "@/components/ui/input"
+import { EmailInput, PersonNameInput, PhoneInput, UsZipCodeInput, UrlInput } from "@/components/ui/specialized-inputs"
 import { Textarea } from "@/components/ui/textarea"
-import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/field"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp"
 import { REGEXP_ONLY_DIGITS } from "input-otp"
@@ -13,9 +15,13 @@ export const input: Story = {
   render: ({ id }) => (
     <div className="flex max-w-md flex-col gap-4">
       <Field controlId={id("name")}>
-        <FieldLabel>Full name</FieldLabel>
+        <FieldLabel
+          description="As it appears on your passport."
+          tooltip={{ label: "About your full name", content: "Include middle names if they appear on your passport." }}
+        >
+          Full name
+        </FieldLabel>
         <FieldControl><Input placeholder="Ada Lovelace" /></FieldControl>
-        <FieldDescription>As it appears on your passport.</FieldDescription>
       </Field>
       <Field controlId={id("email")} required>
         <FieldLabel>Email</FieldLabel>
@@ -27,7 +33,7 @@ export const input: Story = {
         <FieldControl><Input disabled defaultValue="London" /></FieldControl>
       </Field>
       <Field controlId={id("ref")}>
-        <FieldLabel>Reference (read-only)</FieldLabel>
+        <FieldLabel trailing={<Badge variant="secondary">Read only</Badge>}>Reference (read-only)</FieldLabel>
         <FieldControl><Input readOnly defaultValue="REF-20931" /></FieldControl>
       </Field>
       <Field controlId={id("prefill")}>
@@ -43,6 +49,35 @@ export const input: Story = {
   ),
 }
 
+export const specializedInputs: Story = {
+  title: "Specialized inputs",
+  items: ["vois-specialized-inputs"],
+  render: () => (
+    <div className="flex max-w-md flex-col gap-4">
+      <Field>
+        <FieldLabel>Full name</FieldLabel>
+        <FieldControl><PersonNameInput /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Email address</FieldLabel>
+        <FieldControl><EmailInput /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Phone number</FieldLabel>
+        <FieldControl><PhoneInput /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Website address</FieldLabel>
+        <FieldControl><UrlInput placeholder="https://example.com" /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel description="Use five digits or ZIP+4.">US ZIP code</FieldLabel>
+        <FieldControl><UsZipCodeInput placeholder="02134" /></FieldControl>
+      </Field>
+    </div>
+  ),
+}
+
 export const textarea: Story = {
   title: "Textarea",
   items: ["vois-textarea", "vois-field"],
@@ -51,10 +86,9 @@ export const textarea: Story = {
       <Field controlId={id("notes")}>
         <FieldLabel>Notes</FieldLabel>
         <FieldControl><Textarea placeholder="Anything we should know?" /></FieldControl>
-        <FieldDescription>It grows as you type.</FieldDescription>
       </Field>
       <Field controlId={id("bio")}>
-        <FieldLabel>Bio</FieldLabel>
+        <FieldLabel description="It grows as you type.">Bio</FieldLabel>
         <FieldControl><Textarea defaultValue="Wrote the first program." /></FieldControl>
         <FieldError>Keep it under 20 characters.</FieldError>
       </Field>
@@ -102,11 +136,12 @@ function Pin({
   const [value, setValue] = React.useState(initial)
   return (
     <Field controlId={controlId} invalid={status === "error"}>
-      <div className="flex items-center justify-between">
-        <FieldLabel>Verification code</FieldLabel>
-        {status === "success" ? <CheckIcon className="size-6 text-[color:var(--icon-positive)]" /> : null}
-        {status === "error" ? <AlertCircleIcon className="size-6 text-[color:var(--icon-negative)]" /> : null}
-      </div>
+      <FieldLabel trailing={
+        status === "success" ? <CheckIcon className="size-6 text-[color:var(--icon-positive)]" /> :
+        status === "error" ? <AlertCircleIcon className="size-6 text-[color:var(--icon-negative)]" /> : null
+      }>
+        Verification code
+      </FieldLabel>
       <FieldControl>
         <InputOTP
           maxLength={6}

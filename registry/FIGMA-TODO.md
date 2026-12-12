@@ -2,6 +2,10 @@
 
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
+## To do in Figma (Switch thumb)
+
+Set the dark value of `--switch-knob` to `White`, matching the light value. Re-export the variables and remove the pending change.
+
 ## To do in Figma (error shake, registry 0.35.0)
 
 Create these in the motion variables, re-export, then remove them from `source/figma-pending.json`.

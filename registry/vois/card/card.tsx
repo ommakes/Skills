@@ -4,7 +4,7 @@
 //
 // From the Figma Card set (Components page, 8080:2089). All states share the surface: --bg-card,
 // --shape-rounded corners (--radius-small-container, 12), 16 padding and 16 between sections, and the
-// 1px --border-default edge drawn inside, with --shadow-base (Figma's Elevation/Base).
+// 1px inner edge (--border-pretty for static cards and --border-default for linked or interactive cards), with --shadow-base (Figma's Elevation/Base).
 //   Static (the default): a container that is not clickable. Nothing changes on hover.
 //   interactive, resting: the same look, and a pointer cursor.
 //   Hover: the edge becomes --border-state-hover and the shadow --shadow-small. In dark the fill steps up to
@@ -45,7 +45,8 @@ function Card({
         className={cn(
           "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--space-padding-medium)]",
           "bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
-          "shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]",
+          "shadow-[inset_0_0_0_1px_var(--card-edge),var(--shadow-base)] [--card-edge:var(--border-pretty)]",
+          "data-[interactive]:[--card-edge:var(--border-default)] has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
           "transition-[box-shadow,background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           // interactive states. data-* and has-* come after hover and active, and each is guarded so
           // that disabled wins over focus, and focus wins over pressed and hover. The focus ring needs

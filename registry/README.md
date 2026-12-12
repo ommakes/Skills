@@ -134,7 +134,7 @@ The file is empty today. The Button's tokens were made this way on 2026-11-13 an
 
 Light shadows are 4 to 5% black, which cannot be seen on a dark surface (`DS-ELEVATION-005`). Figma now has `Elevation/Dark/Medium`, `Large` and `XLarge` effect styles. The export writes them as `darkShadows`, and the generator puts them in `.dark` as `--shadow-medium`, `--shadow-large` and `--shadow-xlarge`. `--shadow-base` and `--shadow-small` draw nothing in dark (`0 0 0 0` at zero alpha, not `none`, because `none` inside a shadow list drops the whole declaration). A tier with no dark style, or a dark style for Base or Small, fails the build.
 
-Four color tokens carry the fills and the edge: `--elevation-surface-small` (dark `--warm-gray-10`), `--elevation-surface-raised` (dark `--warm-gray-9`), `--elevation-surface-popup` (dark `--warm-gray-8`) and `--elevation-hairline` (transparent in light, `--white-a3` in dark). In light the first three are the same white as `--bg-card`. The Card on hover uses the Small fill. The Dialog uses the Raised fill, and `CommandDialog` lets the Dialog fill show. The Dropdown Menu, the Select list and the Hover Card use the Popup fill, one step lighter than the Dialog, because they open above it (z-index 1400 and 1500 over 1300). The hairline is not used by a built component yet, because each one already has an edge. It is there for the next ones (Sheet, Toast).
+Four color tokens carry the fills and the edge: `--elevation-surface-small` (dark `--warm-gray-10`), `--elevation-surface-raised` (dark `--warm-gray-9`), `--elevation-surface-popup` (dark `--warm-gray-8`) and `--elevation-hairline` (transparent in light, `--white-a3` in dark). In light the first three are the same white as `--bg-card`. The Card on hover uses the Small fill. The Dialog uses the Raised fill, and `CommandDialog` lets the Dialog fill show. The Dropdown Menu, the Select list and the Hover Card use the Popup fill, one step lighter than the Dialog, because they open above it (z-index 1400 and 1500 over 1300). Dialog and Alert Dialog use the raised fill and shadow to define their surfaces. The hairline is available for other elevated surfaces.
 
 ### Docked panels
 
@@ -219,11 +219,13 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 
 | | `sm` | `default` | `lg` |
 |---|---|---|---|
-| Container padding | 8 | 12 | 12 |
-| Label frame | 4px each side, centered, 8px gap | same | same |
+| Container padding per side | 8 px | 8 px | 8 px |
+| Label padding per side | 4 px | 8 px | 8 px |
 | Text from the edge | 12 | 16 | 16 |
 | Type (`--font-weight-semi-bold`, page font inherited) | `--font-size-xsmall` 14 / `--line-height-xsmall` 20 | `--font-size-small` 16 / 24 | `--font-size-medium` 18 / 26 |
 | Icons | 16 | 20 | 20 |
+
+**Corners.** A rectangular Button uses `--shape-button-base × visible height ÷ default Button height` (DS-SHAPE-008). Set `--shape-button-base: 12px` on the theme or a group of Buttons for radii of 9.33, 12 and 16 px at sm, default and lg. The native focus outline follows the scaled radius and uses the focus offset and width tokens. Circular Buttons keep their full rounding.
 
 **Icons.**
 
@@ -283,6 +285,12 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 - The list sits on the `--z-dropdown` layer (1400).
 - Open and close are not animated.
 - The field's label, description and helper text are separate: use your form layout.
+
+### `vois-specialized-inputs`
+
+Install with `vois-input`. The item exports `EmailInput`, `PhoneInput`, `UrlInput`, `UsZipCodeInput`, and `PersonNameInput`. Each passes ordinary Input props through and sets the native type, keyboard, and autofill defaults from `vois-fields/data/field-types.json`. US ZIP codes stay strings, including leading zeros.
+
+Place these inputs inside `FieldControl` with a visible `FieldLabel`. The calling form owns blur and submit validation, locale-dependent formatting, and conversion from the displayed value to the stored value.
 
 ### `vois-checkbox` and `vois-switch`
 
@@ -344,6 +352,7 @@ It grows with the text (`DS-LAYOUT-FIELD-001` to `004`): `field-sizing: content`
 `vois/field/field.tsx` carries shadcn's Field parts (`Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldGroup`, `FieldSet`, `FieldLegend`, `FieldContent`, `FieldTitle`) and one addition, `FieldControl`.
 
 - **Wiring.** `FieldControl` sets the id, `aria-describedby` (descriptions first, then the error), `aria-invalid` and `aria-required` on its one child. `useFieldControl()` gives the same values to a control that can't take props through a child.
+- **Label options.** Set `description` to place help directly under the label, `tooltip={{ label, content }}` for a trailing help icon, and `trailing` for a status badge or an action such as a password-reset link. Both the icon and the slot are separate from the native label. Install `vois-tooltip` with `vois-field`. The field-label help icon has a 24 × 24 px hit area as a scoped exception to `DS-A11Y-001`. The Input preview’s size samples use accessible names without visible labels as a preview-only exception.
 - **Type.** Label 14/20 medium `--text-secondary`, description right under it in `--text-state-resting` (4.5:1 or more), helper text 12/16 `--text-hint`, error 12/16 `--text-negative`.
 - **Required.** The Figma asterisk, hidden from screen readers, who get `aria-required`. There is no "optional" marker, because Figma has none.
 - **Error.** `role="alert"`, rendered only while there is something to say, so it is read once when it appears.
@@ -400,7 +409,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 `vois/segmented-control/segmented-control.tsx` is shadcn's ToggleGroup fixed to one choice (no `type` prop, always `single`), from the Figma Segments set. It exports `SegmentedControl` and `SegmentedControlItem`, the names `vois-components` uses. It no longer exports `ToggleGroup` or `ToggleGroupItem`: those names are `vois-toggle-group`'s.
 
-A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-default`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
+A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-pretty`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
 
 ### `vois-toggle-group`
 
@@ -432,7 +441,7 @@ Marks use `--label-on-solid-text-on-dark`, because Figma's white is under 3:1 on
 | resting | `--select-resting`, label `--text-state-resting` |
 | hover and pressed | `--select-hover` and `--select-pressed`, label `--text-state-hover` |
 | checked | `--select-soft-active` with a 2px `--border-accent` edge |
-| `invalid` on the group | `--select-negative`, label `--text-negative`, control edge `--border-negative` |
+| `invalid` on the group | `--select-negative`, label `--text-negative`, control edge `--border-negative`, selected radio `--icon-negative` |
 | disabled | no fill, `--text-state-disabled` |
 | `variant="aux"` | hover and checked fill `--select-aux`, text `--text-auxiliary`, control `--control-oncolor` |
 
@@ -444,7 +453,7 @@ Descriptions are 12/16 `--text-state-resting` (`--text-auxiliary` on aux rows), 
 
 `vois/card/card.tsx` is shadcn's Card with `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`, from the Figma Card set. It adds `interactive` and `disabled` on `Card`, and `CardLink`.
 
-The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px `--border-default` edge drawn inside, and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
+The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px inner edge (`--border-pretty` for static cards and `--border-default` for linked or interactive cards), and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
 
 | State (`interactive`) | Look |
 |---|---|
@@ -468,13 +477,13 @@ Not in Figma, so chosen here: the gap between items (`--space-v-between-items`, 
 
 ### `vois-hover-card`
 
-`vois/hover-card/hover-card.tsx` is shadcn's HoverCard (Radix) with `HoverCard`, `HoverCardTrigger` and `HoverCardContent`, from the Figma Popover set (the same surface). `--bg-card` with a 1px `--border-default` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`. A 20 by 10 tail points at the trigger (`arrow={false}` removes it). Its fill covers the card's edge at the join and only the two slanted sides are stroked, so the join has no line.
+`vois/hover-card/hover-card.tsx` is shadcn's HoverCard (Radix) with `HoverCard`, `HoverCardTrigger` and `HoverCardContent`, from the Figma Popover set (the same surface). `--bg-card` with a 1px `--border-pretty` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`. A 20 by 10 tail points at the trigger (`arrow={false}` removes it). Its fill covers the card's edge at the join and only the two slanted sides are stroked, so the join has no line.
 
 It opens when the pointer rests on the trigger (700ms) or the trigger gets keyboard focus, and closes after the pointer leaves (300ms), on blur, or on Escape. Radix keeps it 8px inside the viewport and never wider than the space left. The fade uses `--motion-duration-fast` in and `--motion-duration-instant` out, and stops under reduced motion. The keyframes ship as a React 19 `<style href precedence>`. In Figma the Popover's `Content` is a slot (code: `HoverCardContent`). Body text is 14/20 `--text-secondary`; put a 16/24 semibold `--text-primary` title first if there is one. Use it for a passive preview of a linked thing (`JOB-CONTEXTUAL-INFO`). Touch devices never see it, so everything in it must also be on the page the trigger leads to. For content the user must read or act on, use a Popover, which opens on click.
 
 ### `vois-popover`
 
-`vois/popover/popover.tsx` is shadcn's Popover (Radix) with `Popover`, `PopoverTrigger`, `PopoverAnchor`, `PopoverClose` and `PopoverContent`, on the same Figma Popover surface as `vois-hover-card` (Indicators page, `5938:11483`): `--elevation-surface-popup` with a 1px `--border-default` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`, and a 20 by 10 tail (`arrow={false}` removes it).
+`vois/popover/popover.tsx` is shadcn's Popover (Radix) with `Popover`, `PopoverTrigger`, `PopoverAnchor`, `PopoverClose` and `PopoverContent`, on the same Figma Popover surface as `vois-hover-card` (Indicators page, `5938:11483`): `--elevation-surface-popup` with a 1px `--border-pretty` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`, and a 20 by 10 tail (`arrow={false}` removes it).
 
 A click or Enter or Space on the trigger opens it. Escape, a press outside or focus leaving closes it. Focus moves into the content when it opens and returns to the trigger when it closes, so it can hold a field or a button. The page behind it stays usable: it is not a modal. Give it a title or an `aria-label` on `PopoverContent`, so a screen reader can name it. The fade uses `--motion-duration-fast` in and `--motion-duration-instant` out, and stops under reduced motion. Use it for exactly one field or one short choice next to the item it changes (`vois-components` `JOB-OVERLAY-INTERACTION`, "Focused overlay, exactly one field anchored to a row/item"). For a task with several fields use a Sheet or a Dialog. For a passive preview on hover use `vois-hover-card`.
 
@@ -482,7 +491,7 @@ A click or Enter or Space on the trigger opens it. Escape, a press outside or fo
 
 `vois/panel/panel.tsx` is the persistent secondary pane that `vois-components` `JOB-SECONDARY-CONTENT` picks (an inspector, a properties pane), from the Figma Panel set. shadcn has no Panel. Parts: `Panel`, `PanelHeader`, `PanelTitle`, `PanelDescription`, `PanelContent`, `PanelFooter`.
 
-- **Panel.** An `<aside>` (a complementary landmark, so give it an `aria-label`), `--bg-card`, full height, with one 1px `--border-default` edge on the side that faces the main area. `side="right"` (default) puts the edge on its left and `side="left"` on its right. `width` is `"min"` (`--panel-push-min`, 280), `"default"` (`--panel-push-default`, 320) or `"max"` (`--panel-push-max`, 400), and it does not shrink in a flex row.
+- **Panel.** An `<aside>` (a complementary landmark, so give it an `aria-label`), `--bg-card`, full height, with one 1px `--border-pretty` edge on the side that faces the main area. `side="right"` (default) puts the edge on its left and `side="left"` on its right. `width` is `"min"` (`--panel-push-min`, 280), `"default"` (`--panel-push-default`, 320) or `"max"` (`--panel-push-max`, 400), and it does not shrink in a flex row.
 - **Header and footer.** 16 padding, with a 1px `--border-pretty` line under the header and above the footer. The footer aligns its actions to the end, spaced by `--space-h-between-actions`.
 - **Type.** `PanelTitle` is an `h2`, 16/24 semibold `--text-primary`. `PanelDescription` and the content are 14/20 regular `--text-secondary`.
 - **Content.** 16 padding, takes the free height and scrolls inside. A scroll area needs a way in for a keyboard: if the content has no focusable item, pass `tabIndex={0}`, and it shows a 2px inset `--border-state-focus` ring.
@@ -521,7 +530,7 @@ Use it for a few related actions that read as one control. For a choice of one v
 | `variant="destructive"` | `--text-negative`, `--select-negative` when highlighted (the Figma Error state) |
 | Disabled | no fill, `--text-state-disabled`, skipped by the arrow keys |
 | Label, shortcut | 14/20 semibold and 12/16 medium, both `--text-hint` |
-| Separator | 1px `--border-default`, inset 24, 12 above and below |
+| Separator | 1px `--border-pretty`, inset 24, 12 above and below |
 
 Figma binds the label and shortcut to `--text-state-instruction`, which was gray-6 (under 4.5:1) until the change in `source/figma-pending.json`, so the code uses `--text-hint`, which always reached 4.5:1. The Figma Solid Active and Aux item states are not built. For choosing a value for a field, use the Select.
 
@@ -531,13 +540,13 @@ Submenus use `vois-safe-polygon`, as the Menubar does. An item or submenu trigge
 
 `vois/dialog/dialog.tsx` is shadcn's Dialog (Radix) with `Dialog`, `DialogTrigger`, `DialogPortal`, `DialogOverlay`, `DialogContent`, `DialogClose`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogTitle` and `DialogDescription`, from the Figma Dialog frames (`8305:27515`). Install `vois-button` with it.
 
-A card of `--width-dialog-sm` (344, never wider than the screen minus 16 each side), or `--width-dialog-lg` (560) with `size="lg"` for a textarea or a short list (vois-patterns `PATH-D-SIZE`; a modal may be anywhere from 340 to 560 wide, and the Figma frames at 360 and 480 are inside that range): `--bg-card`, 1px `--border-default`, `--shape-rounded` (Figma binds the 12 radius), `--shadow-large`, centered on `--z-modal` over a `--bg-overlay-dark` scrim. The header has 16 top and left, 12 right and 8 bottom padding, a 20/28 semibold title and a 14/20 `--text-subtle` description. `DialogBody` holds the content: 16/24 text, 16 at the sides and 12 above and below. The close button is a 36 by 36 ghost icon Button, 16 from the top and 12 from the right (`showCloseButton={false}` removes it). The footer has 16 padding all round, aligns actions to the end, 16 apart, and wraps. The scrim and the card fade in `--motion-duration-fast`, and under reduced motion they appear at once. Radix traps and returns focus, closes on Escape and makes the page behind inert. Do not pass your own `id` to `DialogTitle` or `DialogDescription`: Radix points `aria-labelledby` and `aria-describedby` at its own ids. A destructive confirmation is an AlertDialog (`vois-alert-dialog`).
+A card of `--width-dialog-sm` (344, never wider than the screen minus 16 each side), or `--width-dialog-lg` (560) with `size="lg"` for a textarea or a short list (vois-patterns `PATH-D-SIZE`; a modal may be anywhere from 340 to 560 wide, and the Figma frames at 360 and 480 are inside that range): `--elevation-surface-raised`, `--shape-rounded` (Figma binds the 12 radius), `--shadow-large`, centered on `--z-modal` over a `--bg-overlay-dark` scrim. The header has 16 top and left, 12 right and 8 bottom padding, a 20/28 semibold title and a 14/20 `--text-subtle` description. `DialogBody` holds the content: 16/24 text, 16 at the sides and 12 above and below. The close button is a 36 by 36 ghost icon Button, 16 from the top and 12 from the right (`showCloseButton={false}` removes it). The footer has 16 padding all round, aligns actions to the end, 16 apart, and wraps. The scrim and the card fade in `--motion-duration-fast`, and under reduced motion they appear at once. Radix traps and returns focus, closes on Escape and makes the page behind inert. Do not pass your own `id` to `DialogTitle` or `DialogDescription`: Radix points `aria-labelledby` and `aria-describedby` at its own ids. A destructive confirmation is an AlertDialog (`vois-alert-dialog`).
 
 ### `vois-alert-dialog`
 
 `vois/alert-dialog/alert-dialog.tsx` is shadcn's AlertDialog (Radix) with `AlertDialog`, `AlertDialogTrigger`, `AlertDialogPortal`, `AlertDialogOverlay`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction` and `AlertDialogCancel`. It uses the Dialog frames, following the "Required" one (no close button). Install `vois-button` with it.
 
-The card is `--width-dialog-sm`, `--bg-card`, 1px `--border-default`, `--shape-rounded`, `--shadow-large`, on `--z-modal` over a `--bg-overlay-dark` scrim. The header holds the 20/28 title (16 top and left, 12 right, 8 bottom). `AlertDialogDescription` is the message, 16/24, with 16 side and 12 vertical padding, so put it after the header and not inside it. The footer has 16 padding all round and wraps. It has no close button and no size prop. The role is `alertdialog`, and a press on the scrim does nothing, so the person must pick Cancel, the Action or Escape. Radix focuses Cancel when it opens, which is the safe answer, not the first one in the footer order. Action is a default Button, Cancel is a secondary Button, and both take `variant` so a delete can pass `variant="destructive-soft"` (what Figma draws) or `variant="destructive"`. Write the title as the question and the Action as the verb ("Delete project"), not "OK". Use a Dialog when the person can leave without answering.
+The card is `--width-dialog-sm`, `--elevation-surface-raised`, `--shape-rounded`, `--shadow-large`, on `--z-modal` over a `--bg-overlay-dark` scrim. The header holds the 20/28 title (16 top and left, 12 right, 8 bottom). `AlertDialogDescription` is the message, 16/24, with 16 side and 12 vertical padding, so put it after the header and not inside it. The footer has 16 padding all round and wraps. It has no close button and no size prop. The role is `alertdialog`, and a press on the scrim does nothing, so the person must pick Cancel, the Action or Escape. Radix focuses Cancel when it opens, which is the safe answer, not the first one in the footer order. Action is a default Button, Cancel is a secondary Button, and both take `variant` so a delete can pass `variant="destructive-soft"` (what Figma draws) or `variant="destructive"`. Write the title as the question and the Action as the verb ("Delete project"), not "OK". Use a Dialog when the person can leave without answering.
 
 ### `vois-pagination`
 
@@ -549,7 +558,7 @@ Number links are 32 by 32. Previous and Next are `h-7` with an icon. The active 
 
 `vois/calendar/calendar.tsx` wraps `react-day-picker` (exact version 10.0.2, a dependency) and exports `Calendar` and `CalendarDayButton`. It takes the library's props: `mode` (`single`, `multiple` or `range`), `selected`, `onSelect`, `disabled`, `showOutsideDays`. The library owns the keyboard model (arrow keys move by day, Page Up and Down by month) and the state data attributes. The styles read those attributes.
 
-Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected is `--select-solid-active`, the middle of a range is `--select-soft-active`, and today has a 1px `--border-default` edge.
+Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use `--select-solid-active`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
 
 ### `vois-safe-polygon`
 
@@ -601,7 +610,7 @@ It is display only. Name it with `aria-label` or `aria-labelledby`; nothing warn
 
 ### `vois-separator`
 
-`vois/separator/separator.tsx` is shadcn's Separator (Radix): a 1px line in `--border-default`, with `orientation` `horizontal` (default) or `vertical`. A vertical one takes its row's height, so put it in a flex row with `items-center` and a height, or let it stretch. `decorative` is on by default, so screen readers skip it. Set `decorative={false}` when the line alone shows a division. The vois-patterns marketing rules say no dividers on a marketing page; for air use spacing and for separate surfaces use `vois-card`.
+`vois/separator/separator.tsx` is shadcn's Separator (Radix): a 1px line in `--border-pretty` when decorative or `--border-default` when meaningful, with `orientation` `horizontal` (default) or `vertical`. A vertical one takes its row's height, so put it in a flex row with `items-center` and a height, or let it stretch. `decorative` is on by default, so screen readers skip it. Set `decorative={false}` when the line alone shows a division. The vois-patterns marketing rules say no dividers on a marketing page; for air use spacing and for separate surfaces use `vois-card`.
 
 
 ### `vois-drawer`
@@ -627,7 +636,7 @@ This is not `vois-panel-layout`. That item places one side panel by the `DS-PANE
 
 `vois/command/command.tsx` is shadcn's Command (cmdk) with `Command`, `CommandDialog`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut` and `CommandSeparator`, from the Figma Command Menu. Install `vois-dialog` with it.
 
-`Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-default` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`.
+`Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`.
 
 ### `vois-spinner`
 
@@ -689,7 +698,7 @@ Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLa
 
 Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
 
-The table scrolls inside `maxHeight` (by default the viewport less `--table-offset`). The header, checkbox column, first data column and actions stay put, and one wheel gesture moves one axis (`axisLock={false}` turns that off). Give each column a `minWidth`. String cells truncate in the middle; wrap long text in your own markup with `MiddleTruncate`. Sorting cycles ascending, descending, none.
+The table scrolls inside `maxHeight` (by default at most 32rem, less on a short screen). The header, checkbox column, first data column and actions stay put, and one wheel gesture moves one axis (`axisLock={false}` turns that off). Give each column a `minWidth`. String cells truncate in the middle; wrap long text in your own markup with `MiddleTruncate`. Sorting cycles ascending, descending, none.
 
 Pass `onRowOpen` (or `rowHref`) to open a row's record and `openId` to mark it. The first column becomes the button or link, so keep buttons, links and block elements out of that cell. Up, Down, Home and End move between rows, Enter opens and Space selects. The record itself, such as a Drawer, is yours.
 

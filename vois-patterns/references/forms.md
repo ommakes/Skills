@@ -120,8 +120,8 @@ Description helper text (righter): "Where invoices should be sent"
 
 ### IF: Form in EDIT state WITH user data (entered or autofilled)
 
-→ Cancel/Delete: show double confirmation modal
-→ Modal warns user will lose all saved data
+→ Cancel/Delete: show a double confirmation. For the final choice, use a centered AlertDialog on desktop and a bottom sheet on phones ([PATH-D-1]). Replace the current overlay content if the form already sits in one.
+→ Explain what data will be lost
 → → **For confirmation modal copy, use righter skill** (clear consequence language)
 
 → Confirmation copy (title, description, button labels) comes from righter's `alert-dialog` component. The component is an AlertDialog per vois-components `JOB-CONFIRM-DESTRUCTIVE`. Examples are not repeated here.

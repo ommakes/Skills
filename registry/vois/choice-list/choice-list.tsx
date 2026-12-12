@@ -129,7 +129,21 @@ function ChoiceCheckboxGroup({
   )
   return (
     <ChoiceGroupContext.Provider value={ctx}>
-      <div role="group" data-slot="choice-checkbox-group" className={cn("grid gap-[var(--space-v-between-items)]", className)} {...props} />
+      <div
+        role="group"
+        data-slot="choice-checkbox-group"
+        className={cn(
+          "grid gap-[var(--space-v-between-items)]",
+          // Join only consecutive enabled rows. Cards and other siblings keep the group spacing.
+          "[&>[data-slot=choice-list-item][data-state=checked]:not([data-disabled]):has(+[data-slot=choice-list-item][data-state=checked]:not([data-disabled]))]:rounded-b-none",
+          "[&>[data-slot=choice-list-item][data-state=checked]:not([data-disabled]):has(+[data-slot=choice-list-item][data-state=checked]:not([data-disabled]))]:before:border-b-0",
+          "[&>[data-slot=choice-list-item][data-state=checked]:not([data-disabled])+[data-slot=choice-list-item][data-state=checked]:not([data-disabled])]:rounded-t-none",
+          "[&>[data-slot=choice-list-item][data-state=checked]:not([data-disabled])+[data-slot=choice-list-item][data-state=checked]:not([data-disabled])]:before:border-t-0",
+          "[&>[data-slot=choice-list-item][data-state=checked]:not([data-disabled])+[data-slot=choice-list-item][data-state=checked]:not([data-disabled])]:-mt-[var(--space-v-between-items)]",
+          className
+        )}
+        {...props}
+      />
     </ChoiceGroupContext.Provider>
   )
 }
@@ -177,17 +191,17 @@ function ChoiceControl({ ctx, value, checked, disabled, labelId, descriptionId, 
   )
 }
 
-// The negative edge for an unchecked, enabled control in an invalid group (Figma Negative rows).
+// Negative styling for enabled controls in an invalid group (Figma Negative rows).
 function negativeControlClass(kind: "radio" | "checkbox") {
   return kind === "radio"
-    ? "shadow-[inset_0_0_0_3px_var(--border-negative)]"
+    ? "shadow-[inset_0_0_0_3px_var(--border-negative)] data-[state=checked]:shadow-[inset_0_0_0_8px_var(--icon-negative)]"
     : "shadow-[inset_0_0_0_2px_var(--border-negative)] bg-[color:var(--bg-negative)]"
 }
 
 const choiceRowVariants = cva(
   [
-    "group/choice flex min-h-[var(--size-56)] w-full items-center gap-[var(--space-padding-small)] rounded-[var(--radius-buttons-and-controls)] p-[var(--space-padding-x-small)] text-left",
-    "transition-[background-color,box-shadow,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "group/choice relative flex min-h-[var(--size-56)] w-full items-center gap-[var(--space-padding-small)] rounded-[var(--radius-buttons-and-controls)] p-[var(--space-padding-x-small)] text-left",
+    "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
   ],
   {
     variants: {
@@ -195,7 +209,7 @@ const choiceRowVariants = cva(
         resting:
           "cursor-pointer bg-[color:var(--select-resting)] text-[color:var(--text-state-resting)] active:bg-[color:var(--select-pressed)] active:text-[color:var(--text-state-hover)]",
         checked:
-          "cursor-pointer bg-[color:var(--select-soft-active)] text-[color:var(--text-state-hover)] shadow-[inset_0_0_0_2px_var(--border-accent)]",
+          "cursor-pointer bg-[color:var(--select-soft-active)] text-[color:var(--text-state-hover)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border-2 before:border-[color:var(--border-accent)]",
         invalid: "cursor-pointer bg-[color:var(--select-negative)] text-[color:var(--text-negative)]",
         disabled: "cursor-not-allowed bg-transparent text-[color:var(--text-state-disabled)]",
       },
@@ -204,7 +218,7 @@ const choiceRowVariants = cva(
     compoundVariants: [
       { state: "resting", variant: "default", className: "hover:bg-[color:var(--select-hover)] hover:text-[color:var(--text-state-hover)]" },
       { state: "resting", variant: "aux", className: "hover:bg-[color:var(--select-aux)] hover:text-[color:var(--text-auxiliary)] active:bg-[color:var(--select-aux)] active:text-[color:var(--text-auxiliary)]" },
-      { state: "checked", variant: "aux", className: "bg-[color:var(--select-aux)] text-[color:var(--text-auxiliary)] shadow-[inset_0_0_0_2px_var(--border-aux)]" },
+      { state: "checked", variant: "aux", className: "bg-[color:var(--select-aux)] text-[color:var(--text-auxiliary)] before:border-[color:var(--border-aux)]" },
     ],
     defaultVariants: { state: "resting", variant: "default" },
   }
