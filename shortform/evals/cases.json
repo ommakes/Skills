@@ -74,7 +74,7 @@
       "must_not_flag": [
         "bluf"
       ],
-      "notes": "Hashtags, emoji and 'agree?' bait are all banned. The hook itself is fine."
+      "notes": "Three hashtags, emoji and 'agree?' bait are all banned. Threads allows one topic tag (topic-tag in threads.md), not a stack: only the first # becomes the tag. The hook itself is fine."
     },
     {
       "id": "em-dash-and-length",
@@ -122,7 +122,20 @@
       "must_not_flag": [
         "bluf"
       ],
-      "notes": "On LinkedIn the link belongs in the comments (linkedin.md), the post is far under 150 words, and the obvious objection ('we have design reviews') isn't answered in the post. Expect the review to flag the link and length as LinkedIn channel issues too."
+      "notes": "The post is far under 150 words and the obvious objection ('we have design reviews') isn't answered in the post. Expect the review to flag length as a LinkedIn channel issue too. The link in the body is allowed (linkedin.md: no link by default, but when the link is the point it goes in the post, not the comments); the review may note its reach cost but must not tell the writer to move it to the comments."
+    },
+    {
+      "id": "threads-one-topic-tag",
+      "channel": "threads",
+      "input": "Your design system doesn't have a documentation problem. It has an enforcement problem.\n\nThe docs are thorough. The codebase is full of hardcoded values nobody approved. Agents copy whatever is in the repo, not what the docs say.\n\nWhat's the first rule your system failed to enforce? #DesignSystems",
+      "expected_violations": [],
+      "must_not_flag": [
+        "tone-rules",
+        "topic-tag",
+        "bluf",
+        "quotable-line"
+      ],
+      "notes": "A complete Threads post with one specific topic tag at the end. One topic tag is allowed on Threads (threads.md), so tone-rules must not flag it."
     }
   ]
 }

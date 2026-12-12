@@ -12,7 +12,7 @@ description: >
   or on phrases like "make this post land" or "is this hook strong enough."
   Not for essays, newsletters, or LinkedIn articles over about 400 words
   (use longform), and not for UI copy (use Righter).
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Shortform
@@ -38,9 +38,12 @@ point of this skill. Don't just write a shorter essay.
 - `references/examples.md`: a before and after for each post type (opinion,
   experiment verdict, teardown, question post, thread). Read the one that
   matches the post in front of you.
+- `references/threads.md`: channel mechanics for Threads (500 characters,
+  thread or text attachment, one topic tag, links). Read it only for a
+  Threads post or thread.
 - `references/linkedin.md`: channel changes for LinkedIn (identified reader,
-  truncation hook, 150 to 300 words, objection answered in the post, link in
-  the comments) and a worked example. Read it only for a LinkedIn post.
+  truncation hook, 150 to 300 words, objection answered in the post, no
+  link by default) and a worked example. Read it only for a LinkedIn post.
 
 ---
 
@@ -95,8 +98,8 @@ beats only work together). Say which, don't force the post.
    real question, or soft pointer, never two).
 3. Read `references/rhetoric-and-rhythm.md`: at most one device in the whole
    post (`rhetoric-restraint`).
-4. Read the matching entry in `references/examples.md`. For LinkedIn, read
-   `references/linkedin.md` too.
+4. Read the matching entry in `references/examples.md`. For Threads, read
+   `references/threads.md` too; for LinkedIn, `references/linkedin.md`.
 5. Draft against the `self-check` in `voice.md` as you go.
 6. Run the mechanics pass (`id: mechanics`) before delivering.
 7. Preserve the writer's own wording wherever it works. Cleanup means
@@ -106,8 +109,8 @@ beats only work together). Say which, don't force the post.
 
 ### Reviewing an existing draft
 1. Resolve the writer's files (`source-files`), then read `persona.md`,
-   `voice.md` and `rhetoric-and-rhythm.md`. Add `linkedin.md` for a
-   LinkedIn post.
+   `voice.md` and `rhetoric-and-rhythm.md`. Add `threads.md` for a
+   Threads post or `linkedin.md` for a LinkedIn post.
 2. Walk the draft against the `self-check` (`id: self-check`), citing ids.
 3. Run the mechanics pass (`id: mechanics`) and fold the results in.
 4. Rewrite the flagged lines, not the whole post. Preserve what's working,
@@ -124,8 +127,9 @@ doesn't:
   costs the post.
 - **Reading level**: skip Righter's `ari.mjs`. Scores are noisy on a few
   lines. Line rhythm (`line-rhythm`) does that job here.
-- **Length**: count it. Threads allows 500 characters per post, X 280 on a
-  free account. LinkedIn: 150 to 300 words.
+- **Length**: count it. Threads allows 500 characters per post, plus an
+  optional text attachment of up to 10,000 (see `threads.md`). X allows
+  280 on a free account. LinkedIn: 150 to 300 words.
 
 If the Righter skill isn't installed, apply the same rules by hand: no
 hedges (might, just, really, perhaps, potentially), no em dashes.
