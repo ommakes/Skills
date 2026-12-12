@@ -376,7 +376,7 @@
         }
       },
       "decision_tree": [
-        { "condition": "Persistent navigation (app-level, always visible on desktop)", "recommendation": "Sidebar (navigation variant — always rendered, collapsible)" },
+        { "condition": "Persistent navigation (app-level, always visible on desktop)", "recommendation": "Sidebar for persistent destinations (PATH-PAGE-NAV). Switch to the rail or bottom links using DS-GRID-002 and DS-PANEL-004. A top bar holds global actions. Use links with aria-current for routes and disclosure buttons with aria-expanded for groups." },
         { "condition": "Contextual detail or tools related to a selected item (inspector, properties)", "sub_branches": [
           { "condition": "User triggered it explicitly (clicked a button or item)", "recommendation": "Sheet (slides in from edge)" },
           { "condition": "Always visible when an item is selected", "recommendation": "Panel (persistent secondary pane). If the project has none, the registry's vois-panel item" }

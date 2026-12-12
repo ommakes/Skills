@@ -13,12 +13,12 @@
 → Structure: Page title + tabs + tab content area
 
 **IF: 4+ sections** `[PATH-A-DEPTH-DEEP]`
-→ Use: Sidebar navigation + sub-pages
-→ Structure: Sidebar (pinned on desktop, hamburger on mobile) + main content area
+→ Use: Section navigation and sub-pages
+→ Structure: Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits.
 
 ## Mobile Adaptation:
 
-- Sidebar becomes hamburger menu that slides out and overlaps content
+- Open the settings list, then one section with a Settings parent link. Preserve global navigation.
 
 ## Standard Sections (with righter routing):
 
