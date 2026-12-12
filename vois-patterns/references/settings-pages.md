@@ -16,6 +16,8 @@
 → Use: Section navigation and sub-pages
 → Structure: Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits.
 
+Use the contained grid. Size the pinned section list with --region-subnav and cap the section content at --measure-settings. Keep the same section URL across widths.
+
 ## Mobile Adaptation:
 
 - Open the settings list, then one section with a Settings parent link. Preserve global navigation.

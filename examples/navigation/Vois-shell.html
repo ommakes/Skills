@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projects · Vois</title><style>:root{
+ --space-4: 4px;
+ --space-8: 8px;
+ --space-12: 12px;
+ --space-16: 16px;
+ --space-20: 20px;
+ --space-24: 24px;
+ --space-28: 28px;
+ --space-32: 32px;
+ --space-36: 36px;
+ --space-40: 40px;
+ --space-48: 48px;
+ --space-56: 56px;
+ --space-64: 64px;
+ --space-80: 80px;
+ --space-88: 88px;
+ --space-120: 120px;
+ --space-128: 128px;
+ --radius-small-container: 12px;
+ --radius-large-container: 24px;
+ --radius-input: 6px;
+ --radius-buttons-and-controls: 6px;
+ --size-24: 24px;
+ --size-28: 28px;
+ --size-40: 40px;
+ --size-48: 48px;
+ --size-56: 56px;
+ --size-64: 64px;
+ --size-72: 72px;
+ --size-16: 16px;
+ --size-12: 12px;
+ --size-20: 20px;
+ --base-accent-soft: #e3f0fcff;
+ --bg-overlay-dark: #00000033;
+ --bg-overlay-light: #ffffff14;
+ --bg-always-dark: #0f0f0fff;
+ --bg-always-light: #ffffffff;
+ --bg-default: #ffffffff;
+ --bg-subtle: #fafaf8ff;
+ --bg-info: #f2f8feff;
+ --bg-notice: #fdfdecff;
+ --bg-negative: #fff7f5ff;
+ --bg-positive: #e2ffeeff;
+ --text-primary: #181616ff;
+ --text-secondary: #343434ff;
+ --text-subtle: #505050ff;
+ --text-state-resting: #505050ff;
+ --text-state-hover: #282828ff;
+ --text-state-active: #181616ff;
+ --text-state-disabled: #7e7e7eff;
+ --text-hint: #505050ff;
+ --text-info: #255eeaff;
+ --text-negative: #d01e08ff;
+ --text-positive: #005e26ff;
+ --text-notice: #705a10ff;
+ --text-on-light: #0f0f0fff;
+ --text-on-dark: #ffffffff;
+ --border-transparent: #0000000a;
+ --border-default: #858585ff;
+ --border-state-hover: #6f6f6fff;
+ --border-state-active: #255eeaff;
+ --border-state-disabled: #cbcbcbff;
+ --border-info: #255eeaff;
+ --border-negative: #f1280fff;
+ --border-positive: #0fce5bff;
+ --border-notice: #c9da07ff;
+ --border-on-light: #181616ff;
+ --border-on-dark: #ffffffff;
+ --border-state-focus: #255eeaff;
+ --icon-state-resting: #505050ff;
+ --icon-state-hover: #0f0f0fff;
+ --icon-state-active: #398aeeff;
+ --icon-state-disabled: #b1b1b1ff;
+ --icon-info: #255eeaff;
+ --icon-negative: #d01e08ff;
+ --icon-positive: #00ac44ff;
+ --icon-notice: #929e03ff;
+ --icon-transparent: #00000066;
+ --icon-on-light: #0f0f0fff;
+ --icon-on-dark: #ffffffff;
+ --icon-hint: #d3ffe5ff;
+ --size-8: 8px;
+ --icon-primary: #181616ff;
+ --size-32: 32px;
+ --text-accent: #255eeaff;
+ --icon-accent: #255eeaff;
+ --text-auxiliary: #ffffffff;
+ --icon-auxiliary: #ffffffff;
+ --border-aux: #0f0f0fff;
+ --bg-accent: #f9fcfeff;
+ --bg-aux: #0f0f0fff;
+ --border-accent: #255eeaff;
+ --base-accent-solid: #255eeaff;
+ --bg-hover: #0000000a;
+ --bg-pressed: #00000014;
+ --icon-secondary: #282828ff;
+ --icon-subtle: #6f6f6fff;
+ --bg-card: #ffffffff;
+ --bg-disabled: #e2e2e2ff;
+ --font-size-huge-3x: 96px;
+ --font-size-huge-2x: 52px;
+ --font-size-xhuge: 44px;
+ --font-size-huge: 40px;
+ --font-size-4xl: 36px;
+ --font-size-3xl: 32px;
+ --font-size-2xl: 28px;
+ --font-size-xlarge: 24px;
+ --font-size-large: 20px;
+ --font-size-medium: 18px;
+ --font-size-small: 16px;
+ --font-size-xsmall: 14px;
+ --font-size-tiny: 12px;
+ --font-size-micro: 10px;
+ --line-height-huge-3x: 112px;
+ --line-height-huge-2x: 64px;
+ --line-height-xhuge: 56px;
+ --line-height-huge: 52px;
+ --line-height-4xl: 44px;
+ --line-height-3xl: 40px;
+ --line-height-2xl: 36px;
+ --line-height-xlarge: 32px;
+ --line-height-large: 28px;
+ --line-height-medium: 26px;
+ --line-height-small: 24px;
+ --line-height-xsmall: 20px;
+ --line-height-tiny: 16px;
+ --line-height-micro: 12px;
+ --text-state-instruction: #505050ff;
+ --bg-overlay-aux: #0000000a;
+ --border-overlap: #ffffffff;
+ --radius-selectors: 8px;
+ --border-state-filled: #7e7e7eff;
+ --bg-foreground: #ffffffff;
+ --bg-background: #f3f3f3ff;
+ --border-pretty: #e2e2e2ff;
+ --size-36: 36px;
+ --hit-area-min: 44px;
+ --hit-area-coarse: 48px;
+}
+:root[data-theme=dark]{
+ --base-accent-soft: #5aa1f166;
+ --bg-overlay-dark: #00000014;
+ --bg-overlay-light: #ffffff0a;
+ --bg-always-dark: #0f0f0fff;
+ --bg-always-light: #ffffffff;
+ --bg-default: #171716ff;
+ --bg-subtle: #1f1f1dff;
+ --bg-info: #5aa1f11f;
+ --bg-notice: #dff10b1f;
+ --bg-negative: #f1280f33;
+ --bg-positive: #0fce5b1f;
+ --text-primary: #ffffffff;
+ --text-secondary: #e2e2e2ff;
+ --text-subtle: #b1b1b1ff;
+ --text-state-resting: #b1b1b1ff;
+ --text-state-hover: #f0f0f0ff;
+ --text-state-active: #ffffffff;
+ --text-state-disabled: #ffffff66;
+ --text-hint: #b1b1b1ff;
+ --text-info: #bad8f9ff;
+ --text-negative: #fa876eff;
+ --text-positive: #45ffa6ff;
+ --text-notice: #f9fc72ff;
+ --text-on-light: #0f0f0fff;
+ --text-on-dark: #ffffffff;
+ --border-transparent: #ffffff0a;
+ --border-default: #6f6f6fff;
+ --border-state-hover: #cbcbcbff;
+ --border-state-active: #5aa1f1ff;
+ --border-state-disabled: #343434ff;
+ --border-info: #9cc7f6ff;
+ --border-negative: #ffaca3ff;
+ --border-positive: #06f080ff;
+ --border-notice: #feffbaff;
+ --border-on-light: #181616ff;
+ --border-on-dark: #ffffffff;
+ --border-state-focus: #5aa1f1ff;
+ --icon-state-resting: #b1b1b1ff;
+ --icon-state-hover: #ffffffff;
+ --icon-state-active: #5aa1f1ff;
+ --icon-state-disabled: #ffffff66;
+ --icon-info: #9cc7f6ff;
+ --icon-negative: #fa876eff;
+ --icon-positive: #0fce5bff;
+ --icon-notice: #e1f30dff;
+ --icon-transparent: #ffffff33;
+ --icon-on-light: #0f0f0fff;
+ --icon-on-dark: #ffffffff;
+ --icon-hint: #282828ff;
+ --icon-primary: #ffffffff;
+ --text-accent: #9cc7f6ff;
+ --icon-accent: #9cc7f6ff;
+ --text-auxiliary: #0f0f0fff;
+ --icon-auxiliary: #0f0f0fff;
+ --border-aux: #ffffffff;
+ --bg-accent: #5aa1f14d;
+ --bg-aux: #ffffffff;
+ --border-accent: #9cc7f6ff;
+ --base-accent-solid: #398aeeff;
+ --bg-hover: #ffffff14;
+ --bg-pressed: #ffffff1f;
+ --icon-secondary: #e2e2e2ff;
+ --icon-subtle: #7e7e7eff;
+ --bg-card: #1f1f1dff;
+ --bg-disabled: #505050ff;
+ --text-state-instruction: #b1b1b1ff;
+ --bg-overlay-aux: #ffffff14;
+ --border-overlap: #181616ff;
+ --border-state-filled: #7e7e7eff;
+ --bg-foreground: #1f1f1dff;
+ --bg-background: #171716ff;
+ --border-pretty: #343434ff;
+ color-scheme:dark;
+}
+:root{--region-subnav:200px;--measure-settings:640px;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--font-size-xsmall)/1.5 Inter,system-ui,sans-serif;--hit:var(--hit-area-min);--rule:1px solid var(--border-pretty)}
+@media(any-pointer:coarse){body{--hit:var(--hit-area-coarse)}}
+[hidden]{display:none!important}
+button,input,a{font:inherit;color:inherit;border:none;background:none;text-decoration:none}
+button,a{display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--hit);min-inline-size:var(--hit);padding:0;gap:var(--space-8);border-radius:var(--radius-buttons-and-controls);cursor:pointer}
+:is(button,a):hover{background-color:var(--bg-hover)}
+:is(button,a):active{background-color:var(--bg-pressed)}
+:focus-visible{outline:2px solid var(--border-state-focus);outline-offset:-2px}
+.skip{position:fixed;top:-100px;z-index:8;background:var(--bg-card);padding:0 16px}.skip:focus{top:0}
+svg{width:var(--size-20);height:var(--size-20);flex:none}
+h1,h2,h3,p{margin:0}h1{font-size:var(--font-size-medium);flex:1}h2{font-size:var(--font-size-large);letter-spacing:-.025em}h3{font-size:var(--font-size-small)}
+#app{height:100dvh;display:flex;overflow:hidden}
+#nav{width:var(--nav-w);background:var(--bg-subtle);padding:env(safe-area-inset-top) var(--space-16) 0;display:flex;flex-direction:column;gap:var(--space-8);box-shadow:inset -1px 0 var(--border-pretty);overflow:auto;flex:none}
+#nav>*{flex:none;justify-content:flex-start;padding-inline:var(--space-12);gap:var(--space-12);height:var(--size-48);font-weight:500}
+#nav .brand{height:var(--size-72);font-size:var(--font-size-medium);font-weight:650}
+.logo,#account,.monogram{display:grid;place-items:center;width:var(--size-32);height:var(--size-32);background:var(--base-accent-solid);color:var(--text-on-dark);border-radius:var(--radius-buttons-and-controls);font-weight:650}
+#nav [aria-current],#nav .current{background:var(--bg-info);color:var(--text-accent);font-weight:650}
+#nav .end{margin-top:auto;margin-bottom:var(--space-16)}
+[data-nav=rail] #nav>*{padding:0;justify-content:center}
+[data-nav=rail] #nav span{display:none}
+[data-nav=rail] #nav :is(a,button):is(:hover,:focus-visible) span{position:fixed;inset-inline-start:var(--nav-w);display:block;z-index:4;background:var(--bg-always-dark);color:var(--text-on-dark);border-radius:6px;padding:6px 12px;pointer-events:none}
+#region{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;container:region / inline-size;--start:env(safe-area-inset-left);--end:env(safe-area-inset-right)}
+[dir=rtl] #region{--start:env(safe-area-inset-right);--end:env(safe-area-inset-left)}
+.inset{padding-inline:max(var(--grid-margin),var(--start)) max(var(--grid-margin),var(--end))}
+header,.line{display:flex;align-items:center;gap:var(--space-12)}
+header{min-height:calc(var(--size-72) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);border-bottom:var(--rule)}
+#search{background:var(--bg-background);padding-inline:var(--space-12);color:var(--text-subtle);width:14rem;justify-content:flex-start}
+#account{border-radius:100%;background:var(--bg-info);color:var(--text-accent);font-size:var(--font-size-tiny)}
+#main{overflow:auto;flex:1;padding-block:var(--space-24);scrollbar-width:thin}
+.line{justify-content:space-between;min-height:var(--size-56)}
+.row{display:flex;justify-content:flex-start;text-align:start;width:100%;min-height:var(--size-72);gap:var(--space-12);border-bottom:var(--rule);border-radius:0;padding-block:var(--space-8)}
+.row[aria-expanded=true]{background:var(--bg-info)}
+.monogram{background:var(--bg-info);color:var(--text-info);width:var(--size-40);height:var(--size-40);flex:none}
+.row:nth-of-type(3n+2) .monogram{background:var(--bg-positive);color:var(--text-positive)}
+.row:nth-of-type(3n) .monogram{background:var(--bg-notice);color:var(--text-notice)}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+strong{font-size:var(--font-size-small);font-weight:550}
+small,time,.muted{display:block;color:var(--text-subtle);font-size:var(--font-size-xsmall)}
+#lines{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--grid-gutter);pointer-events:none;z-index:1}
+#lines i{background:var(--base-accent-solid);opacity:.10}
+#lines output{position:absolute;bottom:16px;inset-inline-start:var(--grid-margin);padding:8px 12px;border-radius:6px;background:var(--bg-always-dark);color:var(--text-on-dark);font-size:var(--font-size-tiny)}
+#inspector,dialog{background:var(--bg-card);color:var(--text-primary);padding:var(--space-24);overflow:auto}
+#inspector{width:var(--panel-w);border-inline-start:var(--rule);flex:none;background:var(--bg-subtle)}
+#inspector :is(h2,p){margin-block:var(--space-16)}
+[data-panel=overlay] aside,[data-panel=full] aside{position:fixed;inset-block:0;inset-inline-end:0;z-index:5;box-shadow:0 8px 32px var(--bg-overlay-dark)}
+dialog{width:min(28rem,95vw);max-height:85dvh;border:none;border-radius:var(--radius-small-container)}
+dialog::backdrop{background:var(--bg-overlay-dark)}
+dialog input{border:1px solid var(--border-default);padding:12px;width:100%;border-radius:6px}
+dialog .row{min-height:var(--size-48)}
+[data-nav=bottom]{flex-direction:column-reverse!important}
+[data-nav=bottom] #nav{width:100%;background:var(--bg-default);border-top:var(--rule);flex-direction:row;gap:0;padding:4px env(safe-area-inset-right) max(4px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+[data-nav=bottom] #nav>*{flex:1;flex-direction:column;gap:4px;padding:0;font-size:var(--font-size-tiny);height:var(--size-56);justify-content:center}
+@container region (width < 600px){header{min-height:calc(var(--size-56) + env(safe-area-inset-top))}#search{width:auto;background:none}#search span,time,#account{display:none}}
+#results>button:not(.row){display:flex;width:100%;justify-content:flex-start}
+[dir=rtl] .row svg:last-child{transform:scaleX(-1)}
+[data-panel=full] #inspector{padding-block-start:max(var(--space-24),env(safe-area-inset-top));padding-block-end:max(var(--space-24),env(safe-area-inset-bottom))}
+
+/* Keep the contained page and the optional guide on the same content track. */
+[data-route="Settings"] :is(#main,#lines) {
+  --inset: max(var(--grid-margin), (100% - var(--inner)) / 2);
+  padding-inline: max(var(--inset),var(--start)) max(var(--inset),var(--end));
+}
+.settings {
+  display:grid;
+  align-items:start;
+  gap:var(--grid-gutter);
+  grid-template-columns:minmax(0,1fr);
+}
+.settings[data-mode=pinned] {
+  grid-template-columns:var(--region-subnav) minmax(0,var(--measure-settings));
+}
+.settings nav {
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-4);
+}
+.settings nav a {
+  justify-content:flex-start;
+  padding-inline:var(--space-12);
+  font-weight:500;
+}
+.settings nav [aria-current] {
+  color:var(--text-accent);
+  background:var(--bg-info);
+  font-weight:650;
+}
+.settings[data-mode=pinned] nav {
+  position:sticky;
+  inset-block-start:0;
+}
+.settings[data-mode=tabs] nav {
+  flex-direction:row;
+  border-block-end:var(--rule);
+  padding-block-end:var(--space-8);
+}
+.settings[data-mode=tabs] nav a { flex:none; white-space:nowrap }
+.settings[data-mode=list] nav a {
+  padding-inline:0;
+  justify-content:space-between;
+  border-block-end:var(--rule);
+  min-height:var(--size-56);
+}
+.settings section { max-inline-size:var(--measure-settings); min-inline-size:0 }
+.settings h2 { margin-block-end:var(--space-16) }
+.settings select {
+  min-height:var(--hit);
+  width:100%;
+  background:var(--bg-card);
+  color:inherit;
+  border:1px solid var(--border-default);
+  border-radius:var(--radius-buttons-and-controls);
+  font:inherit;
+  padding-inline:var(--space-12);
+}
+.settings .parent { justify-self:start }
+.settings .setting {
+  display:flex;
+  gap:var(--space-12);
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding-block:var(--space-16);
+  border-block-end:var(--rule);
+}
+.setting button { padding-inline:var(--space-12); background:var(--bg-background) }
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<div id="app"><nav aria-label="Workspace" id="nav"></nav>
+<div id="region">
+<header class="inset"><button id="collapse"></button><h1 tabindex="-1"></h1>
+<button id="search"></button><button id="account" aria-label="Account menu">AM</button></header>
+<main id="main" class="inset" tabindex="-1"></main>
+<div id="lines" class="inset" hidden aria-hidden="true"></div>
+</div>
+<aside id="inspector" aria-label="Project details" hidden></aside></div>
+<dialog id="popup" aria-labelledby="title"></dialog>
+<script>// Grid and panel maths for DS-GRID-* and DS-PANEL-* (vois-tokens/references/grid.md).
+//
+// Every function takes a `tokens` object. This file holds no token values: they come
+// from your token source (or `vois_get_tokens`, if that tool is available) and the test passes a fixture. If you
+// change a rule in grid.md, change the matching function here and the test.
+//
+// Shape of `tokens`:
+//   grid.classes   [{ id, min, cols }]  sorted by min, lowest first
+//   grid.margin    { from: {w, v}, to: {w, v} }  interpolated by region width, held at both ends
+//   grid.gutter    { from: {w, v}, to: {w, v} }  same
+//   grid.contentMax
+//   nav            { rail, sidebar }
+//   panel          { pushMin, pushDefault, pushMax, mainMin, overlayMin, overlay: {sm, md, lg}, paneMin }
+
+const CLASS_IDS = ['narrow', 'sm', 'md', 'lg'];
+const SHELLS = ['app', 'site'];
+const TIERS = ['sm', 'md', 'lg'];
+const fail = (msg) => { throw new Error(`grid-logic: ${msg}`); };
+const num = (x, name) => { if (typeof x !== 'number' || !Number.isFinite(x)) fail(`${name} must be a finite number, got ${x}`); return x; };
+
+/** Fails closed: a token set that is not the four classes in order, or has a bad anchor, throws. Called by every entry point. */
+function checkTokens(tokens) {
+  const cs = tokens?.grid?.classes;
+  if (!Array.isArray(cs) || cs.length !== CLASS_IDS.length) fail(`grid.classes must list ${CLASS_IDS.join(', ')}`);
+  cs.forEach((c, i) => {
+    if (c.id !== CLASS_IDS[i]) fail(`grid.classes[${i}] must be ${CLASS_IDS[i]}, got ${c.id}`);
+    num(c.min, `${c.id}.min`); num(c.cols, `${c.id}.cols`);
+    if (i > 0 && c.min <= cs[i - 1].min) fail(`${c.id}.min must be above ${cs[i - 1].id}.min`);
+  });
+  for (const k of ['margin', 'gutter']) {
+    const a = tokens.grid[k];
+    for (const e of ['from', 'to']) { num(a?.[e]?.w, `${k}.${e}.w`); num(a?.[e]?.v, `${k}.${e}.v`); }
+    if (a.to.w <= a.from.w) fail(`${k}.to.w must be above ${k}.from.w`);
+  }
+  num(tokens.grid.contentMax, 'grid.contentMax'); num(tokens.nav?.rail, 'nav.rail'); num(tokens.nav?.sidebar, 'nav.sidebar');
+  for (const k of ['pushMin', 'pushDefault', 'pushMax', 'mainMin', 'overlayMin', 'paneMin']) num(tokens.panel?.[k], `panel.${k}`);
+  for (const t of TIERS) num(tokens.panel?.overlay?.[t], `panel.overlay.${t}`);
+}
+
+/** One segment of `clamp(from.v, from.v + (100cqi - from.w) * slope, to.v)`. Native code uses the same line. */
+function interpolate(anchor, w) {
+  num(w, 'width');
+  const { from, to } = anchor;
+  if (w <= from.w) return from.v;
+  if (w >= to.w) return to.v;
+  return from.v + ((w - from.w) * (to.v - from.v)) / (to.w - from.w);
+}
+
+/** Highest grid class whose min is at or below `regionW`. Below the lowest min, the lowest class. */
+function classOf(tokens, regionW) {
+  checkTokens(tokens);
+  num(regionW, 'width');
+  const cs = tokens.grid.classes;
+  let hit = cs[0];
+  for (const c of cs) if (regionW >= c.min) hit = c;
+  return hit;
+}
+
+/** DS-GRID-001, DS-GRID-003, DS-GRID-004. `fill` is a page whose template says frame "fill": no content max. */
+function frame(tokens, regionW, { fill = false } = {}) {
+  const c = classOf(tokens, regionW);
+  const margin = interpolate(tokens.grid.margin, regionW);
+  const gutter = interpolate(tokens.grid.gutter, regionW);
+  const room = regionW - 2 * margin;
+  const inner = fill ? room : Math.min(room, tokens.grid.contentMax);
+  const col = (inner - (c.cols - 1) * gutter) / c.cols;
+  return { id: c.id, cols: c.cols, margin, gutter, inner, col };
+}
+
+const classes = (t) => t.grid.classes;
+const minOf = (t, id) => classes(t).find((c) => c.id === id).min;
+const mdMin = (t) => minOf(t, 'md'); // first class with a rail
+const lgMin = (t) => minOf(t, 'lg'); // first class with a sidebar
+
+/** DS-GRID-002: nav width for the window. The app shell has a bottom bar, a rail, then a sidebar. */
+function navFor(tokens, windowW, shell) {
+  checkTokens(tokens);
+  num(windowW, 'windowW');
+  if (!SHELLS.includes(shell)) fail(`shell must be app or site, got ${shell}`);
+  if (shell !== 'app') return 0;
+  if (windowW < mdMin(tokens)) return 0;
+  if (windowW < lgMin(tokens)) return tokens.nav.rail;
+  return tokens.nav.sidebar;
+}
+
+/** DS-GRID-002: the width the grid class is picked from. */
+function regionWidth(tokens, windowW, shell) {
+  return windowW - navFor(tokens, windowW, shell);
+}
+
+/**
+ * DS-GRID-007. count = max(1, min(cap[windowClass], floor((inner + gutter) / (itemMin + gutter)))).
+ * `cap` is keyed by class id. The cap uses the window class. The fit uses the region.
+ * Pass `containerW` to measure a container that is not the page region (a card area beside a sidebar,
+ * say). Its own width is `inner`: page margins do not apply to it. The gutter is still the page's.
+ * Pass `fill: true` for a page whose template says frame "fill".
+ */
+function collectionCols(tokens, windowW, shell, cap, itemMin, containerW, { fill = false } = {}) {
+  num(itemMin, 'itemMin');
+  const cls = classOf(tokens, windowW).id;
+  if (typeof cap?.[cls] !== 'number' || !Number.isInteger(cap[cls]) || cap[cls] < 1) fail(`cap must have a whole number of 1 or more for ${cls}`);
+  const rw = regionWidth(tokens, windowW, shell);
+  const f = frame(tokens, rw, { fill });
+  const inner = containerW === undefined ? f.inner : num(containerW, 'containerW');
+  const fit = Math.floor((inner + f.gutter) / (itemMin + f.gutter));
+  return Math.max(1, Math.min(cap[cls], fit));
+}
+
+/** DS-PANEL-002 and DS-PANEL-003. The rail is assumed, so the answer never flips back as the window grows. */
+function pushFits(tokens, windowW, panel = tokens.panel.pushDefault) {
+  checkTokens(tokens); num(windowW, 'windowW'); num(panel, 'panel');
+  if (windowW < mdMin(tokens)) return false;
+  return windowW - tokens.nav.rail - panel >= tokens.panel.mainMin;
+}
+
+/** DS-PANEL-004: the sidebar stays only if the main area still holds mainMin. Otherwise the rail. */
+function navWhilePushOpen(tokens, windowW, panel = tokens.panel.pushDefault) {
+  checkTokens(tokens); num(windowW, 'windowW'); num(panel, 'panel');
+  if (windowW < mdMin(tokens)) return 0;
+  const full = tokens.nav.sidebar;
+  if (windowW >= lgMin(tokens) && windowW - full - panel >= tokens.panel.mainMin) return full;
+  return tokens.nav.rail;
+}
+
+/** DS-PANEL-006: min(tier, half the window, rounded down to a multiple of 4), never under overlayMin. Phones: full width. */
+function overlayWidth(tokens, windowW, tier) {
+  checkTokens(tokens); num(windowW, 'windowW');
+  if (!TIERS.includes(tier)) fail(`tier must be sm, md or lg, got ${tier}`);
+  if (windowW < mdMin(tokens)) return windowW;
+  const half = Math.floor(windowW / 2 / 4) * 4;
+  return Math.max(tokens.panel.overlayMin, Math.min(tokens.panel.overlay[tier], half));
+}
+
+/** DS-PANEL-007: two panes of at least paneMin each, next to the nav. */
+function twoPaneFits(tokens, windowW) {
+  checkTokens(tokens); num(windowW, 'windowW');
+  if (windowW < mdMin(tokens)) return false;
+  return windowW - navFor(tokens, windowW, 'app') >= 2 * tokens.panel.paneMin;
+}
+
+
+// DS-GRID-001–005, DS-PANEL-002–006. Widths use the same units as the supplied tokens.
+// Persist collapsed only on explicit user action. An inspector may temporarily force the rail.
+function appLayout(tokens, width, { collapsed = false, inspector = false,
+  panelWidth = tokens.panel.pushDefault, fill = false, tier = "sm" } = {}) {
+  const preferred = navFor(tokens, width, "app");
+  const panel = tokens.panel;
+  if (!Number.isFinite(panelWidth)) throw new TypeError("Expected a finite panel width");
+  const size = Math.min(panel.pushMax, Math.max(panel.pushMin, panelWidth));
+  const push = inspector && pushFits(tokens, width, size);
+  const side = push ? navWhilePushOpen(tokens, width, size) : preferred;
+  const navWidth = collapsed && side ? tokens.nav.rail : side;
+  const region = width - navWidth - (push ? size : 0);
+  return {
+    nav: !side ? "bottom" : navWidth === tokens.nav.rail ? "rail" : "sidebar",
+    navWidth, region,
+    inspector: !inspector ? "closed" : push ? "push" : side ? "overlay" : "full",
+    inspectorWidth: !inspector ? 0 : push ? size : overlayWidth(tokens, width, tier),
+    grid: frame(tokens, region, { fill })
+  };
+}
+
+const tokens={"grid": {"classes": [{"id": "narrow", "min": 360, "cols": 4}, {"id": "sm", "min": 600, "cols": 8}, {"id": "md", "min": 768, "cols": 8}, {"id": "lg", "min": 1024, "cols": 12}], "margin": {"from": {"w": 360, "v": 16}, "to": {"w": 1024, "v": 32}}, "gutter": {"from": {"w": 600, "v": 16}, "to": {"w": 768, "v": 24}}, "contentMax": 1200}, "nav": {"rail": 80, "sidebar": 240}, "panel": {"pushMin": 280, "pushDefault": 320, "pushMax": 400, "mainMin": 480, "overlayMin": 320, "overlay": {"sm": 360, "md": 480, "lg": 640}, "paneMin": 360}};
+const $=s=>document.querySelector(s), app=$('#app'), nav=$('#nav'), dialog=$('dialog'),
+  main=$('main'), detail=$('aside'), lines=$('#lines');
+const paths={
+ Projects:'M3 5h7l2 2h9v13H3Z',Reports:'M4 20V10h5v10M9 20V4h6v16M15 20v-7h5v7M2 20h20',
+ Activity:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4',
+ Settings:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4h4v6H8zM13 14h4v6h-4z',
+ More:'M4 12h1m6 0h1m6 0h1',Search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ Sidebar:'M3 4h18v16H3zM9 4v16',Grid:'M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18',
+ Close:'M5 5l14 14M5 19L19 5',Next:'M9 6l6 6-6 6',Back:'M10 6l-6 6 6 6M4 12h16'
+};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='More'?3:1.7)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const projects=[['Research library',12,'Today'],['Mobile checkout',8,'Yesterday'],['Account setup',6,'Dec 9'],['Pricing page',4,'Dec 6'],['Search experience',3,'Dec 3'],['Team onboarding',2,'Nov 30']];
+const routes=['Projects','Reports','Activity','Settings'], sections=['Profile','Workspace','Appearance'];
+let collapsed=false, selection=null, route='', grid=false, layout;
+try{collapsed=localStorage.voisCollapsed==='true'}catch{}
+function dest(name, active) {
+  const child = active && name === 'Settings' && sections.includes(location.hash.slice(1));
+  const state = child ? 'class="current"' : active ? 'aria-current="page"' : '';
+  return '<a href="#'+name+'" aria-label="'+name+'" '+state+'>'+icon(name)+'<span>'+name+'</span></a>';
+}
+const tool=(key,name)=>'<button data-do="'+key+'">'+name+'</button>';
+function drawNav(){
+ const bottom=layout.nav==='bottom';
+ const focused=nav.contains(document.activeElement)?document.activeElement.textContent:null;
+ const keepFocus=document.activeElement;
+ nav.innerHTML=bottom?routes.slice(0,3).map(n=>dest(n,n===route)).join('')+
+ '<button data-do="more" aria-haspopup="dialog" class="'+(route==='Settings'?'current':'')+'">'+icon('More')+'<span>More</span></button>':
+ '<button class="brand" aria-label="Vois workspace" data-do="more"><b class="logo">V</b><span>Vois</span></button>'+
+ routes.map(n=>dest(n,n===route)).join('')+
+ '<button class="end" aria-label="Layout grid" data-do="grid" aria-pressed="'+grid+'">'+icon('Grid')+'<span>Layout grid</span></button>';
+ if(focused)(Array.from(nav.children).find(n=>n.textContent===focused)||nav.lastElementChild).focus();
+ $('#account').hidden=bottom;
+ const toggle=$('#collapse');
+ toggle.hidden=app.clientWidth<tokens.grid.classes[3].min||(!collapsed&&layout.nav==='rail')||
+  (collapsed&&appLayout(tokens,app.clientWidth,{inspector:selection!==null}).nav==='rail');
+ if(keepFocus.hidden && [toggle,$('#account')].includes(keepFocus))$('#search').focus();
+ toggle.innerHTML=icon('Sidebar');
+ toggle.title=toggle.ariaLabel=collapsed?'Expand sidebar':'Collapse sidebar';
+}
+function resize(force=false, openingInspector=false){
+ const prior=layout, width=app.clientWidth;
+ app.dataset.route=route;
+ layout=appLayout(tokens,width,{collapsed,inspector:selection!==null,fill:route!=='Settings'});
+ app.dataset.nav=layout.nav;app.dataset.panel=layout.inspector;
+ const g=layout.grid;
+ for(const [key,n] of Object.entries({'inner':g.inner,'nav-w':layout.navWidth,'grid-margin':g.margin,'grid-gutter':g.gutter,'panel-w':layout.inspectorWidth}))
+   app.style.setProperty('--'+key,n+'px');
+ app.style.setProperty('--cols',g.cols);
+ lines.hidden=!grid;
+ lines.innerHTML='<i></i>'.repeat(g.cols)+'<output>'+layout.region+' px · '+g.id+' · '+g.cols+' columns · '+g.margin.toFixed(1)+' / '+g.gutter.toFixed(1)+'</output>';
+ if(force||prior?.nav!==layout.nav||prior?.inspector!==layout.inspector||collapsed)drawNav();
+ nav.inert=$('#region').inert=layout.inspector==='full';
+ document.querySelector('.skip').hidden=layout.inspector==='full';
+ layoutSettings();
+ if (!openingInspector) reconcileFocus();
+}
+function settingsPage(key) {
+  const section = sections.includes(key) ? key : sections[0];
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const content = {
+    Profile: '<span>Display name</span><strong>Alex Morgan</strong>',
+    Workspace: '<span>Vois</span><span class="muted">6 projects</span>',
+    Appearance: '<span>Color mode</span>' +
+      tool('theme', dark ? 'Switch to light mode' : 'Switch to dark mode')
+  };
+  const links = sections.map(name =>
+    '<a href="#' + name + '">' + name + '<span hidden>' + icon('Next') + '</span></a>'
+  ).join('');
+  const options = sections.map(name =>
+    '<option' + (name === section ? ' selected' : '') + '>' + name + '</option>'
+  ).join('');
+  return '<div class="settings" data-section="' + section + '">' +
+    '<nav aria-label="Settings">' + links + '</nav>' +
+    '<select aria-label="Settings section" hidden>' + options + '</select>' +
+    '<a class="parent" href="#Settings" hidden>' + icon('Back') + 'Settings</a>' +
+    '<section aria-label="' + section + '"><h2>' + section + '</h2>' +
+    '<div class="setting">' + content[section] + '</div></section></div>';
+}
+
+function layoutSettings() {
+  const page = main.querySelector('.settings');
+  if (!page) return;
+  const links = page.querySelector('nav');
+  const picker = page.querySelector('select');
+  const parent = page.querySelector('.parent');
+  const section = page.querySelector('section');
+  const phone = layout.nav === 'bottom';
+  $('h1').textContent = phone && location.hash !== '#Settings' ? page.dataset.section : 'Settings';
+  const list = phone && location.hash === '#Settings';
+  const focus = document.activeElement;
+  const style = getComputedStyle(page);
+  const pinnedWidth = parseFloat(style.getPropertyValue('--region-subnav')) +
+    layout.grid.gutter + tokens.panel.paneMin;
+  const canPin = navFor(tokens, app.clientWidth, 'app') === tokens.nav.sidebar &&
+    page.clientWidth >= pinnedWidth;
+
+  page.dataset.mode = phone ? (list ? 'list' : 'detail') : (canPin ? 'pinned' : 'tabs');
+  links.hidden = phone && !list;
+  parent.hidden = !phone || list;
+  section.hidden = list;
+  section.querySelector('h2').hidden = phone;
+  picker.hidden = true;
+  for (const link of links.children) {
+    link.querySelector('span').hidden = !list;
+    if (!phone && link.hash === '#' + page.dataset.section) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (page.dataset.mode === 'tabs' && links.scrollWidth > links.clientWidth) {
+    page.dataset.mode = 'picker';
+    links.hidden = true;
+    picker.hidden = false;
+  }
+  if (page.contains(focus) && focus.closest('[hidden]')) {
+    (list ? links.firstElementChild : !picker.hidden ? picker :
+      !parent.hidden ? parent : links.querySelector('[aria-current]')).focus();
+  }
+}
+
+main.addEventListener('change', event => {
+  if (event.target.matches('.settings select')) location.hash = event.target.value;
+});
+
+// A docked overlay remains non-modal. Reveal any keyboard target it fully covers.
+function coveredByInspector(target) {
+  if (layout?.inspector !== 'overlay' || !app.contains(target) || detail.contains(target))
+    return false;
+  const box = target.getBoundingClientRect();
+  const panel = detail.getBoundingClientRect();
+  return box.width > 0 && box.left >= panel.left && box.right <= panel.right;
+}
+
+function reconcileFocus() {
+  if (dialog.open) return;
+  const current = document.activeElement;
+  if (layout.inspector === 'full') {
+    if (!detail.contains(current)) detail.querySelector('button').focus();
+  } else if (coveredByInspector(current)) {
+    inspect(null, false);
+  } else if (current === $('#account') && !current.getClientRects().length) {
+    $('#search').focus();
+  }
+}
+
+document.addEventListener('focusin', event => {
+  if (!dialog.open && coveredByInspector(event.target)) inspect(null, false);
+});
+dialog.addEventListener('close', () => {
+  if (dialog.open) return;
+  // The original opener may have been removed, hidden or made inert during resize.
+  if (document.activeElement === document.body && layout.inspector !== 'full')
+    $('#search').focus();
+  reconcileFocus();
+});
+
+function inspect(index,restore=true){
+ selection=index;
+ detail.hidden=index===null;
+ document.querySelectorAll('[data-project]').forEach(n=>n.setAttribute('aria-expanded',String(+n.dataset.project===index)));
+ const old=detail.dataset.origin;
+ if(index!==null){
+  const [name,count,date]=projects[index];
+  detail.dataset.origin=index;
+  detail.innerHTML='<div class="line"><h3>Project details</h3>'+closeButton+'</div><h2>'+name+'</h2><p>'+count+' studies</p><p class="muted">Updated '+date.toLowerCase()+'</p><a href="#Reports">View reports '+icon('Next')+'</a>';
+ }
+ resize(true, index!==null);
+ if(index!==null)detail.querySelector('button').focus();
+ else if(restore)main.querySelector('[data-project="'+old+'"]')?.focus();
+}
+const closeButton='<button data-do="close" aria-label="Close">'+icon('Close')+'</button>';
+function render(){
+ dialog.close();
+ selection=null;
+ detail.hidden=true;
+ const key=location.hash.slice(1);
+ route=sections.includes(key)?'Settings':routes.includes(key)?key:'Projects';
+ const title=sections.includes(key)?key:route;
+ $('h1').textContent=title;document.title=title+' · Vois';
+ let body='';
+ if(route==='Settings'){
+  body=settingsPage(key);
+ }else{
+  body='<div class="line"><h2>'+({Projects:'All projects',Reports:'Studies by project',Activity:'Recent updates'})[route]+'</h2><small>6 projects</small></div>';
+  projects.forEach(([name,count,date],i)=>{
+    const initials=name.split(' ').map(s=>s[0]).join('').toUpperCase();
+    body+='<button class="row" data-project="'+i+'" aria-controls="inspector" aria-expanded="false"><span class="monogram">'+initials+'</span><span class="grow"><strong>'+name+'</strong><small>'+(route==='Activity'?'Updated '+date:count+' studies')+'</small></span>'+
+      (route==='Reports'?'<meter min="0" max="12" value="'+count+'"></meter>':route==='Projects'?'<time>'+date+'</time>':'')+icon('Next')+'</button>';
+  });
+ }
+ main.innerHTML=body;main.scrollTop=0;resize(true);
+}
+function popup(search){
+ dialog.innerHTML='<div class="line"><h2 id="title">'+(search?'Search workspace':'Vois workspace')+'</h2>'+closeButton+'</div>'+
+  (search?'<input type="search" aria-label="Search workspace" placeholder="Find a project or page" autofocus>':'')+
+  '<div id="results"></div>';
+ function results(q){
+  const links=routes.filter(n=>n.toLowerCase().includes(q)).map(n=>'<a class="row" href="#'+n+'">'+icon(n)+n+'</a>');
+  if(search)projects.forEach(([name],i)=>{if(name.toLowerCase().includes(q))links.push('<button class="row" data-open="'+i+'">'+icon('Projects')+name+'</button>')});
+  else links.push('<a class="row" href="#Profile">Alex Morgan · Profile</a>',tool('theme','Switch color mode'),tool('grid',grid?'Hide layout grid':'Show layout grid'));
+  $('#results').innerHTML=links.join('')||'<p>No matches</p>';
+ }
+ results('');dialog.showModal();
+ if(search)$('input').oninput=e=>results(e.target.value.trim().toLowerCase());
+}
+$('#collapse').onclick=()=>{collapsed=!collapsed;try{localStorage.voisCollapsed=collapsed}catch{}resize(true)};
+$('#search').innerHTML=icon('Search')+'<span>Search workspace</span>';$('#search').ariaLabel='Search workspace';
+$('#search').onclick=()=>popup(true);$('#account').onclick=()=>popup(false);
+document.addEventListener('click',e=>{
+ const el=e.target.closest('a,button');if(!el)return;
+ const {do:key,project,open}=el.dataset;
+ if(el.tagName==='A'&&dialog.open)dialog.close();
+ if(el.tagName==='A'&&el.hash===location.hash&&selection!==null)inspect(null);
+ if(project!==undefined)inspect(+project);
+ if(open!==undefined){dialog.close();if(location.hash!=='#Projects')history.pushState(null,'','#Projects');render();inspect(+open)}
+ if(key==='close')dialog.open?dialog.close():inspect(null);
+ if(key==='more')popup(false);
+ if(key==='grid'){grid=!grid;dialog.close();resize(true)}
+ if(key==='theme'){
+   const root=document.documentElement;
+   const dark=root.dataset.theme!=='dark';
+   root.dataset.theme=dark?'dark':'light';
+   const mode=main.querySelector('[data-do="theme"]');
+   if(mode){
+     mode.textContent=dark?'Switch to light mode':'Switch to dark mode';
+   }
+   dialog.close();
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(dialog.open)return;
+ if(e.key==='Escape'&&selection!==null)inspect(null);
+ if((e.ctrlKey||e.metaKey)&&e.key==='k'&&layout.inspector!=='full'){e.preventDefault();popup(true)}
+});
+$('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  main.focus();
+});
+window.addEventListener('hashchange',()=>{render();$('h1').focus()});
+window.addEventListener('resize',()=>resize());
+render();
+</script>
+</body></html>
