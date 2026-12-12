@@ -4,6 +4,21 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.52.0] - 2026-12-12
+
+These changes merged earlier without a version bump.
+
+### Added
+- `DS-SHAPE-008`: the radius of a rectangular Button scales with its visible height.
+- `DS-SHAPE-009`: the corner shape of a tab that joins the panel below.
+
+### Changed
+- `DS-SHAPE-002`: inputs and selects keep the fixed control radius. Buttons now follow `DS-SHAPE-008`.
+- `DS-SHAPE-006` and `DS-SURFACE-001`: the concentric radius math now includes the border width.
+- `DS-SURFACE-002`: a nested control with about 16px of total separation keeps its own radius.
+
+---
+
 ## [1.51.0] - 2026-12-12
 
 ### Added
