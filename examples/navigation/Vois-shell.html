@@ -553,7 +553,8 @@ function drawNav(){
   (collapsed&&appLayout(tokens,app.clientWidth,{inspector:selection!==null}).nav==='rail');
  if(keepFocus.hidden && [toggle,$('#account')].includes(keepFocus))$('#search').focus();
  toggle.innerHTML=icon('Sidebar');
- toggle.title=toggle.ariaLabel=collapsed?'Expand sidebar':'Collapse sidebar';
+ const toggleName=collapsed?'Expand sidebar':'Collapse sidebar';
+ toggle.title=toggleName;toggle.setAttribute('aria-label',toggleName);
 }
 function resize(force=false, openingInspector=false){
  const prior=layout, width=app.clientWidth;
@@ -692,7 +693,7 @@ function render(){
  const key=location.hash.slice(1);
  route=sections.includes(key)?'Settings':routes.includes(key)?key:'Projects';
  const title=sections.includes(key)?key:route;
- $('h1').textContent=title;document.title=title+' · Vois';
+ $('h1').textContent=title;document.title=(sections.includes(key)?title+' · Settings':title)+' · Vois';
  let body='';
  if(route==='Settings'){
   body=settingsPage(key);
@@ -720,7 +721,7 @@ function popup(search){
  if(search)$('input').oninput=e=>results(e.target.value.trim().toLowerCase());
 }
 $('#collapse').onclick=()=>{collapsed=!collapsed;try{localStorage.voisCollapsed=collapsed}catch{}resize(true)};
-$('#search').innerHTML=icon('Search')+'<span>Search workspace</span>';$('#search').ariaLabel='Search workspace';
+$('#search').innerHTML=icon('Search')+'<span>Search workspace</span>';$('#search').setAttribute('aria-label','Search workspace');
 $('#search').onclick=()=>popup(true);$('#account').onclick=()=>popup(false);
 document.addEventListener('click',e=>{
  const el=e.target.closest('a,button');if(!el)return;
@@ -752,7 +753,17 @@ $('.skip').addEventListener('click', event => {
   event.preventDefault();
   main.focus();
 });
-window.addEventListener('hashchange',()=>{render();$('h1').focus()});
+// Moving between sections of the same page keeps focus on the control the person used, so arrowing
+// through the picker or tabbing along the links is not interrupted. Any other route change, or a
+// control that is no longer shown (the phone list drills into a section), goes to the heading.
+window.addEventListener('hashchange',()=>{
+ const was=document.activeElement;
+ const kept=main.contains(was)&&was.closest('.settings')&&(was.matches('select')?'.settings select':
+  was.matches('nav a')?'.settings nav a[href="'+was.getAttribute('href')+'"]':null);
+ render();
+ const target=kept&&main.querySelector(kept);
+ (target&&target.getClientRects().length?target:$('h1')).focus();
+});
 window.addEventListener('resize',()=>resize());
 render();
 </script>

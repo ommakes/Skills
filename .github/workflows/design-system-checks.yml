@@ -32,7 +32,14 @@ jobs:
           node --test index.test.mjs
 
       - name: Grid and panel maths (vois-tokens)
-        run: node vois-tokens/scripts/grid.test.mjs
+        run: |
+          node vois-tokens/scripts/grid.test.mjs
+          node vois-tokens/scripts/app-layout.test.mjs
+
+      - name: Navigation example bundle is current
+        run: |
+          python3 examples/navigation/build.py
+          git diff --exit-code -- examples/navigation/Vois-shell.html
 
       - name: Lookalike scanner fixtures (vois-eval)
         run: node vois-eval/lookalike-pass/scan.test.mjs

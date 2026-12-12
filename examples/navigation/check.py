@@ -7,8 +7,8 @@ from playwright.sync_api import expect, sync_playwright
 from build import build, SCRIPTS
 
 ROOT = Path(__file__).parent
-DATA = json.loads((SCRIPTS / 'grid-fixture.json').read_text())
-HTML = (ROOT / 'Vois-shell.html').read_text()
+DATA = json.loads((SCRIPTS / 'grid-fixture.json').read_text(encoding='utf-8'))
+HTML = (ROOT / 'Vois-shell.html').read_text(encoding='utf-8')
 BASE = 'https://vois.test/'
 assert build(DATA) == HTML, 'Run build.py to refresh the standalone shell'
 
@@ -85,18 +85,22 @@ def test_settings(page):
     settings.locator('.parent').click()
     expect(settings).to_have_attribute('data-mode', 'list')
     settings.locator('a[href="#Profile"]').click()
-    expect(page).to_have_title('Profile · Vois')
+    expect(page).to_have_title('Profile · Settings · Vois')
     width(page, 768)
     expect(settings).to_have_attribute('data-mode', 'tabs')
     expect(page.locator('h1')).to_have_text('Settings')
     expect(settings.locator('nav a[aria-current]')).to_have_text('Profile')
     settings.locator('a[href="#Workspace"]').click()
-    expect(page).to_have_title('Workspace · Vois')
+    expect(page).to_have_title('Workspace · Settings · Vois')
     page.add_style_tag(content='.settings nav a {font-size: 60px}')
     width(page, 800)
     expect(settings).to_have_attribute('data-mode', 'picker')
-    settings.locator('select').select_option('Profile')
-    expect(page).to_have_title('Profile · Vois')
+    picker = settings.locator('select')
+    picker.focus()
+    picker.select_option('Profile')
+    expect(page).to_have_title('Profile · Settings · Vois')
+    # Changing sections must not throw keyboard focus back to the heading.
+    expect(settings.locator('select')).to_be_focused()
     page.reload()
     for w in [1024, 1440, 1920]:
         width(page, w)

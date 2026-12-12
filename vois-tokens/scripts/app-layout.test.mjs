@@ -33,3 +33,44 @@ test("grid tracks, bounds and nav preference survive panel resize",()=>{
   assert.equal(appLayout(t,1920).grid.inner,t.grid.contentMax);
   assert.ok(appLayout(t,1920,{fill:true}).grid.inner>t.grid.contentMax);
 });
+test("panel width must be a finite number",()=>{
+  for(const bad of [NaN,Infinity,-Infinity])
+    assert.throws(()=>appLayout(t,1440,{inspector:true,panelWidth:bad}),TypeError);
+});
+test("panel width clamps to the token bounds",()=>{
+  const lo=appLayout(t,1440,{inspector:true,panelWidth:1});
+  const hi=appLayout(t,1440,{inspector:true,panelWidth:99999});
+  assert.equal(lo.inspector,"push");
+  assert.equal(lo.inspectorWidth,t.panel.pushMin);
+  assert.equal(hi.inspectorWidth,t.panel.pushMax);
+  assert.equal(lo.region+lo.navWidth+lo.inspectorWidth,1440);
+});
+test("inspector width: zero closed, overlay at the overlay tier, full width on a phone",()=>{
+  assert.equal(appLayout(t,1440).inspectorWidth,0);
+  const tablet=appLayout(t,768,{inspector:true});
+  assert.equal(tablet.inspector,"overlay");
+  assert.ok(tablet.inspectorWidth>0&&tablet.inspectorWidth<=768);
+  const phone=appLayout(t,360,{inspector:true});
+  assert.equal(phone.inspector,"full");
+  assert.equal(phone.inspectorWidth,360);
+});
+test("nav width is 0 on bottom nav, even when collapsed, and the rail when collapsed",()=>{
+  for(const collapsed of [false,true]){
+    const phone=appLayout(t,360,{collapsed});
+    assert.equal(phone.nav,"bottom");
+    assert.equal(phone.navWidth,0);
+    assert.equal(phone.region,360);
+  }
+  const wide=appLayout(t,1440,{collapsed:true});
+  assert.equal(wide.nav,"rail");
+  assert.equal(wide.navWidth,t.nav.rail);
+  assert.equal(appLayout(t,1440).navWidth,t.nav.sidebar);
+});
+test("fill lets the grid use the whole region on every width",()=>{
+  for(const w of [360,768,1024,1440,1920]){
+    const fixed=appLayout(t,w);
+    const filled=appLayout(t,w,{fill:true});
+    assert.equal(filled.region,fixed.region);
+    assert.ok(filled.grid.inner>=fixed.grid.inner);
+  }
+});
