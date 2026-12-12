@@ -20,9 +20,9 @@ Do this before you write markup for any piece of UI.
 
 1. **Look in the project.** Search its components (usually `components/ui/`) and its component manifest. If one does the job, import it.
 2. **Look in the Vois registry.** `data/component-names.json` ships with this skill. Its `registry` field names the Vois item for a component. If there is one and the project does not have it, install it instead of writing your own.
-3. **Install it.** The registry is hosted at `https://registry.vois.design`:
+3. **Install it.** The registry is hosted at `https://registry.voisdesign.com`:
    ```
-   cd <your app> && yes n | npx shadcn@4.23.0 add https://registry.vois.design/r/<item>.json
+   cd <your app> && yes n | npx shadcn@4.23.0 add https://registry.voisdesign.com/r/<item>.json
    ```
    `yes n` keeps files the project already has, such as its own token values. Without it the command can stop at an overwrite question, report success and install nothing. Never pass `--overwrite` unless the person asks. Then check that the component file exists, and that the app's CSS imports these after `@import "tailwindcss";`, in order: `vois-tokens.css`, `motion-tokens.css`, `shape-tokens.css`, `vois-theme.css` (all in `styles/`).
    The item brings the tokens, the theme and the other items it imports. Some descriptions name companions that it does not import, such as a filter or empty state: add the ones your screen needs. If the install fails or you have no network, tell the person which item the project needs. Do not quietly build a copy.

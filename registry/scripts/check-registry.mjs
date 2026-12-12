@@ -451,7 +451,7 @@ export function checkRegistry(registryDir) {
 
 // Where the registry is hosted. A dependency on another Vois item is a full URL, so installing works with no
 // namespace configured in the app's components.json.
-export const REGISTRY_URL = "https://registry.vois.design/r/";
+export const REGISTRY_URL = "https://registry.voisdesign.com/r/";
 
 // Every item's registryDependencies must be exactly what its files need: the items that install what they
 // import from "@/", shadcn's "utils" for "@/lib/utils", and the tokens and theme for anything styled.
