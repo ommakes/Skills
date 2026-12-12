@@ -27,7 +27,7 @@ Extends `table-list.md`. That file says which kind of table to build and how a r
 
 ### `[PATH-TABLE-BULK-BAR]` Bulk action bar
 **When:** One or more rows are selected.
-**Do:** Show a bar anchored to the table with the selected count, 2 to 3 visible actions with the rest in a DropdownMenu, and a clear-selection control. The destructive action is last and visually distinct. A persistent bar with disabled actions at zero selected is fine when the table is mainly used for bulk work.
+**Do:** Show a bar anchored to the table with the selected count, 2 to 3 visible actions with the rest in a DropdownMenu, and a clear-selection control. The destructive action is last and visually distinct. A persistent bar with disabled actions at zero selected is fine when the table is mainly used for bulk work. For a floating bar, keep it within the table boundary, allow actions to wrap on narrow screens and restore focus to the header checkbox when selection is cleared.
 **Builds on:** JOB-EXPOSE-ACTIONS, PATH-B-ROW-ACTIONS
 **Basis:** observed. Seen: [Hotjar](https://mobbin.com/screens/ff3024b1-5264-483e-afa7-460a0224ff89), [Wrangle](https://mobbin.com/screens/b9d8a719-226b-4c7c-9268-45b0f1fa875e), [YNAB](https://mobbin.com/screens/f08c0bf3-14ab-437e-9c15-0475bebbe4fc), [Xero](https://mobbin.com/screens/ccc39d99-73a0-4807-a839-132653162060), [ClickUp](https://mobbin.com/screens/e9639493-e0a6-46c9-93d1-d3189cbdc3c7).
 
@@ -229,6 +229,24 @@ These extend `[PATH-B-NARROW]` in `table-list.md`. Mobbin shows phone apps, whic
 **Do:** Use a real table element with th and scope. Do not rebuild it from div elements. The sortable header is a button inside the th.
 **Builds on:** DS-A11Y-005, DS-TABLE-015
 **Basis:** judgment.
+
+### `[PATH-TABLE-TRUNCATE]` Truncate from the middle
+**When:** A cell's text does not fit its column, for example after the window is resized.
+**Do:** Cut the middle and keep the start and the end, so similar names, emails and file names stay apart. Columns shrink to a minimum width first, then the table scrolls sideways. Screen readers get the whole string, and the full value is shown in the row's record. Do not truncate numbers, dates or status.
+**Builds on:** DS-TABLE-009, PATH-TABLE-SEMANTICS
+**Basis:** decision. Set by Om.
+
+### `[PATH-TABLE-STRIPE]` Striped rows
+**When:** A table is wide or dense enough that people lose their line across it.
+**Do:** Shade every other row with a subtle surface. Keep the row borders. Hover, open and selected must still look different from both stripes. Leave stripes off short or narrow tables.
+**Builds on:** PATH-TABLE-ROW-STATES
+**Basis:** decision. Set by Om.
+
+### `[PATH-TABLE-CELL-PREVIEW]` Hover card on a cell
+**When:** People need a little more detail to decide whether to open a row.
+**Do:** Put a hover card on those cells only, and mark them with a dotted underline or a link. Open it on hover and on keyboard focus. Show a short, read-only summary with no actions. Everything in it is also in the row's record, because touch users never see the card. Clicking the cell still opens the row.
+**Builds on:** JOB-CONTEXTUAL-INFO, PATH-TABLE-ROW-CLICK
+**Basis:** decision. Set by Om.
 
 ### `[PATH-TABLE-ROW-CLICK]` Row click target
 **When:** A row opens a detail view when clicked.

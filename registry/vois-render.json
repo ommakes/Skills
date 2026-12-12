@@ -19,6 +19,10 @@
       ]
     },
     {
+      "id": "data-table",
+      "path": "/data-table"
+    },
+    {
       "id": "alert-dialog",
       "path": "/alert-dialog",
       "states": [

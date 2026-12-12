@@ -1,0 +1,662 @@
+"use client"
+
+// Vois DataTable: the complex table of vois-patterns [PATH-B-COMPLEX]. Behavior card: vois-components/behaviors/data-table.md.
+// The wrapper owns both scroll axes (DS-TABLE-002): the header, the checkbox and first columns, and the actions column stay
+// put, and one wheel gesture moves one axis (DS-TABLE-014). Cell text truncates in the middle. Pass maxHeight to fit the space the
+// page leaves for the table.
+//
+// With 4 or fewer columns and under 600px the rows stack as a list, with selection as a mode [PATH-B-NARROW].
+// The rows share one tab stop: Up, Down, Home and End move, Enter opens, Space selects [PATH-TABLE-KEYBOARD].
+// The controls inside a row stay in the Tab order.
+//
+// `striped` shades every other row. A column's `preview` puts a hover card on its cells, so people can check a
+// detail before they open the record. A hover card does not open on touch, so keep the same detail in the record.
+import * as React from "react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card"
+import { IconButton, type IconButtonProps } from "@/components/ui/icon-button"
+
+export type DataColumn<T> = {
+  /** In stacked rows, put this value at the end of the row instead of under the title. */
+  trailing?: boolean
+  /** A hover card for this column's cells. Return null for a cell that has none. Repeat only what the record shows. */
+  preview?: (row: T) => React.ReactNode
+  id: string
+  label: string
+  /** A string is middle-truncated for you. In your own markup, wrap long text in MiddleTruncate. */
+  cell: (row: T) => React.ReactNode
+  compare?: (a: T, b: T) => number
+  /** With `onSortChange`, shows the sort control without a `compare`. */
+  sortable?: boolean
+  /** Narrowest width in px before the table scrolls sideways. Default 120. */
+  minWidth?: number
+  /** "end" for numbers. */
+  align?: "start" | "end"
+}
+
+export type DataSort = { id: string, descending: boolean }
+
+export type DataPagination = {
+  /** Counts from 1. */
+  page: number
+  pageSize: number
+  total: number
+  onPageChange: (page: number) => void
+  /** Offers 25, 50 and 100 rows per page. */
+  onPageSizeChange?: (pageSize: number) => void
+}
+
+type Action = Pick<IconButtonProps, "icon" | "label" | "onClick" | "disabled" | "aria-pressed">
+
+export type DataTableProps<T> = {
+  label: string
+  rows: readonly T[]
+  rowId: (row: T) => string
+  rowLabel: (row: T) => string
+  columns: readonly DataColumn<T>[]
+  density?: "compact" | "relaxed"
+  /** Narrow tables show `more` only, so repeat the quick actions inside it. */
+  actions?: (row: T) => { quick: [Action, Action], more: React.ReactNode }
+  bulkActions?: (selected: T[]) => React.ReactNode
+  empty?: React.ReactNode
+  /** Any CSS length. The header can only stay put inside a bounded height. */
+  maxHeight?: string
+  /** Shades every other row. */
+  striped?: boolean
+  /** One wheel gesture scrolls one axis. Turn off to keep native wheel scrolling. */
+  axisLock?: boolean
+  /** Opens a row's record. The first column becomes its button, and a click on the row does the same. */
+  onRowOpen?: (row: T) => void
+  /** A real link for the first column, so middle-click works. `onRowOpen` still takes a plain click. */
+  rowHref?: (row: T) => string
+  /** The row whose record is open now. */
+  openId?: string
+  /** Pass both to sort on the server. `rows` then arrive already in order. */
+  sort?: DataSort
+  onSortChange?: (sort: DataSort) => void
+  /** With no rows it shows skeleton rows. With rows it keeps them and says it is updating. */
+  loading?: boolean
+  /** A failed load. Takes the place of the rows, and keeps the header. */
+  error?: { message: React.ReactNode, onRetry: () => void }
+  /** `rows` is the current page. Sort on the server too, or only the page is sorted. */
+  pagination?: DataPagination
+}
+
+const useLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
+/** Keeps the start and the end of a string and cuts the middle. Screen readers get the whole string. */
+export function MiddleTruncate({ text }: { text: string }) {
+  const box = React.useRef<HTMLSpanElement>(null)
+  const [shown, show] = React.useState(text)
+
+  useLayoutEffect(() => {
+    const element = box.current!
+    const context = document.createElement("canvas").getContext("2d")!
+    const graphemes = typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter().segment(text), part => part.segment)
+      : Array.from(text)
+    const cut = (keep: number) =>
+      graphemes.slice(0, Math.ceil(keep / 2)).join("") + "…" + graphemes.slice(graphemes.length - Math.floor(keep / 2)).join("")
+    function fit() {
+      const style = getComputedStyle(element)
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      context.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing
+      const room = element.getBoundingClientRect().width
+      const fits = (value: string) => context.measureText(value).width <= room + 0.5
+      if (!room || fits(text)) return show(text)
+      let low = 0
+      let high = graphemes.length - 1
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2)
+        if (fits(cut(middle))) low = middle
+        else high = middle - 1
+      }
+      show(cut(low))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    document.fonts.addEventListener("loadingdone", fit)
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener("loadingdone", fit)
+    }
+  }, [text])
+
+  return (
+    <span ref={box} data-slot="middle-truncate" title={shown === text ? undefined : text}
+      className="relative block min-w-0 overflow-hidden whitespace-nowrap">
+      <span className="sr-only">{text}</span>
+      {/* The full string, unseen, keeps the box as wide as the text wants, so it can grow back. */}
+      <span aria-hidden className="invisible">{text}</span>
+      <span aria-hidden data-slot="middle-truncate-text" className="absolute inset-0">{shown}</span>
+    </span>
+  )
+}
+
+/** One wheel gesture, one axis (DS-TABLE-014). Touch is left alone: browsers already lock a pan. */
+function useAxisLock(ref: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element || !enabled) return
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || event.defaultPrevented) return
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element!.clientHeight : 1
+      let x = event.deltaX * unit
+      let y = event.deltaY * unit
+      if (event.shiftKey && !x) [x, y] = [y, 0]
+      if (Math.abs(x) > Math.abs(y)) {
+        if (element!.scrollWidth <= element!.clientWidth) return
+        event.preventDefault()
+        element!.scrollLeft += x
+        return
+      }
+      const room = element!.scrollHeight - element!.clientHeight
+      const canMove = y < 0 ? element!.scrollTop > 0 : element!.scrollTop < room - 1
+      // At the top or bottom the page takes over, so the table never traps the wheel.
+      if (canMove) element!.scrollTop += y
+      else if (!x) return
+      else window.scrollBy(0, y)
+      event.preventDefault()
+    }
+    element.addEventListener("wheel", wheel, { passive: false })
+    return () => element.removeEventListener("wheel", wheel)
+  }, [ref, enabled])
+}
+
+/** A cell's hover card. It gets out of the way once the cell is pressed or the row's record is open. */
+function CellPreview({ card, blocked, children }: { card: React.ReactNode, blocked: boolean, children: React.ReactElement }) {
+  const [open, setOpen] = React.useState(false)
+  const pressed = React.useRef(false)
+  React.useEffect(() => { if (blocked) setOpen(false) }, [blocked])
+  return (
+    <HoverCard open={open && !blocked} onOpenChange={next => setOpen(next && !pressed.current && !blocked)}>
+      <HoverCardTrigger asChild
+        onClick={() => { pressed.current = true; setOpen(false) }}
+        // Only keyboard focus opens it, not focus handed back after a click.
+        onFocus={event => { if (!event.currentTarget.matches(":focus-visible")) event.preventDefault() }}
+        onPointerEnter={() => { pressed.current = false }}
+        // The record panel takes focus while the row is open, and that must not clear the press.
+        onBlur={() => { if (!blocked) pressed.current = false }}>
+        {children}
+      </HoverCardTrigger>
+      {/* Keys and clicks in the card stay in the card. */}
+      <HoverCardContent align="start" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{card}</HoverCardContent>
+    </HoverCard>
+  )
+}
+
+const CHECK = 48
+const MIN = 120
+const NARROW = 480
+const STACKED = 600
+const SKELETONS = 6
+const INTERACTIVE = "a,button,input,select,textarea,label,[role=checkbox],[role^=menuitem]"
+const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=middle-truncate-text]]:underline [&_[data-slot=middle-truncate-text]]:decoration-dotted [&_[data-slot=middle-truncate-text]]:underline-offset-4"
+// Mixed from the text color, because --bg-subtle is the same as the card in the dark theme.
+const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
+// Pinned cells paint over the row, so they carry the stripe themselves. Hover, open and selected sit on top of it.
+const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
+const BAR = "h-3 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--border-default)_30%,transparent)] motion-reduce:animate-none"
+const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
+
+// Pinned cells need a solid base, and the see-through row tints laid over it.
+const PINNED = "sticky bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
+const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
+const HEAD = "sticky top-0 h-10 border-b border-[color:var(--border-default)] bg-[color:var(--bg-subtle)] font-medium"
+const EDGE_START = "group-data-[more-start=true]/table:shadow-[var(--shadow-base)]"
+const EDGE_END = "group-data-[more-end=true]/table:shadow-[var(--shadow-base)]"
+
+export function DataTable<T>({
+  label, rows, rowId, rowLabel, columns, density = "compact", actions, bulkActions, empty = "No results",
+  maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true, striped = false,
+  onRowOpen, rowHref, openId, sort: givenSort, onSortChange, loading = false, error, pagination,
+}: DataTableProps<T>) {
+  const [ownSort, setOwnSort] = React.useState<DataSort>({ id: "", descending: false })
+  const [ids, setIds] = React.useState(new Set<string>())
+  const [width, setWidth] = React.useState(0)
+  const [inner, setInner] = React.useState(0)
+  const [selecting, setSelecting] = React.useState(false)
+  const [activeId, setActiveId] = React.useState("")
+  const root = React.useRef<HTMLDivElement>(null)
+  const retry = React.useRef<HTMLButtonElement>(null)
+  const lastFocus = React.useRef<{ id: string, index: number } | null>(null)
+  const [actionsWidth, setActionsWidth] = React.useState(0)
+  const [edges, setEdges] = React.useState({ start: false, end: false })
+  const anchor = React.useRef<string | null>(null)
+  const header = React.useRef<HTMLButtonElement>(null)
+  const scroller = React.useRef<HTMLDivElement>(null)
+  const firstActions = React.useRef<HTMLDivElement>(null)
+  const sort = givenSort ?? ownSort
+  const compare = onSortChange ? undefined : columns.find(column => column.id === sort.id)?.compare
+  const sorted = compare ? [...rows].sort((a, b) => sort.descending ? compare(b, a) : compare(a, b)) : rows
+  // A failed load takes the rows' place.
+  const ordered = error ? [] : sorted
+  const changeSort = (next: DataSort) => (onSortChange ?? setOwnSort)(next)
+  const selected = ordered.filter(row => ids.has(rowId(row)))
+  const all = selected.length > 0 && selected.length === rows.length
+  const skeleton = loading && !ordered.length && !error
+  const opens = !!(onRowOpen || rowHref)
+  const focusable = opens || !!bulkActions
+  const tabStop = ordered.some(row => rowId(row) === activeId) ? activeId : ordered[0] === undefined ? "" : rowId(ordered[0])
+  const stacked = width > 0 && width < STACKED && columns.length <= 4
+  const selectMode = stacked && !!bulkActions && (selecting || selected.length > 0)
+
+  // Column widths. Every column gets its minimum, and spare room is shared equally. A narrow table gives the pinned
+  // first column at most 60% of what the other pinned columns leave, so something is always left to scroll.
+  const narrow = width > 0 && width < NARROW
+  const checkWidth = bulkActions ? CHECK : 0
+  const endWidth = actions ? actionsWidth || (narrow ? 60 : 164) : 0
+  const minimums = columns.map((column, index) => {
+    const minimum = column.minWidth ?? MIN
+    return index === 0 && narrow ? Math.min(minimum, Math.floor((inner - checkWidth - endWidth) * 0.6)) : minimum
+  })
+  const total = checkWidth + endWidth + minimums.reduce((sum, value) => sum + value, 0)
+  const spare = Math.max(0, inner - total) / (columns.length || 1)
+  const widths = minimums.map(value => value + spare)
+
+  useAxisLock(scroller, axisLock && !stacked)
+
+  function updateEdges() {
+    const element = scroller.current
+    if (!element) return
+    const start = element.scrollLeft > 0
+    const end = element.scrollLeft < element.scrollWidth - element.clientWidth - 1
+    setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end })
+  }
+
+  // Breakpoints read the whole component. Columns read the scroller, which is narrower by its scrollbar.
+  useLayoutEffect(() => {
+    function measure() {
+      setWidth(root.current!.clientWidth)
+      setInner(scroller.current?.clientWidth ?? root.current!.clientWidth)
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(root.current!)
+    if (scroller.current) observer.observe(scroller.current)
+    measure()
+    return () => observer.disconnect()
+  }, [stacked])
+
+  // The actions column is as wide as its buttons, which are bigger on a touch screen.
+  useLayoutEffect(() => {
+    if (firstActions.current) setActionsWidth(firstActions.current.offsetWidth)
+    updateEdges()
+  })
+
+  // Drop hidden selections when a filter or page changes. Sorting preserves IDs.
+  React.useEffect(() => {
+    // Nothing to compare with while the first rows are on their way, or after a failed load.
+    if ((loading && !rows.length) || error) return
+    const visible = new Set(rows.map(rowId))
+    if (anchor.current !== null && !visible.has(anchor.current)) anchor.current = null
+    setIds(previous => {
+      const next = new Set([...previous].filter(id => visible.has(id)))
+      return next.size === previous.size ? previous : next
+    })
+  }, [rows, rowId, loading, error])
+
+  // A new page starts at the top.
+  React.useEffect(() => {
+    lastFocus.current = null
+    if (scroller.current) scroller.current.scrollTop = 0
+  }, [pagination?.page, pagination?.pageSize])
+
+  // Deleting the last row of the last page would leave an empty page.
+  React.useEffect(() => {
+    if (!pagination || loading || error || !pagination.total) return
+    const last = Math.ceil(pagination.total / pagination.pageSize)
+    if (pagination.page > last) pagination.onPageChange(last)
+  })
+
+  // When the focused row is deleted, focus goes to the row that took its place. The wait lets a menu or dialog
+  // that did the deleting close and try to give focus back first.
+  const keys = ordered.map(rowId).join("\n")
+  React.useEffect(() => {
+    const last = lastFocus.current
+    if (!last || loading || error || keys.split("\n").includes(last.id)) return
+    const timer = window.setTimeout(() => {
+      const current = document.activeElement
+      if (current && current !== document.body) return
+      const items = root.current!.querySelectorAll<HTMLElement>("[data-row]")
+      const next = items[Math.min(last.index, items.length - 1)]
+      lastFocus.current = null
+      ;(next ?? header.current ?? root.current)?.focus()
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [keys, loading, error])
+
+  // Select and Cancel replace each other, so focus follows.
+  const selectButton = React.useRef<HTMLButtonElement>(null)
+  const wasSelecting = React.useRef(false)
+  React.useEffect(() => {
+    if (wasSelecting.current === selectMode) return
+    wasSelecting.current = selectMode
+    const current = document.activeElement
+    if (current && current !== document.body) return
+    if (selectMode) header.current?.focus()
+    else selectButton.current?.focus()
+  }, [selectMode])
+
+  // When the record closes, focus goes back to its row, in case the panel did not return it. The panel may take a
+  // while to animate out, so this looks a few times.
+  const wasOpen = React.useRef(openId)
+  React.useEffect(() => {
+    const id = wasOpen.current
+    wasOpen.current = openId
+    if (id === undefined || openId !== undefined) return
+    let tries = 0
+    const timer = window.setInterval(() => {
+      const current = document.activeElement
+      const lost = !current || current === document.body
+      if (lost) Array.from(root.current!.querySelectorAll<HTMLElement>("[data-row]")).find(item => item.dataset.rowId === id)?.focus()
+      if (++tries === 10 || (!lost && !current.closest("[role=dialog]"))) window.clearInterval(timer)
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [openId])
+
+  // Once someone presses elsewhere on the page, a later change to the rows must not pull focus back.
+  React.useEffect(() => {
+    function press(event: PointerEvent) {
+      const target = event.target as Element
+      if (!root.current?.contains(target) && !target.closest("[role=menu],[role=dialog],[role=alertdialog]")) lastFocus.current = null
+    }
+    document.addEventListener("pointerdown", press)
+    return () => document.removeEventListener("pointerdown", press)
+  }, [])
+
+  // Focus goes to Retry [PATH-TABLE-ERROR-FOCUS], unless the person is busy elsewhere, such as in the search box.
+  const failed = !!error
+  React.useEffect(() => {
+    const current = document.activeElement
+    if (failed && (!current || current === document.body || root.current?.contains(current))) retry.current?.focus()
+  }, [failed])
+
+  function toggle(index: number, range: boolean) {
+    const key = rowId(ordered[index]!)
+    const start = range ? ordered.findIndex(row => rowId(row) === anchor.current) : -1
+    if (start < 0) anchor.current = key
+    const from = start < 0 ? index : Math.min(start, index)
+    const to = Math.max(start, index)
+    const next = new Set(ids)
+    for (const row of ordered.slice(from, to + 1)) {
+      if (ids.has(key)) next.delete(rowId(row))
+      else next.add(rowId(row))
+    }
+    setIds(next)
+  }
+
+  const content = (value: React.ReactNode) => typeof value === "string" ? <MiddleTruncate text={value} /> : value
+
+  /** The first column is the real link or button [PATH-TABLE-ROW-CLICK]. */
+  function title(row: T) {
+    const value = content(columns[0]?.cell(row))
+    // While selecting, a tap anywhere on the row selects it.
+    if (selectMode) return value
+    const shared = { "data-row-open": true, className: "block w-full min-w-0 cursor-pointer rounded-[var(--shape-subtle)] text-left " + FOCUS }
+    if (rowHref) return (
+      <a {...shared} href={rowHref(row)} onClick={event => {
+        if (!onRowOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onRowOpen(row)
+      }}>{value}</a>
+    )
+    return onRowOpen ? <button type="button" {...shared} onClick={() => onRowOpen(row)}>{value}</button> : value
+  }
+
+  /** Wraps a cell that has a preview. It takes focus, so the card also opens from the keyboard. */
+  function previewed(row: T, column: DataColumn<T>, value: React.ReactNode, trigger?: React.ReactElement) {
+    // While selecting, a tap or click only selects.
+    const card = selectMode ? null : column.preview?.(row)
+    if (card === null || card === undefined || card === false) return trigger ?? value
+    const Tag = opens ? "button" : "span"
+    return (
+      <CellPreview card={card} blocked={openId !== undefined}>
+        {trigger ?? (
+            <Tag data-preview type={opens ? "button" : undefined} tabIndex={0}
+              className={"block max-w-full min-w-0 rounded-[var(--shape-subtle)] text-inherit " + (column.align === "end" ? "ml-auto " : "text-left ") + (opens ? "cursor-pointer " : "") + DOTTED + " " + FOCUS}
+              onClick={opens ? (event: React.MouseEvent<HTMLElement>) => event.currentTarget.closest("[data-row]")!.querySelector<HTMLElement>("[data-row-open]")?.click() : undefined}>
+              {value}
+            </Tag>
+          )}
+      </CellPreview>
+    )
+  }
+
+  /** The first column: the row's link or button, with its preview if it has one. */
+  function lead(row: T) {
+    const column = columns[0]
+    if (!column) return null
+    const element = title(row)
+    return previewed(row, column, element, React.isValidElement(element) && (element.props as { "data-row-open"?: boolean })["data-row-open"] ? element : undefined)
+  }
+
+  function clear() {
+    setIds(new Set())
+    anchor.current = null
+  }
+
+  function rowProps(row: T, index: number) {
+    const id = rowId(row)
+    return {
+      "data-row": true,
+      "data-row-id": id,
+      "data-selected": ids.has(id) && !!bulkActions,
+      "data-open": openId === id,
+      "aria-current": openId === id ? true : undefined,
+      tabIndex: focusable ? tabStop === id ? 0 : -1 : undefined,
+      onFocus: () => {
+        setActiveId(id)
+        lastFocus.current = { id, index }
+      },
+      onClick: (event: React.MouseEvent<HTMLElement>) => {
+        const target = event.target as Element
+        // A menu in a portal bubbles its clicks here through React, so check the real DOM too.
+        if (!event.currentTarget.contains(target) || target.closest(INTERACTIVE) || window.getSelection()?.toString()) return
+        if (selectMode) return toggle(index, event.shiftKey)
+        if (rowHref && (event.metaKey || event.ctrlKey)) return void window.open(rowHref(row), "_blank", "noopener")
+        event.currentTarget.querySelector<HTMLElement>("[data-row-open]")?.click()
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+        if (!focusable || event.metaKey || event.ctrlKey || event.altKey) return
+        const item = event.currentTarget
+        const target = event.target as Element
+        const onRow = target === item
+        // Menus and buttons keep their own keys.
+        if (!onRow && !target.matches("[role=checkbox],[data-row-open],[data-preview]")) return
+        const items = Array.from(item.parentElement!.querySelectorAll<HTMLElement>(":scope > [data-row]"))
+        const to = event.key === "ArrowDown" ? items[index + 1] : event.key === "ArrowUp" ? items[index - 1]
+          : event.key === "Home" ? items[0] : event.key === "End" ? items[items.length - 1] : undefined
+        if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+          event.preventDefault()
+          to?.focus()
+        } else if (onRow && event.key === "Enter") {
+          event.preventDefault()
+          item.querySelector<HTMLElement>("[data-row-open]")?.click()
+        } else if (onRow && event.key === " " && bulkActions) {
+          event.preventDefault()
+          if (stacked) setSelecting(true)
+          toggle(index, event.shiftKey)
+        }
+      },
+    }
+  }
+
+  const checkbox = (row: T, index: number) => (
+    <Checkbox aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))}
+      // Shift-click selects a range of rows, not the text between them.
+      onMouseDown={event => { if (event.shiftKey) event.preventDefault() }}
+      onClick={event => toggle(index, event.shiftKey)} />
+  )
+
+  const failure = error && (
+    <div className="flex flex-wrap items-center justify-center gap-3 p-6 text-center whitespace-normal">
+      <span>{error.message}</span>
+      <button ref={retry} type="button" className="min-h-11 px-3 underline" onClick={error.onRetry}>Retry</button>
+    </div>
+  )
+
+  const first = pagination ? (pagination.page - 1) * pagination.pageSize + 1 : 0
+  const atStart = !pagination || pagination.page <= 1 || loading
+  const atEnd = !pagination || pagination.page * pagination.pageSize >= pagination.total || loading
+
+  return (
+    <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
+      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-card)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
+      {stacked ? (
+        <div>
+          <div className="flex flex-wrap items-center gap-3 pb-2">
+            {selectMode ? <>
+              <span className="font-medium">{selected.length} selected</span>
+              <button ref={header} type="button" className="min-h-11 underline" onClick={() => setIds(new Set(rows.map(rowId)))}>Select all</button>
+              <button type="button" className="min-h-11 underline" onClick={() => { clear(); setSelecting(false) }}>Cancel</button>
+            </> : bulkActions && <button ref={selectButton} type="button" className="min-h-11 underline" disabled={!ordered.length} onClick={() => setSelecting(true)}>Select</button>}
+            {columns.filter(column => column.compare || (onSortChange && column.sortable)).length > 0 && (
+              <label className="ml-auto flex min-h-11 items-center gap-2">Sort
+                <select value={sort.id ? sort.id + (sort.descending ? ":descending" : ":ascending") : ""} onChange={event => {
+                  const [id = "", direction] = event.target.value.split(":")
+                  changeSort({ id, descending: direction === "descending" })
+                }}>
+                  <option value="">None</option>
+                  {columns.filter(column => column.compare || (onSortChange && column.sortable)).flatMap(column => ["ascending", "descending"].map(direction =>
+                    <option key={column.id + direction} value={column.id + ":" + direction}>{column.label}, {direction}</option>))}
+                </select>
+              </label>
+            )}
+          </div>
+          {failure}
+          {skeleton && <div aria-hidden>{Array.from({ length: SKELETONS }, (_, row) => (
+            <div key={row} data-skeleton className="space-y-2 border-b border-[color:var(--border-default)] p-3"><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
+          ))}</div>}
+          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)]">
+            {ordered.map((row, index) => (
+              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row flex min-h-14 items-center gap-3 border-b border-[color:var(--border-default)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", OPEN, opens || selectMode ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
+                {selectMode && checkbox(row, index)}
+                <div className="min-w-0 flex-1">
+                  {lead(row)}
+                  {columns.slice(1).filter(column => !column.trailing).map(column => (
+                    <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
+                  ))}
+                </div>
+                {columns.slice(1).filter(column => column.trailing).map(column => (
+                  <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
+                ))}
+                {actions?.(row).more}
+              </li>
+            ))}
+          </ul>
+          {!ordered.length && !loading && !error && <div role="status" className="p-6 text-center">{empty}</div>}
+        </div>
+      ) : (
+      <div ref={scroller} role="region" aria-label={label} tabIndex={0} onScroll={updateEdges}
+        className="isolate overflow-auto bg-[color:var(--bg-card)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
+        // Scroll padding keeps a focused control out from under the pinned header and columns.
+        style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: endWidth }}>
+        <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"
+          style={{ width: Math.max(width, total) }}>
+          <colgroup>
+            {bulkActions && <col style={{ width: checkWidth }} />}
+            {columns.map((column, index) => <col key={column.id} style={{ width: widths[index] }} />)}
+            {actions && <col style={{ width: endWidth }} />}
+          </colgroup>
+          <thead>
+            <tr>
+              {bulkActions && <th className={HEAD + " left-0 z-3 text-center"}>
+                <Checkbox ref={header} aria-label="Select all visible rows" disabled={!ordered.length}
+                  checked={all || (selected.length ? "indeterminate" : false)}
+                  onCheckedChange={() => {
+                    anchor.current = null
+                    setIds(new Set(all ? [] : rows.map(rowId)))
+                  }} />
+              </th>}
+              {columns.map((column, index) => (
+                <th key={column.id} scope="col"
+                  className={[HEAD, "px-3", index === 0 ? "z-3 " + EDGE_START : "z-2", column.align === "end" ? "text-right" : ""].join(" ")}
+                  style={index === 0 ? { left: checkWidth } : undefined}
+                  aria-sort={sort.id === column.id ? sort.descending ? "descending" : "ascending" : undefined}>
+                  {column.compare || (onSortChange && column.sortable) ? (
+                    // Ascending, descending, none [PATH-TABLE-SORT].
+                    <button type="button" className="min-h-10 max-w-full cursor-pointer truncate" onClick={() =>
+                      changeSort(sort.id !== column.id ? { id: column.id, descending: false }
+                        : sort.descending ? { id: "", descending: false } : { id: column.id, descending: true })}>
+                      {column.label}<span aria-hidden className="inline-block w-4">{sort.id === column.id ? sort.descending ? "↓" : "↑" : ""}</span>
+                    </button>
+                  ) : <div className="truncate">{column.label}</div>}
+                </th>
+              ))}
+              {actions && <th scope="col" className={HEAD + " right-0 z-3 " + EDGE_END}><span className="sr-only">Actions</span></th>}
+            </tr>
+          </thead>
+          <tbody>
+            {failure && <tr><td colSpan={columns.length + (bulkActions ? 1 : 0) + (actions ? 1 : 0)}>
+              {/* Stays in view however far the table has scrolled sideways. */}
+              <div className="sticky left-0" style={{ width: inner || undefined }}>{failure}</div>
+            </td></tr>}
+            {skeleton && Array.from({ length: SKELETONS }, (_, row) => (
+              <tr key={row} aria-hidden data-skeleton>
+                {Array.from({ length: columns.length + (bulkActions ? 1 : 0) + (actions ? 1 : 0) }, (_, column) => (
+                  <td key={column} className={[density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-default)] px-3"].join(" ")}><div className={BAR} /></td>
+                ))}
+              </tr>
+            ))}
+            {ordered.map((row, index) => {
+              const id = rowId(row)
+              const active = ids.has(id) && !!bulkActions
+              const buttons = actions?.(row)
+              const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-default)]"].join(" ")
+              return (
+                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
+                  {bulkActions && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
+                  {columns.map((column, position) => (
+                    <td key={column.id}
+                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (bulkActions ? "" : " " + OPEN) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
+                      style={position === 0 ? { left: checkWidth } : undefined}>
+                      {position === 0 ? lead(row) : previewed(row, column, content(column.cell(row)))}
+                    </td>
+                  ))}
+                  {buttons && <td className={[cell, PINNED, "right-0 z-1 cursor-default", EDGE_END, striped ? PINNED_STRIPE : ""].join(" ")}>
+                    <div ref={index === 0 ? firstActions : undefined} className="ml-auto flex w-max items-center justify-end gap-4 px-3">
+                      {!narrow && buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
+                      {buttons.more}
+                    </div>
+                  </td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {!ordered.length && !loading && !error && <div role="status" className="sticky left-0 p-6 text-center">{empty}</div>}
+      </div>
+      )}
+      {pagination && pagination.total > 0 && !error && (
+        <div className="flex flex-wrap items-center justify-end gap-3 py-2">
+          <span>{first}-{Math.min(pagination.page * pagination.pageSize, pagination.total)} of {pagination.total}</span>
+          {pagination.onPageSizeChange && <label className="flex items-center gap-2">Rows per page
+            <select value={pagination.pageSize} onChange={event => pagination.onPageSizeChange!(Number(event.target.value))}>
+              <option>25</option><option>50</option><option>100</option>
+            </select>
+          </label>}
+          {/* aria-disabled, so focus is not lost when the last page turns the button off. */}
+          <IconButton label="Previous page" size="icon-sm" icon={<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>} aria-disabled={atStart} className="aria-disabled:opacity-40"
+            onClick={() => { if (!atStart) pagination.onPageChange(pagination.page - 1) }} />
+          <IconButton label="Next page" size="icon-sm" icon={<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>} aria-disabled={atEnd} className="aria-disabled:opacity-40"
+            onClick={() => { if (!atEnd) pagination.onPageChange(pagination.page + 1) }} />
+        </div>
+      )}
+      <span role="status" data-live="load" className="sr-only">{error ? "Could not load the rows" : loading ? ordered.length ? "Updating" : "Loading" : ""}</span>
+      {/* Always mounted: screen readers can miss a live region that arrives with its text already in it. */}
+      {bulkActions && <span role="status" data-live="selection" className="sr-only">{selected.length > 0 ? selected.length + " selected" : ""}</span>}
+      {bulkActions && selected.length > 0 && !error && (
+        <div role="group" aria-label="Selection actions" className="sticky bottom-4 z-10 mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-[var(--shape-rounded)] bg-[color:var(--bg-always-dark)] px-4 py-2 text-[color:var(--text-on-dark)] shadow-[var(--shadow-large)]">
+          <span>{selected.length} selected</span>
+          {bulkActions(selected)}
+          {/* Stacked rows have Cancel above the list instead. */}
+          {!stacked && <button type="button" className="min-h-11 underline" onClick={() => {
+            clear()
+            header.current?.focus()
+          }}>Clear selection</button>}
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1066,6 +1066,21 @@
           "target": "lib/questionnaire/question-engine.d.ts"
         }
       ]
+    },
+    {
+      "name": "vois-data-table",
+      "type": "registry:ui",
+      "title": "Vois Data Table",
+      "description": "Typed, sortable table with a pinned header, first column and row actions, one-axis scrolling, middle truncation, striped rows, cell hover cards, range selection, a floating bulk toolbar, keyboard row movement, paging, loading and error states, and stacked rows on a phone. Install vois-checkbox, vois-hover-card, vois-icon-button, vois-button and vois-tooltip alongside it.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "vois/data-table/data-table.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/data-table.tsx"
+        }
+      ]
     }
   ]
 }

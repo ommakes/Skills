@@ -1,3 +1,4 @@
+import { dataTable } from "./data-table"
 import type { Story } from "../frame"
 import { button, buttonDestructive, iconButton } from "./button"
 import { input, inputOtp, textarea } from "./inputs"
@@ -15,6 +16,7 @@ import { accordion, buttonGroup, card, cardDisabled, collapsible, inputGroup, sc
 /** Page id (the path) -> story. The id is also the surface id in vois-render.json, so keep it lowercase with dashes. */
 export const STORIES: Record<string, Story> = {
   accordion,
+  "data-table": dataTable,
   "alert-dialog": alertDialog,
   avatar,
   badge,

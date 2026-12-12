@@ -3,11 +3,11 @@
   "counts": {
     "components": 88,
     "jobs": 24,
-    "cards": 20,
+    "cards": 21,
     "rules": 251,
-    "linkedRules": 81,
-    "globalRules": 170,
-    "pathNodes": 246,
+    "linkedRules": 82,
+    "globalRules": 169,
+    "pathNodes": 249,
     "fieldRules": 23
   },
   "aliases": {
@@ -654,6 +654,12 @@
     "voiscommand": [
       {
         "component": "Command",
+        "kind": "registry"
+      }
+    ],
+    "voisdatatable": [
+      {
+        "component": "DataTable",
         "kind": "registry"
       }
     ],
@@ -1523,13 +1529,32 @@
       "id": "DataTable",
       "from": "outsideInventory",
       "status": null,
-      "registry": null,
-      "card": null,
+      "registry": "vois-data-table",
+      "card": {
+        "id": "data-table",
+        "rows": 53,
+        "support": {
+          "native": 36,
+          "supply": 17
+        }
+      },
       "jobs": [
         "JOB-DISPLAY-DATA",
         "JOB-VISUALIZE-DATA"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-033",
           "via": [
@@ -1541,10 +1566,76 @@
           "via": [
             "mentions"
           ]
+        },
+        {
+          "rule": "DS-TABLE-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-009",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-013",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-014",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-015",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-018",
+          "via": [
+            "card"
+          ]
         }
       ],
       "lookalikes": [],
-      "note": "A Table with sorting, paging, column visibility and bulk actions, usually on TanStack Table. The registry has no item; check the workspace manifest before building one."
+      "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it."
     },
     {
       "id": "DateInput",
@@ -3526,6 +3617,12 @@
       "verification": "judgment",
       "rule": "Use `<ul>` or `<ol>` for lists of items. Don't use a stack of `<div>` siblings when the content is semantically a list."
     },
+    "DS-A11Y-017": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Never use color as the only signal for state. Error, success, and warning states always need a secondary indicator — an icon, a text label, or both."
+    },
     "DS-A11Y-019": {
       "category": "DS-A11Y",
       "severity": "required",
@@ -3890,7 +3987,7 @@
       "category": "DS-TABLE",
       "severity": "recommended",
       "verification": "judgment",
-      "rule": "Use table-layout: fixed with explicit column widths, text-overflow: ellipsis on text cells, right-aligned numbers with tabular-nums, and left-aligned text."
+      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers with tabular-nums, and left-align text."
     },
     "DS-TABLE-010": {
       "category": "DS-TABLE",
@@ -4139,11 +4236,11 @@
     },
     "PATH-B-ROW-ACTIONS-REVEAL": {
       "kind": "sub_decision",
-      "name": "Row actions on touch devices",
+      "name": "Row actions are always shown",
       "group": "table-list",
       "parent": "PATH-B",
-      "condition": "A row's quick actions are revealed on hover.",
-      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible.",
+      "condition": "A table row has actions.",
+      "outcome": "Row actions are always visible, in a column pinned to the trailing edge. Do not hide them behind hover. In a narrow table (under 480px) show only More and repeat the quick actions in its menu.",
       "builds_on": [
         "PATH-B-ROW-ACTIONS",
         "DS-ANIMATION-007"
@@ -6196,6 +6293,18 @@
         "PATH-TABLE-BULK-BAR"
       ]
     },
+    "PATH-TABLE-CELL-PREVIEW": {
+      "kind": "cross_cutting_rule",
+      "name": "Hover card on a cell",
+      "group": "table-interactions",
+      "parent": null,
+      "condition": "People need a little more detail to decide whether to open a row.",
+      "outcome": "Put a hover card on those cells only, and mark them with a dotted underline or a link. Open it on hover and on keyboard focus. Show a short, read-only summary with no actions. Everything in it is also in the row's record, because touch users never see the card. Clicking the cell still opens the row.",
+      "builds_on": [
+        "JOB-CONTEXTUAL-INFO",
+        "PATH-TABLE-ROW-CLICK"
+      ]
+    },
     "PATH-TABLE-COLUMNS": {
       "kind": "cross_cutting_rule",
       "name": "Column management",
@@ -6573,6 +6682,29 @@
       "outcome": "Put a notice above the table that says so, with the upgrade action. Do not leave it to the footer.",
       "builds_on": [
         "JOB-CONTEXTUAL-INFO"
+      ]
+    },
+    "PATH-TABLE-STRIPE": {
+      "kind": "cross_cutting_rule",
+      "name": "Striped rows",
+      "group": "table-interactions",
+      "parent": null,
+      "condition": "A table is wide or dense enough that people lose their line across it.",
+      "outcome": "Shade every other row with a subtle surface. Keep the row borders. Hover, open and selected must still look different from both stripes. Leave stripes off short or narrow tables.",
+      "builds_on": [
+        "PATH-TABLE-ROW-STATES"
+      ]
+    },
+    "PATH-TABLE-TRUNCATE": {
+      "kind": "cross_cutting_rule",
+      "name": "Truncate from the middle",
+      "group": "table-interactions",
+      "parent": null,
+      "condition": "A cell's text does not fit its column, for example after the window is resized.",
+      "outcome": "Cut the middle and keep the start and the end, so similar names, emails and file names stay apart. Columns shrink to a minimum width first, then the table scrolls sideways. Screen readers get the whole string, and the full value is shown in the row's record. Do not truncate numbers, dates or status.",
+      "builds_on": [
+        "DS-TABLE-009",
+        "PATH-TABLE-SEMANTICS"
       ]
     },
     "PATH-TABLE-URL-STATE": {

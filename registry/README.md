@@ -2,12 +2,13 @@
 
 A shadcn-style registry of Vois core components, so an agent can install a real component instead of hand-building a lookalike. It is a reference implementation of the Vois skills on shadcn/ui and Tailwind v4, not a competing component library.
 
-**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** Fifty-three items in `registry.json` (49 components, 2 theme items and 2 libs). Among them:
+**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** See `registry.json` for the full list. Among them:
 
 - `vois-tokens`: default values for every Vois token, plus the motion tokens.
 - `vois-theme`: shadcn's variables pointed at those tokens.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
+- `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
 - `vois-checkbox` and `vois-switch`: the Figma Checkbox and the Web and iOS Switch.
 - `vois-radio-group` and `vois-tabs`: the Figma Radio, and the Tab (pill) and Tab Nav (underline) sets.
 - `vois-button`: the first component, with icons and a loading state.
@@ -672,3 +673,29 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
 CI runs all of these on every PR; the first three need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
+
+### `vois-data-table`
+
+Install `vois-checkbox`, `vois-hover-card`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
+
+Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
+
+Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
+
+The table scrolls inside `maxHeight` (by default the viewport less `--table-offset`). The header, checkbox column, first data column and actions stay put, and one wheel gesture moves one axis (`axisLock={false}` turns that off). Give each column a `minWidth`. String cells truncate in the middle; wrap long text in your own markup with `MiddleTruncate`. Sorting cycles ascending, descending, none.
+
+Pass `onRowOpen` (or `rowHref`) to open a row's record and `openId` to mark it. The first column becomes the button or link, so keep buttons, links and block elements out of that cell. Up, Down, Home and End move between rows, Enter opens and Space selects. The record itself, such as a Drawer, is yours.
+
+For paging, pass `pagination={{ page, pageSize, total, onPageChange }}` with the current page in `rows`, and add `onPageSizeChange` to offer 25, 50 or 100. Sort on the server with `sort` and `onSortChange` (mark those columns `sortable`), or only the page is sorted. Selection covers the current page.
+
+`loading` shows skeleton rows when `rows` is empty and keeps the rows otherwise. `error={{ message, onRetry }}` replaces the rows and keeps the header.
+
+With 4 or fewer columns and under 600px the rows stack into a list: the first column is the title, the others sit under it, and `trailing` puts a value at the end. Selection becomes a mode there. With more columns the table scrolls sideways.
+
+`striped` shades every other row. Use it on wide, dense tables where the eye loses its line. Hover, open and selected rows still stand out.
+
+Give a column a `preview` to show a hover card on its cells, and return null for a cell with none. The trigger gets a dotted underline (the first column keeps its own look). It opens on hover or keyboard focus, never on touch, so show the same detail in the record. A preview is for reading: put no actions in it.
+
+Row action errors, inline editing, selecting across pages and URL state are yours. The full list is in `vois-components/behaviors/data-table.md`.
+
+Run `node harness/build.mjs && node scripts/data-table.test.mjs` in registry with Playwright and Chromium installed.

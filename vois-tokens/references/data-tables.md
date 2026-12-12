@@ -95,7 +95,7 @@ th { border-block-end: 1px solid var(--color-border); }
 ## 9. Column sizing and alignment `[DS-TABLE-009]`
 
 - `table-layout: fixed` with explicit column widths, so columns do not jump as data loads.
-- `text-overflow: ellipsis` on text cells, with the full value available in the drawer or on hover.
+- Truncate long text in the middle (`PATH-TABLE-TRUNCATE`), with the full value available to screen readers and in the drawer. CSS `text-overflow: ellipsis` only cuts the end, so this needs a component such as `MiddleTruncate` in `vois-data-table`.
 - Numbers right-aligned with `font-variant-numeric: tabular-nums`. Text left-aligned. Headers align with their data.
 
 ## 10. Scrollbar styling `[DS-TABLE-010]`

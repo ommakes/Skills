@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `vois-data-table`: pinned header, first column and row actions, one-axis scrolling, middle truncation (`MiddleTruncate`), three-state sort, range selection and a floating bulk bar. Rows open a record and move with the arrow keys. It can stripe rows and show a hover card on chosen cells. It has paging, loading and load-error states, and stacks into a list on a phone when it has 4 or fewer columns.
+
 ## [0.36.0] - 2026-12-04
 
 - **`vois-field`: optional error shake.** `Field` takes `errorMotionEvent`, a number the caller bumps for a rejected submit. Each change shakes the control once (the `InputGroup` around it when there is one), as `DS-ANIMATION-010` says: its keyframes, `--motion-duration-shake`, `--motion-distance-shake` and `--motion-ease-emphasized`, for a pointer or a keyboard submit. No shake under reduced motion, for a disabled or read-only control, or when a token is missing or not a number. Typing cancels a running shake. A bump on a field that is not invalid yet waits for the rest of the same task, so a `FieldError` that shows one render later still shakes, and a field that turns invalid later does not. A `ref` passed to `Field` still gets the element.
