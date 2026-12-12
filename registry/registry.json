@@ -1066,6 +1066,21 @@
           "target": "lib/questionnaire/question-engine.d.ts"
         }
       ]
+    },
+    {
+      "name": "vois-data-table",
+      "type": "registry:ui",
+      "title": "Vois Data Table",
+      "description": "Typed, sortable table with fixed More actions, keyboard and touch quick actions, range selection and a floating bulk toolbar. Install vois-checkbox, vois-icon-button, vois-button and vois-tooltip alongside it.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "vois/data-table/data-table.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/data-table.tsx"
+        }
+      ]
     }
   ]
 }

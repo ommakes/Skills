@@ -27,7 +27,7 @@ Extends `table-list.md`. That file says which kind of table to build and how a r
 
 ### `[PATH-TABLE-BULK-BAR]` Bulk action bar
 **When:** One or more rows are selected.
-**Do:** Show a bar anchored to the table with the selected count, 2 to 3 visible actions with the rest in a DropdownMenu, and a clear-selection control. The destructive action is last and visually distinct. A persistent bar with disabled actions at zero selected is fine when the table is mainly used for bulk work.
+**Do:** Show a bar anchored to the table with the selected count, 2 to 3 visible actions with the rest in a DropdownMenu, and a clear-selection control. The destructive action is last and visually distinct. A persistent bar with disabled actions at zero selected is fine when the table is mainly used for bulk work. For a floating bar, keep it within the table boundary, allow actions to wrap on narrow screens and restore focus to the header checkbox when selection is cleared.
 **Builds on:** JOB-EXPOSE-ACTIONS, PATH-B-ROW-ACTIONS
 **Basis:** observed. Seen: [Hotjar](https://mobbin.com/screens/ff3024b1-5264-483e-afa7-460a0224ff89), [Wrangle](https://mobbin.com/screens/b9d8a719-226b-4c7c-9268-45b0f1fa875e), [YNAB](https://mobbin.com/screens/f08c0bf3-14ab-437e-9c15-0475bebbe4fc), [Xero](https://mobbin.com/screens/ccc39d99-73a0-4807-a839-132653162060), [ClickUp](https://mobbin.com/screens/e9639493-e0a6-46c9-93d1-d3189cbdc3c7).
 

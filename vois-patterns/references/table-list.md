@@ -76,7 +76,7 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 - Row hover state → click opens the row's drawer. The first column is the real link, so keyboard and middle-click work.
 - Quick action buttons `[PATH-B-ROW-ACTIONS]`: 2 visible is preferred and 3 is the maximum. Everything beyond that, including secondary and destructive actions, goes in a DropdownMenu (see vois-components `JOB-EXPOSE-ACTIONS`)
 - Quick actions are right-aligned and float above content
-- `[PATH-B-ROW-ACTIONS-REVEAL]`: reveal on hover only where the device supports hover. On touch devices the actions are always visible.
+- `[PATH-B-ROW-ACTIONS-REVEAL]`: Keep More at the trailing edge. Reserve space for up to two quick actions to its left so revealing them on row hover or keyboard focus never moves More. Keep the actions visible on touch devices and respect reduced motion. See `vois-data-table` in the registry.
 
 **Pagination:**
 

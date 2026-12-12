@@ -2,12 +2,13 @@
 
 A shadcn-style registry of Vois core components, so an agent can install a real component instead of hand-building a lookalike. It is a reference implementation of the Vois skills on shadcn/ui and Tailwind v4, not a competing component library.
 
-**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** Fifty-three items in `registry.json` (49 components, 2 theme items and 2 libs). Among them:
+**Status: Phase 1 components, complete, plus Wave 0 of the AI components and the inspector controls.** See `registry.json` for the full list. Among them:
 
 - `vois-tokens`: default values for every Vois token, plus the motion tokens.
 - `vois-theme`: shadcn's variables pointed at those tokens.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
+- `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
 - `vois-checkbox` and `vois-switch`: the Figma Checkbox and the Web and iOS Switch.
 - `vois-radio-group` and `vois-tabs`: the Figma Radio, and the Tab (pill) and Tab Nav (underline) sets.
 - `vois-button`: the first component, with icons and a loading state.
@@ -672,3 +673,13 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
 CI runs all of these on every PR; the first three need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
+
+### `vois-data-table`
+
+Install `vois-checkbox`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
+
+Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
+
+Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a persistent `more` trigger. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
+
+Run `node harness/build.mjs && node scripts/data-table.test.mjs` in registry with Playwright and Chromium installed.
