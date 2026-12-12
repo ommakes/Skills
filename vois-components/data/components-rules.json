@@ -117,7 +117,7 @@
         { "condition": "Items are simple, no sorting, filtering, or bulk actions needed (notifications, activity feed)", "recommendation": "List (semantic ul/li with consistent item layout)" },
         { "condition": "Items have multiple comparable attributes (users, orders, records)", "sub_branches": [
           { "condition": "Under 100 rows, no column freezing, no virtualization", "recommendation": "Table" },
-          { "condition": "100+ rows, sortable columns, bulk actions, column management", "recommendation": "DataTable (check workspace manifest — typically TanStack Table based)" },
+          { "condition": "100+ rows, sortable columns, bulk actions, column management", "recommendation": "DataTable (vois-data-table in the registry, or the workspace's own; read the DataTable behavior card. vois-data-table has no paging or column visibility)" },
           { "condition": "Paging a DataTable", "recommendation": "Pagination at 25, 50, or 100 per page (see vois-patterns PATH-B). Virtualize only for database-style grids with thousands of rows" },
           { "condition": "Editing values inside a table", "recommendation": "One atomic, low-risk value: edit in the cell. A handful of fields: Sheet form. The same change on many rows: bulk action bar (see vois-patterns PATH-B-EDIT)" }
         ] },

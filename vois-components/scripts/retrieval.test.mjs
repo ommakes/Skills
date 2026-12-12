@@ -364,7 +364,7 @@ test("query: --patterns, --group, --fields and --id read PATH and FIELD ids", ()
   const pat = main(["--patterns"], all);
   assert.equal(pat.code, 0);
   assert.match(pat.out, /PATH-B {2}Table\/List with Details/);
-  assert.match(pat.out, /table-interactions {2}35 nodes/);
+  assert.match(pat.out, /table-interactions {2}36 nodes/);
   assert.match(pat.out, /table-list {2}8 nodes/, "a file with no cross-cutting rules is listed too");
   assert.match(main(["--group", "pricing-pages"], all).out, /\(64 nodes/, "the count in --patterns is the count --group shows");
   assert.match(pat.out, /If no pattern fits, say the skills have no rule for this task\./);

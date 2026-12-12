@@ -114,15 +114,15 @@
       "node_type": "sub_decision",
       "parent": "PATH-B",
       "source_file": "vois-patterns/references/table-list.md",
-      "pattern_name": "Row actions on touch devices",
-      "condition": "A row's quick actions are revealed on hover.",
-      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible. Keep More at the trailing edge and reserve space for the quick actions before it. Keep them visible while the More menu is open. In a narrow table (under 30rem), show only More and repeat the quick actions in its menu.",
+      "pattern_name": "Row actions are always shown",
+      "condition": "A table row has actions.",
+      "outcome": "Row actions are always visible, in a column pinned to the trailing edge. Do not hide them behind hover. In a narrow table (under 480px) show only More and repeat the quick actions in its menu.",
       "builds_on": [
         "PATH-B-ROW-ACTIONS",
         "DS-ANIMATION-007"
       ],
       "basis": "decision",
-      "basis_note": "Set by Om. Fixes hover-only actions being unreachable on touch.",
+      "basis_note": "Set by Om, 2026-12-11. Replaces the earlier hover reveal.",
       "evidence": []
     },
     {
@@ -3238,6 +3238,22 @@
         "https://mobbin.com/screens/6964c526-e241-4be1-82b3-fc57658e5366",
         "https://mobbin.com/screens/d22b92a8-9d12-44c3-8cfc-3bf7ef403518"
       ]
+    },
+    {
+      "id": "PATH-TABLE-TRUNCATE",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/table-interactions.md",
+      "pattern_name": "Truncate from the middle",
+      "condition": "A cell's text does not fit its column, for example after the window is resized.",
+      "outcome": "Cut the middle and keep the start and the end, so similar names, emails and file names stay apart. Columns shrink to a minimum width first, then the table scrolls sideways. Screen readers get the whole string, and the full value is shown in the row's record. Do not truncate numbers, dates or status.",
+      "builds_on": [
+        "DS-TABLE-009",
+        "PATH-TABLE-SEMANTICS"
+      ],
+      "basis": "decision",
+      "basis_note": "Set by Om.",
+      "evidence": []
     },
     {
       "id": "PATH-TABLE-ROW-CLICK",

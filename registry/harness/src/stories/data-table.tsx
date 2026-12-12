@@ -1,5 +1,5 @@
 import * as React from "react"
-import { DataTable } from "@/components/ui/data-table"
+import { DataTable, MiddleTruncate } from "@/components/ui/data-table"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { IconButton } from "@/components/ui/icon-button"
@@ -7,11 +7,17 @@ import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import type { Story } from "../frame"
 
-const members = ["Maya Chen", "Julian Brooks", "Amara Davis", "Luca Rossi", "Iris Bennett", "Noah Park"].map((name, i) => ({
-  name, email: name.replace(" ", ".").toLowerCase() + "@example.org",
-  status: ["Active", "Active", "Trial", "Paused", "Active", "Trial"][i],
-  plan: ["Studio", "Pro", "Starter"][i % 3], renewal: 24 - i,
-}))
+const names = ["Maya Chen", "Julian Brooks", "Amara Davis", "Luca Rossi", "Iris Bennett", "Noah Park"]
+// Four of each name, so the table has enough rows to scroll. Noah Park (the last) has the earliest renewal.
+const members = Array.from({ length: 24 }, (_, i) => {
+  const name = names[i % 6] + (i < 18 ? " " + ["Montgomery-Vale", "Oduya", "Lindqvist"][Math.floor(i / 6)] : "")
+  return {
+    name, email: name.replace(/ /g, ".").toLowerCase() + "@members.example.org",
+    status: ["Active", "Active", "Trial", "Paused", "Active", "Trial"][i % 6],
+    plan: ["Studio annual, two locations", "Pro monthly", "Starter"][i % 3], renewal: 29 - i,
+    visits: (i * 37) % 140,
+  }
+})
 
 function Members() {
   const [query, search] = React.useState("")
@@ -38,13 +44,18 @@ function Members() {
         rowId={m => m.email} rowLabel={m => m.name}
         columns={[
           { id: "member", label: "Member", compare: (a,b) => a.name.localeCompare(b.name), cell: m =>
-            <div className="flex items-center gap-2">
-              <Avatar size="sm"><AvatarFallback>{m.name.split(" ").map(word => word[0]).join("")}</AvatarFallback></Avatar>
-              <div><strong>{m.name}</strong>{relaxed && <div>{m.email}</div>}</div>
-            </div> },
-          { id: "status", label: "Status", cell: m => <Badge variant="soft" color={m.status === "Active" ? "positive" : m.status === "Trial" ? "warning" : "neutral"}>{m.status}</Badge> },
-          { id: "plan", label: "Plan", cell: m => m.plan },
-          { id: "renewal", label: "Renewal", compare: (a,b) => a.renewal - b.renewal, cell: m => "Dec " + m.renewal + ", 2026" },
+            <div className="flex min-w-0 items-center gap-2">
+              <Avatar size="sm"><AvatarFallback>{m.name.split(" ").slice(0, 2).map(word => word[0]).join("")}</AvatarFallback></Avatar>
+              <div className="min-w-0 flex-1">
+                <strong><MiddleTruncate text={m.name} /></strong>
+                {relaxed && <MiddleTruncate text={m.email} />}
+              </div>
+            </div>, minWidth: 180 },
+          { id: "status", label: "Status", minWidth: 100, cell: m => <Badge variant="soft" color={m.status === "Active" ? "positive" : m.status === "Trial" ? "warning" : "neutral"}>{m.status}</Badge> },
+          { id: "plan", label: "Plan", cell: m => m.plan, minWidth: 130 },
+          { id: "email", label: "Email", cell: m => m.email, minWidth: 140 },
+          { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: (a,b) => a.visits - b.visits, minWidth: 80 },
+          { id: "renewal", label: "Renewal", compare: (a,b) => a.renewal - b.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },
         ]}
         actions={m => ({
           quick: [

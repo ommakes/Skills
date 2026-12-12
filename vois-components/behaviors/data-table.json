@@ -1,0 +1,419 @@
+{
+  "id": "data-table",
+  "name": "DataTable",
+  "purpose": "A table for working through many records: scroll, sort, select and act on rows without losing the header, the row's name or its actions.",
+  "notFor": [
+    {
+      "use": "Table",
+      "when": "There are few rows and no sorting, selection or row actions."
+    },
+    {
+      "use": "List",
+      "when": "Items have one or two values and nothing to compare across them."
+    },
+    {
+      "use": "Grid of Cards",
+      "when": "People browse items and do not compare attributes."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-12",
+    "source": "registry/vois/data-table/data-table.tsx",
+    "note": "Vois's own table on a native table element, with the Vois Checkbox and IconButton. Behavior is checked by registry/scripts/data-table.test.mjs in Chromium. Not tested with a screen reader or on a real touch device."
+  },
+  "anatomy": [
+    {
+      "part": "DataTable",
+      "required": true,
+      "note": "The component. Needs label, rows, rowId, rowLabel and columns."
+    },
+    {
+      "part": "columns",
+      "required": true,
+      "note": "id, label and cell, with optional compare, minWidth and align."
+    },
+    {
+      "part": "MiddleTruncate",
+      "required": false,
+      "note": "For long text inside your own cell markup."
+    },
+    {
+      "part": "actions",
+      "required": false,
+      "note": "Two quick IconButtons and a More trigger."
+    },
+    {
+      "part": "bulkActions",
+      "required": false,
+      "note": "Adds the checkbox column and the floating bar."
+    },
+    {
+      "part": "empty",
+      "required": false,
+      "note": "What to show when there are no rows."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-DATA-TABLE-001",
+      "group": "interaction",
+      "text": "The table body scrolls inside its own bounded area, up and down and sideways.",
+      "support": "native",
+      "evidence": "data-table.tsx: the wrapper has overflow auto and a maxHeight",
+      "rules": [
+        "DS-TABLE-001",
+        "DS-TABLE-002"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-002",
+      "group": "interaction",
+      "text": "One wheel or trackpad gesture scrolls one axis only. At the top or bottom the page takes over.",
+      "support": "native",
+      "evidence": "data-table.tsx: useAxisLock moves the dominant axis; axisLock={false} turns it off",
+      "rules": [
+        "DS-TABLE-014"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-003",
+      "group": "interaction",
+      "text": "Touch panning is left to the browser, which decides the axis lock.",
+      "support": "native",
+      "evidence": "data-table.tsx: no touch handlers",
+      "rules": [
+        "DS-TABLE-014"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-004",
+      "group": "interaction",
+      "text": "The header row stays in place while rows scroll.",
+      "support": "native",
+      "evidence": "data-table.tsx: header cells are sticky at the top, with separate borders",
+      "rules": [
+        "DS-TABLE-002",
+        "DS-TABLE-007"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-005",
+      "group": "interaction",
+      "text": "The checkbox column and the first data column stay in place while the table scrolls sideways.",
+      "support": "native",
+      "evidence": "data-table.tsx: sticky left cells, with an edge shadow while content is under them",
+      "rules": [
+        "DS-TABLE-006",
+        "DS-TABLE-018"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-006",
+      "group": "interaction",
+      "text": "Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover.",
+      "support": "native",
+      "evidence": "data-table.tsx: sticky right cell",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-007",
+      "group": "interaction",
+      "text": "A table narrower than 480px shows only the More menu.",
+      "support": "native",
+      "evidence": "data-table.tsx: quick actions are not rendered when narrow",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-008",
+      "group": "interaction",
+      "text": "The More menu repeats both quick actions, so nothing is lost on a narrow table.",
+      "support": "supply",
+      "note": "The component cannot add items to your menu. Add them yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-009",
+      "group": "interaction",
+      "text": "Text that does not fit is cut in the middle, keeping the start and the end, and grows back when there is room.",
+      "support": "native",
+      "evidence": "data-table.tsx: string cells are wrapped in MiddleTruncate",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-010",
+      "group": "interaction",
+      "text": "Text inside your own cell markup is cut in the middle too.",
+      "support": "supply",
+      "note": "Wrap it in MiddleTruncate, and give each flex parent min-w-0.",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-011",
+      "group": "interaction",
+      "text": "Columns share spare width equally and never go below their minWidth. Past that the table scrolls sideways.",
+      "support": "native",
+      "evidence": "data-table.tsx: widths are worked out from the wrapper width",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-012",
+      "group": "interaction",
+      "text": "A sortable header cycles ascending, descending, none, with one sort at a time.",
+      "support": "native",
+      "evidence": "data-table.tsx: header button and compare",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-013",
+      "group": "interaction",
+      "text": "Sorting on the server, keeping sort and filters in the URL, and paging.",
+      "support": "supply",
+      "note": "The component sorts only the rows it is given. See PATH-TABLE-URL-STATE and Pagination.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-014",
+      "group": "interaction",
+      "text": "Shift-click selects or clears a range of rows.",
+      "support": "native",
+      "evidence": "data-table.tsx: toggle() with an anchor row",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-015",
+      "group": "interaction",
+      "text": "Opening a row's record.",
+      "support": "supply",
+      "note": "Make the first column value a real link or button. See PATH-TABLE-ROW-CLICK.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-016",
+      "group": "keyboard",
+      "text": "Tab reaches the scroll area, and arrow keys then scroll it.",
+      "support": "native",
+      "evidence": "data-table.tsx: the wrapper has tabIndex 0",
+      "rules": [
+        "DS-TABLE-015"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-017",
+      "group": "keyboard",
+      "text": "Space toggles a row's checkbox. Shift and Space selects a range.",
+      "support": "native",
+      "evidence": "data-table.tsx: Radix Checkbox click carries the Shift key",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-018",
+      "group": "keyboard",
+      "text": "Up and Down move between rows and Enter opens the row.",
+      "support": "supply",
+      "note": "Not built in. See PATH-TABLE-KEYBOARD if people act on rows all day.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-019",
+      "group": "focus",
+      "text": "A focused control scrolls into view clear of the pinned header and columns.",
+      "support": "native",
+      "evidence": "data-table.tsx: scroll padding on the wrapper",
+      "rules": [
+        "DS-TABLE-013"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-020",
+      "group": "focus",
+      "text": "Clearing the selection from the bulk bar moves focus to the header checkbox.",
+      "support": "native",
+      "evidence": "data-table.tsx: header.current.focus()",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-021",
+      "group": "focus",
+      "text": "After a row is deleted, focus goes to a sensible neighbor.",
+      "support": "supply",
+      "note": "You remove the row, so you move focus.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-022",
+      "group": "state",
+      "text": "The header checkbox shows none, some or all of the visible rows.",
+      "support": "native",
+      "evidence": "data-table.tsx: checked is true, indeterminate or false",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-023",
+      "group": "state",
+      "text": "A selected row has a tint and a checked box, never a tint alone.",
+      "support": "native",
+      "evidence": "data-table.tsx: data-selected tints every cell",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-024",
+      "group": "state",
+      "text": "Rows that a filter or page change hides are dropped from the selection.",
+      "support": "native",
+      "evidence": "data-table.tsx: effect on rows",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-025",
+      "group": "state",
+      "text": "Selecting every row across pages.",
+      "support": "supply",
+      "note": "See PATH-TABLE-SELECT-ALL-PAGES.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-026",
+      "group": "state",
+      "text": "Loading shows real headers over skeleton rows. A refetch keeps the old rows.",
+      "support": "supply",
+      "note": "There is no loading prop. See PATH-TABLE-STATE-LOADING and PATH-TABLE-STATE-REFETCH.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-027",
+      "group": "state",
+      "text": "An empty table says why: first use, filtered out, or no access.",
+      "support": "supply",
+      "note": "Pass the message and action in empty. See the PATH-TABLE-STATE-EMPTY rules.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-028",
+      "group": "state",
+      "text": "A failed load shows a cause and Retry in the table area. A failed row action marks its row.",
+      "support": "supply",
+      "note": "See PATH-TABLE-STATE-LOAD-ERROR and PATH-TABLE-ERROR-ROW-ACTION.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-029",
+      "group": "state",
+      "text": "A destructive bulk action confirms with the row count first.",
+      "support": "supply",
+      "note": "Use AlertDialog. See PATH-TABLE-BULK-DESTRUCTIVE.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-030",
+      "group": "accessibility",
+      "text": "It is a real table with th and scope, and the sorted header carries aria-sort.",
+      "support": "native",
+      "evidence": "data-table.tsx: table, th scope col, aria-sort",
+      "rules": [
+        "DS-TABLE-015"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-031",
+      "group": "accessibility",
+      "text": "The scroll area is a labeled region.",
+      "support": "native",
+      "evidence": "data-table.tsx: role region with aria-label",
+      "rules": [
+        "DS-TABLE-015"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-032",
+      "group": "accessibility",
+      "text": "Screen readers get the whole string of a truncated cell.",
+      "support": "native",
+      "evidence": "data-table.tsx: sr-only copy; the cut text is aria-hidden",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-033",
+      "group": "accessibility",
+      "text": "Sighted keyboard and touch users can read a cut value in full.",
+      "support": "supply",
+      "note": "The title tooltip needs a mouse. Show the full value in the row's record.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-034",
+      "group": "accessibility",
+      "text": "The selection count is announced, including the first one.",
+      "support": "native",
+      "evidence": "data-table.tsx: a status region that is always mounted",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-035",
+      "group": "accessibility",
+      "text": "Every row checkbox and icon button has a name that says which row or action.",
+      "support": "supply",
+      "note": "rowLabel names the checkbox. Name the row in each action label and in the More button.",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-DATA-TABLE-036",
+      "group": "mistake",
+      "text": "Do not hide row actions until hover.",
+      "support": "native",
+      "evidence": "data-table.tsx: actions are always rendered",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-037",
+      "group": "mistake",
+      "text": "Do not put another overflow container between the table and its scroll area, or the header stops sticking.",
+      "support": "supply",
+      "rules": [
+        "DS-TABLE-001"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-038",
+      "group": "mistake",
+      "text": "Do not lift maxHeight off. Without a bounded height nothing scrolls inside and the header leaves the screen.",
+      "support": "supply",
+      "rules": [
+        "DS-TABLE-002",
+        "DS-TABLE-005"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-039",
+      "group": "mistake",
+      "text": "Do not truncate numbers, dates or status. Give those columns a minWidth that fits them.",
+      "support": "supply",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-040",
+      "group": "mistake",
+      "text": "Do not use it for a short read-only list. Use Table.",
+      "support": "supply",
+      "rules": [
+        "DS-TABLE-003"
+      ]
+    }
+  ]
+}

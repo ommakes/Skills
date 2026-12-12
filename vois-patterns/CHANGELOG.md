@@ -1,7 +1,10 @@
-## [1.24.2] - 2026-12-11
+## [1.25.0] - 2026-12-11
+
+### Added
+- `PATH-TABLE-TRUNCATE`: cut table text in the middle.
 
 ### Changed
-- `PATH-B-ROW-ACTIONS-REVEAL`: More stays at the trailing edge with space reserved for quick actions, which stay visible while its menu is open. A table under 30rem shows only More, with the quick actions repeated in its menu.
+- `PATH-B-ROW-ACTIONS-REVEAL`: row actions are always shown, pinned to the trailing edge. A narrow table shows only More.
 - `PATH-TABLE-BULK-BAR`: a floating bar stays within the table, wraps on narrow screens and returns focus to the header checkbox on clear.
 
 ## [1.24.1] - 2026-11-30

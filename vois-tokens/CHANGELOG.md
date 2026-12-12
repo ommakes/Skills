@@ -4,6 +4,11 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.50.0] - 2026-12-11
+
+### Changed
+- `DS-TABLE-009`: truncate long table text in the middle, not at the end.
+
 ## [1.49.0] - 2026-12-04
 
 ### Added

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add `vois-data-table`: sortable rows, More pinned to the trailing edge with quick actions beside it, range selection and a floating bulk bar.
+- Add `vois-data-table`: pinned header, first column and row actions, one-axis scrolling, middle truncation (`MiddleTruncate`), three-state sort, range selection and a floating bulk bar.
 
 ## [0.36.0] - 2026-12-04
 

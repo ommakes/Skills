@@ -2099,7 +2099,7 @@
       "category": "DS-TABLE",
       "category_label": "Data Tables",
       "source_file": "vois-tokens/references/data-tables.md",
-      "rule": "Use table-layout: fixed with explicit column widths, text-overflow: ellipsis on text cells, right-aligned numbers with tabular-nums, and left-aligned text.",
+      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers with tabular-nums, and left-align text.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"

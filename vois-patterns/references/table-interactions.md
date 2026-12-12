@@ -230,6 +230,12 @@ These extend `[PATH-B-NARROW]` in `table-list.md`. Mobbin shows phone apps, whic
 **Builds on:** DS-A11Y-005, DS-TABLE-015
 **Basis:** judgment.
 
+### `[PATH-TABLE-TRUNCATE]` Truncate from the middle
+**When:** A cell's text does not fit its column, for example after the window is resized.
+**Do:** Cut the middle and keep the start and the end, so similar names, emails and file names stay apart. Columns shrink to a minimum width first, then the table scrolls sideways. Screen readers get the whole string, and the full value is shown in the row's record. Do not truncate numbers, dates or status.
+**Builds on:** DS-TABLE-009, PATH-TABLE-SEMANTICS
+**Basis:** decision. Set by Om.
+
 ### `[PATH-TABLE-ROW-CLICK]` Row click target
 **When:** A row opens a detail view when clicked.
 **Do:** The first-column value is the real link or button, so keyboard, screen readers, and middle-click work. The row click is an enhancement on top. Clicks on checkboxes, action menus, and links inside the row do not open the drawer.

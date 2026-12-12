@@ -680,6 +680,10 @@ Install `vois-checkbox`, `vois-icon-button`, `vois-button`, `vois-spinner` and `
 
 Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
 
-Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a persistent `more` trigger. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
+Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
+
+The table scrolls inside `maxHeight` (by default the viewport less `--table-offset`). The header, checkbox column, first data column and actions stay put, and one wheel gesture moves one axis (`axisLock={false}` turns that off). Give each column a `minWidth`. String cells truncate in the middle; wrap long text in your own markup with `MiddleTruncate`. Sorting cycles ascending, descending, none.
+
+Loading, paging, row opening and error states are yours. The full list is in `vois-components/behaviors/data-table.md`.
 
 Run `node harness/build.mjs && node scripts/data-table.test.mjs` in registry with Playwright and Chromium installed.
