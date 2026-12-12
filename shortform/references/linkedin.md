@@ -27,9 +27,15 @@ LinkedIn article.
   reply-surface trick from Threads still applies to comments, but the
   post itself should already handle the obvious pushback. The audience
   includes people who will silently judge whether the writer thought of it.
-- **Links suppress reach when placed in the post body.** Soft pointer
-  becomes "link in the comments" or no pointer at all. Ration pointers
-  the same way as Threads: experiment and thesis posts only.
+- **A link costs reach wherever it goes, so default to none.** Richard
+  van der Blom's study of about 300,000 posts (July 2026) found a link in
+  the post body costs about 16% of reach, and that LinkedIn now hides
+  comments with links from most viewers, so "link in the comments" no
+  longer works. These are outside numbers; LinkedIn hasn't confirmed them.
+  When the link is the point, put it in the post after the argument and
+  accept the cost. For a standing call to action, use the profile's
+  Featured section instead. Ration pointers the same way as everywhere
+  else: experiment and thesis posts only.
 - **Comments are the distribution engine.** End with a real question
   peers can answer from experience, and reply substantively to comments,
   especially in the first hours. Never "agree?" or "thoughts?" bait.

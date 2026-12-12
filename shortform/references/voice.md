@@ -133,7 +133,8 @@ Longform's `paragraph-rhythm`, at line scale. Whitespace is pacing.
 
 Inherited from longform, plus feed-specific bans:
 
-- No hashtags by default (LinkedIn has one opt-in exception, see
+- No hashtags by default. Two exceptions: one topic tag on Threads
+  (`topic-tag` in `threads.md`), and opt-in hashtags on LinkedIn (see
   `linkedin.md`). No emoji. No engagement bait, no "agree?" closers, no
   manufactured controversy.
 - Confidence over hedging; specific uncertainty stated specifically.

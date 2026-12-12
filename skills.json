@@ -168,7 +168,7 @@
     {
       "name": "shortform",
       "path": "shortform",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "Personify Labs",
       "description": "Write or review short-form social posts: Threads and X posts and threads, LinkedIn posts up to about 300 words, opinions, experiment verdicts, teardowns, and question posts. The post-scale sibling of longform: line one is the whole audition, one claim per post, one rhetorical device max. Routes to righter for mechanics and escalates to longform when an idea outgrows a post.",
       "tags": [

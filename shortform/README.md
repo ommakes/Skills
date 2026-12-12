@@ -87,6 +87,8 @@ reviews can cite across both skills.
 - `references/rhetoric-and-rhythm.md`: one-device-per-post restraint,
   where the device goes, sound choice.
 - `references/examples.md`: before and after for each post type.
+- `references/threads.md`: Threads channel mechanics: length, text
+  attachments, one topic tag, links.
 - `references/linkedin.md`: LinkedIn channel changes and a worked example.
 - `evals/cases.json`: known-answer review cases to re-walk after edits.
 - `CHANGELOG.md`: version history.

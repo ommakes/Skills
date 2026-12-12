@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0 — 2026-12-12
+
+Checks the platform rules against current Threads and LinkedIn guidance.
+
+- New `references/threads.md`: Threads gets its own channel file. Covers
+  the 500-character limit, text attachments (up to 10,000 characters, as
+  an alternative to a thread), one topic tag per post (`topic-tag`), links
+  (Threads doesn't rank link posts lower), and replies.
+- `tone-rules`: no hashtags by default, now with two exceptions: one
+  Threads topic tag and opt-in LinkedIn hashtags.
+- LinkedIn: "link in the comments" removed. Outside data (Richard van der
+  Blom, July 2026) shows LinkedIn now hides link comments from most
+  viewers. Default is no link; when the link is the point, it goes in the
+  post. Flagged as outside data, not LinkedIn's word.
+- Mechanics pass length check mentions Threads text attachments.
+- Evals: updated two cases for the new rules and added
+  `threads-one-topic-tag`.
+
 ## 1.1.0 — 2026-12-12
 
 Brings the skill up to the bar of the other skills in this repo.
