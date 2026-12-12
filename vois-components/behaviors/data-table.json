@@ -31,7 +31,7 @@
     {
       "part": "columns",
       "required": true,
-      "note": "id, label and cell, with optional compare, minWidth and align."
+      "note": "id, label and cell, with optional compare, minWidth, align, trailing and sortable."
     },
     {
       "part": "MiddleTruncate",
@@ -52,6 +52,26 @@
       "part": "empty",
       "required": false,
       "note": "What to show when there are no rows."
+    },
+    {
+      "part": "onRowOpen or rowHref",
+      "required": false,
+      "note": "Makes rows open a record. Pass openId to mark the open one."
+    },
+    {
+      "part": "pagination",
+      "required": false,
+      "note": "page, pageSize, total and onPageChange. rows is the current page."
+    },
+    {
+      "part": "sort and onSortChange",
+      "required": false,
+      "note": "For sorting on the server, which paging needs."
+    },
+    {
+      "part": "loading and error",
+      "required": false,
+      "note": "Skeleton rows, an Updating badge, and a message with Retry."
     }
   ],
   "behaviors": [
@@ -173,10 +193,10 @@
     {
       "id": "BHV-DATA-TABLE-013",
       "group": "interaction",
-      "text": "Sorting on the server, keeping sort and filters in the URL, and paging.",
-      "support": "supply",
-      "note": "The component sorts only the rows it is given. See PATH-TABLE-URL-STATE and Pagination.",
-      "rules": []
+      "text": "Sorting can run on the server, and a paged table shows the range and total, steps between pages and can offer 25, 50 or 100 rows.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: sort, onSortChange and pagination"
     },
     {
       "id": "BHV-DATA-TABLE-014",
@@ -189,9 +209,49 @@
     {
       "id": "BHV-DATA-TABLE-015",
       "group": "interaction",
-      "text": "Opening a row's record.",
+      "text": "The first column is a real button or link that opens the row. A click or tap anywhere else on the row does the same, except on a checkbox, action or menu.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: onRowOpen, rowHref and the row click handler"
+    },
+    {
+      "id": "BHV-DATA-TABLE-041",
+      "group": "interaction",
+      "text": "Under 600px, a table with 4 or fewer columns stacks into a list: the first column is the title, the rest sit under it, and a column marked trailing sits at the end.",
+      "support": "native",
+      "evidence": "data-table.tsx: the stacked branch",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-042",
+      "group": "interaction",
+      "text": "In a stacked list, selection is a mode. Select shows the checkboxes, a tap on a row toggles it, and Cancel clears and leaves.",
+      "support": "native",
+      "evidence": "data-table.tsx: selectMode",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-043",
+      "group": "interaction",
+      "text": "A new page starts at the top, and the selection does not carry over.",
+      "support": "native",
+      "evidence": "data-table.tsx: effects on page and rows",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-044",
+      "group": "interaction",
+      "text": "Keeping sort, filters, page and the open row in the URL.",
       "support": "supply",
-      "note": "Make the first column value a real link or button. See PATH-TABLE-ROW-CLICK.",
+      "note": "Pass them in from your router. See PATH-TABLE-URL-STATE.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-045",
+      "group": "interaction",
+      "text": "The record itself: a side panel, or a full page for a large record, with a back control on a phone.",
+      "support": "supply",
+      "note": "The table only asks you to open it. See PATH-B-ROW-OPEN and PATH-TABLE-NARROW-OPEN.",
       "rules": []
     },
     {
@@ -207,18 +267,18 @@
     {
       "id": "BHV-DATA-TABLE-017",
       "group": "keyboard",
-      "text": "Space toggles a row's checkbox. Shift and Space selects a range.",
+      "text": "Space on a focused row or its checkbox toggles it. Shift and Space selects a range.",
       "support": "native",
-      "evidence": "data-table.tsx: Radix Checkbox click carries the Shift key",
+      "evidence": "data-table.tsx: rowProps onKeyDown and Radix Checkbox",
       "rules": []
     },
     {
       "id": "BHV-DATA-TABLE-018",
       "group": "keyboard",
-      "text": "Up and Down move between rows and Enter opens the row.",
-      "support": "supply",
-      "note": "Not built in. See PATH-TABLE-KEYBOARD if people act on rows all day.",
-      "rules": []
+      "text": "The rows share one tab stop. Up, Down, Home and End move between rows and Enter opens the row.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: rowProps onKeyDown"
     },
     {
       "id": "BHV-DATA-TABLE-019",
@@ -241,9 +301,17 @@
     {
       "id": "BHV-DATA-TABLE-021",
       "group": "focus",
-      "text": "After a row is deleted, focus goes to a sensible neighbor.",
-      "support": "supply",
-      "note": "You remove the row, so you move focus.",
+      "text": "When the focused row is removed, focus goes to the row that took its place.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: effect on the row ids"
+    },
+    {
+      "id": "BHV-DATA-TABLE-046",
+      "group": "focus",
+      "text": "When the record closes, focus returns to the row that was open.",
+      "support": "native",
+      "evidence": "data-table.tsx: effect on openId",
       "rules": []
     },
     {
@@ -285,10 +353,10 @@
     {
       "id": "BHV-DATA-TABLE-026",
       "group": "state",
-      "text": "Loading shows real headers over skeleton rows. A refetch keeps the old rows.",
-      "support": "supply",
-      "note": "There is no loading prop. See PATH-TABLE-STATE-LOADING and PATH-TABLE-STATE-REFETCH.",
-      "rules": []
+      "text": "Loading with no rows shows the real header over skeleton rows. Loading with rows keeps them, marks the table busy and says Updating.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: loading prop"
     },
     {
       "id": "BHV-DATA-TABLE-027",
@@ -301,10 +369,10 @@
     {
       "id": "BHV-DATA-TABLE-028",
       "group": "state",
-      "text": "A failed load shows a cause and Retry in the table area. A failed row action marks its row.",
-      "support": "supply",
-      "note": "See PATH-TABLE-STATE-LOAD-ERROR and PATH-TABLE-ERROR-ROW-ACTION.",
-      "rules": []
+      "text": "A failed load keeps the header, shows your message with Retry in the table area, and moves focus to Retry unless focus is elsewhere on the page.",
+      "support": "native",
+      "rules": [],
+      "evidence": "data-table.tsx: error prop"
     },
     {
       "id": "BHV-DATA-TABLE-029",
@@ -312,6 +380,24 @@
       "text": "A destructive bulk action confirms with the row count first.",
       "support": "supply",
       "note": "Use AlertDialog. See PATH-TABLE-BULK-DESTRUCTIVE.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-047",
+      "group": "state",
+      "text": "The open row stays marked with a tint and a bar at its leading edge.",
+      "support": "native",
+      "evidence": "data-table.tsx: openId",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-048",
+      "group": "state",
+      "text": "A failed row action marks its row and offers Retry, and a failed edit rolls back.",
+      "support": "supply",
+      "note": "See PATH-TABLE-ERROR-ROW-ACTION.",
       "rules": []
     },
     {
@@ -414,6 +500,14 @@
       "rules": [
         "DS-TABLE-003"
       ]
+    },
+    {
+      "id": "BHV-DATA-TABLE-049",
+      "group": "mistake",
+      "text": "Do not put a button, link or block element in the first column's cell when rows open. The table already wraps it in one.",
+      "support": "supply",
+      "note": "Use spans, and mark decoration such as avatars aria-hidden.",
+      "rules": []
     }
   ]
 }

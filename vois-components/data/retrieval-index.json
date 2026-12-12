@@ -1532,10 +1532,10 @@
       "registry": "vois-data-table",
       "card": {
         "id": "data-table",
-        "rows": 40,
+        "rows": 49,
         "support": {
-          "native": 23,
-          "supply": 17
+          "native": 34,
+          "supply": 15
         }
       },
       "jobs": [
@@ -1635,7 +1635,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "A Table with sorting, pinned header and columns, and bulk actions. vois-data-table has no paging or column visibility; add those around it."
+      "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it."
     },
     {
       "id": "DateInput",

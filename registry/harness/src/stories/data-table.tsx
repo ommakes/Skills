@@ -1,5 +1,6 @@
 import * as React from "react"
-import { DataTable, MiddleTruncate } from "@/components/ui/data-table"
+import { DataTable, MiddleTruncate, type DataColumn, type DataSort } from "@/components/ui/data-table"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody } from "@/components/ui/drawer"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { IconButton } from "@/components/ui/icon-button"
@@ -8,18 +9,33 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import type { Story } from "../frame"
 
 const names = ["Maya Chen", "Julian Brooks", "Amara Davis", "Luca Rossi", "Iris Bennett", "Noah Park"]
-// Four of each name, so the table has enough rows to scroll. Noah Park (the last) has the earliest renewal.
-const members = Array.from({ length: 24 }, (_, i) => {
-  const name = names[i % 6] + (i < 18 ? " " + ["Montgomery-Vale", "Oduya", "Lindqvist"][Math.floor(i / 6)] : "")
+// Enough for three pages. The 24th has the earliest renewal.
+const everyone = Array.from({ length: 60 }, (_, i) => {
+  const name = names[i % 6] + (i < 18 ? " " + ["Montgomery-Vale", "Oduya", "Lindqvist"][Math.floor(i / 6)] : i < 24 ? "" : " " + (i + 1))
   return {
     name, email: name.replace(/ /g, ".").toLowerCase() + "@members.example.org",
     status: ["Active", "Active", "Trial", "Paused", "Active", "Trial"][i % 6],
-    plan: ["Studio annual, two locations", "Pro monthly", "Starter"][i % 3], renewal: 29 - i,
+    plan: ["Studio annual, two locations", "Pro monthly", "Starter"][i % 3], renewal: i < 24 ? 29 - i : 29,
     visits: (i * 37) % 140,
   }
 })
 
+type Member = (typeof everyone)[number]
+
+const compare: Record<string, (a: Member, b: Member) => number> = {
+  member: (a, b) => a.name.localeCompare(b.name),
+  visits: (a, b) => a.visits - b.visits,
+  renewal: (a, b) => a.renewal - b.renewal,
+}
+
 function Members() {
+  const [members, setMembers] = React.useState(everyone)
+  const [sort, setSort] = React.useState<DataSort>({ id: "", descending: false })
+  const [page, turn] = React.useState(1)
+  const [pageSize, resize] = React.useState(25)
+  const [state, simulate] = React.useState("")
+  const [few, trim] = React.useState(false)
+  const [open, show] = React.useState<Member | null>(null)
   const [query, search] = React.useState("")
   const [status, filter] = React.useState("")
   const [relaxed, expand] = React.useState(false)
@@ -30,33 +46,49 @@ function Members() {
     try { await navigator.clipboard.writeText(value); announce("Copied") }
     catch { announce("Could not copy. Select this text manually — " + value) }
   }
+  // Stands in for a server: filter, sort, then cut out the page.
+  const matches = members.filter(m => (!status || m.status === status) && (m.name + m.email).toLowerCase().includes(query.toLowerCase()))
+  const order = compare[sort.id]
+  if (order) matches.sort((a, b) => sort.descending ? order(b, a) : order(a, b))
+  const rows = state === "loading" || state === "error" ? [] : matches.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="min-w-0 w-full">
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <Input aria-label="Search members" placeholder="Search members" className="max-w-60" value={query} onChange={e => search(e.target.value)} />
-        <select aria-label="Status" value={status} onChange={e => filter(e.target.value)}>
+        <Input aria-label="Search members" placeholder="Search members" className="max-w-60" value={query} onChange={e => { search(e.target.value); turn(1) }} />
+        <select aria-label="Status" value={status} onChange={e => { filter(e.target.value); turn(1) }}>
           <option value="">All statuses</option><option>Active</option><option>Trial</option><option>Paused</option>
         </select>
         <button type="button" aria-pressed={relaxed} onClick={() => expand(!relaxed)}>Relaxed rows</button>
+        <button type="button" aria-pressed={few} onClick={() => trim(!few)}>Four columns</button>
+        <select aria-label="Demo state" value={state} onChange={e => simulate(e.target.value)}>
+          <option value="">Ready</option><option value="loading">Loading</option><option value="updating">Updating</option><option value="error">Load error</option>
+        </select>
       </div>
       <DataTable label="Members" density={relaxed ? "relaxed" : "compact"}
-        rows={members.filter(m => (!status || m.status === status) && (m.name + m.email).toLowerCase().includes(query.toLowerCase()))}
+        rows={rows}
+        sort={sort} onSortChange={next => { setSort(next); turn(1) }}
+        loading={state === "loading" || state === "updating"}
+        error={state === "error" ? { message: "The members did not load. The server did not answer.", onRetry: () => simulate("") } : undefined}
+        pagination={{ page, pageSize, total: state === "loading" ? 0 : matches.length, onPageChange: turn, onPageSizeChange: size => { resize(size); turn(1) } }}
+        onRowOpen={show} openId={open?.email}
+        empty="No members match. Clear the search or the status filter."
         rowId={m => m.email} rowLabel={m => m.name}
-        columns={[
-          { id: "member", label: "Member", compare: (a,b) => a.name.localeCompare(b.name), cell: m =>
-            <div className="flex min-w-0 items-center gap-2">
-              <Avatar size="sm"><AvatarFallback>{m.name.split(" ").slice(0, 2).map(word => word[0]).join("")}</AvatarFallback></Avatar>
-              <div className="min-w-0 flex-1">
+        columns={([
+          { id: "member", label: "Member", compare: compare.member, cell: m =>
+            <span className="flex min-w-0 items-center gap-2">
+              <Avatar size="sm" aria-hidden><AvatarFallback>{m.name.split(" ").slice(0, 2).map(word => word[0]).join("")}</AvatarFallback></Avatar>
+              <span className="block min-w-0 flex-1">
                 <strong><MiddleTruncate text={m.name} /></strong>
                 {relaxed && <MiddleTruncate text={m.email} />}
-              </div>
-            </div>, minWidth: 180 },
+              </span>
+            </span>, minWidth: 180 },
           { id: "status", label: "Status", minWidth: 100, cell: m => <Badge variant="soft" color={m.status === "Active" ? "positive" : m.status === "Trial" ? "warning" : "neutral"}>{m.status}</Badge> },
           { id: "plan", label: "Plan", cell: m => m.plan, minWidth: 130 },
           { id: "email", label: "Email", cell: m => m.email, minWidth: 140 },
-          { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: (a,b) => a.visits - b.visits, minWidth: 80 },
-          { id: "renewal", label: "Renewal", compare: (a,b) => a.renewal - b.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },
-        ]}
+          { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: compare.visits, minWidth: 80 },
+          { id: "renewal", label: "Renewal", compare: compare.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },
+        ] satisfies DataColumn<Member>[]).filter(column => !few || ["member", "status", "plan", "visits"].includes(column.id))
+          .map(column => column.id === "visits" ? { ...column, trailing: true } : column)}
         actions={m => ({
           quick: [
             { label: "Favorite", "aria-pressed": stars.includes(m.email), icon: <span>{stars.includes(m.email) ? "★" : "☆"}</span>,
@@ -69,6 +101,7 @@ function Members() {
               <DropdownMenuItem onSelect={() => toggleStar(m.email)}>{stars.includes(m.email) ? "Remove favorite" : "Favorite"}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => copy(m.email)}>Copy email</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => copy(m.name)}>Copy name</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setMembers(list => list.filter(one => one.email !== m.email))}>Remove</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>,
         })}
@@ -78,6 +111,16 @@ function Members() {
         </>}
       />
       <p role="status">{message}</p>
+      {/* The record shows every value in full, for anyone who cannot hover a cut one [PATH-B-ROW-OPEN]. */}
+      <Drawer direction="right" open={!!open} onOpenChange={next => { if (!next) show(null) }}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>{open?.name}</DrawerTitle>
+            <DrawerDescription>{open?.email}</DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>{open && <p>{open.status}. {open.plan}. {open.visits} visits. Renews Dec {open.renewal}, 2026.</p>}</DrawerBody>
+        </DrawerContent>
+      </Drawer>
     </div>
   )
 }

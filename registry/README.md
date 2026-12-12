@@ -684,6 +684,14 @@ Omit `actions` for read-only rows. Otherwise return two `quick` IconButton confi
 
 The table scrolls inside `maxHeight` (by default the viewport less `--table-offset`). The header, checkbox column, first data column and actions stay put, and one wheel gesture moves one axis (`axisLock={false}` turns that off). Give each column a `minWidth`. String cells truncate in the middle; wrap long text in your own markup with `MiddleTruncate`. Sorting cycles ascending, descending, none.
 
-Loading, paging, row opening and error states are yours. The full list is in `vois-components/behaviors/data-table.md`.
+Pass `onRowOpen` (or `rowHref`) to open a row's record and `openId` to mark it. The first column becomes the button or link, so keep buttons, links and block elements out of that cell. Up, Down, Home and End move between rows, Enter opens and Space selects. The record itself, such as a Drawer, is yours.
+
+For paging, pass `pagination={{ page, pageSize, total, onPageChange }}` with the current page in `rows`, and add `onPageSizeChange` to offer 25, 50 or 100. Sort on the server with `sort` and `onSortChange` (mark those columns `sortable`), or only the page is sorted. Selection covers the current page.
+
+`loading` shows skeleton rows when `rows` is empty and keeps the rows otherwise. `error={{ message, onRetry }}` replaces the rows and keeps the header.
+
+With 4 or fewer columns and under 600px the rows stack into a list: the first column is the title, the others sit under it, and `trailing` puts a value at the end. Selection becomes a mode there. With more columns the table scrolls sideways.
+
+Row action errors, inline editing, selecting across pages and URL state are yours. The full list is in `vois-components/behaviors/data-table.md`.
 
 Run `node harness/build.mjs && node scripts/data-table.test.mjs` in registry with Playwright and Chromium installed.

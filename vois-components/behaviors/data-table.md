@@ -25,11 +25,15 @@ A table for working through many records: scroll, sort, select and act on rows w
 | Part | Required | Note |
 |---|---|---|
 | DataTable | yes | The component. Needs label, rows, rowId, rowLabel and columns. |
-| columns | yes | id, label and cell, with optional compare, minWidth and align. |
+| columns | yes | id, label and cell, with optional compare, minWidth, align, trailing and sortable. |
 | MiddleTruncate | no | For long text inside your own cell markup. |
 | actions | no | Two quick IconButtons and a More trigger. |
 | bulkActions | no | Adds the checkbox column and the floating bar. |
 | empty | no | What to show when there are no rows. |
+| onRowOpen or rowHref | no | Makes rows open a record. Pass openId to mark the open one. |
+| pagination | no | page, pageSize, total and onPageChange. rows is the current page. |
+| sort and onSortChange | no | For sorting on the server, which paging needs. |
+| loading and error | no | Skeleton rows, an Updating badge, and a message with Retry. |
 
 ## Interaction
 
@@ -45,21 +49,27 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-010** `supply` Text inside your own cell markup is cut in the middle too. Wrap it in MiddleTruncate, and give each flex parent min-w-0. (DS-TABLE-009)
 - **BHV-DATA-TABLE-011** `native` Columns share spare width equally and never go below their minWidth. Past that the table scrolls sideways. (DS-TABLE-009)
 - **BHV-DATA-TABLE-012** `native` A sortable header cycles ascending, descending, none, with one sort at a time.
-- **BHV-DATA-TABLE-013** `supply` Sorting on the server, keeping sort and filters in the URL, and paging. The component sorts only the rows it is given. See PATH-TABLE-URL-STATE and Pagination.
+- **BHV-DATA-TABLE-013** `native` Sorting can run on the server, and a paged table shows the range and total, steps between pages and can offer 25, 50 or 100 rows.
 - **BHV-DATA-TABLE-014** `native` Shift-click selects or clears a range of rows.
-- **BHV-DATA-TABLE-015** `supply` Opening a row's record. Make the first column value a real link or button. See PATH-TABLE-ROW-CLICK.
+- **BHV-DATA-TABLE-015** `native` The first column is a real button or link that opens the row. A click or tap anywhere else on the row does the same, except on a checkbox, action or menu.
+- **BHV-DATA-TABLE-041** `native` Under 600px, a table with 4 or fewer columns stacks into a list: the first column is the title, the rest sit under it, and a column marked trailing sits at the end.
+- **BHV-DATA-TABLE-042** `native` In a stacked list, selection is a mode. Select shows the checkboxes, a tap on a row toggles it, and Cancel clears and leaves.
+- **BHV-DATA-TABLE-043** `native` A new page starts at the top, and the selection does not carry over.
+- **BHV-DATA-TABLE-044** `supply` Keeping sort, filters, page and the open row in the URL. Pass them in from your router. See PATH-TABLE-URL-STATE.
+- **BHV-DATA-TABLE-045** `supply` The record itself: a side panel, or a full page for a large record, with a back control on a phone. The table only asks you to open it. See PATH-B-ROW-OPEN and PATH-TABLE-NARROW-OPEN.
 
 ## Keyboard
 
 - **BHV-DATA-TABLE-016** `native` Tab reaches the scroll area, and arrow keys then scroll it. (DS-TABLE-015)
-- **BHV-DATA-TABLE-017** `native` Space toggles a row's checkbox. Shift and Space selects a range.
-- **BHV-DATA-TABLE-018** `supply` Up and Down move between rows and Enter opens the row. Not built in. See PATH-TABLE-KEYBOARD if people act on rows all day.
+- **BHV-DATA-TABLE-017** `native` Space on a focused row or its checkbox toggles it. Shift and Space selects a range.
+- **BHV-DATA-TABLE-018** `native` The rows share one tab stop. Up, Down, Home and End move between rows and Enter opens the row.
 
 ## Focus
 
 - **BHV-DATA-TABLE-019** `native` A focused control scrolls into view clear of the pinned header and columns. (DS-TABLE-013)
 - **BHV-DATA-TABLE-020** `native` Clearing the selection from the bulk bar moves focus to the header checkbox.
-- **BHV-DATA-TABLE-021** `supply` After a row is deleted, focus goes to a sensible neighbor. You remove the row, so you move focus.
+- **BHV-DATA-TABLE-021** `native` When the focused row is removed, focus goes to the row that took its place.
+- **BHV-DATA-TABLE-046** `native` When the record closes, focus returns to the row that was open.
 
 ## State
 
@@ -67,10 +77,12 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-023** `native` A selected row has a tint and a checked box, never a tint alone. (DS-A11Y-017)
 - **BHV-DATA-TABLE-024** `native` Rows that a filter or page change hides are dropped from the selection.
 - **BHV-DATA-TABLE-025** `supply` Selecting every row across pages. See PATH-TABLE-SELECT-ALL-PAGES.
-- **BHV-DATA-TABLE-026** `supply` Loading shows real headers over skeleton rows. A refetch keeps the old rows. There is no loading prop. See PATH-TABLE-STATE-LOADING and PATH-TABLE-STATE-REFETCH.
+- **BHV-DATA-TABLE-026** `native` Loading with no rows shows the real header over skeleton rows. Loading with rows keeps them, marks the table busy and says Updating.
 - **BHV-DATA-TABLE-027** `supply` An empty table says why: first use, filtered out, or no access. Pass the message and action in empty. See the PATH-TABLE-STATE-EMPTY rules.
-- **BHV-DATA-TABLE-028** `supply` A failed load shows a cause and Retry in the table area. A failed row action marks its row. See PATH-TABLE-STATE-LOAD-ERROR and PATH-TABLE-ERROR-ROW-ACTION.
+- **BHV-DATA-TABLE-028** `native` A failed load keeps the header, shows your message with Retry in the table area, and moves focus to Retry unless focus is elsewhere on the page.
 - **BHV-DATA-TABLE-029** `supply` A destructive bulk action confirms with the row count first. Use AlertDialog. See PATH-TABLE-BULK-DESTRUCTIVE.
+- **BHV-DATA-TABLE-047** `native` The open row stays marked with a tint and a bar at its leading edge. (DS-A11Y-017)
+- **BHV-DATA-TABLE-048** `supply` A failed row action marks its row and offers Retry, and a failed edit rolls back. See PATH-TABLE-ERROR-ROW-ACTION.
 
 ## Accessibility
 
@@ -88,3 +100,4 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-038** `supply` Do not lift maxHeight off. Without a bounded height nothing scrolls inside and the header leaves the screen. (DS-TABLE-002, DS-TABLE-005)
 - **BHV-DATA-TABLE-039** `supply` Do not truncate numbers, dates or status. Give those columns a minWidth that fits them. (DS-TABLE-009)
 - **BHV-DATA-TABLE-040** `supply` Do not use it for a short read-only list. Use Table. (DS-TABLE-003)
+- **BHV-DATA-TABLE-049** `supply` Do not put a button, link or block element in the first column's cell when rows open. The table already wraps it in one. Use spans, and mark decoration such as avatars aria-hidden.

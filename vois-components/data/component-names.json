@@ -117,7 +117,7 @@
       { "id": "PageGrid", "shadcn": null, "registry": "vois-page-grid", "note": "PageFrame and CollectionGrid: the page grid of vois-tokens references/grid.md." },
       { "id": "PanelLayout", "shadcn": null, "registry": "vois-panel-layout", "note": "Places a Panel beside the main area by the DS-PANEL rules: push when it fits, a docked overlay when it does not." },
       { "id": "Inspector", "shadcn": null, "registry": "vois-inspector", "note": "The inside of a properties pane: collapsible sections of label and control rows. Put it in a Panel." },
-      { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, and bulk actions. vois-data-table has no paging or column visibility; add those around it." }
+      { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it." }
     ]
   }
 }

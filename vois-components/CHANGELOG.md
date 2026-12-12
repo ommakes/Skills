@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [1.48.0] - 2026-12-11
 
 ### Added
-- DataTable behavior card: scrolling, pinned header and columns, row actions, truncation, keyboard, focus, states and screen reader behavior, with what the registry item does and what the caller supplies.
+- DataTable behavior card: scrolling, pinned header and columns, row actions, truncation, keyboard, focus, states and screen reader behavior, with what the registry item does and what the caller supplies. It covers row opening, keyboard row movement, paging, loading and error states and stacked rows.
 
 ## [Unreleased]
 

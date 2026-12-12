@@ -1071,7 +1071,7 @@
       "name": "vois-data-table",
       "type": "registry:ui",
       "title": "Vois Data Table",
-      "description": "Typed, sortable table with a pinned header, first column and row actions, one-axis scrolling, middle truncation, range selection and a floating bulk toolbar. Install vois-checkbox, vois-icon-button, vois-button and vois-tooltip alongside it.",
+      "description": "Typed, sortable table with a pinned header, first column and row actions, one-axis scrolling, middle truncation, range selection, a floating bulk toolbar, keyboard row movement, paging, loading and error states, and stacked rows on a phone. Install vois-checkbox, vois-icon-button, vois-button and vois-tooltip alongside it.",
       "dependencies": [],
       "registryDependencies": [],
       "files": [
