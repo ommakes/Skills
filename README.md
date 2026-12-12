@@ -169,6 +169,15 @@ Three-layer split with the other writing skills: **gtm-positioning** owns page/a
 
 ---
 
+### Shortform
+The post-scale sibling of `longform`: applies the same persona and voice to short-form microblogging — Threads posts and threads, single-claim opinions, experiment verdicts, teardowns, and question posts — re-sized for feed conditions. BLUF becomes the hook (line one is the whole audition), minimum viable backstory tightens to zero backstory, Duarte's contrast compresses to adjacent lines, framework names must carry unassisted, and the Most Obvious Objection gets invited and answered in the replies. Rhetoric restraint tightens to one device per post, maximum. New post-scale devices: `one-claim`, `thread-architecture`, `quotable-line`, `reply-surface`, and `profile-signal` (written for the non-follower). A LinkedIn reference file covers channel adaptation: identified reader, truncation hook, 150–300 words, objection answered in-post, link in comments. See [`shortform/README.md`](./shortform/README.md) for the full breakdown and [`shortform/CHANGELOG.md`](./shortform/CHANGELOG.md) for version history.
+
+**Use when:** drafting, tightening, or reviewing a social post, thread, or hook, or turning a backlog idea into a post. Escalates to `longform` when an idea outgrows a post.
+
+→ [`shortform/`](./shortform)
+
+---
+
 ### Case Study
 Writes or reviews portfolio case study teasers. Write mode asks one multiple choice question at a time (recommended option first) and builds a teaser with a plain headline, a proof line with a baseline, first-person contributions and a regret line, with no generic section labels. Review mode critiques an existing teaser or full case study and returns edits with the principle behind each. Routes to `righter` for sentence mechanics only. Optionally reads persona.md, voice.md and rhetoric-and-rhythm.md (the `longform` skill has all three) so drafts sound like you, and offers a five-question setup if you have none. See [`case-study/CHANGELOG.md`](./case-study/CHANGELOG.md) for version history.
 
