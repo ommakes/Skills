@@ -17,7 +17,7 @@
       "parent": "PATH-A",
       "source_file": "vois-patterns/references/settings-pages.md",
       "condition": "4+ sections.",
-      "outcome": "Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits. Measure the form inside its own track."
+      "outcome": "Use a settings list with a parent link on phones, local tabs or a section picker on tablets, and a pinned section list on desktop when it fits. Use the contained grid. Size the pinned section list with --region-subnav and cap the section content at --measure-settings. Keep the same section URL across widths. Measure the form inside its own track."
     },
     {
       "id": "PATH-A-DEPTH-SHALLOW",
@@ -1610,7 +1610,7 @@
       "source_file": "vois-patterns/references/page-templates.md",
       "rule_name": "App shell navigation by width",
       "condition": "A signed-in SaaS or consumer app has more than one section.",
-      "outcome": "Window width selects app navigation (DS-GRID-002). Below md show up to four frequent links plus More, from md use the rail, and from lg use the labeled sidebar by default. Keep global search and account controls in the app header or move them into More when space runs out. Keep local actions beside their view. Preserve routes and user collapse preference. Resolve push panels first (DS-PANEL-002 through 004). Measure the remaining main track for grid class, fluid margin and gutter (DS-GRID-001 through 005). Overlays consume no track. See vois-tokens/scripts/app-layout.mjs. Settings sections follow PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.",
+      "outcome": "Window width selects app navigation (DS-GRID-002). Below md show up to four frequent links plus More, from md use the rail, and from lg use the labeled sidebar by default. Keep global search and account controls in the app header or move them into More when space runs out. Keep local actions beside their view. Preserve routes and user collapse preference. Resolve push panels first (DS-PANEL-002 through 004). Measure the remaining main track for grid class, fluid margin and gutter (DS-GRID-001 through 005). Overlays consume no track. Generate the compact header condition from the same sm token as the grid. Give icon-only rail controls persistent accessible names. Skip to content moves focus to main without changing the URL or history. In a non-modal inspector, keep visible controls reachable and reveal focused controls behind it. A full-screen inspector makes the background inert. Escape closes the top layer and restores focus to a visible control, including after resize. See vois-tokens/scripts/app-layout.mjs. Settings sections follow PATH-A. A marketing top bar shows its links at lg and up and folds them into one menu control below that. The signup button stays visible at every width.",
       "builds_on": [
         "PATH-A",
         "DS-RESPONSIVE-003"
