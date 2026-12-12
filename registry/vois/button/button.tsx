@@ -34,12 +34,13 @@ const buttonVariants = cva(
     // Label weight from the Figma Typography variables. The font family is inherited from the page, like
     // stock shadcn, so a Button never switches font on its own.
     "[font-weight:var(--font-weight-semi-bold)]",
-    "rounded-[var(--radius-buttons-and-controls)]",
+    // DS-SHAPE-008: tan(atan2(height, default height)) gives a unitless height ratio.
+    "rounded-[var(--shape-button-base)] supports-[width:calc(1px*tan(atan2(1px,1px)))]:rounded-[calc(var(--shape-button-base)*tan(atan2(var(--vois-button-size,var(--size-action-large)),var(--size-action-large))))]",
     // Color and press motion come from the motion tokens. A keyboard press does not animate.
     "transition-[scale,color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "focus-visible:transition-none motion-reduce:transition-none",
-    // Focus ring (DS-A11Y-002): the browser outline is replaced, never removed without one.
-    "focus-visible:outline-2 focus-visible:outline-offset-2",
+    // The native outline follows the resolved corners, including when grouped buttons square off a seam.
+    "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
     // Hit area at least --hit-area-min in both directions, without changing the visible size (DS-A11Y-001).
     // On a coarse pointer (any-pointer: coarse, so a touchscreen laptop counts) it is --hit-area-coarse (48).
     "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
@@ -120,14 +121,14 @@ const buttonVariants = cva(
       size: {
         // Container padding 8 / 8 / 8, then the label's own inset 4 / 8 / 8 (LABEL_INSET): text sits 12 / 16 / 16
         // from the edge, as in Figma, and an icon sits 8 from it.
-        sm: "h-[var(--size-action-medium)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-small)]",
-        default: "h-[var(--size-action-large)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
-        lg: "h-[var(--size-action-x-large)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-medium)] leading-[var(--line-height-medium)] [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
+        sm: "[--vois-button-size:var(--size-action-medium)] h-[var(--vois-button-size)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-small)]",
+        default: "[--vois-button-size:var(--size-action-large)] h-[var(--vois-button-size)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
+        lg: "[--vois-button-size:var(--size-action-x-large)] h-[var(--vois-button-size)] px-[var(--space-padding-x-small)] text-[length:var(--font-size-medium)] leading-[var(--line-height-medium)] [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
         // Icon-only sizes (DS-ICON-003): 28 / 36 / 48 with 16 / 20 / 24 glyphs, one step up on a coarse pointer:
         // 36 / 48 / 56 with 20 / 24 / 28 glyphs. Text sizes keep their height on touch; only their hit area grows.
-        "icon-sm": "size-[var(--size-action-medium)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-small)] [@media(any-pointer:coarse)]:size-[var(--size-action-large)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-20)]",
-        icon: "size-[var(--size-action-large)] [&_svg:not([class*='size-'])]:size-[var(--size-20)] [@media(any-pointer:coarse)]:size-[var(--size-action-x-large)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-icon-medium)]",
-        "icon-lg": "size-[var(--size-action-x-large)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-medium)] [@media(any-pointer:coarse)]:size-[var(--size-56)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-icon-large)]",
+        "icon-sm": "[--vois-button-size:var(--size-action-medium)] size-[var(--vois-button-size)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-small)] [@media(any-pointer:coarse)]:[--vois-button-size:var(--size-action-large)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-20)]",
+        icon: "[--vois-button-size:var(--size-action-large)] size-[var(--vois-button-size)] [&_svg:not([class*='size-'])]:size-[var(--size-20)] [@media(any-pointer:coarse)]:[--vois-button-size:var(--size-action-x-large)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-icon-medium)]",
+        "icon-lg": "[--vois-button-size:var(--size-action-x-large)] size-[var(--vois-button-size)] [&_svg:not([class*='size-'])]:size-[var(--size-icon-medium)] [@media(any-pointer:coarse)]:[--vois-button-size:var(--size-56)] [@media(any-pointer:coarse)]:[&_svg:not([class*='size-'])]:size-[var(--size-icon-large)]",
         circular: "size-[var(--size-action-circular)] rounded-full [&_svg:not([class*='size-'])]:size-[var(--size-icon-medium)]",
       },
       // The press scale. The Button's `static` prop sets this to false.

@@ -3,7 +3,7 @@
 // Figma Calendar Picker (`4646:6331`) and its Date Picker Dates set (`2719:4635`) in the Vois Figma file.
 //
 // From Figma:
-//   Card: --bg-card fill, 1px --border-default edge, --shape-subtle corners, 12 padding, 8 between the header,
+//   Card: --bg-card fill, 1px --border-pretty edge, --shape-subtle corners, 12 padding, 8 between the header,
 //     the weekday row and the dates, --shadow-medium.
 //   Header: the month and year on the left, a previous and a next chevron on the right.
 //   Weekday row: two letters ("Su"), medium, one cell wide each.
@@ -16,9 +16,9 @@
 //   - Today has no look in Figma. It gets a 1px --border-default edge, so it is not told apart by color alone.
 //   - Focus has no look. A 2px --border-state-focus outline is drawn inside the cell.
 //   - Range start, middle and end have no look. A selected range uses the Selected look on its ends and
-//     --select-soft-active with --text-accent in the middle.
-//   - Figma draws a small caret after the month. Here the month is a label. For month and year menus pass
-//     `captionLayout="dropdown"` (they are the plain browser selects, unstyled beyond color).
+//     a continuous --select-soft-active band with --text-accent in the middle of each week.
+//   - The month caption opens a native month picker. Pass `captionLayout="dropdown"` for separate
+//     month and year menus or `captionLayout="label"` for a static caption.
 //
 // Sized up from Figma on purpose. Figma draws 19 by 24 cells with 10px text, which fails DS-A11Y-001 (hit area under
 // 44) and is too small to read. Here every date and both nav buttons are --hit-area-min (44) square with no gap, so
@@ -47,11 +47,18 @@ function Chevron({ orientation = "left", className, ...props }: { orientation?: 
   )
 }
 
+const monthNavButton = cn(
+  "relative inline-flex size-[var(--cal-cell)] cursor-pointer items-center justify-center text-[color:var(--text-state-resting)] focus-visible:outline-hidden aria-disabled:pointer-events-none aria-disabled:text-[color:var(--text-state-disabled)]",
+  "before:pointer-events-none before:absolute before:size-[calc(var(--line-height-xsmall)+2*var(--space-4))] before:rounded-[var(--shape-subtle)] before:[corner-shape:superellipse(1.32)] [&_svg]:relative",
+  "not-aria-disabled:hover:before:bg-[color:var(--bg-hover)] not-aria-disabled:hover:text-[color:var(--text-state-hover)]",
+  "focus-visible:before:outline-2 focus-visible:before:outline-[color:var(--border-state-focus)]",
+)
+
 function Calendar({
   className,
   classNames,
   showOutsideDays = true,
-  captionLayout = "label",
+  captionLayout = "dropdown-months",
   formatters,
   components,
   ...props
@@ -63,7 +70,7 @@ function Calendar({
       formatters={formatters}
       data-slot="calendar"
       className={cn(
-        "relative w-fit [--cal-cell:var(--hit-area-min)] [@media(any-pointer:coarse)]:[--cal-cell:var(--hit-area-coarse)] rounded-[var(--shape-subtle)] border border-[color:var(--border-default)] bg-[color:var(--bg-card)] p-[var(--space-12)] shadow-[var(--shadow-medium)]",
+        "relative w-fit [--cal-cell:var(--hit-area-min)] [@media(any-pointer:coarse)]:[--cal-cell:var(--hit-area-coarse)] rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-[var(--space-12)] shadow-[var(--shadow-medium)]",
         className,
       )}
       classNames={{
@@ -71,13 +78,21 @@ function Calendar({
         months: "flex flex-col gap-[var(--space-8)]",
         month: "flex flex-col gap-[var(--space-8)]",
         nav: "absolute top-[var(--space-12)] right-[var(--space-12)] flex items-center",
-        button_previous: "relative inline-flex size-[var(--cal-cell)] cursor-pointer items-center justify-center rounded-[var(--shape-subtle)] text-[color:var(--text-state-resting)] hover:text-[color:var(--text-state-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)] aria-disabled:pointer-events-none aria-disabled:text-[color:var(--text-state-disabled)]",
-        button_next: "relative inline-flex size-[var(--cal-cell)] cursor-pointer items-center justify-center rounded-[var(--shape-subtle)] text-[color:var(--text-state-resting)] hover:text-[color:var(--text-state-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)] aria-disabled:pointer-events-none aria-disabled:text-[color:var(--text-state-disabled)]",
+        button_previous: monthNavButton,
+        button_next: monthNavButton,
         month_caption: "flex h-[var(--cal-cell)] items-center",
-        dropdowns: "flex items-center gap-[var(--space-4)]",
-        dropdown_root: "relative",
-        dropdown: "absolute inset-0 cursor-pointer opacity-0",
-        caption_label: "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]",
+        dropdowns: cn(
+          "flex items-center gap-[var(--space-4)]",
+          captionLayout === "dropdown-months" && "relative rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] py-[var(--space-4)] ps-[var(--space-4)] pe-[calc(var(--space-4)*2+1rem)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)] has-[:enabled:hover]:bg-[color:var(--bg-hover)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[color:var(--border-state-focus)] [&_svg]:pointer-events-none [&_svg]:absolute [&_svg]:end-[var(--space-4)]",
+        ),
+        dropdown_root: captionLayout === "dropdown-months" ? "inline-flex items-center" : "relative",
+        dropdown: cn(
+          "absolute z-10 w-full cursor-pointer opacity-0 disabled:cursor-default",
+          captionLayout === "dropdown-months"
+            ? "inset-x-0 top-1/2 h-[var(--cal-cell)] -translate-y-1/2"
+            : "inset-0 h-full",
+        ),
+        caption_label: "inline-flex items-center text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]",
         month_grid: "w-full border-collapse",
         weekdays: "flex",
         weekday: "flex w-[var(--cal-cell)] items-center justify-center text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-hint)]",
@@ -104,7 +119,10 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
   }, [modifiers.focused])
 
   const rangeMiddle = Boolean((modifiers as Record<string, boolean>).range_middle)
-  const rangeEdge = Boolean((modifiers as Record<string, boolean>).range_start || (modifiers as Record<string, boolean>).range_end)
+  const rangeStart = Boolean(modifiers.range_start)
+  const rangeEnd = Boolean(modifiers.range_end)
+  const rangeEdge = rangeStart || rangeEnd
+  const rangeBand = rangeMiddle || rangeStart !== rangeEnd
   const selectedSingle = modifiers.selected && !rangeMiddle
 
   return (
@@ -118,21 +136,25 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
       data-range-edge={rangeEdge ? "true" : undefined}
       data-range-middle={rangeMiddle ? "true" : undefined}
       className={cn(
-        "group/btn flex h-[var(--cal-cell)] w-full min-w-0 cursor-pointer items-center justify-center rounded-[var(--shape-subtle)] bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
+        "group/btn relative flex h-[var(--cal-cell)] w-full min-w-0 cursor-pointer items-center justify-center rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
         "disabled:pointer-events-none",
+        rangeBand && "before:pointer-events-none before:absolute before:top-1/2 before:h-9 before:-translate-y-1/2 before:bg-[color:var(--select-soft-active)]",
+        rangeMiddle && "before:inset-x-0",
+        rangeStart && !rangeEnd && "before:start-1/2 before:end-0",
+        rangeEnd && !rangeStart && "before:start-0 before:end-1/2",
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          "pointer-events-none flex h-9 w-9 items-center justify-center rounded-[var(--shape-subtle)]",
+          "pointer-events-none relative flex h-9 w-9 items-center justify-center rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)]",
           "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
           "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
-          "group-hover/btn:bg-[color:var(--bg-hover)] group-hover/btn:text-[color:var(--text-state-active)]",
+          !rangeMiddle && "group-hover/btn:bg-[color:var(--bg-hover)] group-hover/btn:text-[color:var(--text-state-active)]",
           "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-default)]",
           "group-data-[outside]/day:text-[color:var(--text-state-disabled)]",
-          "group-data-[range-middle=true]/btn:bg-[color:var(--select-soft-active)] group-data-[range-middle=true]/btn:text-[color:var(--text-accent)]",
+          "group-data-[range-middle=true]/btn:text-[color:var(--text-accent)]",
           "group-data-[selected-single=true]/btn:bg-[color:var(--select-solid-active)] group-data-[selected-single=true]/btn:text-[color:var(--text-on-dark)]",
           "group-data-[range-edge=true]/btn:bg-[color:var(--select-solid-active)] group-data-[range-edge=true]/btn:text-[color:var(--text-on-dark)]",
           "group-disabled/btn:text-[color:var(--text-state-disabled)]",

@@ -30,7 +30,8 @@
     { "id": "FileInput", "inventory": "File Input", "shadcn": null, "registry": null, "status": "defer", "note": "Upload is listed as not covered in vois-fields." },
     { "id": "HoverCard", "card": "hover-card", "inventory": "Hover Card", "shadcn": "hover-card", "registry": "vois-hover-card", "status": "have" },
     { "id": "ImageCropper", "inventory": "Image Cropper", "shadcn": null, "registry": null, "status": "skip" },
-    { "id": "Input", "inventory": "Input", "shadcn": "input", "registry": "vois-input", "status": "have" },
+    { "id": "SpecializedInputs", "inventory": "Specialized Inputs", "shadcn": null, "registry": "vois-specialized-inputs", "status": "have" },
+    { "id": "Input", "card": "input", "inventory": "Input", "shadcn": "input", "registry": "vois-input", "status": "have" },
     { "id": "Label", "inventory": "Label", "shadcn": "label", "registry": null, "status": "covered", "coveredBy": "vois-field", "note": "FieldLabel wraps the Radix Label." },
     { "id": "Listbox", "inventory": "Listbox", "shadcn": null, "registry": null, "status": "covered", "coveredBy": "vois-select", "note": "Select and Command cover the listbox jobs. Fold the Listbox behaviors into their cards." },
     { "id": "DropdownMenu", "card": "dropdown-menu", "inventory": "Menu", "shadcn": "dropdown-menu", "registry": "vois-dropdown-menu", "status": "have" },
@@ -78,6 +79,8 @@
     }
   },
   "ruleLinks": {
+    "DS-SHAPE-008": ["Button", "IconButton"],
+    "DS-SHAPE-009": ["Tabs"],
     "note": "One rule to the components it governs, for a rule that names its component in lowercase ('tooltip', 'input', 'data table') and so is never found by whole-word matching. retrieval.mjs puts the rule in those components' packets.",
     "links": {
       "DS-A11Y-029": ["Tooltip"],

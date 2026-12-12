@@ -34,12 +34,25 @@ function Page({ id, state, only }: { id: string; state: string | null; only: "li
   }
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
+      {/* Not in a single-theme view: the browser tests open one, and a link here takes their first Tab. */}
+      {only === null && (
+        <a
+          className="inline-flex min-h-[var(--hit-area-min)] w-fit items-center gap-2 rounded-[var(--shape-subtle)] px-2 text-[color:var(--text-primary)] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]"
+          href="/"
+        >
+          <span aria-hidden="true">←</span>
+          Back to components
+        </a>
+      )}
       <h1 className="text-[length:var(--font-size-large)] [font-weight:var(--font-weight-semi-bold)]">{story.title}</h1>
       {THEMES.filter((t) => only === null || t === only).map((theme) => (
         <section
           key={theme}
           aria-label={`${story.title} in the ${theme} theme`}
-          className={cn(theme === "dark" && "dark", "rounded-[var(--radius-card)] border border-[color:var(--border-default)] bg-[color:var(--bg-background)] p-4 text-[color:var(--text-primary)]")}
+          className={cn(
+            "rounded-[var(--radius-card)] border border-[color:var(--border-default)] p-4 text-[color:var(--text-primary)]",
+            theme === "dark" ? "dark bg-[color:var(--bg-background)]" : "bg-[color:var(--white)]",
+          )}
         >
           {story.render({ theme, state, id: (name) => `${name}-${theme}` })}
         </section>

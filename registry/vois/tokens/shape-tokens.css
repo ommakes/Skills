@@ -7,6 +7,7 @@
 :root {
   --shape-sharp: 0;
   --shape-subtle: var(--radius-buttons-and-controls);
+  --shape-button-base: var(--radius-buttons-and-controls);
   --shape-rounded: var(--radius-small-container);
   --shape-soft: var(--radius-large-container);
   --shape-pill: 9999px;

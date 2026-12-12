@@ -1235,7 +1235,7 @@
   --switch-aux: var(--white);
   --switch-disabled: var(--gray-10);
   --switch-focus: var(--blue-7);
-  --switch-knob: var(--gray-4);
+  --switch-knob: var(--white);
   --switch-off: var(--gray-8);
   --switch-on: var(--base-accent-solid);
   --switch-oncolor: var(--black);

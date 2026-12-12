@@ -1,0 +1,218 @@
+{
+  "id": "input",
+  "name": "Input",
+  "purpose": "A single line field for a value the person types, such as a name, an email or a policy number.",
+  "notFor": [
+    {
+      "use": "Textarea",
+      "when": "The answer can run over one line."
+    },
+    {
+      "use": "InputOTP",
+      "when": "The value is a short one time code."
+    },
+    {
+      "use": "Select or Combobox",
+      "when": "The value must come from a known list."
+    }
+  ],
+  "basis": {
+    "library": "native input",
+    "checkedAt": "2026-12-05",
+    "source": "registry/vois/input/input.tsx and registry/vois/field/field.tsx",
+    "note": "Read against the Vois source. Native rows rest on standard browser behavior of the input it renders and were not tested in a browser for this card."
+  },
+  "anatomy": [
+    {
+      "part": "Field",
+      "required": true,
+      "note": "Wraps one control and wires ids, invalid state and the error shake."
+    },
+    {
+      "part": "FieldLabel",
+      "required": true,
+      "note": "The visible name."
+    },
+    {
+      "part": "FieldControl",
+      "required": false,
+      "note": "Puts the id and ARIA attributes on the input."
+    },
+    {
+      "part": "Input",
+      "required": true,
+      "note": "The native input."
+    },
+    {
+      "part": "FieldDescription",
+      "required": false,
+      "note": "Description or helper text."
+    },
+    {
+      "part": "FieldError",
+      "required": false,
+      "note": "The error message. Renders only when there is one."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-INPUT-001",
+      "group": "interaction",
+      "text": "Typing, selection, copy, cut and paste work as in any text box.",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: Input renders one native <input> and passes its props through",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-002",
+      "group": "interaction",
+      "text": "Undo and redo work with the usual shortcuts.",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: Input renders one native <input> and passes its props through",
+      "note": "Rewriting the value in code, such as formatting on each keystroke, can break the undo history. Format on blur.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-003",
+      "group": "interaction",
+      "text": "Autofill and paste are allowed, and the value is cleaned after it arrives.",
+      "support": "supply",
+      "note": "Set autocomplete, type and inputmode for the kind of field (vois-fields field table, FIELD-PASTE).",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-004",
+      "group": "keyboard",
+      "text": "Enter submits the form when the form has a submit button, or when this is its only text field.",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: Input renders one native <input> and passes its props through, so the browser's implicit submission applies",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-005",
+      "group": "focus",
+      "text": "Keyboard and pointer focus show the focus ring outside the edge, and the size does not change.",
+      "support": "supply",
+      "note": "vois-input already does this.",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-006",
+      "group": "focus",
+      "text": "After a rejected submit, focus moves to the first invalid field.",
+      "support": "supply",
+      "note": "Neither Input nor Field moves focus. The form does it (FIELD-TIMING-SUBMIT).",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-007",
+      "group": "state",
+      "text": "No error shows while the user types the first time. A local check runs on blur and again on submit.",
+      "support": "supply",
+      "note": "vois-fields owns the timing (FIELD-CHECK-BLUR, FIELD-INCOMPLETE).",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-008",
+      "group": "state",
+      "text": "Once an error shows, the value is checked on each keystroke. The error stays until the value is fixed and has no timed revert.",
+      "support": "supply",
+      "note": "A server rejection cannot be checked locally. Do not call the server per keystroke; clear that error when the value changes and check again on submit.",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-009",
+      "group": "state",
+      "text": "A rejected submit shakes the first invalid field once. Blur and typing never shake it.",
+      "support": "supply",
+      "note": "With vois-field, bump errorMotionEvent on that Field only. It handles replay, reduced motion, disabled and read-only. Inside an InputGroup the whole group moves.",
+      "rules": [
+        "DS-ANIMATION-010",
+        "DS-ANIMATION-003",
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-010",
+      "group": "state",
+      "text": "Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text.",
+      "support": "supply",
+      "note": "The browser gives the behavior and vois-input draws both looks.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-011",
+      "group": "state",
+      "text": "A value filled in for the user is marked as prefilled and stays editable.",
+      "support": "supply",
+      "note": "Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-012",
+      "group": "accessibility",
+      "text": "The field is named by a visible label. A placeholder is not a label.",
+      "support": "supply",
+      "note": "Use FieldLabel inside Field, with the input in FieldControl.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-013",
+      "group": "accessibility",
+      "text": "Helper and error text are linked with aria-describedby, and a failed field sets aria-invalid.",
+      "support": "supply",
+      "note": "FieldControl wires both. Without it, pass them yourself.",
+      "rules": [
+        "DS-A11Y-031"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-014",
+      "group": "accessibility",
+      "text": "The error is announced when it appears, and says what is wrong in words, not by color alone.",
+      "support": "supply",
+      "note": "FieldError uses role=alert. righter owns the wording.",
+      "rules": [
+        "DS-A11Y-009",
+        "DS-A11Y-017"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-INPUT-015",
+      "group": "mistake",
+      "text": "Do not remount the input to replay the shake. Focus and the caret are lost.",
+      "support": "supply",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-016",
+      "group": "mistake",
+      "text": "Do not shake several fields, or the whole form, for one rejected submit.",
+      "support": "supply",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-017",
+      "group": "mistake",
+      "text": "Do not use type number for a code, an ID or a phone number.",
+      "support": "supply",
+      "note": "Use type text with the right inputmode (FIELD-TEXT-CODES).",
+      "rules": []
+    }
+  ]
+}

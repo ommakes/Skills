@@ -185,7 +185,7 @@
       "text": "The dialog slides up and fades in as it opens, and slides down and fades out before it disappears.",
       "support": "differs",
       "evidence": "alert-dialog.tsx: vois-alert-dialog keyframes through a style tag; Presence keeps the content mounted for the exit",
-      "note": "The Vois item fades and scales the card, as vois-dialog does. It does not slide. Both stop under reduced motion.",
+      "note": "The Vois item slides on phones and fades and scales the centered card on larger screens. Motion stops under reduced motion.",
       "rules": []
     },
     {
@@ -239,6 +239,14 @@
       "evidence": "alert-dialog.tsx: Root passes modal true and omits the modal prop; outside events are prevented",
       "note": "vois-alert-dialog has no sheet presentation.",
       "rules": []
+    },
+    {
+      "id": "BHV-ALERT-DIALOG-022",
+      "group": "state",
+      "text": "Present terminal choices such as delete, discard and the final step of a double confirmation as bottom sheets below the medium breakpoint. Keep the action above a visible Cancel. Use the full-screen form pattern on phones when confirmation requires typing.",
+      "support": "supply",
+      "note": "The Vois registry supplies this layout while retaining the Radix alertdialog role, Cancel focus and outside-press behavior. A second confirmation step replaces the current overlay content.",
+      "rules": ["DS-RESPONSIVE-008", "DS-RESPONSIVE-009", "DS-RESPONSIVE-010", "DS-MODAL-006"]
     }
   ],
   "mistakes": [
@@ -261,13 +269,6 @@
       "rules": [
         "DS-A11Y-022"
       ]
-    },
-    {
-      "id": "BHV-ALERT-DIALOG-022",
-      "group": "mistake",
-      "text": "Do not present it as a sheet. On a small touch screen, keep the centered card.",
-      "support": "supply",
-      "rules": []
     }
   ]
 }

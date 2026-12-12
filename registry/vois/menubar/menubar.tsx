@@ -5,11 +5,11 @@
 //
 // From the Figma Menubar (`5188:14596`), Menubar Item (`5188:14584`) and Menubar Menu (`5188:15143`) in the
 // Vois Figma file:
-//   Bar: --bg-card fill, 1px --border-default edge, --shape-subtle corners, 4 padding, 4 between triggers (Figma has 2, which is not on the 4 grid).
+//   Bar: --bg-card fill, 1px --border-pretty edge, --shape-subtle corners, 4 padding, 4 between triggers (Figma has 2, which is not on the 4 grid).
 //   Trigger: 12 by 6 padding, 14/20 medium, --shape-subtle corners, --text-secondary.
 //     Active (its menu is open) --bg-hover fill with --text-state-hover. Focus a 2px --border-state-focus
 //     edge. Disabled --text-state-disabled.
-//   Menu: 196 wide at least, 1px --border-default edge, --shape-subtle corners, --shadow-large. Items sit in groups with
+//   Menu: 196 wide at least, 1px --border-pretty edge, --shape-subtle corners, --shadow-large. Items sit in groups with
 //     6 padding, and a full-width 1px --border-pretty line between groups.
 //   Item: 40 tall, 12 left and 8 right padding, 8 between parts, --shape-subtle corners, 14/20 medium. Resting
 //     --select-resting with --text-state-resting. A shortcut is 12/16 medium at the end. A sub menu item
@@ -61,7 +61,7 @@ const menuKeyframes =
 
 const surface = [
   "z-[var(--z-dropdown)] min-w-[196px] overflow-x-hidden overflow-y-auto p-[calc(var(--space-4)+2px)]",
-  "rounded-[var(--shape-subtle)] border border-[color:var(--border-default)] bg-[color:var(--elevation-surface-popup)] text-[color:var(--text-primary)] shadow-[var(--shadow-large)]",
+  "rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--elevation-surface-popup)] text-[color:var(--text-primary)] shadow-[var(--shadow-large)]",
   "motion-safe:data-[state=open]:animate-[vois-menu-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
   "motion-safe:data-[state=closed]:animate-[vois-menu-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
   "motion-reduce:animate-none",
@@ -178,7 +178,7 @@ function Menubar({
           safe.move({ x: event.clientX, y: event.clientY }, over)
         }}
         className={cn(
-          "flex w-fit items-center justify-center gap-[var(--space-4)] rounded-[var(--shape-subtle)] border border-[color:var(--border-default)] bg-[color:var(--bg-card)] p-[var(--space-4)]",
+          "flex w-fit items-center justify-center gap-[var(--space-4)] rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-[var(--space-4)]",
           className,
         )}
         {...props}

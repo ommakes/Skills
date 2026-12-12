@@ -6,7 +6,7 @@
 //
 // From the Figma Dialog frames (8305:27515: Confirmation, Form, Required and Scrollable; the master header and footer
 // are 8312:28523 and 8312:28524):
-//   Surface: --elevation-surface-raised (white in light, a lighter step in dark), a 1px --border-default edge, --shape-rounded corners (Figma binds --radius-small-container, 12),
+//   Surface: --elevation-surface-raised (white in light, a lighter step in dark), --shape-rounded corners (Figma binds --radius-small-container, 12),
 //     --shadow-large, --width-dialog-sm wide (344; never wider than the screen minus 16 each side). It sits in the middle of the screen on
 //     --z-modal, over a --bg-overlay-dark scrim.
 //   Header: 16 top and left, 12 right, 8 bottom, a 20/28 semibold --text-primary title, and an optional 14/20
@@ -101,8 +101,8 @@ function DialogContent({
         data-material={material}
         className={cn(
           "group/dialog fixed top-1/2 left-1/2 z-[var(--z-modal)] w-[var(--width-dialog-sm)] data-[size=lg]:w-[var(--width-dialog-lg)] max-w-[calc(100vw-var(--space-32))] -translate-x-1/2 -translate-y-1/2 overflow-hidden",
-          "rounded-[var(--shape-rounded)] border text-[color:var(--text-primary)]",
-          material === "glass" ? GLASS_STRONG : "border-[color:var(--border-default)] bg-[color:var(--elevation-surface-raised)] shadow-[var(--shadow-large)]",
+          "rounded-[var(--shape-rounded)] border-0 text-[color:var(--text-primary)]",
+          material === "glass" ? GLASS_STRONG : "bg-[color:var(--elevation-surface-raised)] shadow-[var(--shadow-large)]",
           "outline-hidden",
           "motion-safe:data-[state=open]:animate-[vois-dialog-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:data-[state=closed]:animate-[vois-dialog-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",

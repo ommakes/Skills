@@ -122,3 +122,55 @@ test("a hidden panel stays hidden when a host rule gives panels a display", { sk
   assert.equal(await page.locator('[role="tabpanel"]').first().evaluate((el) => getComputedStyle(el).display), "none");
   await page.close();
 });
+
+test("attached tabs join the panel at both sizes and keep keyboard focus visible", { skip }, async () => {
+  const page = await open({ preflight: true });
+  try {
+    for (const theme of ["light", "dark"]) {
+      await page.goto(`${base}/tabs?theme=${theme}`);
+      const list = page.getByRole("tablist", { name: "Discussion sections" });
+      const root = list.locator("..");
+      const middle = list.getByRole("tab", { name: "Comments" });
+      const first = list.getByRole("tab", { name: "Post" });
+      const last = list.getByRole("tab", { name: "History" });
+      const panel = root.getByRole("tabpanel");
+      const style = (locator, property) =>
+        locator.evaluate((el, property) => getComputedStyle(el)[property], property);
+
+      assert.equal(await style(middle, "borderTopLeftRadius"), "12px");
+      assert.equal(await style(middle, "backgroundColor"), await style(panel, "backgroundColor"));
+      assert.equal(await middle.locator("[data-curve]:visible").count(), 2);
+      const triggerBox = await middle.boundingBox();
+      const panelBox = await panel.boundingBox();
+      assert.equal(triggerBox.y + triggerBox.height, panelBox.y + 1);
+
+      await middle.focus();
+      await page.keyboard.press("ArrowLeft");
+      await first.and(page.getByRole("tab", { selected: true })).waitFor();
+      const ring = await first.evaluate((el) => {
+        const styles = getComputedStyle(el, "::after");
+        return {
+          width: styles.borderTopWidth,
+          radii: [styles.borderTopLeftRadius, styles.borderTopRightRadius,
+            styles.borderBottomRightRadius, styles.borderBottomLeftRadius],
+        };
+      });
+      assert.equal(ring.width, "2px");
+      assert.deepEqual(ring.radii, ["10px", "10px", "10px", "10px"]);
+      assert.equal(await style(panel, "borderTopLeftRadius"), "0px");
+      assert.equal(await first.locator("[data-curve=start]:visible").count(), 0);
+
+      await page.keyboard.press("End");
+      await last.and(page.getByRole("tab", { selected: true })).waitFor();
+      assert.equal(await style(panel, "borderTopRightRadius"), "0px");
+      assert.equal(await last.locator("[data-curve=end]:visible").count(), 0);
+
+      await list.evaluate((el) => { el.dataset.size = "lg"; });
+      assert.equal(await style(last, "borderTopLeftRadius"), "16px");
+      await root.evaluate((el) => { el.dir = "rtl"; });
+      assert.equal(await style(panel, "borderTopLeftRadius"), "0px");
+    }
+  } finally {
+    await page.close();
+  }
+});

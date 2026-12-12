@@ -3,9 +3,9 @@
 //
 // From the Figma Command Menu (Molecules page, 5256:7993), Cmd Menu Search and Cmd Menu List:
 //   Surface: --bg-card (CommandDialog lets the Dialog fill show), --shape-rounded corners. Command itself has no edge or shadow, so it can sit in a Popover
-//     or a Dialog. CommandDialog is the Figma menu: a 460 wide Dialog (--border-default edge, --shadow-large).
+//     or a Dialog. CommandDialog is the Figma menu: a 460 wide Dialog (--border-pretty edge, --shadow-large).
 //   Search row: 56 tall, 16 above and below and 24 at the sides, a 20 search icon in --icon-state-resting, 16/24
-//     --text-primary text, --text-hint placeholder, and a 1px --border-default line under it.
+//     --text-primary text, --text-hint placeholder, and a 1px --border-pretty line under it.
 //   List: 12 padding, up to 320 tall, scrolling inside. A group heading is 14/20 semibold --text-hint (the Figma section
 //     helper text, which binds --text-state-instruction. That was gray-6, under 4.5:1, until the change in
 //     source/figma-pending.json; the code keeps --text-hint, which always reached it).
@@ -54,7 +54,7 @@ function CommandDialog({
 }: React.ComponentProps<typeof Dialog> & { title?: string; description?: string; className?: string; material?: "solid" | "glass" }) {
   return (
     <Dialog {...props}>
-      <DialogContent showCloseButton={false} material={material} className={cn("w-[460px] max-w-[calc(100vw-var(--space-32))] overflow-hidden p-0 [&_[data-slot=command]]:bg-transparent", className)}>
+      <DialogContent showCloseButton={false} material={material} className={cn("w-[460px] max-w-[calc(100vw-var(--space-32))] overflow-hidden border p-0 [--command-input-top-radius:max(0px,calc(var(--shape-rounded)_-_1px))] [&_[data-slot=command]]:bg-transparent", material !== "glass" && "border-[color:var(--border-pretty)]", className)}>
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -69,7 +69,11 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-[var(--size-56)] items-center gap-[var(--space-padding-x-small)] border-b border-[color:var(--border-default)] px-[var(--space-padding-large)] has-[[cmdk-input]:focus-visible]:outline-2 has-[[cmdk-input]:focus-visible]:-outline-offset-2 has-[[cmdk-input]:focus-visible]:outline-[color:var(--border-state-focus)]"
+      className={cn(
+        // The command dialog's 1px border shifts the inner corners in by 1px.
+        "flex h-[var(--size-56)] items-center gap-[var(--space-padding-x-small)] rounded-t-[var(--command-input-top-radius,0px)] border-b border-[color:var(--border-pretty)] px-[var(--space-padding-large)]",
+        "has-[[cmdk-input]:focus-visible]:outline-[length:var(--focus-ring-width)] has-[[cmdk-input]:focus-visible]:-outline-offset-[var(--focus-ring-width)] has-[[cmdk-input]:focus-visible]:outline-[color:var(--border-state-focus)]"
+      )}
     >
       <SearchIcon className="size-[var(--size-20)] shrink-0 text-[color:var(--icon-state-resting)]" />
       <CommandPrimitive.Input
@@ -129,7 +133,7 @@ function CommandSeparator({ className, alwaysRender = false, ...props }: Omit<Re
   return (
     <div
       data-slot="command-separator"
-      className={cn("-mx-[var(--space-padding-small)] my-[var(--space-padding-x-small)] h-px bg-[color:var(--border-default)]", className)}
+      className={cn("-mx-[var(--space-padding-small)] my-[var(--space-padding-x-small)] h-px bg-[color:var(--border-pretty)]", className)}
       {...props}
       role="presentation"
       aria-hidden="true"

@@ -15,7 +15,7 @@
 //   - Every drawer needs a DrawerTitle, even a visually hidden one. Do not pass your own `id` to DrawerTitle or
 //     DrawerDescription: Radix points aria-labelledby and aria-describedby at its own ids.
 //
-// Surface: --elevation-surface-raised, a 1px --border-default edge on the side that faces the page, the Large shadow
+// Surface: --elevation-surface-raised, a 1px --border-pretty edge on the side that faces the page, the Large shadow
 // that falls away from the docked edge (--shadow-large-bottom, -top, -left or -right, DS-ELEVATION-006), on --z-modal
 // over a --bg-overlay-dark scrim. The two corners on the free edge use --shape-rounded.
 //   bottom, top   full width, at most 90dvh tall (DS-RESPONSIVE-008). A bottom drawer shows a drag handle and pads
@@ -109,7 +109,7 @@ function DrawerContent({
         data-slot="drawer-content"
         data-size={size}
         className={cn(
-          "group/drawer-content fixed z-[var(--z-modal)] flex flex-col overflow-hidden border-[color:var(--border-default)] bg-[color:var(--elevation-surface-raised)] text-[color:var(--text-primary)] outline-hidden",
+          "group/drawer-content fixed z-[var(--z-modal)] flex flex-col overflow-hidden border-[color:var(--border-pretty)] bg-[color:var(--elevation-surface-raised)] text-[color:var(--text-primary)] outline-hidden",
           // Each edge: where it docks, the edge that faces the page, the rounded free corners, and the shadow that falls away from the dock.
           "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:max-h-[90dvh] data-[vaul-drawer-direction=bottom]:rounded-t-[var(--shape-rounded)] data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=bottom]:shadow-[var(--shadow-large-bottom)] data-[vaul-drawer-direction=bottom]:pb-[env(safe-area-inset-bottom,0px)]",
           "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:max-h-[90dvh] data-[vaul-drawer-direction=top]:rounded-b-[var(--shape-rounded)] data-[vaul-drawer-direction=top]:border-b data-[vaul-drawer-direction=top]:shadow-[var(--shadow-large-top)] data-[vaul-drawer-direction=top]:pt-[env(safe-area-inset-top,0px)]",

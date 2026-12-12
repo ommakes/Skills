@@ -3,7 +3,7 @@
 // PopoverClose for a button inside the content that closes it.
 //
 // From the Figma Popover set (Indicators page, 5938:11483), the same surface as vois-hover-card:
-// --elevation-surface-popup with a 1px --border-default edge, --shape-rounded corners, --shadow-small,
+// --elevation-surface-popup with a 1px --border-pretty edge, --shape-rounded corners, --shadow-small,
 // 16 padding, 320 wide, and a 20 by 10 tail on the side that faces the trigger (`arrow={false}` removes
 // it). Body text is 14/20 --text-secondary. Put a title (16/24 semibold --text-primary) first if there is one.
 //
@@ -59,7 +59,7 @@ function PopoverContent({
         collisionPadding={collisionPadding}
         className={cn(
           "z-[var(--z-overlay)] w-80 max-w-[var(--radix-popover-content-available-width)] break-words p-[var(--space-padding-medium)]",
-          "rounded-[var(--shape-rounded)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-small)]",
+          "rounded-[var(--shape-rounded)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-small)]",
           "text-[color:var(--text-secondary)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-regular)]",
           "origin-(--radix-popover-content-transform-origin) outline-hidden",
           // motion-safe: guards each state's animation, because a data-* variant would win over motion-reduce:animate-none.
@@ -80,7 +80,7 @@ function PopoverContent({
           <PopoverPrimitive.Arrow data-slot="popover-arrow" asChild width={20} height={10}>
             <svg viewBox="0 0 20 10" aria-hidden="true" focusable="false" className="-mt-px">
               <path d="M0 0 L10 10 L20 0 Z" className="fill-[color:var(--elevation-surface-popup)]" />
-              <path d="M0 0 L10 10 L20 0" fill="none" strokeWidth="1" className="stroke-[color:var(--border-default)]" />
+              <path d="M0 0 L10 10 L20 0" fill="none" strokeWidth="1" className="stroke-[color:var(--border-pretty)]" />
             </svg>
           </PopoverPrimitive.Arrow>
         ) : null}

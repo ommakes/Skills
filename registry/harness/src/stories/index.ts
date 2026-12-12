@@ -1,7 +1,7 @@
 import { dataTable } from "./data-table"
 import type { Story } from "../frame"
 import { button, buttonDestructive, iconButton } from "./button"
-import { input, inputOtp, textarea } from "./inputs"
+import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
 import { avatar, badge, carousel, progress, separator, spinner, tooltip } from "./display"
 import { choiceCard, choiceCardDisabled, choiceList, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
@@ -40,6 +40,7 @@ export const STORIES: Record<string, Story> = {
   "hover-card": hoverCard,
   "icon-button": iconButton,
   input,
+  "specialized-inputs": specializedInputs,
   inspector,
   "input-group": inputGroup,
   "input-otp": inputOtp,

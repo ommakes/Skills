@@ -6,17 +6,15 @@ Detail-level rules for nested surfaces, optical alignment, image treatment, and 
 
 ## Concentric Border Radius `[DS-SURFACE-RADIUS]`
 
-When nesting rounded elements, the outer radius must equal the inner radius plus the padding between them:
+When two rounded corners are close together, keep the gap even by subtracting both the outer border width and the padding from the outer radius. Clamp the result at zero. `[DS-SURFACE-001]`
 
 ```
-outerRadius = innerRadius + padding
+innerRadius = max(0, outerRadius - outerBorderWidth - padding)
 ```
 
-Mismatched radii on nested elements is one of the most common things that makes UI feel off. `[DS-SURFACE-001]`
+A 12 px popover with a 1 px border and 4 px padding gives its nested control a 7 px radius. Use this formula only where a corner follows a fixed-radius parent. For an offset Button focus ring, the button is the inner shape. Add the focus offset to its resolved radius for the ring’s inner edge, then add the ring width for the outer edge. The browser outline follows the button corners (`DS-SHAPE-008`).
 
-If padding between the two surfaces is larger than `24px`, treat them as independent surfaces and pick each radius on its own — forcing strict concentric math at that distance looks over-engineered, not intentional. `[DS-SURFACE-002]`
-
-This math applies between fixed radii. Pick the shape role first, and inside a proportional, elliptical or capsule parent choose the child's role on its own (`references/shape.md`, `[DS-SHAPE-006]`).
+At roughly 16 px of total separation, a nested control keeps its own radius. For other nested surfaces, choose their radii independently when the padding exceeds 24 px. `[DS-SURFACE-002]` For proportional, elliptical, or capsule parents, choose the child's shape role independently (`references/shape.md`, `[DS-SHAPE-006]`).
 
 ```css
 /* Good — concentric */

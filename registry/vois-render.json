@@ -209,6 +209,10 @@
       "path": "/input"
     },
     {
+      "id": "specialized-inputs",
+      "path": "/specialized-inputs"
+    },
+    {
       "id": "inspector",
       "path": "/inspector"
     },

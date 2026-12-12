@@ -1360,7 +1360,7 @@
       "category": "DS-SURFACE",
       "category_label": "Surfaces and Motion Polish",
       "source_file": "vois-tokens/references/surfaces.md",
-      "rule": "Mismatched radii on nested elements is one of the most common things that makes UI feel off.",
+      "rule": "For closely nested fixed-radius corners, use inner radius = max(0, outer radius − outer border width − padding) to keep the gap even.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
@@ -1370,11 +1370,11 @@
       "category": "DS-SURFACE",
       "category_label": "Surfaces and Motion Polish",
       "source_file": "vois-tokens/references/surfaces.md",
-      "rule": "If padding between the two surfaces is larger than `24px`, treat them as independent surfaces and pick each radius on its own — forcing strict concentric math at that distance looks over-engineered, not intentional.",
+      "rule": "At roughly 16px of total separation, a nested control keeps its own radius. For other nested surfaces, choose their radii independently when their padding exceeds 24px.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "applies_when": "padding between the two nested surfaces exceeds 24px"
+      "applies_when": "a nested control has about 16px of total separation, or padding between other nested surfaces exceeds 24px"
     },
     {
       "id": "DS-SURFACE-003",
@@ -2391,7 +2391,7 @@
       "category": "DS-SHAPE",
       "category_label": "Shape",
       "source_file": "vois-tokens/references/shape.md",
-      "rule": "Controls (buttons, inputs, selects) keep the library's fixed control radius (`--shape-subtle`). Tags, chips, pill tabs, segmented controls and status indicators use `--shape-pill`; avatars and round icon buttons use `--shape-circle`. Don't turn a button or input into a pill unless the project's component already is one.",
+      "rule": "Inputs and selects keep the library's fixed control radius (`--shape-subtle`). Rectangular Buttons use DS-SHAPE-008. Tags, chips, pill tabs, segmented controls and status indicators use `--shape-pill`; avatars and round icon buttons use `--shape-circle`.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment",
@@ -2435,7 +2435,7 @@
       "category": "DS-SHAPE",
       "category_label": "Shape",
       "source_file": "vois-tokens/references/shape.md",
-      "rule": "The concentric rule (outer radius = inner radius + padding) applies between fixed roles only. Inside a proportional, elliptical or capsule parent, choose the child's role on its own.",
+      "rule": "The concentric rule (outer radius = inner radius + outer border width + padding) applies to closely nested fixed-radius corners. Inside a proportional, elliptical or capsule parent, choose the child’s role independently.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
@@ -2451,6 +2451,28 @@
       "enforcement": "advisory",
       "verification": "judgment",
       "applies_when": "a soft or responsive-shape surface where smoother corners are wanted"
+    },
+    {
+      "id": "DS-SHAPE-008",
+      "category": "DS-SHAPE",
+      "category_label": "Shape",
+      "source_file": "vois-tokens/references/shape.md",
+      "rule": "For rectangular Buttons, multiply --shape-button-base by the visible height divided by the default Button height. Use the coarse-pointer height for non-circular icon buttons. Exclude invisible hit-area extensions. Circular buttons stay round and joined ButtonGroup seams stay square. The native focus outline follows the resolved button corners with the focus offset and width tokens.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "choosing the corner radius of a Button"
+    },
+    {
+      "id": "DS-SHAPE-009",
+      "category": "DS-SHAPE",
+      "category_label": "Shape",
+      "source_file": "vois-tokens/references/shape.md",
+      "rule": "For horizontal panel-attached tabs, use one radius for the selected trigger's convex top corners and mirrored concave quarter-circle base curves. Multiply the token-based default radius by visible tab height divided by default visible tab height, capped at half the trigger width and at the visible height. Keep the bottom of the trigger square and join its fill and edge to the panel without a crossing stroke. Reserve room for the curves outside the hit area. At a flush panel edge, omit that side's curve and square the matching panel corner. Keep keyboard focus visible.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a horizontal selected tab visually joins the panel below"
     },
     {
       "id": "DS-A11Y-024",

@@ -2,13 +2,35 @@
 
 ## Unreleased
 
-- Add `vois-data-table`: pinned header, first column and row actions, one-axis scrolling, middle truncation (`MiddleTruncate`), three-state sort, range selection and a floating bulk bar. Rows open a record and move with the arrow keys. It can stripe rows and show a hover card on chosen cells. It has paging, loading and load-error states, and stacks into a list on a phone when it has 4 or fewer columns.
+## [0.37.1] - 2026-12-12
+
+- The registry is hosted at `registry.voisdesign.com`, not `registry.vois.design`.
 
 ## [0.37.0] - 2026-12-12
 
-- The registry is hosted at `registry.voisdesign.com`.
+- The registry is hosted at `registry.vois.design`.
 - Every item declares what it needs, so one `shadcn add` installs the tokens, theme and imported items. Before, some names (such as `vois-input`) pointed at shadcn's own registry.
 - Add the shadcn/ui MIT notice. It installs with `vois-tokens`.
+
+- Add `vois-data-table`: pinned header, first column and row actions, one-axis scrolling, middle truncation (`MiddleTruncate`), three-state sort, range selection and a floating bulk bar. Rows open a record and move with the arrow keys. It can stripe rows and show a hover card on chosen cells. It has paging, loading and load-error states, and stacks into a list on a phone when it has 4 or fewer columns.
+
+- Rectangular Buttons scale from a configurable base radius. Their focus outlines follow the resulting corners.
+
+- Add specialized inputs for email, phone, URL, US ZIP code, and person name.
+
+- Enabled Switch thumbs use white in both themes.
+
+- Field labels support a stacked description, a help tooltip, and a trailing slot for status or actions.
+
+- Use `--border-pretty` for decorative menu, popup, panel, drawer, static card, and separator edges.
+
+- Calendar dates form a continuous range band within each week, and the caption opens a month picker.
+
+- Consecutive selected checkbox rows share one outer border in a choice list.
+
+- Selected radios in invalid choice lists and cards use `--icon-negative`.
+
+- Dialog and Alert Dialog surfaces have no outer border. Command Dialog retains its menu outline.
 
 ## [0.36.0] - 2026-12-04
 

@@ -20,9 +20,9 @@
 // geometry you can drag, so it takes the SegmentedControl's tokens:
 //   Track: --size-field-compact (32) tall, --segment-inactive, --shape-subtle corners. 32 is for a dense row
 //     (DS-COMPONENT-007), which is where this sits: an inspector or a properties pane.
-//   Thumb: 28 tall (--size-28), inset 2px, --radii-6, --segment-active fill, 1px --border-default edge,
+//   Thumb: 28 tall (--size-28), inset 2px, --radii-6, --segment-active fill, 1px --border-pretty edge,
 //     --shadow-base, and the current step's label in it, 14/20 medium --text-on-light.
-//   Stops: a 4px dot (--space-4) in --text-state-resting at each step. The thumb covers its own.
+//   Stops: a 4px dot (--space-4) in --icon-subtle at each step. The thumb covers its own.
 //   Hover (anywhere on the track): the thumb edge becomes 1px --border-state-hover, as a field's edge does.
 //   Dragging (:active): the edge becomes 1px --border-state-active. Neither shows when disabled or focused.
 //   Focus: the thumb edge becomes 2px --segment-focus-ring (the Segments active focus).
@@ -199,7 +199,7 @@ function StepSlider({ className, style, steps, value: valueProp, defaultValue, o
         {steps.map((s, i) => (
           <span
             key={s.value}
-            className="absolute top-1/2 size-[var(--space-4)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--shape-circle)] bg-[color:var(--text-state-resting)] group-data-[disabled]/step:bg-[color:var(--text-state-disabled)]"
+            className="absolute top-1/2 size-[var(--space-4)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--shape-circle)] bg-[color:var(--icon-subtle)] group-data-[disabled]/step:bg-[color:var(--text-state-disabled)]"
             style={{
               left: `calc(var(--vois-step-inset) + var(--vois-step-thumb) / 2 + (100% - 2 * var(--vois-step-inset) - var(--vois-step-thumb)) * ${at(i)})`,
             }}
@@ -211,7 +211,7 @@ function StepSlider({ className, style, steps, value: valueProp, defaultValue, o
         data-slot="step-slider-thumb"
         className={cn(
           "pointer-events-none absolute top-1/2 inline-flex h-[var(--size-28)] w-[var(--vois-step-thumb)] -translate-y-1/2 items-center justify-center rounded-[var(--radii-6)] whitespace-nowrap",
-          "bg-[color:var(--segment-active)] text-[color:var(--text-on-light)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]",
+          "bg-[color:var(--segment-active)] text-[color:var(--text-on-light)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
           "transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           "peer-enabled:peer-not-focus-visible:peer-hover:shadow-[inset_0_0_0_1px_var(--border-state-hover),var(--shadow-base)]",
           "peer-enabled:peer-not-focus-visible:peer-active:shadow-[inset_0_0_0_1px_var(--border-state-active),var(--shadow-base)]",

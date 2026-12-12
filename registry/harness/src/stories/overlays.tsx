@@ -45,7 +45,7 @@ export const alertDialog: Story = {
   render: ({ state }) => (
     <AlertDialog open={state === "open" ? true : undefined}>
       {state === "open" ? null : <AlertDialogTrigger asChild><Button variant="destructive-soft">Delete project</Button></AlertDialogTrigger>}
-      <AlertDialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
+      <AlertDialogContent onOpenAutoFocus={state === "open" ? (e) => e.preventDefault() : undefined}>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete project Atlas?</AlertDialogTitle>
         </AlertDialogHeader>

@@ -5,7 +5,7 @@
 // PanelFooter.
 //
 // From the Figma Panel set (Components page, 8080:2138):
-//   Panel: --bg-card, full height of its column, one 1px --border-default edge on the side that faces
+//   Panel: --bg-card, full height of its column, one 1px --border-pretty edge on the side that faces
 //     the main area. `side` says where the panel sits: "right" (the default) puts the edge on its left,
 //     "left" puts it on its right. `width` is the push-panel tokens: "min" --panel-push-min (280),
 //     "default" --panel-push-default (320), "max" --panel-push-max (400). The width does not shrink in a
@@ -29,8 +29,8 @@ const panelVariants = cva(
   {
     variants: {
       side: {
-        right: "border-l border-[color:var(--border-default)]",
-        left: "border-r border-[color:var(--border-default)]",
+        right: "border-l border-[color:var(--border-pretty)]",
+        left: "border-r border-[color:var(--border-pretty)]",
       },
       width: {
         min: "w-[var(--panel-push-min)]",
