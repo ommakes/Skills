@@ -657,6 +657,12 @@
         "kind": "registry"
       }
     ],
+    "voisdatatable": [
+      {
+        "component": "DataTable",
+        "kind": "registry"
+      }
+    ],
     "voisdialog": [
       {
         "component": "Dialog",
@@ -1523,7 +1529,7 @@
       "id": "DataTable",
       "from": "outsideInventory",
       "status": null,
-      "registry": null,
+      "registry": "vois-data-table",
       "card": null,
       "jobs": [
         "JOB-DISPLAY-DATA",
@@ -1544,7 +1550,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "A Table with sorting, paging, column visibility and bulk actions, usually on TanStack Table. The registry has no item; check the workspace manifest before building one."
+      "note": "A Table with sorting and bulk actions. vois-data-table has no paging or column visibility; add those around it."
     },
     {
       "id": "DateInput",
@@ -4143,7 +4149,7 @@
       "group": "table-list",
       "parent": "PATH-B",
       "condition": "A row's quick actions are revealed on hover.",
-      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible.",
+      "outcome": "Reveal on hover only where the device supports hover. On touch devices the actions are always visible. Keep More at the trailing edge and reserve space for the quick actions before it. Keep them visible while the More menu is open. In a narrow table (under 30rem), show only More and repeat the quick actions in its menu.",
       "builds_on": [
         "PATH-B-ROW-ACTIONS",
         "DS-ANIMATION-007"
