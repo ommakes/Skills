@@ -274,9 +274,13 @@ dialog .row{min-height:var(--size-48)}
 [dir=rtl] .row svg:last-child{transform:scaleX(-1)}
 [data-panel=full] #inspector{padding-block-start:max(var(--space-24),env(safe-area-inset-top));padding-block-end:max(var(--space-24),env(safe-area-inset-bottom))}
 
-/* Keep the contained page and the optional guide on the same content track. */
+/* Keep the contained page and the optional guide on the same content track. A classic scrollbar
+   takes width from #main but not from the region, and percentage padding resolves against the
+   region. app.js measures the scrollbar into --scrollbar so both sides subtract it, and the guide
+   stops where the scrollbar starts. */
+[data-route="Settings"] #lines { inset-inline-end: var(--scrollbar,0px) }
 [data-route="Settings"] :is(#main,#lines) {
-  --inset: max(var(--grid-margin), (100% - var(--inner)) / 2);
+  --inset: max(var(--grid-margin), (100% - var(--scrollbar,0px) - var(--inner)) / 2);
   padding-inline: max(var(--inset),var(--start)) max(var(--inset),var(--end));
 }
 .settings {
@@ -764,6 +768,12 @@ window.addEventListener('hashchange',()=>{
  const target=kept&&main.querySelector(kept);
  (target&&target.getClientRects().length?target:$('h1')).focus();
 });
+// A classic scrollbar narrows #main without narrowing the region. Publish its width so the Settings
+// track and the guide agree. The observer also fires when the scrollbar appears or goes away.
+new ResizeObserver(()=>{
+ const bar=main.offsetWidth-main.clientWidth;
+ if(app.style.getPropertyValue('--scrollbar')!==bar+'px')app.style.setProperty('--scrollbar',bar+'px');
+}).observe(main);
 window.addEventListener('resize',()=>resize());
 render();
 </script>

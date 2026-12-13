@@ -246,5 +246,11 @@ window.addEventListener('hashchange',()=>{
  const target=kept&&main.querySelector(kept);
  (target&&target.getClientRects().length?target:$('h1')).focus();
 });
+// A classic scrollbar narrows #main without narrowing the region. Publish its width so the Settings
+// track and the guide agree. The observer also fires when the scrollbar appears or goes away.
+new ResizeObserver(()=>{
+ const bar=main.offsetWidth-main.clientWidth;
+ if(app.style.getPropertyValue('--scrollbar')!==bar+'px')app.style.setProperty('--scrollbar',bar+'px');
+}).observe(main);
 window.addEventListener('resize',()=>resize());
 render();

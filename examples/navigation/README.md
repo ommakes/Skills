@@ -18,7 +18,7 @@ The example has no backend, production router or authentication. Keep the destin
 
 [Phone walkthrough in Figma](https://www.figma.com/design/Aou007Vh0uQPohJonhdadk/Vois?node-id=8509-666) · [Keyboard and grid notes](https://www.figma.com/design/Aou007Vh0uQPohJonhdadk/Vois?node-id=8510-773)
 
-Settings uses the contained frame with the Vois content maximum. The desktop section list uses `--region-subnav` when it fits beside the section, whose width is capped at `--measure-settings`. A tablet uses horizontal section links that fall back to a picker when labels overflow. Phone users open individual sections from the Settings list. Section links preserve the same fragment across widths.
+Settings uses the contained frame with the Vois content maximum. The desktop section list uses `--region-subnav` when it fits beside the section, whose width is capped at `--measure-settings`. A tablet uses horizontal section links that fall back to a picker when labels overflow. Phone users open individual sections from the Settings list. Section links preserve the same fragment across widths. A classic scrollbar takes width from the page, so `app.js` measures it into `--scrollbar` and the content track and the layout guide both subtract it. The margins stay fixed and the scrollbar comes out of the content.
 
 Skip to content moves focus without changing the URL. Rail links have persistent accessible names. A docked inspector allows keyboard access to the visible workspace and dismisses if a control behind it receives focus. The full-screen inspector keeps the background inert. Escape dismisses the topmost layer.
 
