@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.41.0] - 2026-12-19
+
+- Add `vois-combobox`: search a list and choose one value, or several with `multiple`. It is built from `vois-popover` and `vois-command` (cmdk), the shadcn/ui recipe, so it adds no library. The trigger has the Vois Input heights and states and the combobox role. Typing filters by label ignoring case and accents, the arrow keys skip disabled options, and Enter chooses. Single mode closes and returns focus to the trigger, and multiple mode toggles, keeps the list open and clears the search. A visually hidden native select submits the value, checks `required` and follows a form reset. Chips, a clear button and server results are not built. Its page is on `registry.voisdesign.com/components/combobox/`.
+
 ## [0.40.0] - 2026-12-19
 
 - `registry.voisdesign.com` has a page for every component at `/components/<name>/`: the real component in the light and dark theme to try with the keyboard (with its open states, where it has them), every rule from its behavior card with whether it is built in or yours to add, the tokens its own file names with their light and dark values, and the known limits of the accessibility check. The home list links to each one. Every part is built from `registry.json`, the harness stories, the behavior cards (`vois-components/behaviors`) and the token CSS on each build, and the build fails if a page would leave out a card line or a card has no component (`scripts/component-pages.mjs`).

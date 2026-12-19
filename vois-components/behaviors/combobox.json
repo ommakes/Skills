@@ -3,61 +3,329 @@
   "name": "Combobox",
   "purpose": "Search a list of options and choose one or several values.",
   "notFor": [
-    { "use": "Autocomplete", "when": "The value is the text itself, such as a search box, an address or a free-form field where anything typed is valid and suggestions only help fill it in." }
+    {
+      "use": "Select",
+      "when": "The list is short enough to scan without searching, about ten options or fewer."
+    },
+    {
+      "use": "Autocomplete",
+      "when": "The value is the text itself, such as a search box, an address or a free-form field where anything typed is valid and suggestions only help fill it in."
+    }
   ],
   "basis": {
-    "library": "@base-ui/react (through the shadcn combobox)",
-    "checkedAt": "2026-11-23",
-    "source": "shadcn-ui/ui@055aa6b, apps/v4/registry/bases/radix/ui/combobox.tsx",
-    "note": "Radix has no combobox. The shadcn combobox, even in its radix base, imports Base UI. The Notion inventory behaviors were not checked against the Base UI source, so most tags here are unchecked on purpose. Check them before the registry item is built."
+    "library": "cmdk, inside the Radix Popover (through vois-command and vois-popover)",
+    "checkedAt": "2026-12-19",
+    "source": "registry/vois/combobox/combobox.tsx, with cmdk 1.1.1 and radix-ui 1.8.1 at the versions registry/package-lock.json pins",
+    "note": "Rewritten for the built vois-combobox. It follows the shadcn/ui combobox recipe (a button that opens a Popover with a Command inside), not the Base UI combobox the earlier draft described, so it adds no library. Chips, a clear button, a create option, select-all and server results are not built, and those rows say you supply them. registry/scripts/combobox.test.mjs checks rows 001, 005, 009, 018, 019, 022 and 028; its browser tests run only where Chromium is installed, and had not run when this was written."
   },
   "anatomy": [
-    { "part": "Combobox (root)", "required": true, "note": "Holds the value, the query and the open state." },
-    { "part": "ComboboxInput", "required": true, "note": "The text field that filters the list and shows the chosen label. Its label names it." },
-    { "part": "ComboboxList", "required": true, "note": "Holds the options inside the popup, with the listbox role." },
-    { "part": "ComboboxContent", "required": false, "note": "The popup that holds the list." },
-    { "part": "ComboboxItem", "required": true, "note": "One option. Each needs a unique value." },
-    { "part": "ComboboxGroup and ComboboxGroupLabel", "required": false, "note": "Name groups of options." },
-    { "part": "ComboboxTrigger", "required": false, "note": "Opens and closes the list. Kept out of the tab order while the input sits beside it." },
-    { "part": "ComboboxClear", "required": false, "note": "Clears the selection and the query, then keeps focus in the input." },
-    { "part": "ComboboxChips, ComboboxChip and ComboboxChipRemove", "required": false, "note": "Multiple mode. Each chosen value is a chip with its own remove button." },
-    { "part": "ComboboxEmpty and ComboboxStatus", "required": false, "note": "Loading, error and empty messages." }
+    {
+      "part": "Combobox",
+      "required": true,
+      "note": "The whole component. Takes the options, the value and the open state as props."
+    },
+    {
+      "part": "Trigger (combobox-trigger)",
+      "required": true,
+      "note": "A button with the combobox role and the Vois Input look. It shows the chosen label, or the placeholder. Its label names it."
+    },
+    {
+      "part": "Popup (combobox-content)",
+      "required": true,
+      "note": "A Vois Popover with no tail, as wide as the trigger."
+    },
+    {
+      "part": "Search field",
+      "required": true,
+      "note": "The Vois CommandInput. searchLabel names it and is its placeholder."
+    },
+    {
+      "part": "List and options",
+      "required": true,
+      "note": "The Vois CommandList, with one CommandItem per option. Options with a group are listed under its heading."
+    },
+    {
+      "part": "Empty message",
+      "required": false,
+      "note": "emptyText, shown when nothing matches."
+    },
+    {
+      "part": "Hidden native select",
+      "required": true,
+      "note": "Submits the value with the form, checks required and follows a form reset. Visually hidden and out of the tab order."
+    }
   ],
   "behaviors": [
-    { "id": "BHV-COMBOBOX-001", "group": "interaction", "text": "Typing filters the options. Choosing one puts its label in the input.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-002", "group": "interaction", "text": "Closing the list without choosing restores the label of the selected value. The form submits the value, not the typed text.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-003", "group": "interaction", "text": "The clear button clears the selection and the typed text, keeps focus in the input, and shows only while either one has a value.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-004", "group": "interaction", "text": "Deleting all the text clears a single selection right away. Escape while the list is still open brings the selection back. Closing any other way leaves it cleared.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-005", "group": "interaction", "text": "Matching ignores case and accents for the current language. Each label keeps its original spelling. The matching letters are marked in the results.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-006", "group": "interaction", "text": "Groups and their separators disappear when filtering leaves them empty.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-007", "group": "interaction", "text": "When the options change while the list is open, the selection and highlight stay with their items. Removing the highlighted item clears the highlight.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-008", "group": "interaction", "text": "With no text typed, the list can show suggestions such as recent items. Typing switches to searching the full collection.", "support": "decide", "note": "Which suggestions to show is a product choice.", "rules": [] },
-    { "id": "BHV-COMBOBOX-009", "group": "interaction", "text": "In multiple mode, choosing an option toggles it, keeps the list open and clears the typed text. Each chosen value shows as a chip with its own remove button.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-010", "group": "interaction", "text": "A select-all option toggles every matching enabled option, or only its own group inside a group. It shows a mixed state while only some options are chosen.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-011", "group": "interaction", "text": "When chips no longer fit on one line, the extra ones hide behind a count. The selection can also show as a short text summary.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-012", "group": "interaction", "text": "Once a maximum number of selections is reached, the other options become unavailable until one is removed.", "support": "decide", "note": "The maximum is a product choice.", "rules": [] },
-    { "id": "BHV-COMBOBOX-013", "group": "interaction", "text": "A create option appears when the typed text matches no label exactly and is long enough. Saving it does not change the selection until the new item is added and chosen.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-014", "group": "interaction", "text": "Unmatched text can become the value when you press Enter with nothing highlighted, or when the list closes. It does not create a new item in the collection.", "support": "decide", "note": "Use Autocomplete if free text should be the normal path.", "rules": [] },
-    { "id": "BHV-COMBOBOX-015", "group": "interaction", "text": "The search field can live inside the popup behind a button that shows the current value. Closing the popup returns focus to that button.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-016", "group": "interaction", "text": "Scrolling or moving the highlight to the last option loads another page of results, once per page and not while a page is already loading.", "support": "supply", "rules": [] },
-    { "id": "BHV-COMBOBOX-017", "group": "interaction", "text": "On small touch screens the list can open as a sheet with the search field in its header. Choosing an item closes it unless several values are allowed. Swiping down closes it.", "support": "supply", "rules": ["DS-RESPONSIVE-008"] },
-    { "id": "BHV-COMBOBOX-018", "group": "keyboard", "text": "Down Arrow highlights a match and Enter chooses it. Highlighting the first match while typing lets Enter choose it at once.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-019", "group": "keyboard", "text": "Keyboard navigation skips disabled options. A disabled option cannot be chosen.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-020", "group": "keyboard", "text": "Backspace in an empty input removes the last chip in one press. Arrow keys move between chips.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-021", "group": "keyboard", "text": "Focus leaving the input closes the popup, even when something else takes focus.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-022", "group": "focus", "text": "A disabled combobox cannot be focused or changed and submits nothing.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-023", "group": "focus", "text": "A read-only combobox stays focusable and submits its value, but does not open or accept changes.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-024", "group": "state", "text": "While a new option is saving, it reports that it is busy and unavailable. A failed save makes its error available.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-025", "group": "state", "text": "While server results load, the list reports that it is busy. Without a custom status message, the result count is announced once typing pauses.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-026", "group": "state", "text": "The selection, the typed text and whether the popup is open are separate pieces of state. A proposed change to any of them can be rejected so the current value stays.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-027", "group": "state", "text": "The page stays usable while the list is open. A modal mode can make an outside press only close the list, and another can also lock scrolling and block the rest of the page.", "support": "unchecked", "note": "The Notion page cited DS-MODAL-001 here. That rule covers custom modal dialogs, not a popup list, so the link was dropped.", "rules": [] },
-    { "id": "BHV-COMBOBOX-028", "group": "state", "text": "The form submits the selected value, or separate entries for several values. Required blocks an empty submission. A reset restores the starting selection and its label.", "support": "unchecked", "rules": [] },
-    { "id": "BHV-COMBOBOX-029", "group": "accessibility", "text": "In a field, the field supplies the input's accessible name, description and error. Submitting a required field without a selection marks the input invalid.", "support": "supply", "rules": ["DS-A11Y-030"] },
-    { "id": "BHV-COMBOBOX-030", "group": "accessibility", "text": "Decorative icons stay out of accessible names, filtering and match marks. An icon-only option still needs an accessible name.", "support": "supply", "rules": ["DS-A11Y-007", "DS-A11Y-008"] },
-    { "id": "BHV-COMBOBOX-031", "group": "accessibility", "text": "When only a few rows render from a very long list, each rendered item still carries its position in the full list for screen readers.", "support": "supply", "rules": [] }
+    {
+      "id": "BHV-COMBOBOX-001",
+      "group": "interaction",
+      "text": "Typing in the search field filters the options. Choosing one shows its label on the trigger.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: Command's filter matches each option's label and keywords; choose() sets the value and the trigger renders the chosen label",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-002",
+      "group": "interaction",
+      "text": "Closing the list without choosing leaves the value as it was. The form submits the value, not the typed text.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the value changes only in choose(); the search text is local state that clears on close, and the hidden select carries the value",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-003",
+      "group": "interaction",
+      "text": "A clear button can clear the selection, keep focus on the combobox, and show only while there is a value.",
+      "support": "supply",
+      "note": "Not built in vois-combobox yet. In single mode, add a button beside the trigger that sets the value to null.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-004",
+      "group": "interaction",
+      "text": "Deleting the search text never clears the value. The search and the value are separate.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the search is its own state, and only choose() changes the value",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-005",
+      "group": "interaction",
+      "text": "Matching ignores case and accents. Each label keeps its original spelling.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: foldForSearch() removes accents and lowers the case of the label and the query before comparing; the label renders as given",
+      "note": "Matching letters are not marked in the results yet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-006",
+      "group": "interaction",
+      "text": "Groups disappear when filtering leaves them empty.",
+      "support": "native",
+      "evidence": "cmdk hides a Command.Group with no matching items; vois-combobox renders no separators",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-007",
+      "group": "interaction",
+      "text": "When the options change while the list is open, the selection and highlight stay with their items. Removing the highlighted item clears the highlight.",
+      "support": "unchecked",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-008",
+      "group": "interaction",
+      "text": "With no text typed, the list can show suggestions such as recent items. Typing switches to searching the full collection.",
+      "support": "decide",
+      "note": "Which suggestions to show is a product choice.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-009",
+      "group": "interaction",
+      "text": "In multiple mode, choosing an option toggles it, keeps the list open and clears the search. Each chosen option shows a check and reports that it is checked.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: choose() toggles the value and empties the search without closing; each item carries aria-checked",
+      "note": "Chips with their own remove buttons are not built yet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-010",
+      "group": "interaction",
+      "text": "A select-all option can toggle every matching enabled option, with a mixed state while only some are chosen.",
+      "support": "supply",
+      "note": "Not built in vois-combobox.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-011",
+      "group": "interaction",
+      "text": "The trigger shows the chosen labels joined by commas on one line, cut with an ellipsis when they don't fit.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the value span joins the labels and truncates",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-012",
+      "group": "interaction",
+      "text": "Once a maximum number of selections is reached, the other options become unavailable until one is removed.",
+      "support": "decide",
+      "note": "The maximum is a product choice.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-013",
+      "group": "interaction",
+      "text": "A create option can appear when the typed text matches no label, and add the new item before choosing it.",
+      "support": "supply",
+      "note": "Not built in vois-combobox.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-014",
+      "group": "interaction",
+      "text": "Typed text never becomes the value. Only an option can be chosen.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the value is set only from an option's value in choose()",
+      "note": "Use Autocomplete when free text should be the normal path.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-015",
+      "group": "interaction",
+      "text": "The search field lives inside the popup, behind a button that shows the current value. Choosing in single mode, Escape and Tab close the popup and return focus to that button.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the trigger is the PopoverTrigger and the CommandInput is inside PopoverContent; Radix Popover moves focus in on open and back to the trigger when it closes from inside, and Tab is turned into a close",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-016",
+      "group": "interaction",
+      "text": "Scrolling or moving the highlight to the last option loads another page of results, once per page and not while a page is already loading.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-017",
+      "group": "interaction",
+      "text": "On small touch screens the list can open as a sheet with the search field in its header. Choosing an item closes it unless several values are allowed. Swiping down closes it.",
+      "support": "supply",
+      "rules": [
+        "DS-RESPONSIVE-008"
+      ]
+    },
+    {
+      "id": "BHV-COMBOBOX-018",
+      "group": "keyboard",
+      "text": "Down Arrow and Up Arrow open the list from the trigger. In the list they move through the matches, and Enter chooses. The first match is highlighted while typing, so Enter chooses it at once.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: the trigger opens on ArrowDown and ArrowUp; cmdk moves the highlight, keeps the first match highlighted and calls onSelect on Enter",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-019",
+      "group": "keyboard",
+      "text": "Keyboard navigation skips disabled options. A disabled option cannot be chosen.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: disabled options are CommandItem disabled, which cmdk skips and never selects",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-020",
+      "group": "keyboard",
+      "text": "Backspace in an empty search can remove the last chosen value, and arrow keys can move between chips.",
+      "support": "supply",
+      "note": "Not built: vois-combobox has no chips yet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-021",
+      "group": "keyboard",
+      "text": "Focus leaving the popup closes it. Tab closes it and puts focus back on the button, so the next Tab moves on in the page's order.",
+      "support": "native",
+      "evidence": "radix-ui Popover closes on focus or a press outside; registry/vois/combobox/combobox.tsx prevents Tab in the popup and closes it, because the popup sits at the end of the page",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-022",
+      "group": "focus",
+      "text": "A disabled combobox cannot be focused or changed and submits nothing.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: disabled goes on the trigger button and on the hidden select",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-023",
+      "group": "focus",
+      "text": "A read-only combobox can stay focusable and submit its value without opening.",
+      "support": "supply",
+      "note": "vois-combobox has no read-only mode yet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-024",
+      "group": "state",
+      "text": "While a new option is saving, it can report that it is busy and unavailable, and a failed save can make its error available.",
+      "support": "supply",
+      "note": "Not built: vois-combobox has no create option.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-025",
+      "group": "state",
+      "text": "While server results load, the list reports that it is busy, and the result count is announced once typing pauses.",
+      "support": "supply",
+      "note": "Not built: vois-combobox filters the options it is given. Loading from a server is yours to add.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-026",
+      "group": "state",
+      "text": "The value and whether the popup is open are separate pieces of state, each with a controlled prop, so a change can be refused and the current value stays.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: value with onValueChange and open with onOpenChange are each controlled when given",
+      "note": "The search text is internal and has no prop.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-027",
+      "group": "state",
+      "text": "The page stays usable while the list is open. A press outside closes it.",
+      "support": "native",
+      "evidence": "radix-ui Popover is not modal: it blocks nothing outside and closes on a press outside",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-028",
+      "group": "state",
+      "text": "The form submits the selected value, or one entry per value in multiple mode. Required blocks an empty submission. A form reset brings back the starting value.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: a visually hidden native select carries name, required, disabled and multiple; a reset listener on its form renders the starting value again, and asks a controlled Combobox to change back",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-029",
+      "group": "accessibility",
+      "text": "In a field, the field supplies the input's accessible name, description and error. Submitting a required field without a selection marks the input invalid.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-030"
+      ]
+    },
+    {
+      "id": "BHV-COMBOBOX-030",
+      "group": "accessibility",
+      "text": "Decorative icons stay out of accessible names, filtering and match marks. An icon-only option still needs an accessible name.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-007",
+        "DS-A11Y-008"
+      ]
+    },
+    {
+      "id": "BHV-COMBOBOX-031",
+      "group": "accessibility",
+      "text": "When only a few rows render from a very long list, each rendered item still carries its position in the full list for screen readers.",
+      "support": "supply",
+      "rules": []
+    }
   ],
   "mistakes": [
-    { "id": "BHV-COMBOBOX-032", "group": "mistake", "text": "Do not leave an icon-only option without an accessible name.", "support": "supply", "rules": ["DS-A11Y-007"] },
-    { "id": "BHV-COMBOBOX-033", "group": "mistake", "text": "When virtualizing a long list, do not let the real row height drift from the virtualizer's measurement. Use the scroller's visible height when revealing a row.", "support": "supply", "rules": [] }
+    {
+      "id": "BHV-COMBOBOX-032",
+      "group": "mistake",
+      "text": "Do not leave an icon-only option without an accessible name.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-COMBOBOX-033",
+      "group": "mistake",
+      "text": "When virtualizing a long list, do not let the real row height drift from the virtualizer's measurement. Use the scroller's visible height when revealing a row.",
+      "support": "supply",
+      "rules": []
+    }
   ]
 }

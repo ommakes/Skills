@@ -123,6 +123,22 @@
       ]
     },
     {
+      "id": "combobox",
+      "path": "/combobox",
+      "states": [
+        {
+          "id": "open",
+          "path": "/combobox?state=open&theme=light",
+          "expect": "[data-slot=combobox-content] [role=listbox]"
+        },
+        {
+          "id": "open-dark",
+          "path": "/combobox?state=open&theme=dark",
+          "expect": "[data-slot=combobox-content] [role=listbox]"
+        }
+      ]
+    },
+    {
       "id": "command-separator",
       "path": "/command-separator"
     },

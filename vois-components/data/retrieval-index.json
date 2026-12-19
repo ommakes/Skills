@@ -657,6 +657,12 @@
         "kind": "registry"
       }
     ],
+    "voiscombobox": [
+      {
+        "component": "Combobox",
+        "kind": "registry"
+      }
+    ],
     "voiscommand": [
       {
         "component": "Command",
@@ -1624,15 +1630,16 @@
     {
       "id": "Combobox",
       "from": "names",
-      "status": "build",
-      "registry": null,
+      "status": "have",
+      "registry": "vois-combobox",
       "card": {
         "id": "combobox",
         "rows": 33,
         "support": {
-          "decide": 3,
-          "supply": 7,
-          "unchecked": 23
+          "decide": 2,
+          "native": 16,
+          "supply": 14,
+          "unchecked": 1
         }
       },
       "jobs": [
@@ -1672,7 +1679,8 @@
           ]
         }
       ],
-      "lookalikes": []
+      "lookalikes": [],
+      "note": "Added in registry 0.41.0, built from vois-popover and vois-command (the shadcn recipe), not Base UI."
     },
     {
       "id": "Command",
