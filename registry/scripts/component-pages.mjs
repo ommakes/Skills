@@ -31,9 +31,7 @@ export const SUPPORT = {
  * Cards with no registry component yet, and why. Such a card gets no page. Once its component is in registry.json it
  * gets a page whether or not it is still listed here, so an entry can't hide a page.
  */
-export const CARDS_WITHOUT_COMPONENT = {
-  combobox: "The Combobox component is being added in its own pull request.",
-};
+export const CARDS_WITHOUT_COMPONENT = {};
 
 /**
  * The harness page a component's demo comes from, where the story with the component's own name is not it. Field has
@@ -120,7 +118,7 @@ export function checkName(check) {
  *   sources:  item name -> the text of its .ts/.tsx files, joined
  *   baseline: a11y-baseline.json
  */
-export function pageModels({ registry, stories, cards, tokens, tokenProblems = [], sources, baseline }) {
+export function pageModels({ registry, stories, cards, tokens, tokenProblems = [], sources, baseline, withoutComponent = CARDS_WITHOUT_COMPONENT }) {
   const problems = [...tokenProblems];
   const ui = registry.items.filter((i) => i.type === "registry:ui");
   const uiNames = new Set(ui.map((i) => i.name));
@@ -134,7 +132,7 @@ export function pageModels({ registry, stories, cards, tokens, tokenProblems = [
       if (b.group !== "mistake" && !GROUPS.some((g) => g.id === b.group)) problems.push(`card ${card.id}: ${b.id} has group ${JSON.stringify(b.group)}, which the page has no section for`);
       if (!Object.hasOwn(SUPPORT, b.support)) problems.push(`card ${card.id}: ${b.id} has support ${JSON.stringify(b.support)}, which the page has no words for`);
     }
-    if (!uiNames.has(`vois-${card.id}`) && !Object.hasOwn(CARDS_WITHOUT_COMPONENT, card.id)) {
+    if (!uiNames.has(`vois-${card.id}`) && !Object.hasOwn(withoutComponent, card.id)) {
       problems.push(`card ${card.id} has no registry component vois-${card.id}. Add the component, or list the card in CARDS_WITHOUT_COMPONENT with the reason`);
     }
   }

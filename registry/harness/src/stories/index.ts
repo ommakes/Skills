@@ -4,7 +4,7 @@ import { button, buttonDestructive, iconButton } from "./button"
 import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
 import { avatar, badge, carousel, progress, separator, spinner, tooltip } from "./display"
-import { choiceCard, choiceCardDisabled, choiceList, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
+import { choiceCard, choiceCardDisabled, choiceList, combobox, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
 import { inspector, slider, stepSlider, swatchPicker } from "./controls"
 import { questionnaire, questionnaireNps } from "./questionnaire"
 import { alertDialog, command, commandSeparator, dialog, drawer, dropdownMenu, hoverCard, popover } from "./overlays"
@@ -33,6 +33,7 @@ export const STORIES: Record<string, Story> = {
   checkbox,
   collapsible,
   command,
+  combobox,
   "command-separator": commandSeparator,
   dialog,
   drawer,

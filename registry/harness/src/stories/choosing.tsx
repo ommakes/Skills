@@ -6,6 +6,7 @@ import { ToggleGroup as IconToggleGroup, ToggleGroupItem as IconToggleGroupItem 
 import { Stepper, StepperItem } from "@/components/ui/stepper"
 import { ChoiceCheckboxGroup, ChoiceListItem, ChoiceRadioGroup } from "@/components/ui/choice-list"
 import { ChoiceCardItem } from "@/components/ui/choice-card"
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox"
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/field"
 import { Row, type Story } from "../frame"
 
@@ -265,4 +266,49 @@ export const selectPlaceholder: Story = {
       </Field>
     </div>
   ),
+}
+
+const CITIES: ComboboxOption[] = [
+  { value: "lisbon", label: "Lisbon", group: "Europe" },
+  { value: "zurich", label: "Zürich", group: "Europe" },
+  { value: "malmo", label: "Malmö", group: "Europe" },
+  { value: "kyiv", label: "Kyiv (unavailable)", group: "Europe", disabled: true },
+  { value: "montreal", label: "Montréal", group: "Americas" },
+  { value: "sao-paulo", label: "São Paulo", group: "Americas", keywords: ["SP"] },
+  { value: "bogota", label: "Bogotá", group: "Americas" },
+]
+
+export const combobox: Story = {
+  title: "Combobox",
+  items: ["vois-combobox", "vois-field"],
+  render: ({ id, state }) => (
+    <div className="flex max-w-sm flex-col gap-4">
+      <Field controlId={id("city")}>
+        <FieldLabel description="Type to search. Accents don't matter.">Office city</FieldLabel>
+        <FieldControl>
+          <Combobox options={CITIES} defaultValue="zurich" defaultOpen={state === "open"} placeholder="Choose a city" searchLabel="Search cities" name="city" />
+        </FieldControl>
+      </Field>
+      <Field controlId={id("cities")}>
+        <FieldLabel>Cities to compare</FieldLabel>
+        <FieldControl>
+          <Combobox multiple options={CITIES} defaultValue={["lisbon", "montreal"]} placeholder="Choose cities" searchLabel="Search cities" name="cities" />
+        </FieldControl>
+      </Field>
+      <Field controlId={id("required")} required>
+        <FieldLabel>Home city</FieldLabel>
+        <FieldControl>
+          <Combobox options={CITIES} placeholder="Choose a city" searchLabel="Search cities" required aria-invalid />
+        </FieldControl>
+        <FieldError>Choose your home city.</FieldError>
+      </Field>
+      <Field controlId={id("off")}>
+        <FieldLabel>Region (disabled)</FieldLabel>
+        <FieldControl>
+          <Combobox options={CITIES} defaultValue="lisbon" disabled searchLabel="Search cities" />
+        </FieldControl>
+      </Field>
+    </div>
+  ),
+  states: { open: { expect: "[data-slot=combobox-content] [role=listbox]" } },
 }

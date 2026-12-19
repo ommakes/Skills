@@ -76,16 +76,16 @@ test("Field takes its demo from the Input page, not the first page that shows it
 test("a card with no component fails, unless listed with a reason", () => {
   const cards = [...base().cards, { file: "widget.json", card: { id: "widget", behaviors: [] } }];
   assert.match(pageModels(base({ cards })).problems.join("\n"), /card widget has no registry component vois-widget/);
-  assert.ok(Object.hasOwn(CARDS_WITHOUT_COMPONENT, "combobox"));
+  assert.deepEqual(CARDS_WITHOUT_COMPONENT, {}, "every card has its component today");
   const listed = [...base().cards, { file: "combobox.json", card: { id: "combobox", behaviors: [] } }];
-  assert.deepEqual(pageModels(base({ cards: listed })).problems, []);
+  assert.deepEqual(pageModels(base({ cards: listed, withoutComponent: { combobox: "Coming soon." } })).problems, []);
 });
 
 test("a listed card whose component now exists still gets its page", () => {
   const registry = { items: [...base().registry.items, item("vois-combobox")] };
   const stories = [...base().stories, story("combobox", ["vois-combobox"])];
   const cards = [...base().cards, { file: "combobox.json", card: { id: "combobox", name: "Combobox", behaviors: [line("C-1", "focus")] } }];
-  const { pages, problems } = pageModels(base({ registry, stories, cards }));
+  const { pages, problems } = pageModels(base({ registry, stories, cards, withoutComponent: { combobox: "Coming soon." } }));
   assert.deepEqual(problems, []);
   assert.equal(pages.find((p) => p.slug === "combobox").card.lineCount, 1);
 });

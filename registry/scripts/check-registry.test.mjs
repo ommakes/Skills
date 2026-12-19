@@ -558,7 +558,8 @@ test("token reads: a definition inside a comment does not vouch for a read", () 
 
 test("token reads: Radix runtime properties pass by exact prefix, lookalikes fail", () => {
   assert.deepEqual(refs("max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)"), []);
-  for (const t of ["w-(--radixselect-width)", "w-(--Radix-select-width)", "w-(--x-radix-select)", "w-(--radix_select)", "w-(--radix-select-trigger-widht)", "w-(--radix-select-trigger-width-x)", "w-(--radix-popover-trigger-width)"]) assert.equal(refs(t).length, 1, t);
+  assert.deepEqual(refs("w-[var(--radix-popover-trigger-width)]"), [], "the Popover trigger width, which Combobox reads");
+  for (const t of ["w-(--radixselect-width)", "w-(--Radix-select-width)", "w-(--x-radix-select)", "w-(--radix_select)", "w-(--radix-select-trigger-widht)", "w-(--radix-select-trigger-width-x)", "w-(--radix-popover-trigger-widht)"]) assert.equal(refs(t).length, 1, t);
 });
 
 test("shadcn popover maps to the popup fill, so a stock popover, menu or select list matches the Vois menus", () => {

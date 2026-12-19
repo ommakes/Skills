@@ -230,6 +230,8 @@ jobs:
         run: npm run behavior-cards:test
       - name: Component pages built from the cards, stories and tokens
         run: npm run component-pages:test
+      - name: Combobox against its behavior card, on the server and in a real browser
+        run: npm run combobox:test
 
       # The accessibility harness (registry/harness, a dev tool) renders every registry:ui item. These check that none is
       # left off a page and that vois-render.json is what the stories give. The rendered check itself runs only in the

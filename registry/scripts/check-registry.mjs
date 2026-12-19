@@ -320,6 +320,7 @@ export const RUNTIME = new Set([
   // Radix Popover (Content)
   "--radix-popover-content-transform-origin",
   "--radix-popover-content-available-width",
+  "--radix-popover-trigger-width",
   "--radix-collapsible-content-height",
   "--radix-accordion-content-height",
   "--radix-dropdown-menu-content-transform-origin",
