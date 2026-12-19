@@ -1068,6 +1068,31 @@
       ]
     },
     {
+      "name": "vois-combobox",
+      "type": "registry:ui",
+      "title": "Vois Combobox",
+      "description": "A searchable list to choose one value, or several with `multiple`, built from the Vois Popover and Command (cmdk) with no other library: a trigger with the Vois Input heights and states opens a search field and list, filtered by label ignoring case and accents. A hidden native select submits the value, checks `required` and follows a form reset. Install vois-input, vois-popover and vois-command with it.",
+      "dependencies": [
+        "cmdk",
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-input.json",
+        "https://registry.voisdesign.com/r/vois-popover.json",
+        "https://registry.voisdesign.com/r/vois-command.json"
+      ],
+      "files": [
+        {
+          "path": "vois/combobox/combobox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/combobox.tsx"
+        }
+      ]
+    },
+    {
       "name": "vois-slider",
       "type": "registry:ui",
       "title": "Vois Slider",

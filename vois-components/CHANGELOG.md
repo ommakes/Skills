@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.54.0] - 2026-12-19
+
+### Changed
+- The Combobox card describes the built `vois-combobox` (registry 0.41.0): a button that opens a Vois Popover with a Vois Command search field and list, the shadcn/ui recipe, not the Base UI combobox the draft described. Rows the component does itself are `native` with evidence. Chips, a clear button, a create option, select-all, a read-only mode and server results are `supply`, because they are not built. The anatomy lists the built parts, and Select joins notFor for short lists.
+- `data/component-names.json`: Combobox is `have`, with `vois-combobox`.
+
 ## [1.53.2] - 2026-12-19
 
 ### Fixed
