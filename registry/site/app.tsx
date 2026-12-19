@@ -7,11 +7,11 @@ import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { Logo } from "./logo"
 
-export type Item = { name: string; title: string; summary: string; kind: "component" | "base"; source: string }
+export type Item = { name: string; title: string; summary: string; kind: "component" | "base"; source: string; page: string | null }
 
-const REPO = "https://github.com/ommakes/Skills"
-const HOST = "https://registry.voisdesign.com"
-const command = (name: string) => `npx shadcn@4.23.0 add ${HOST}/r/${name}.json`
+export const REPO = "https://github.com/ommakes/Skills"
+export const HOST = "https://registry.voisdesign.com"
+export const command = (name: string) => `npx shadcn@4.23.0 add ${HOST}/r/${name}.json`
 const NAMESPACE = `"registries": { "@vois": "${HOST}/r/{name}.json" }`
 const IMPORTS = `@import "tailwindcss";
 @import "./styles/vois-tokens.css";
@@ -19,10 +19,10 @@ const IMPORTS = `@import "tailwindcss";
 @import "./styles/shape-tokens.css";
 @import "./styles/vois-theme.css";`
 
-const WRAP = "mx-auto w-full max-w-6xl"
-const GUTTER = "px-3 md:px-6 lg:px-10"
-const LINK = "inline-flex min-h-[var(--hit-area-min)] items-center rounded-[var(--shape-subtle)] text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]"
-const H2 = "font-display text-[length:var(--site-h2)] leading-tight tracking-tight"
+export const WRAP = "mx-auto w-full max-w-6xl"
+export const GUTTER = "px-3 md:px-6 lg:px-10"
+export const LINK = "inline-flex min-h-[var(--hit-area-min)] items-center rounded-[var(--shape-subtle)] text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]"
+export const H2 = "font-display text-[length:var(--site-h2)] leading-tight tracking-tight"
 
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -69,7 +69,7 @@ function ItemCard({ item }: { item: Item }) {
     <li className="flex min-w-0 flex-col gap-3 rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-4">
       <div>
         <h3 className="[font-weight:var(--font-weight-semi-bold)]">
-          <a className={`${LINK} !text-[color:var(--text-primary)] hover:underline`} href={item.source}>{item.title}</a>
+          <a className={`${LINK} !text-[color:var(--text-primary)] hover:underline`} href={item.page ?? item.source}>{item.title}</a>
         </h3>
         <p className="line-clamp-3 text-[length:var(--font-size-small)] leading-[var(--line-height-small)] text-[color:var(--text-secondary)]">{item.summary}</p>
       </div>

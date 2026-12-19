@@ -1,0 +1,188 @@
+{
+  "id": "switch",
+  "name": "Switch",
+  "purpose": "Turn a setting on or off. The change takes effect at once.",
+  "notFor": [
+    {
+      "use": "Checkbox",
+      "when": "The choice is saved when a form is submitted later."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-switch 1.4.1 (dist/index.mjs), and registry/vois/switch/switch.tsx",
+    "note": "Behaviors come from the Switch page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Switch",
+      "required": true,
+      "note": "A button with the switch role. Inside a form, Radix adds a hidden native checkbox."
+    },
+    {
+      "part": "SwitchThumb",
+      "required": true,
+      "note": "Slides from one end of the track to the other."
+    },
+    {
+      "part": "FieldLabel",
+      "required": true,
+      "note": "Names the setting. It stays the same in both states."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SWITCH-001",
+      "group": "interaction",
+      "text": "Clicking the switch or its label turns it on or off.",
+      "support": "native",
+      "evidence": "react-switch: Trigger is a button whose onClick toggles; a <label htmlFor> clicks the button it points at",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-002",
+      "group": "interaction",
+      "text": "The label names the setting and stays the same in both states. The switch shows whether it is on.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-003",
+      "group": "interaction",
+      "text": "A setting can fill a whole card, so a click anywhere on the card toggles its switch.",
+      "support": "supply",
+      "note": "Wrap the card's text and the Switch in one label.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-004",
+      "group": "interaction",
+      "text": "A change can be held back so the current value stays until a save finishes.",
+      "support": "native",
+      "evidence": "react-switch: checked and onCheckedChange make the value controlled, so the app decides when it changes",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-005",
+      "group": "interaction",
+      "text": "While a save runs, further presses are ignored and the switch reports that it is busy.",
+      "support": "supply",
+      "note": "Radix has no busy state. Ignore onCheckedChange while saving and set aria-busy.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-006",
+      "group": "keyboard",
+      "text": "Space turns the focused switch on or off.",
+      "support": "native",
+      "evidence": "react-switch: Trigger is a native button with type button, so space clicks it",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-007",
+      "group": "keyboard",
+      "text": "Enter submits its form and never toggles the switch.",
+      "support": "native",
+      "evidence": "registry/vois/switch/switch.tsx: onKeyDown stops Enter's default, so the button gets no click, then submits the form the way implicit submission does: its first submit button, nothing if that is disabled, and with no submit button only when the form has at most one text field",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-008",
+      "group": "state",
+      "text": "A disabled switch cannot be focused or changed and is not submitted.",
+      "support": "native",
+      "evidence": "react-switch: disabled goes to the button and to the hidden input",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-009",
+      "group": "state",
+      "text": "A read-only switch stays focusable and is submitted, but clicks and keys do not change it.",
+      "support": "supply",
+      "note": "Radix has no read-only mode. Control checked, ignore changes and set aria-readonly.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-010",
+      "group": "state",
+      "text": "A switch that is on submits its value under its name, and off submits nothing. A required switch blocks submit until it is on, and a form reset restores its starting state.",
+      "support": "native",
+      "evidence": "react-switch: inside a form the hidden native checkbox carries name, value, required and form; Trigger listens for the form's reset event",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-011",
+      "group": "state",
+      "text": "In an invalid field, the switch is marked invalid and its error shows under it in words.",
+      "support": "supply",
+      "note": "FieldControl sets aria-invalid. Vois Switch has no invalid look, so the error text carries the state.",
+      "rules": [
+        "DS-A11Y-031",
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-012",
+      "group": "state",
+      "text": "The thumb slides between the ends, and stays still under reduced motion.",
+      "support": "native",
+      "evidence": "registry/vois/switch/switch.tsx: thumb translate transition in --motion-duration-fast, with motion-reduce:transition-none",
+      "rules": [
+        "DS-ANIMATION-004",
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-013",
+      "group": "focus",
+      "text": "Keyboard focus shows a ring outside the track.",
+      "support": "native",
+      "evidence": "registry/vois/switch/switch.tsx: focus-visible outline 2px wide, 2px outside, in --border-state-focus",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-014",
+      "group": "accessibility",
+      "text": "The hit area is at least the minimum size, and larger on a touch screen.",
+      "support": "differs",
+      "evidence": "registry/vois/switch/switch.tsx: an ::after layer of --hit-area-min (44), with no coarse-pointer size",
+      "note": "The default switch keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-015",
+      "group": "accessibility",
+      "text": "The switch has the switch role and reports whether it is on.",
+      "support": "native",
+      "evidence": "react-switch: role switch with aria-checked",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SWITCH-016",
+      "group": "mistake",
+      "text": "Do not change the label to say whether the setting is on or off.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-SWITCH-017",
+      "group": "mistake",
+      "text": "Do not use a Switch in a form that is saved later. Use a Checkbox.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

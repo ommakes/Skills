@@ -1,6 +1,6 @@
 {
   "name": "vois-registry",
-  "version": "0.38.0",
+  "version": "0.40.0",
   "private": true,
   "description": "shadcn-style registry of Vois core components. Build output goes to public/r and is not committed.",
   "type": "module",
@@ -26,6 +26,8 @@
     "drawer:test": "node scripts/drawer.test.mjs",
     "carousel:test": "node scripts/carousel.test.mjs",
     "resizable:test": "node scripts/resizable.test.mjs",
+    "behavior-cards:test": "node scripts/behavior-cards.test.mjs",
+    "component-pages:test": "node scripts/component-pages.test.mjs",
     "build": "shadcn build registry.json -o public/r && node scripts/build-site.mjs",
     "harness": "node harness/build.mjs && node harness/serve.mjs",
     "harness:test": "node scripts/check-harness.test.mjs",

@@ -93,9 +93,11 @@ test("rule links: a rule named in lowercase reaches its components, and a bad li
   const { index, problems } = build(fresh());
   assert.deepEqual(problems, []);
   const via = (cid, rid) => index.components.find((c) => c.id === cid).rules.find((r) => r.rule === rid)?.via;
-  assert.deepEqual(via("Tooltip", "DS-A11Y-029"), ["authored"]);
+  // The Tooltip and Button cards cite DS-A11Y-029 too, so test the "authored" link itself, and use a component no card links.
+  assert.ok(via("Tooltip", "DS-A11Y-029")?.includes("authored"));
   assert.ok(via("Table", "DS-A11Y-033") && via("Input", "DS-A11Y-031"));
-  assert.equal(via("Button", "DS-A11Y-029"), undefined, "only the named components get it");
+  assert.equal(via("Accordion", "DS-A11Y-029"), undefined, "only the named components get it");
+  assert.ok(!via("Button", "DS-A11Y-029")?.includes("authored"), "a card link is not an authored link");
   let s = fresh(); s.names.ruleLinks.links["DS-NOPE-001"] = ["Tooltip"];
   assert.ok(has(problemsOf(s), /ruleLinks names DS-NOPE-001, which is not a rule/));
   s = fresh(); s.names.ruleLinks.links["DS-A11Y-029"] = ["Tooltip", "Tooltipp"];
@@ -104,8 +106,9 @@ test("rule links: a rule named in lowercase reaches its components, and a bad li
     s = fresh(); s.names.ruleLinks.links["DS-A11Y-029"] = bad;
     const r = build(s);
     assert.ok(has(r.problems, /DS-A11Y-029 must be a non-empty list/), JSON.stringify(bad));
-    assert.equal(r.index.components.find((c) => c.id === "Button").rules.some((x) => x.rule === "DS-A11Y-029"), false);
-    assert.equal(r.index.components.find((c) => c.id === "Tooltip").rules.some((x) => x.rule === "DS-A11Y-029"), false, "a bad list adds nothing");
+    const authored = (cid) => r.index.components.find((c) => c.id === cid).rules.some((x) => x.rule === "DS-A11Y-029" && x.via.includes("authored"));
+    assert.equal(authored("Button"), false);
+    assert.equal(authored("Tooltip"), false, "a bad list adds nothing");
   }
   s = fresh(); s.names.ruleLinks = ["DS-A11Y-029"];
   assert.ok(has(problemsOf(s), /ruleLinks.links must be an object/));

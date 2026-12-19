@@ -1,0 +1,220 @@
+{
+  "id": "radio-group",
+  "name": "Radio group",
+  "purpose": "Choose one option from a few, with every option in view and one tab stop for the group.",
+  "notFor": [
+    {
+      "use": "Select",
+      "when": "There are more options than fit, or space is tight."
+    },
+    {
+      "use": "SegmentedControl",
+      "when": "The choice switches a view or a mode at once, outside a form."
+    },
+    {
+      "use": "Checkbox",
+      "when": "More than one option can be chosen."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-radio-group 1.5.1 and @radix-ui/react-roving-focus 1.2.1 (dist/index.mjs), and registry/vois/radio-group/radio-group.tsx",
+    "note": "Behaviors come from the Radio page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "RadioGroup",
+      "required": true,
+      "note": "Holds the value. Name it with a legend or a label."
+    },
+    {
+      "part": "RadioGroupItem",
+      "required": true,
+      "note": "One per option, with a value. The ring's width shows whether it is checked."
+    },
+    {
+      "part": "FieldLabel",
+      "required": true,
+      "note": "Each option's text, tied to its item."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-RADIO-GROUP-001",
+      "group": "interaction",
+      "text": "Clicking an option or its label checks it.",
+      "support": "native",
+      "evidence": "react-radio-group: Radio onClick checks it; a <label htmlFor> clicks the button it points at",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-RADIO-GROUP-002",
+      "group": "interaction",
+      "text": "Wrapping an option's content in its label makes the whole card clickable.",
+      "support": "supply",
+      "note": "RadioGroupItem has no card form. Use ChoiceCard, or wrap the item and its text in one label.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-003",
+      "group": "keyboard",
+      "text": "Tab enters the group on the checked option, or on the first enabled one when nothing is checked.",
+      "support": "native",
+      "evidence": "react-roving-focus: the group has one tab stop; RadioGroupItem marks the checked item as the active one",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-004",
+      "group": "keyboard",
+      "text": "Arrow keys move to the next or previous option and check it. They skip disabled options and wrap at the ends.",
+      "support": "native",
+      "evidence": "react-radio-group: loop defaults to true; an item that gets focus from an arrow key clicks itself; disabled items are not focusable",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-005",
+      "group": "keyboard",
+      "text": "Home and End move to the first and last option and check it.",
+      "support": "differs",
+      "evidence": "react-roving-focus maps Home and End to the first and last item, but react-radio-group checks an item on focus only after an arrow key",
+      "note": "Home and End move focus without checking. Press Space to check.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-006",
+      "group": "keyboard",
+      "text": "Space checks the focused option, and Enter submits the form.",
+      "support": "differs",
+      "evidence": "react-radio-group: ItemTrigger onKeyDown calls preventDefault on Enter",
+      "note": "Space checks. Enter neither checks nor submits.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-007",
+      "group": "keyboard",
+      "text": "Left and Right follow the reading direction.",
+      "support": "native",
+      "evidence": "react-roving-focus: Left and Right swap when the direction is rtl",
+      "note": "The direction comes from the dir prop or a DirectionProvider, not from the page. Set it on right-to-left pages.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-008",
+      "group": "state",
+      "text": "Without a starting value, nothing is checked at first.",
+      "support": "native",
+      "evidence": "react-radio-group: value and defaultValue are optional, and no item is checked without one",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-009",
+      "group": "state",
+      "text": "A disabled group or option cannot be focused or checked.",
+      "support": "native",
+      "evidence": "react-radio-group: disabled on the root or an item goes to the button and takes it out of the roving focus",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-010",
+      "group": "state",
+      "text": "A read-only group keeps its value and lets people focus and read the options. Arrow keys move focus without checking.",
+      "support": "supply",
+      "note": "Radix has no read-only mode.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-011",
+      "group": "state",
+      "text": "The checked value is submitted under the group's name, and a required group blocks submit until there is a choice.",
+      "support": "native",
+      "evidence": "react-radio-group: inside a form each item renders a hidden native radio with the group's name and required",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-012",
+      "group": "state",
+      "text": "A form reset returns the group to its starting value.",
+      "support": "differs",
+      "evidence": "react-radio-group: no listener for the form's reset event, unlike Checkbox and Switch",
+      "note": "After a reset the visible choice stays as it was. Control the value and reset it in the form's onReset.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-013",
+      "group": "focus",
+      "text": "Submitting a required group with no choice shows an error under the group and moves focus to it.",
+      "support": "supply",
+      "note": "The form moves focus. Field and FieldSet do not.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-014",
+      "group": "state",
+      "text": "Checking an option grows its ring smoothly, or at once under reduced motion.",
+      "support": "native",
+      "evidence": "registry/vois/radio-group/radio-group.tsx: box-shadow transition in --motion-duration-fast, with motion-reduce:transition-none",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-RADIO-GROUP-015",
+      "group": "focus",
+      "text": "Keyboard focus shows a ring outside the circle.",
+      "support": "native",
+      "evidence": "registry/vois/radio-group/radio-group.tsx: focus-visible outline 2px wide, 3px outside, in --border-state-focus",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-RADIO-GROUP-016",
+      "group": "accessibility",
+      "text": "The hit area is at least the minimum size, and larger on a touch screen, while the circle stays 22.",
+      "support": "differs",
+      "evidence": "registry/vois/radio-group/radio-group.tsx: an ::after layer of --hit-area-min (44), with no coarse-pointer size",
+      "note": "The radio keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-RADIO-GROUP-017",
+      "group": "accessibility",
+      "text": "The group has the radiogroup role and each option the radio role.",
+      "support": "native",
+      "evidence": "react-radio-group: role radiogroup on the root and radio on each item",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-018",
+      "group": "accessibility",
+      "text": "The group is named by a legend or a label, and each option by its own text.",
+      "support": "supply",
+      "note": "Put the group in FieldSet with FieldLegend, and give each option a FieldLabel.",
+      "rules": [
+        "DS-A11Y-016",
+        "DS-A11Y-035"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-RADIO-GROUP-019",
+      "group": "mistake",
+      "text": "Do not give buttons the radio role by hand. Use RadioGroup.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-RADIO-GROUP-020",
+      "group": "mistake",
+      "text": "Do not drop the part's props when rendering a custom element. Its role, label and keys go with them.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

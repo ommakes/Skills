@@ -15,9 +15,13 @@
 // holding centered text, with optional leading and trailing icons outside it. The label's inset is 4px at sm
 // (--space-padding-2x-small) and 8px at default and lg (--space-padding-x-small), so the icon side is 4 or 8px
 // tighter than the text side and the icon sits that far from the text (vois-tokens DS-SURFACE-004).
-// `loading` shows the Spinner over the content without changing the width.
+// `loading` shows the Spinner over the content without changing the width. After about a second of loading, a polite
+// live region says `loadingLabel` ("Loading"), so a quick action stays silent and the button's own name never changes
+// (DS-A11Y-037). The region is portaled to <body>, outside the button, so it touches neither the name nor the layout.
+// `type` defaults to "button", so a Button inside a form submits it only when given type="submit".
 // registry/FIGMA-TODO.md lists the choices still to check against Figma.
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
@@ -149,6 +153,31 @@ const ICON_ONLY = new Set(["icon-sm", "icon", "icon-lg", "circular"])
 // The label frame's inset on each side: 4 at sm, 8 at default and lg. It is also the gap between an icon and the text.
 const LABEL_INSET = { sm: "px-[var(--space-padding-2x-small)]" } as const
 const SPINNER_SIZE = { sm: "sm", "icon-sm": "sm", "icon-lg": "lg", circular: "lg" } as const
+// How long the button loads before screen readers hear loadingLabel. A quicker action says nothing.
+const LOADING_ANNOUNCE_DELAY = 1000
+
+// True once the page is hydrated: a portal cannot render on the server, and rendering one only on the client during
+// hydration would not match the server's HTML.
+const noopSubscribe = () => () => {}
+function useHydrated() {
+  return React.useSyncExternalStore(noopSubscribe, () => true, () => false)
+}
+
+// The live region for a loading Button. It mounts empty when loading starts and gets its text after the delay, because a
+// screen reader announces a change to a region that is already there, not a region that arrives with its text.
+function LoadingStatus({ label }: { label: string }) {
+  const hydrated = useHydrated()
+  const [speak, setSpeak] = React.useState(false)
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setSpeak(true), LOADING_ANNOUNCE_DELAY)
+    return () => window.clearTimeout(timer)
+  }, [])
+  if (!hydrated) return null
+  return createPortal(
+    <span data-slot="button-loading-status" role="status" className="sr-only">{speak ? label : ""}</span>,
+    document.body
+  )
+}
 
 type ButtonProps = React.ComponentProps<"button"> &
   Omit<VariantProps<typeof buttonVariants>, "press"> & {
@@ -161,6 +190,8 @@ type ButtonProps = React.ComponentProps<"button"> &
     trailingIcon?: React.ReactNode
     /** Shows the Spinner over the content, keeps the width, and ignores clicks (aria-busy, aria-disabled). */
     loading?: boolean
+    /** What screen readers hear after about a second of loading, in a polite live region. Defaults to "Loading". */
+    loadingLabel?: string
   }
 
 function Button({
@@ -172,6 +203,8 @@ function Button({
   leadingIcon,
   trailingIcon,
   loading = false,
+  loadingLabel = "Loading",
+  type,
   onClick,
   children,
   ...props
@@ -216,25 +249,37 @@ function Button({
     },
   }
 
-  if (asChild && React.isValidElement<{ children?: React.ReactNode; onClick?: React.MouseEventHandler }>(children)) {
-    // Slot runs the child's own onClick before the Button's, so the child's handler is guarded here.
+  // It unmounts when loading ends, so each loading run starts its own delay.
+  const status = loading ? <LoadingStatus label={loadingLabel} /> : null
+
+  if (asChild && React.isValidElement<{ children?: React.ReactNode; onClick?: React.MouseEventHandler; type?: string }>(children)) {
+    // Slot runs the child's own onClick before the Button's, so the child's handler is guarded here. The child keeps
+    // its own type: it may be a link, which has none. A native <button> child with no type gets "button", like the
+    // Button itself.
     const childClick = children.props.onClick
+    const childType = type ?? (children.type === "button" && children.props.type === undefined ? "button" : undefined)
     return (
-      <Slot.Root {...props} {...shared}>
-        {React.cloneElement(
-          children,
-          { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)) },
-          <>{content(children.props.children)}{spinner}</>
-        )}
-      </Slot.Root>
+      <>
+        <Slot.Root {...props} {...(childType ? { type: childType } : {})} {...shared}>
+          {React.cloneElement(
+            children,
+            { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)) },
+            <>{content(children.props.children)}{spinner}</>
+          )}
+        </Slot.Root>
+        {status}
+      </>
     )
   }
 
   return (
-    <button {...props} {...shared}>
-      {content(children)}
-      {spinner}
-    </button>
+    <>
+      <button {...props} type={type ?? "button"} {...shared}>
+        {content(children)}
+        {spinner}
+      </button>
+      {status}
+    </>
   )
 }
 

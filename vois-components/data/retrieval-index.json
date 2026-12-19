@@ -3,10 +3,10 @@
   "counts": {
     "components": 89,
     "jobs": 24,
-    "cards": 22,
+    "cards": 34,
     "rules": 254,
-    "linkedRules": 86,
-    "globalRules": 168,
+    "linkedRules": 90,
+    "globalRules": 164,
     "pathNodes": 249,
     "fieldRules": 23
   },
@@ -1191,7 +1191,15 @@
       "from": "names",
       "status": "have",
       "registry": "vois-button",
-      "card": null,
+      "card": {
+        "id": "button",
+        "rows": 19,
+        "support": {
+          "differs": 1,
+          "native": 11,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-LOADING-STATE",
         "JOB-TRANSIENT-FEEDBACK",
@@ -1201,25 +1209,71 @@
         {
           "rule": "DS-A11Y-001",
           "via": [
+            "card",
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
           ]
         },
         {
           "rule": "DS-A11Y-005",
           "via": [
+            "card",
             "lookalike"
           ]
         },
         {
           "rule": "DS-A11Y-007",
           "via": [
+            "card",
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-029",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-037",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-003",
+          "via": [
+            "card"
           ]
         },
         {
           "rule": "DS-ANIMATION-004",
           "via": [
+            "card",
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-008",
+          "via": [
+            "card"
           ]
         },
         {
@@ -1257,6 +1311,12 @@
           "rule": "DS-ICON-003",
           "via": [
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-ICON-005",
+          "via": [
+            "card"
           ]
         },
         {
@@ -1333,12 +1393,44 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-card",
-      "card": null,
+      "card": {
+        "id": "card",
+        "rows": 17,
+        "support": {
+          "differs": 4,
+          "native": 8,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-CONTAIN-CONTENT",
         "JOB-VISUALIZE-DATA"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-ELEVATION-002",
           "via": [
@@ -1398,7 +1490,15 @@
       "from": "names",
       "status": "have",
       "registry": "vois-checkbox",
-      "card": null,
+      "card": {
+        "id": "checkbox",
+        "rows": 16,
+        "support": {
+          "differs": 2,
+          "native": 8,
+          "supply": 6
+        }
+      },
       "jobs": [
         "JOB-ANSWER-CHOICE-QUESTION",
         "JOB-BINARY-PREFERENCE",
@@ -1406,8 +1506,45 @@
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-035",
           "via": [
+            "card",
             "mentions"
           ]
         },
@@ -1542,15 +1679,36 @@
       "from": "names",
       "status": "have",
       "registry": "vois-command",
-      "card": null,
+      "card": {
+        "id": "command",
+        "rows": 23,
+        "support": {
+          "differs": 3,
+          "native": 13,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-CHOOSE-FROM-LIST",
         "JOB-EXPOSE-ACTIONS"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-021",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-030",
           "via": [
+            "card",
             "mentions"
           ]
         }
@@ -2082,11 +2240,75 @@
       "from": "names",
       "status": "have",
       "registry": "vois-field",
-      "card": null,
+      "card": {
+        "id": "field",
+        "rows": 20,
+        "support": {
+          "decide": 1,
+          "differs": 1,
+          "native": 10,
+          "supply": 8
+        }
+      },
       "jobs": [
         "JOB-DATA-ENTRY"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-009",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-029",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-035",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-010",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -2626,9 +2848,67 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-panel-layout",
-      "card": null,
+      "card": {
+        "id": "panel-layout",
+        "rows": 19,
+        "support": {
+          "differs": 2,
+          "native": 12,
+          "supply": 4,
+          "unchecked": 1
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-021",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-010",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "Places a Panel beside the main area by the DS-PANEL rules: push when it fits, a docked overlay when it does not."
     },
@@ -2766,7 +3046,15 @@
       "from": "names",
       "status": "have",
       "registry": "vois-radio-group",
-      "card": null,
+      "card": {
+        "id": "radio-group",
+        "rows": 20,
+        "support": {
+          "differs": 4,
+          "native": 10,
+          "supply": 6
+        }
+      },
       "jobs": [
         "JOB-ANSWER-CHOICE-QUESTION",
         "JOB-ANSWER-SCALE-OR-RANK",
@@ -2775,9 +3063,34 @@
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-035",
           "via": [
+            "card",
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
           ]
         },
         {
@@ -2903,7 +3216,15 @@
       "from": "names",
       "status": "have",
       "registry": "vois-select",
-      "card": null,
+      "card": {
+        "id": "select",
+        "rows": 23,
+        "support": {
+          "differs": 1,
+          "native": 15,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-CHOOSE-FROM-LIST",
         "JOB-SWITCH-VIEWS",
@@ -2913,13 +3234,21 @@
         {
           "rule": "DS-A11Y-030",
           "via": [
+            "card",
             "mentions"
           ]
         },
         {
           "rule": "DS-A11Y-031",
           "via": [
-            "authored"
+            "authored",
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-036",
+          "via": [
+            "card"
           ]
         },
         {
@@ -3109,12 +3438,51 @@
       "from": "names",
       "status": "have",
       "registry": "vois-slider",
-      "card": null,
+      "card": {
+        "id": "slider",
+        "rows": 19,
+        "support": {
+          "differs": 5,
+          "native": 8,
+          "supply": 6
+        }
+      },
       "jobs": [
         "JOB-ANSWER-SCALE-OR-RANK",
         "JOB-CHOOSE-FROM-LIST"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-023",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -3192,11 +3560,50 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-swatch-picker",
-      "card": null,
+      "card": {
+        "id": "swatch-picker",
+        "rows": 19,
+        "support": {
+          "differs": 6,
+          "native": 10,
+          "supply": 3
+        }
+      },
       "jobs": [
         "JOB-CHOOSE-FROM-LIST"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-030",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-036",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "Picks one color from a fixed set, with an optional None."
     },
@@ -3205,22 +3612,67 @@
       "from": "names",
       "status": "have",
       "registry": "vois-switch",
-      "card": null,
+      "card": {
+        "id": "switch",
+        "rows": 17,
+        "support": {
+          "differs": 1,
+          "native": 9,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-BINARY-PREFERENCE",
         "JOB-SECONDARY-CONTENT"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-035",
           "via": [
+            "card",
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
           ]
         },
         {
           "rule": "DS-ELEVATION-002",
           "via": [
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-MOTION-001",
+          "via": [
+            "card"
           ]
         }
       ],
@@ -3587,7 +4039,14 @@
       "from": "names",
       "status": "have",
       "registry": "vois-tooltip",
-      "card": null,
+      "card": {
+        "id": "tooltip",
+        "rows": 21,
+        "support": {
+          "native": 12,
+          "supply": 9
+        }
+      },
       "jobs": [
         "JOB-CONTEXTUAL-INFO"
       ],
@@ -3601,13 +4060,27 @@
         {
           "rule": "DS-A11Y-007",
           "via": [
+            "card",
             "lookalike"
           ]
         },
         {
           "rule": "DS-A11Y-029",
           "via": [
-            "authored"
+            "authored",
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-006",
+          "via": [
+            "card"
           ]
         },
         {
@@ -3625,6 +4098,7 @@
         {
           "rule": "DS-ICON-005",
           "via": [
+            "card",
             "mentions"
           ]
         }
@@ -3734,11 +4208,23 @@
       "verification": "judgment",
       "rule": "Use `<ul>` or `<ol>` for lists of items. Don't use a stack of `<div>` siblings when the content is semantically a list."
     },
+    "DS-A11Y-016": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "`<fieldset>` and `<legend>` for groups of related form controls (radio groups, checkbox groups). Don't skip this — screen readers announce the group label with each input."
+    },
     "DS-A11Y-017": {
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
       "rule": "Never use color as the only signal for state. Error, success, and warning states always need a secondary indicator — an icon, a text label, or both."
+    },
+    "DS-A11Y-018": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Focus indicators inherit component geometry. A focus indicator is an external ring: `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size: never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws an outline at the control's radius plus the offset. Where the ring would be clipped (an item in a scrolling or `overflow` container) draw it inside with a negative offset in the same color. Keep the ring when the field is in error. The ring color meets 3:1 on every surface in both themes."
     },
     "DS-A11Y-019": {
       "category": "DS-A11Y",
@@ -3835,6 +4321,18 @@
       "severity": "required",
       "verification": "detector",
       "rule": "Always respect `prefers-reduced-motion`. Users who set this have real reasons — vestibular disorders, epilepsy, motion sensitivity."
+    },
+    "DS-ANIMATION-006": {
+      "category": "DS-ANIMATION",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "Set `transform-origin` to the trigger point. A dropdown expands from the button that opened it. A tooltip appears from the element it describes. The default `center` is wrong in most cases."
+    },
+    "DS-ANIMATION-008": {
+      "category": "DS-ANIMATION",
+      "severity": "recommended",
+      "verification": "detector",
+      "rule": "Use `scale(0.96)` on button press. Never go below `0.95` — anything smaller reads as exaggerated rather than tactile. Not every button needs this — add a `static` prop to disable it where the motion would be distracting (e.g. inside a list with frequent clicks)."
     },
     "DS-ANIMATION-010": {
       "category": "DS-ANIMATION",

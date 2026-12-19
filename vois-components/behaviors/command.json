@@ -1,0 +1,269 @@
+{
+  "id": "command",
+  "name": "Command",
+  "purpose": "Search a list of commands and run one, from the keyboard or the pointer. Inside a Dialog it is a command palette.",
+  "notFor": [
+    {
+      "use": "Combobox",
+      "when": "The person picks a value for a field, not an action to run."
+    },
+    {
+      "use": "DropdownMenu",
+      "when": "There are a few actions and no search."
+    },
+    {
+      "use": "Select",
+      "when": "The person chooses from a short list without typing."
+    }
+  ],
+  "basis": {
+    "library": "cmdk",
+    "checkedAt": "2026-12-19",
+    "source": "cmdk 1.1.1 as pinned in registry/package-lock.json (dist/index.mjs), and registry/vois/command/command.tsx",
+    "note": "Behaviors come from the Command page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the cmdk and Vois source on the checked date. Not run in a browser. The library is not Radix."
+  },
+  "anatomy": [
+    {
+      "part": "Command (root)",
+      "required": true,
+      "note": "Holds the search text and the highlighted item."
+    },
+    {
+      "part": "CommandInput",
+      "required": true,
+      "note": "The search field, with the combobox role. Keyboard focus stays here."
+    },
+    {
+      "part": "CommandList",
+      "required": true,
+      "note": "The listbox. Up to 320 tall, and it scrolls inside."
+    },
+    {
+      "part": "CommandItem",
+      "required": true,
+      "note": "One command, with a unique value."
+    },
+    {
+      "part": "CommandGroup",
+      "required": false,
+      "note": "Names related commands."
+    },
+    {
+      "part": "CommandEmpty",
+      "required": false,
+      "note": "Shows when nothing matches."
+    },
+    {
+      "part": "CommandSeparator",
+      "required": false,
+      "note": "A line between groups, hidden while the person searches."
+    },
+    {
+      "part": "CommandShortcut",
+      "required": false,
+      "note": "Shows a command's keys. It does not bind them."
+    },
+    {
+      "part": "CommandDialog",
+      "required": false,
+      "note": "Command inside a Dialog, with a hidden title that also names the search field."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-COMMAND-001",
+      "group": "interaction",
+      "text": "Typing filters the commands and highlights the best match. Groups and separators that the search leaves empty disappear.",
+      "support": "native",
+      "evidence": "cmdk: items are scored with command-score and hidden when they do not match, and empty groups hide; command.tsx: CommandSeparator returns null while the search has text",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-002",
+      "group": "interaction",
+      "text": "Choosing a command runs it. Moving the highlight alone runs nothing.",
+      "support": "native",
+      "evidence": "cmdk: Enter and a click call the item's onSelect; the arrow keys only change the highlighted value",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-003",
+      "group": "interaction",
+      "text": "The first available command is highlighted by default.",
+      "support": "native",
+      "evidence": "cmdk: after each change the first enabled item becomes the highlighted value",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-004",
+      "group": "interaction",
+      "text": "Hidden search terms can find a command without changing its label.",
+      "support": "native",
+      "evidence": "cmdk: Item takes keywords that the filter scores with its value",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-005",
+      "group": "interaction",
+      "text": "Commands written in the markup keep their order while the person searches, even when the best match is highlighted.",
+      "support": "differs",
+      "evidence": "cmdk: while the search has text, items and groups are moved in the page by score",
+      "note": "cmdk sorts matches by score. Pass shouldFilter={false} and filter yourself to keep your order.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-006",
+      "group": "interaction",
+      "text": "When commands come from a server, the search waits for typing to pause, stale results are dropped, and the list reports that it is busy.",
+      "support": "supply",
+      "note": "Pass shouldFilter={false}, wait for the pause and drop stale replies yourself, and show the cmdk Loading part.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-007",
+      "group": "interaction",
+      "text": "A command's keyboard shortcut runs it, even when the search hides it.",
+      "support": "supply",
+      "note": "CommandShortcut only shows the keys. Bind them yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-008",
+      "group": "interaction",
+      "text": "A command that opens more choices switches the list to that page, and opened pages are kept as a stack.",
+      "support": "supply",
+      "note": "cmdk has no pages. Keep a stack in state and render the top page's items.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-009",
+      "group": "interaction",
+      "text": "In a dialog, running a command closes the palette and returns focus to what opened it.",
+      "support": "supply",
+      "note": "CommandDialog does not close on select. Call onOpenChange(false) in onSelect; the Dialog returns focus.",
+      "rules": [
+        "DS-A11Y-021"
+      ]
+    },
+    {
+      "id": "BHV-COMMAND-010",
+      "group": "keyboard",
+      "text": "Up and Down move the highlight and wrap around at the ends, unless wrapping is turned off.",
+      "support": "differs",
+      "evidence": "cmdk: loop is off by default, so the highlight stops at the first and last item",
+      "note": "Pass loop to Command to wrap.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-011",
+      "group": "keyboard",
+      "text": "Home and End move to the first and last command, and Enter runs the highlighted one.",
+      "support": "native",
+      "evidence": "cmdk: Home and End highlight the first and last item; Enter sends the select event to the highlighted item",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-012",
+      "group": "keyboard",
+      "text": "Control with N, J, P or K also moves the highlight, and Alt with an arrow jumps between groups.",
+      "support": "native",
+      "evidence": "cmdk: vimBindings is on by default; Alt with an arrow moves to the next or previous group, and Meta with an arrow to the last or first item",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-013",
+      "group": "keyboard",
+      "text": "Escape clears the search first, then goes back a page, and only then closes a palette.",
+      "support": "differs",
+      "evidence": "cmdk has no Escape handler; in CommandDialog, Escape reaches the Dialog and closes it",
+      "note": "Escape closes the palette even with text in the search. Clear the search on the first Escape yourself if you want that.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-014",
+      "group": "keyboard",
+      "text": "Keys pressed while an input method is composing text are left alone.",
+      "support": "native",
+      "evidence": "cmdk: the key handler returns early while isComposing is true or keyCode is 229",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-015",
+      "group": "focus",
+      "text": "Focus stays in the search field, which points to the highlighted command.",
+      "support": "native",
+      "evidence": "cmdk: Input sets aria-activedescendant to the highlighted item's id",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-016",
+      "group": "focus",
+      "text": "Keyboard movement scrolls the highlighted command into view.",
+      "support": "native",
+      "evidence": "cmdk: scrollIntoView with block nearest on the highlighted item, and on its group heading for a group's first item",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-017",
+      "group": "focus",
+      "text": "While the search field has keyboard focus, the highlighted command shows a ring as well as its fill.",
+      "support": "native",
+      "evidence": "registry/vois/command/command.tsx: the highlighted item gets a 2px --border-state-focus outline while the input is focus-visible",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-COMMAND-018",
+      "group": "accessibility",
+      "text": "The search field has the combobox role and controls a listbox of options that is always shown.",
+      "support": "native",
+      "evidence": "cmdk: Input has role combobox with aria-expanded true and aria-controls set to the list; List has role listbox; Item has role option",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-019",
+      "group": "accessibility",
+      "text": "The search field has an accessible name.",
+      "support": "native",
+      "evidence": "registry/vois/command/command.tsx: CommandDialog passes its title, or label, to cmdk's label, a hidden label element the input is labelled by",
+      "note": "A Command on its own needs label, or the field falls back to its placeholder.",
+      "rules": [
+        "DS-A11Y-030"
+      ]
+    },
+    {
+      "id": "BHV-COMMAND-020",
+      "group": "accessibility",
+      "text": "The separator is not read as an item of the list.",
+      "support": "native",
+      "evidence": "registry/vois/command/command.tsx: CommandSeparator is a div with role presentation and aria-hidden, since a listbox may own only options and groups",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-021",
+      "group": "state",
+      "text": "While results load, the list is marked busy, and the number of results can be announced once typing pauses.",
+      "support": "supply",
+      "note": "cmdk's Loading part has the progressbar role. Announce the count in a polite live region yourself.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-COMMAND-022",
+      "group": "mistake",
+      "text": "Do not leave a long list without a height limit and scrolling. Keyboard movement needs to scroll the highlight into view.",
+      "support": "supply",
+      "note": "CommandList is at most 320 tall. Keep a limit if you change it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMMAND-023",
+      "group": "mistake",
+      "text": "Do not set id on the input, the list or an item. cmdk replaces it with its own.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

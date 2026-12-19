@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## [0.40.0] - 2026-12-19
+
+- `registry.voisdesign.com` has a page for every component at `/components/<name>/`: the real component in the light and dark theme to try with the keyboard (with its open states, where it has them), every rule from its behavior card with whether it is built in or yours to add, the tokens its own file names with their light and dark values, and the known limits of the accessibility check. The home list links to each one. Every part is built from `registry.json`, the harness stories, the behavior cards (`vois-components/behaviors`) and the token CSS on each build, and the build fails if a page would leave out a card line or a card has no component (`scripts/component-pages.mjs`).
+- The accessibility harness can be built under a base path. The site serves it at `/harness/`, where the component pages embed it. CI still builds it at `/`.
+
+## [0.39.1] - 2026-12-19
+
+- Switch: Enter does nothing when the form's submit button is inside a disabled `<fieldset>`, as the browser does. Before, it pressed that button anyway.
+
+## [0.39.0] - 2026-12-19
+
+- Button: `type` defaults to `button`, so a Button inside a form no longer submits it unless you pass `type="submit"`. **Check your forms:** a submit Button that relied on the old default needs `type="submit"` now. With `asChild` the child keeps its own type, and a native `<button>` child with none gets `button`.
+- Button: after about a second of `loading`, screen readers hear "Loading" (or `loadingLabel`) from a polite live region outside the button. A quicker action stays silent, and the button's name does not change (`DS-A11Y-037`).
+- Switch: Enter no longer toggles it. Enter submits the form the Switch is in, the way it does from a native checkbox. Space still toggles.
+- Tooltip: opens after 400ms on hover instead of at once, and at once on keyboard focus. A `TooltipProvider` around the page now sets the timing for every Tooltip inside it; before, each Tooltip's own provider overrode it.
+- Command: `CommandDialog` names its search field with its `title`, or with the new `label` prop, so screen readers no longer fall back to the placeholder (`DS-A11Y-030`).
+
 ## [0.38.0] - 2026-12-12
 
 - `registry.voisdesign.com` has a home page: how to install, and a searchable list of every item with its command. It looks like vois.design and is built from the registry's own Button, Input and Icon Button. `npm run build` writes it to `public/`, from `site/` and `registry.json`.

@@ -1,0 +1,212 @@
+{
+  "id": "slider",
+  "name": "Slider",
+  "purpose": "Set a number along a scale by dragging a thumb or using the keyboard. StepSlider picks one step of a short named scale.",
+  "notFor": [
+    {
+      "use": "Input",
+      "when": "The exact value matters. Pair a Slider with a number Input."
+    },
+    {
+      "use": "SegmentedControl",
+      "when": "There are 2 to 5 choices with no order."
+    },
+    {
+      "use": "Select",
+      "when": "The values are a long list of names."
+    }
+  ],
+  "basis": {
+    "library": "native input",
+    "checkedAt": "2026-12-19",
+    "source": "registry/vois/slider/slider.tsx (Slider and StepSlider, both on <input type=\"range\">)",
+    "note": "Behaviors come from the Slider page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Vois source on the checked date. Native rows rest on standard browser behavior of the range input and were not tested in a browser. Vois has no range (two thumb) slider."
+  },
+  "anatomy": [
+    {
+      "part": "Slider",
+      "required": true,
+      "note": "One native range input, styled, with one thumb."
+    },
+    {
+      "part": "StepSlider",
+      "required": false,
+      "note": "A transparent range input over a drawn track, with a stop for each step and the step's label in the thumb."
+    },
+    {
+      "part": "Label",
+      "required": true,
+      "note": "Names the slider: aria-label, aria-labelledby, or a label that points at its id."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SLIDER-001",
+      "group": "interaction",
+      "text": "Dragging the thumb changes the value, and pressing the track moves the thumb there and starts a drag.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: Slider renders one native <input type=range>; StepSlider puts a transparent one over its drawn track",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-002",
+      "group": "interaction",
+      "text": "Two thumbs can set a range, and they never pass each other.",
+      "support": "supply",
+      "note": "Vois has no range slider.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-003",
+      "group": "interaction",
+      "text": "Values are reported on each step of a drag, and once more when the drag ends, which is the moment to save.",
+      "support": "supply",
+      "note": "onValueChange runs on each step, and there is no commit callback. Save on pointerup and keyup, or wait for a pause.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-004",
+      "group": "interaction",
+      "text": "A value set from outside is kept inside the bounds and snapped to the step.",
+      "support": "differs",
+      "evidence": "registry/vois/slider/slider.tsx: value goes to the input as given; the browser clamps and snaps what it shows, but onValueChange does not run, so the app keeps the raw number",
+      "note": "Clamp and snap the value before you pass it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-005",
+      "group": "interaction",
+      "text": "The value keeps its type: a number for Slider, a step's value for StepSlider.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: onValueChange gives Number(input.value) for Slider and the step's value string for StepSlider",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-006",
+      "group": "state",
+      "text": "With a name, the slider submits its value with the form.",
+      "support": "differs",
+      "evidence": "registry/vois/slider/slider.tsx: Slider's input submits its number; StepSlider's input holds the step's position (0, 1, 2) as its value, not the step's value",
+      "note": "A StepSlider in a form submits the position. Add a hidden input with the step's value.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-007",
+      "group": "state",
+      "text": "A form reset returns the slider to its starting value.",
+      "support": "differs",
+      "evidence": "registry/vois/slider/slider.tsx: the value lives in React state and nothing listens for the form's reset event",
+      "note": "A form reset leaves the slider where it is. Reset the value in the form's onReset.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-008",
+      "group": "state",
+      "text": "A disabled slider cannot be focused or moved and is not submitted.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: disabled goes to the native input; StepSlider also dims its drawn track",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-009",
+      "group": "state",
+      "text": "A read-only slider stays focusable and is submitted, but drags and keys leave the value alone.",
+      "support": "supply",
+      "note": "A range input has no readonly. Control the value, ignore changes and set aria-readonly.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-010",
+      "group": "state",
+      "text": "A slider always has a value, so marking it required never blocks a form.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: the native range input always holds a value",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-011",
+      "group": "keyboard",
+      "text": "Arrow keys move one step. Page Up and Page Down move a larger step. Home and End go to the ends.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: a native range input, so the browser handles these keys",
+      "note": "The browser sets the size of the larger step. Shift with an arrow key does not move faster.",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-012",
+      "group": "keyboard",
+      "text": "In right-to-left text, the keys, the thumb and the filled part follow the reading direction.",
+      "support": "differs",
+      "evidence": "registry/vois/slider/slider.tsx: the fill is a left to right gradient and StepSlider places its drawn thumb from the left, while a range input in rtl puts the minimum on the right",
+      "note": "Under dir=rtl the fill and the StepSlider thumb sit on the wrong side. Flip them for right-to-left pages.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-013",
+      "group": "focus",
+      "text": "Tab reaches the thumb, and clicking the slider's label focuses it.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: the native input takes focus and can be the target of a <label for>",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-014",
+      "group": "focus",
+      "text": "Keyboard focus shows a ring on the thumb, not a box around the whole input.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: outline-none on the input and a focus-visible ring on the thumb; StepSlider draws a 2px ring on its thumb",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-015",
+      "group": "accessibility",
+      "text": "The slider is named by its label.",
+      "support": "supply",
+      "note": "Pass aria-label, aria-labelledby, or an id that FieldLabel or InspectorLabel points at.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-016",
+      "group": "accessibility",
+      "text": "The value is announced in words where the number alone is unclear, such as a percent or a step's name.",
+      "support": "native",
+      "evidence": "registry/vois/slider/slider.tsx: getValueText sets aria-valuetext on Slider; StepSlider sets it to the step's label and description",
+      "note": "Without getValueText a Slider announces the bare number.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-017",
+      "group": "accessibility",
+      "text": "The hit area is at least the minimum size, and larger on a touch screen, while the track stays thin.",
+      "support": "differs",
+      "evidence": "registry/vois/slider/slider.tsx: the input is --hit-area-min (44) tall, with no coarse-pointer size",
+      "note": "The slider keeps a 44 tall target on a touch screen, under the 48 that DS-A11Y-001 asks for.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SLIDER-018",
+      "group": "mistake",
+      "text": "Do not let a StepSlider step's description disagree with its label. A screen reader hears both.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-019",
+      "group": "mistake",
+      "text": "Do not save on every step of a drag.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

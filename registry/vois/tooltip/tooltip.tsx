@@ -13,6 +13,12 @@
 // space Radix reports. It fades and grows from the trigger in --motion-duration-fast and fades out in
 // --motion-duration-instant; under reduced motion it appears and goes at once.
 //
+// On hover it opens after TOOLTIP_DELAY (400ms), so moving the pointer across a toolbar does not flash every tooltip.
+// Keyboard focus opens it at once (Radix), and after one tooltip closes, the next opens at once for 300ms (Radix's
+// skipDelayDuration), as vois-tokens animation.md asks. A TooltipProvider around the page sets the timing for every
+// tooltip in it, and shares that skip between them. A Tooltip with no Vois TooltipProvider above it makes its own.
+// Pass delayDuration to one Tooltip to change just that one.
+//
 // Serves vois-components JOB-CONTEXTUAL-INFO: a short, passive label for a control. Never put a link or
 // a button in it (use a Popover). It replaces a title="..." attribute (LOOKALIKE-011).
 import * as React from "react"
@@ -25,16 +31,24 @@ import { cn } from "@/lib/utils"
 const tooltipKeyframes =
   "@keyframes vois-tooltip-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-tooltip-out{to{opacity:0;transform:scale(0.96)}}"
 
-function TooltipProvider({ delayDuration = 0, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
-  return <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />
+// The hover delay before a tooltip opens. Long enough to skip a pointer passing over, short enough to feel quick.
+const TOOLTIP_DELAY = 400
+
+// Whether a Vois TooltipProvider is above. Radix keeps its own provider context private, so this one marks it.
+const HasProvider = React.createContext(false)
+
+function TooltipProvider({ delayDuration = TOOLTIP_DELAY, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+  return (
+    <HasProvider.Provider value={true}>
+      <TooltipPrimitive.Provider data-slot="tooltip-provider" delayDuration={delayDuration} {...props} />
+    </HasProvider.Provider>
+  )
 }
 
 function Tooltip(props: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return (
-    <TooltipProvider>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
-    </TooltipProvider>
-  )
+  const root = <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+  // A provider above sets the timing. Without one, Radix needs one, so the Tooltip brings its own.
+  return React.useContext(HasProvider) ? root : <TooltipProvider>{root}</TooltipProvider>
 }
 
 function TooltipTrigger(props: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {

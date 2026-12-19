@@ -74,6 +74,8 @@ Then import them right after Tailwind, tokens first:
 
 `npm run build` also writes the page at the root of `registry.voisdesign.com` into `public/`. Its source is in `site/`, and its list comes from `registry.json`, so a new item shows up without an edit. The build fails if an item is missing from the page. The page is not a registry item. The headline font is Familjen Grotesk (SIL Open Font License, copied next to the font in `public/`).
 
+The same build writes a page per component at `/components/<name>/` and the accessibility harness at `/harness/`, which those pages embed as their live demo (`registry/vercel.json` sends each `/harness/<page>` to the harness app). `scripts/component-pages.mjs` builds each page from `registry.json`, the harness stories, the behavior cards in `vois-components/behaviors` and the token CSS, so a page changes when they do. The cards live outside this folder, so the site build reads `../vois-components`: a host that builds only this folder has to include files outside it. A card with no component is listed in `CARDS_WITHOUT_COMPONENT` with its reason, or the build fails.
+
 ## Where the values come from
 
 The Vois tokens are Figma variables, and each one's CSS name is its Web code syntax in Figma (`vois-tokens/references/figma-variables.md`, `DS-TOKEN-002`).
@@ -218,6 +220,8 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
   - It doesn't scale on a keyboard press or under reduced motion.
   - The motion tokens time it.
   - `static` turns it off.
+- **Type:** `type` defaults to `button`, so a Button inside a form never submits it by accident. Pass `type="submit"` on the submit button. With `asChild` the child keeps its own type, and a native `<button>` child with none gets `button`.
+- **Loading:** `loading` shows the Spinner over the content, keeps the width and focus, and ignores presses. After about a second, a polite live region outside the button says `loadingLabel` ("Loading" by default), so screen readers hear it without focus moving, and a quicker action stays silent (`DS-A11Y-037`). The button's name stays the same.
 
 **Layout**, from the Figma Primary Button:
 
@@ -313,6 +317,8 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 
 Both have a hit area of at least `--hit-area-min`, and disabled wins over on. Labels are separate, as in shadcn: pair each one with a `<label>`.
 
+Space toggles the Switch, and Enter never does. As in a native checkbox, Enter submits the form the Switch is in, the way the browser does it: through the first submit button, nothing if that button is disabled, and with no submit button only when the form has at most one text field.
+
 **Contrast.** The unchecked checkbox and radio border (`--control-border`) and the off Switch edge (`--switch-outline`) are `--gray-5-5` (#858585) in light, the same gray as the field edge (`--input-border`). It is the lightest gray that meets the 3:1 of WCAG 1.4.11 on the page (3.33:1), a card (3.69:1), the Switch track (3.24:1) and the resting input fill over the page (3.04:1, the tightest case). One step lighter fails. In dark, `--control-border` and `--input-border` are gray-5 and `--switch-outline` is gray-6, all three at 3:1 or more on the dark page and card. The dark Switch edge is about 2:1 against its own dark track, as before: the boundary that counts is the edge against the page. The Switch fill alone (`--switch-off`) is about 1.1:1, which is why the edge is there. `--border-default` is unchanged (gray-6 in light) and stays the edge for cards, dividers, panels, the InputGroup segment dividers and the secondary and outline Buttons. `build-tokens.test.mjs` derives the lightest passing gray from the export and fails if any of the three edges is darker, lighter or under 3:1.
 
 ### `vois-radio-group`
@@ -407,7 +413,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 ### `vois-tooltip`
 
-`vois/tooltip/tooltip.tsx` is shadcn's Tooltip (Radix) with `TooltipProvider`, `Tooltip`, `TooltipTrigger` and `TooltipContent`, from the Figma Tooltip. `--bg-always-dark` with a 1px `--border-on-light` edge, 8 by 12 padding, 12/16 medium `--text-on-dark`, `--shape-subtle`, `--shadow-large`, `--z-overlay`, at most 216 wide, no arrow. Each `Tooltip` wraps itself in a `TooltipProvider` with no delay, as shadcn's does, so an outer provider's delay settings do not apply. It opens on hover and keyboard focus and closes on Escape, blur or leave. Radix keeps it inside the viewport. The fade uses `--motion-duration-fast` in and `--motion-duration-instant` out, and stops under reduced motion. The keyframes ship as a React 19 `<style href precedence>`. Use it only for short, passive text (`JOB-CONTEXTUAL-INFO`), never for something a user must read, and never `title=` (`LOOKALIKE-011`).
+`vois/tooltip/tooltip.tsx` is shadcn's Tooltip (Radix) with `TooltipProvider`, `Tooltip`, `TooltipTrigger` and `TooltipContent`, from the Figma Tooltip. `--bg-always-dark` with a 1px `--border-on-light` edge, 8 by 12 padding, 12/16 medium `--text-on-dark`, `--shape-subtle`, `--shadow-large`, `--z-overlay`, at most 216 wide, no arrow. On hover it opens after 400ms, so moving across a toolbar does not flash every tooltip, and keyboard focus opens it at once. Once one closes, the next opens at once for 300ms (Radix's `skipDelayDuration`). A `TooltipProvider` around the page sets the timing for every tooltip inside it. A `Tooltip` with no Vois `TooltipProvider` above makes its own, as shadcn's does. `delayDuration` on one `Tooltip` changes just that one. It opens on hover and keyboard focus and closes on Escape, blur or leave. Radix keeps it inside the viewport. The fade uses `--motion-duration-fast` in and `--motion-duration-instant` out, and stops under reduced motion. The keyframes ship as a React 19 `<style href precedence>`. Use it only for short, passive text (`JOB-CONTEXTUAL-INFO`), never for something a user must read, and never `title=` (`LOOKALIKE-011`).
 
 ### `vois-segmented-control`
 
@@ -640,7 +646,7 @@ This is not `vois-panel-layout`. That item places one side panel by the `DS-PANE
 
 `vois/command/command.tsx` is shadcn's Command (cmdk) with `Command`, `CommandDialog`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut` and `CommandSeparator`, from the Figma Command Menu. Install `vois-dialog` with it.
 
-`Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`.
+`Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`. The search field's accessible name is cmdk's `label`: `CommandDialog` passes its `title`, or `label` when given. Give a `Command` on its own a `label` too, or the field falls back to its placeholder (`DS-A11Y-030`).
 
 ### `vois-spinner`
 
@@ -689,6 +695,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run syntax:test` (in `registry/`) | Yes (esbuild) | The syntax check's own tests |
 | `npm run typecheck` (in `registry/`) | Yes (TypeScript, React 19 types) | Compiles every `.ts` and `.tsx` file under `vois/` the way an app does: strict mode, `@/components/ui/*` and `@/lib/*` resolved to the registry files that install there (the harness's alias map), and shadcn's `cn` from `harness/src/lib/utils.ts`. A wrong prop, a missing export or a broken import between items fails here |
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
+| `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 

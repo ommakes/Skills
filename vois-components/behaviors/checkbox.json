@@ -1,0 +1,186 @@
+{
+  "id": "checkbox",
+  "name": "Checkbox",
+  "purpose": "Turn one option on or off, or pick several options from a set.",
+  "notFor": [
+    {
+      "use": "Switch",
+      "when": "The change takes effect at once, outside a form that is submitted later."
+    },
+    {
+      "use": "RadioGroup",
+      "when": "Only one option of the set can be chosen."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-checkbox 1.4.1 (dist/index.mjs), and registry/vois/checkbox/checkbox.tsx",
+    "note": "Behaviors come from the Checkbox page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Checkbox",
+      "required": true,
+      "note": "A button with the checkbox role. Inside a form, Radix adds a hidden native checkbox."
+    },
+    {
+      "part": "Indicator",
+      "required": true,
+      "note": "Shows the check mark, or a dash when mixed."
+    },
+    {
+      "part": "FieldLabel",
+      "required": true,
+      "note": "The visible text, tied to the checkbox so a click on it toggles."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-CHECKBOX-001",
+      "group": "interaction",
+      "text": "Clicking the checkbox or its label checks or unchecks it.",
+      "support": "native",
+      "evidence": "react-checkbox: Trigger is a button whose onClick toggles; a <label htmlFor> clicks the button it points at",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-CHECKBOX-002",
+      "group": "interaction",
+      "text": "Pressing a mixed checkbox checks it. Only code puts it back into the mixed state.",
+      "support": "native",
+      "evidence": "react-checkbox: onClick sets true when the state is indeterminate",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-003",
+      "group": "interaction",
+      "text": "A parent checkbox is checked when every child is, unchecked when none are, and mixed in between. It changes only enabled children.",
+      "support": "supply",
+      "note": "Radix has no checkbox group. Work out the parent's state from the children, and point it at them with aria-controls.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-004",
+      "group": "keyboard",
+      "text": "Space checks or unchecks the checkbox, and checks a mixed one.",
+      "support": "native",
+      "evidence": "react-checkbox: Trigger is a native button with type button, so space clicks it",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-005",
+      "group": "keyboard",
+      "text": "Enter submits its form and does not toggle the checkbox.",
+      "support": "differs",
+      "evidence": "react-checkbox: Trigger onKeyDown calls preventDefault on Enter",
+      "note": "Enter does nothing on a Radix checkbox: it neither toggles nor submits.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-006",
+      "group": "state",
+      "text": "A disabled checkbox cannot be focused or changed and is not submitted.",
+      "support": "native",
+      "evidence": "react-checkbox: disabled goes to the button and to the hidden input",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-007",
+      "group": "state",
+      "text": "A read-only checkbox stays focusable and is submitted, but clicks and Space do not change it.",
+      "support": "supply",
+      "note": "Radix has no read-only mode. Control checked, ignore onCheckedChange and set aria-readonly.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-008",
+      "group": "state",
+      "text": "A checked checkbox submits its value under its name. Unchecked and mixed submit nothing. The default value is on.",
+      "support": "native",
+      "evidence": "react-checkbox: value defaults to \"on\"; inside a form the hidden native checkbox carries name and value and is unchecked while mixed",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-009",
+      "group": "state",
+      "text": "A required checkbox blocks submit until it is checked, and a form reset returns it to its starting state.",
+      "support": "native",
+      "evidence": "react-checkbox: the hidden input carries required; Trigger listens for the form's reset event",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-010",
+      "group": "state",
+      "text": "An invalid checkbox is marked invalid, and its error says so in words.",
+      "support": "supply",
+      "note": "FieldControl sets aria-invalid. Vois Checkbox has no invalid look, so the error text under it carries the state.",
+      "rules": [
+        "DS-A11Y-031",
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-CHECKBOX-011",
+      "group": "focus",
+      "text": "Keyboard focus shows a ring outside the box.",
+      "support": "native",
+      "evidence": "registry/vois/checkbox/checkbox.tsx: focus-visible outline 2px wide, 2px outside, in --control-focus",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-CHECKBOX-012",
+      "group": "accessibility",
+      "text": "The hit area is at least the minimum size, and larger on a touch screen, while the box stays 24.",
+      "support": "differs",
+      "evidence": "registry/vois/checkbox/checkbox.tsx: an ::after layer of --hit-area-min (44), with no coarse-pointer size",
+      "note": "The checkbox keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-CHECKBOX-013",
+      "group": "accessibility",
+      "text": "The checkbox has the checkbox role, and a mixed one is announced as mixed.",
+      "support": "native",
+      "evidence": "react-checkbox: role checkbox with aria-checked, set to mixed when indeterminate",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHECKBOX-014",
+      "group": "accessibility",
+      "text": "A visible label is tied to the checkbox, and a description is read with it.",
+      "support": "supply",
+      "note": "Use Field with orientation horizontal: the Checkbox in FieldControl, then FieldContent with FieldLabel and FieldDescription.",
+      "rules": [
+        "DS-A11Y-035",
+        "DS-A11Y-031"
+      ]
+    },
+    {
+      "id": "BHV-CHECKBOX-015",
+      "group": "accessibility",
+      "text": "A group of checkboxes is named as a whole.",
+      "support": "supply",
+      "note": "Put the group in FieldSet with FieldLegend.",
+      "rules": [
+        "DS-A11Y-016"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-CHECKBOX-016",
+      "group": "mistake",
+      "text": "Do not drop the part's props when rendering a custom element. Its role, label and keys go with them.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

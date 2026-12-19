@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.53.2] - 2026-12-19
+
+### Fixed
+- `BHV-ALERT-DIALOG-010`'s note said focus lands on the content when there is no AlertDialogCancel. Radix moves focus nowhere then: it stays on the control that opened the dialog. The note says so, and adds that Cancel should come first so the tab order starts with it.
+- The SKILL.md loading rule said to set `aria-busy` and stopped there. It now also asks for the polite announcement after about a second (`DS-A11Y-037`), which the registry Button's `loading` prop has made since registry 0.39.0.
+
+---
+
+## [1.53.1] - 2026-12-19
+
+### Changed
+- Five card rows move to `native` (four from `differs`, `BHV-BUTTON-010` from `supply`), because the registry items now do what the rows ask (registry 0.39.0): `BHV-BUTTON-002` (Button's type defaults to `button`), `BHV-BUTTON-010` (Button announces loading after about a second), `BHV-SWITCH-007` (Enter submits the form and never toggles a Switch), `BHV-TOOLTIP-002` (Tooltip opens after a short hover delay and follows an outer TooltipProvider) and `BHV-COMMAND-019` (CommandDialog names its search field). `BHV-BUTTON-018` now warns against leaving type off the submit button. `retrieval-index.json` is rebuilt.
+
+---
+
+## [1.53.0] - 2026-12-19
+
+### Added
+- Behavior cards for Button, Select, Checkbox, Switch, Radio group, Slider, Tooltip, Command, Field, Panel layout, Card and Swatch picker (`behaviors/<id>.json` with the generated `.md`), the 12 registry items with real behavior and no card. The nine that are in the Notion UI SDK inventory take their behaviors from it. Panel layout, Card and Swatch picker take theirs from the DS rules and each item's own notes. Every support tag was checked against the Vois source and, where the item is built on one, the Radix or cmdk source at the versions `registry/package-lock.json` pins. Nothing was run in a browser.
+- `component-names.json` names each card, and `retrieval-index.json` is rebuilt, so `query.mjs` packets carry the new cards and the rules they cite.
+
+### Notes
+- Several `differs` rows record where the registry item does not do what the card asks, so a reader is warned until the item is fixed: Button submits a form by default, Enter toggles a Switch, Tooltip opens with no delay and ignores an outer TooltipProvider, StepSlider submits its step's position, CommandDialog gives its search field no name, a full screen Panel layout leaves the page outside its row reachable, and a disabled Card keeps a router link's href.
+
+---
+
 ## [1.52.0] - 2026-12-12
 
 ### Added
