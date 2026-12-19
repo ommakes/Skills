@@ -20,6 +20,10 @@ export const SHARED_CODE = [
   "vois-components/scripts/retrieval.test.mjs",
   "vois-components/data/component-names.json",
   "vois-components/data/retrieval-index.json",
+  // The behavior card format and its checker, so the cards below are read and checked the same way in both repos.
+  "vois-components/data/behavior-card.schema.json",
+  "vois-components/scripts/behaviors.mjs",
+  "vois-components/scripts/behaviors.test.mjs",
 ];
 
 
@@ -44,7 +48,9 @@ export const RULE_FILES = [
 ];
 
 
-export const MIRRORED_TREES = ["registry"];
+// Copied byte for byte. The behavior cards hold no Vois app data (app-only checks live in the Vois app), and the
+// registry's component pages are built from them, so a card that drifts would put a wrong page on registry.voisdesign.com.
+export const MIRRORED_TREES = ["registry", "vois-components/behaviors"];
 
 
 // path -> git file mode, for every tracked file under `tree`. Null when git cannot list them.

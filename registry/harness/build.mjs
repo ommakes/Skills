@@ -97,15 +97,21 @@ export function manifestFor(stories) {
   };
 }
 
-export async function buildHarness() {
+/**
+ * Builds the harness into `out`. `base` is the path the harness is served under: "/" for CI and local checks, and
+ * "/harness/" on registry.voisdesign.com, where the component pages embed it (scripts/build-site.mjs). The page reads
+ * the base from a meta tag, so a story's path is the same under either base.
+ */
+export async function buildHarness({ base = "/", out = dist } = {}) {
+  if (!/^\/(?:[a-z0-9-]+\/)*$/.test(base)) throw new Error(`harness base must start and end with "/" and hold only lowercase letters, digits and dashes: ${JSON.stringify(base)}`);
   const aliases = aliasMap(readRegistry());
-  rmSync(dist, { recursive: true, force: true });
-  mkdirSync(dist, { recursive: true });
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
   const resolveAlias = aliasPlugin(aliases);
 
   await build({
     entryPoints: [join(here, "src", "main.tsx")],
-    outfile: join(dist, "app.js"),
+    outfile: join(out, "app.js"),
     bundle: true,
     format: "iife",
     platform: "browser",
@@ -117,19 +123,23 @@ export async function buildHarness() {
   });
 
   const tailwind = join(registryDir, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs");
-  execFileSync(process.execPath, [tailwind, "-i", join(here, "src", "app.css"), "-o", join(dist, "app.css")], { cwd: here, stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync(process.execPath, [tailwind, "-i", join(here, "src", "app.css"), "-o", join(out, "app.css")], { cwd: here, stdio: ["ignore", "ignore", "inherit"] });
 
-  writeFileSync(join(dist, "index.html"), `<!doctype html>
+  // Under a base other than "/" the harness is a set of demo views embedded in the component pages, so search engines
+  // are asked to index the component pages, not the views.
+  const robots = base === "/" ? "" : `\n<meta name="robots" content="noindex">`;
+  writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="vois-harness-base" content="${base}">${robots}
 <title>Vois registry harness</title>
-<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="${base}app.css">
 </head>
 <body>
 <div id="root"></div>
-<script src="/app.js"></script>
+<script src="${base}app.js"></script>
 </body>
 </html>
 `);

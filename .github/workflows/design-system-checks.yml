@@ -226,6 +226,10 @@ jobs:
         run: npm run carousel:test
       - name: Resizable drag, keys and focus ring in a real browser
         run: npm run resizable:test
+      - name: Button, Switch, Tooltip and Command against their behavior cards
+        run: npm run behavior-cards:test
+      - name: Component pages built from the cards, stories and tokens
+        run: npm run component-pages:test
 
       # The accessibility harness (registry/harness, a dev tool) renders every registry:ui item. These check that none is
       # left off a page and that vois-render.json is what the stories give. The rendered check itself runs only in the

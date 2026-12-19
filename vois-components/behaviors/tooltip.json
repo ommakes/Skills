@@ -1,0 +1,232 @@
+{
+  "id": "tooltip",
+  "name": "Tooltip",
+  "purpose": "Name a control, or add a short plain-text hint, when the pointer rests on it or keyboard focus reaches it.",
+  "notFor": [
+    {
+      "use": "Popover",
+      "when": "The content has a link, a button or anything else to interact with."
+    },
+    {
+      "use": "HoverCard",
+      "when": "The content is a rich preview of a link."
+    },
+    {
+      "use": "Text beside the control",
+      "when": "The information is needed to finish the task, including on a touch screen."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-tooltip 1.4.1 (dist/index.mjs), and registry/vois/tooltip/tooltip.tsx",
+    "note": "Behaviors come from the Tooltip page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "TooltipProvider",
+      "required": false,
+      "note": "Shares timing across the tooltips inside it. A Tooltip with none above makes its own."
+    },
+    {
+      "part": "Tooltip",
+      "required": true,
+      "note": "The root. Holds the open state."
+    },
+    {
+      "part": "TooltipTrigger",
+      "required": true,
+      "note": "The control the tooltip names or describes. It must take focus."
+    },
+    {
+      "part": "TooltipContent",
+      "required": true,
+      "note": "The hint, with the tooltip role. It is in the page only while open."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-TOOLTIP-001",
+      "group": "interaction",
+      "text": "Hovering the trigger or reaching it with Tab shows the tooltip. It stays open while the pointer moves onto it.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger opens on pointermove and on focus; the content is hoverable unless disableHoverableContent is set",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-002",
+      "group": "interaction",
+      "text": "The tooltip opens after the pointer rests on the trigger for a short delay. Keyboard focus opens it at once.",
+      "support": "native",
+      "evidence": "registry/vois/tooltip/tooltip.tsx: TooltipProvider sets delayDuration to 400 by default, Radix opens on focus without the delay, and Tooltip uses a Vois TooltipProvider above it when there is one",
+      "note": "Wrap the page in one TooltipProvider, so every tooltip shares the timing and the next one opens at once after one closes. Pass delayDuration to one Tooltip to change only that one.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-003",
+      "group": "interaction",
+      "text": "Pressing the trigger closes the tooltip, so it does not cover what the press changed.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger closes on pointerdown and on click",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-004",
+      "group": "interaction",
+      "text": "On a touch screen, a tap on the trigger only presses it, and the tooltip stays closed.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger ignores pointermove when the pointer type is touch",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-005",
+      "group": "interaction",
+      "text": "An info button whose only job is the tip opens and closes it on a press, with a finger, a mouse or the keyboard.",
+      "support": "supply",
+      "note": "Radix Tooltip has no toggle mode. Use a Popover for a tip that opens on a press.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-006",
+      "group": "interaction",
+      "text": "Only one tooltip is open at a time.",
+      "support": "native",
+      "evidence": "react-tooltip: opening a tooltip dispatches an event that closes the others",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-007",
+      "group": "interaction",
+      "text": "The tooltip flips to the other side when there is no room, and shifts to stay on screen.",
+      "support": "native",
+      "evidence": "react-tooltip: Content is placed by Popper with collision handling; tooltip.tsx keeps 8px from the edge and caps the width to the space available",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-008",
+      "group": "interaction",
+      "text": "Scrolling closes the tooltip.",
+      "support": "native",
+      "evidence": "react-tooltip: Content closes on a scroll of anything that holds the trigger",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-009",
+      "group": "interaction",
+      "text": "A tooltip can be turned off while its trigger keeps working.",
+      "support": "supply",
+      "note": "Radix has no disabled prop. Control open, or render the trigger without the Tooltip.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-010",
+      "group": "interaction",
+      "text": "A tooltip that explains why an action is unavailable sits on a control that stays in the tab order and reports itself unavailable.",
+      "support": "supply",
+      "note": "A natively disabled button gets no pointer or focus events, so its tooltip never shows. Use aria-disabled on the Button.",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-011",
+      "group": "keyboard",
+      "text": "Tab onto the trigger opens the tooltip, and focus leaving it closes it.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger onFocus opens unless a pointer press gave the focus; onBlur closes",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-012",
+      "group": "keyboard",
+      "text": "Escape closes the tooltip and leaves focus on the trigger, without closing a dialog or menu around it.",
+      "support": "native",
+      "evidence": "react-tooltip: Content is a DismissableLayer, so Escape closes only the top layer",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-013",
+      "group": "state",
+      "text": "The tooltip fades and grows from its trigger, and appears and goes at once under reduced motion.",
+      "support": "native",
+      "evidence": "registry/vois/tooltip/tooltip.tsx: vois-tooltip-in and vois-tooltip-out keyframes behind motion-safe, from the Radix transform origin, and motion-reduce:animate-none",
+      "rules": [
+        "DS-ANIMATION-004",
+        "DS-ANIMATION-006"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-014",
+      "group": "accessibility",
+      "text": "The tooltip describes its trigger while it is open.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger adds the content's id to aria-describedby while open; Content has role tooltip",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-015",
+      "group": "accessibility",
+      "text": "An icon-only trigger has a name of its own. The tooltip adds a description and never stands in for the name.",
+      "support": "supply",
+      "note": "Radix only describes. Give the trigger an aria-label with the same text as the tooltip.",
+      "rules": [
+        "DS-ICON-005",
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-016",
+      "group": "accessibility",
+      "text": "The trigger takes keyboard focus.",
+      "support": "native",
+      "evidence": "react-tooltip: Trigger renders a button unless asChild is set",
+      "note": "With asChild the child must take focus itself, such as a Button, not a span or an icon.",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-017",
+      "group": "accessibility",
+      "text": "The tooltip holds plain text only.",
+      "support": "supply",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-TOOLTIP-018",
+      "group": "mistake",
+      "text": "Do not hide anything a person needs in a tooltip. On a touch screen it never opens.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-019",
+      "group": "mistake",
+      "text": "Do not put links or buttons in a tooltip. Use a Popover.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-TOOLTIP-020",
+      "group": "mistake",
+      "text": "Do not put a tooltip on a natively disabled button.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-TOOLTIP-021",
+      "group": "mistake",
+      "text": "Do not use a title attribute in place of a tooltip.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

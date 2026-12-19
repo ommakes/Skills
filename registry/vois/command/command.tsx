@@ -16,6 +16,10 @@
 //     because --bg-hover alone is about 1.1:1 and a keyboard user needs a clearer sign of where they are.
 // Figma's Active state (--select-soft-active, the current choice) is not built: a command list has no current value.
 //
+// The search field's accessible name comes from cmdk's `label` (a hidden <label> the input points to). CommandDialog
+// passes its title as the label, or `label` when given. A Command on its own needs `label` from the caller, or the field
+// falls back to its placeholder (vois-tokens DS-A11Y-030).
+//
 // cmdk sets its own ids on the input, the list and the items, so a custom `id` on them is ignored. Select them by
 // their data-slot, or by the `value` you gave an item (cmdk writes it to data-value).
 //
@@ -47,11 +51,19 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 function CommandDialog({
   title = "Command palette",
   description = "Search for a command to run",
+  label,
   children,
   className,
   material = "solid",
   ...props
-}: React.ComponentProps<typeof Dialog> & { title?: string; description?: string; className?: string; material?: "solid" | "glass" }) {
+}: React.ComponentProps<typeof Dialog> & {
+  title?: string
+  description?: string
+  /** The search field's accessible name. Defaults to the title. */
+  label?: string
+  className?: string
+  material?: "solid" | "glass"
+}) {
   return (
     <Dialog {...props}>
       <DialogContent showCloseButton={false} material={material} className={cn("w-[460px] max-w-[calc(100vw-var(--space-32))] overflow-hidden border p-0 [--command-input-top-radius:max(0px,calc(var(--shape-rounded)_-_1px))] [&_[data-slot=command]]:bg-transparent", material !== "glass" && "border-[color:var(--border-pretty)]", className)}>
@@ -59,7 +71,7 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command>{children}</Command>
+        <Command label={label ?? title}>{children}</Command>
       </DialogContent>
     </Dialog>
   )

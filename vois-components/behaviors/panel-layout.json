@@ -1,0 +1,220 @@
+{
+  "id": "panel-layout",
+  "name": "Panel layout",
+  "purpose": "Place a Panel beside the main area: pushed in line when it fits, floating over the page when it does not, and full screen on a phone.",
+  "notFor": [
+    {
+      "use": "Dialog",
+      "when": "The task blocks the page until it ends."
+    },
+    {
+      "use": "A list and detail layout",
+      "when": "Two panes each need --pane-min, and a narrow screen shows one at a time (DS-PANEL-007)."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-19",
+    "source": "registry/vois/panel-layout/panel-layout.tsx and panel-logic.ts, with registry/vois/panel/panel.tsx",
+    "note": "Panel layout is outside the Notion UI SDK inventory. Behaviors come from the DS-PANEL rules and the item's own design notes, checked against the Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "PanelLayout",
+      "required": true,
+      "note": "The row. Holds open, side, the push width and the overlay tier. Give it a height."
+    },
+    {
+      "part": "PanelLayoutMain",
+      "required": true,
+      "note": "The main area. It takes the rest of the row."
+    },
+    {
+      "part": "PanelLayoutPanel",
+      "required": true,
+      "note": "A Panel that shows only while open. It is a landmark, so name it."
+    },
+    {
+      "part": "usePanelLayout",
+      "required": false,
+      "note": "Gives the mode, the navigation mode and close."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-PANEL-LAYOUT-001",
+      "group": "interaction",
+      "text": "From md up, an open panel pushes the main area aside when the window still leaves --main-min beside it. Otherwise it floats over the page.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-logic.ts: panelMode returns push when the window minus the rail minus the panel is at least --main-min, and overlay otherwise",
+      "rules": [
+        "DS-PANEL-003",
+        "DS-PANEL-001"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-002",
+      "group": "interaction",
+      "text": "Below md an open panel fills the screen.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-logic.ts: panelMode returns full under --breakpoint-md",
+      "rules": [
+        "DS-PANEL-002"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-003",
+      "group": "interaction",
+      "text": "A floating panel is as wide as its tier or half the window, whichever is smaller, never under the minimum, and it follows the window as it resizes.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: the overlay width is max(--panel-overlay-min, min(tier, half the window rounded down to 4px)) in CSS",
+      "rules": [
+        "DS-PANEL-006"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-004",
+      "group": "interaction",
+      "text": "The mode follows the window width and the theme's tokens. A missing token makes the panel full screen rather than push the page off the screen.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-logic.ts: readPanelTokens returns null for a missing or non-px token, and panelMode then answers full",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-005",
+      "group": "interaction",
+      "text": "While a push panel is open and the sidebar would leave the main area too narrow, the navigation folds to the rail.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-logic.ts: navMode returns rail when the window minus the sidebar minus the panel is under --main-min; PanelLayout gives it as navMode and data-nav-mode",
+      "note": "PanelLayout reports the mode. The app shell must read it and fold itself.",
+      "rules": [
+        "DS-PANEL-004"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-006",
+      "group": "interaction",
+      "text": "A floating panel is not modal: it has no scrim and no focus trap, and the page behind stays usable.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: an overlay is a fixed Panel on --z-modal, with no scrim and no focus scope",
+      "rules": [
+        "DS-PANEL-001"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-007",
+      "group": "state",
+      "text": "On a server-rendered page, an open panel appears once the window is measured, so the first paint has no panel.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: the window width is null on the server, and PanelLayoutPanel draws nothing until it is measured",
+      "note": "A push panel that is open on load moves the main area after hydration.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-008",
+      "group": "focus",
+      "text": "When a floating or full screen panel opens, focus moves into it. When it closes, focus returns to what had it.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: a layout effect focuses the panel on open and restores the element that had focus on close, with a second try after a full screen close",
+      "rules": [
+        "DS-A11Y-021"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-009",
+      "group": "focus",
+      "text": "A push panel leaves focus where it is when it opens.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: the focus effect returns early in push mode",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-010",
+      "group": "keyboard",
+      "text": "Escape closes a floating or full screen panel. In push mode Escape does nothing.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: PanelLayoutPanel onKeyDown closes on Escape unless the mode is push or the event was already handled",
+      "note": "Give every panel a close button that calls onOpenChange(false) or close().",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-011",
+      "group": "keyboard",
+      "text": "Escape inside a menu or popover opened from the panel closes that layer first, not the panel.",
+      "support": "unchecked",
+      "note": "PanelLayoutPanel skips an Escape whose default was prevented, and Radix layers prevent it when they close. Not tested in a browser.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-012",
+      "group": "focus",
+      "text": "While a full screen panel is open, only the panel can be reached by keyboard and screen reader.",
+      "support": "differs",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: only PanelLayoutMain turns inert; the rest of the page, such as an app bar or a bottom navigation outside the row, stays reachable",
+      "note": "Make the rest of the page inert yourself while the panel is open in full mode.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-013",
+      "group": "focus",
+      "text": "If a resize turns a push panel full screen while focus is in the main area, focus moves into the panel.",
+      "support": "differs",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: the focus effect runs only when the panel opens or closes, while PanelLayoutMain turns inert on the mode change, which drops focus to the page",
+      "note": "Focus is lost after such a resize. Move focus to the panel when the mode changes to full.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-014",
+      "group": "accessibility",
+      "text": "A floating panel keeps its content clear of a notch, a rounded corner and the home bar.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: overlay and full panels pad by env(safe-area-inset-*)",
+      "rules": [
+        "DS-RESPONSIVE-010"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-015",
+      "group": "accessibility",
+      "text": "The panel is a named landmark.",
+      "support": "supply",
+      "note": "Panel renders an aside. Pass aria-label, or aria-labelledby its PanelTitle.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-016",
+      "group": "state",
+      "text": "A floating panel casts its shadow away from the edge it is docked to, and menus opened from it stack above it.",
+      "support": "native",
+      "evidence": "registry/vois/panel-layout/panel-layout.tsx: --shadow-large-right or --shadow-large-left by side, on --z-modal",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-PANEL-LAYOUT-017",
+      "group": "mistake",
+      "text": "Do not use a floating panel for a task that blocks the page. Use a Dialog.",
+      "support": "supply",
+      "rules": [
+        "DS-PANEL-001"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-018",
+      "group": "mistake",
+      "text": "Do not write a panel width as a number. Use the token names.",
+      "support": "supply",
+      "rules": [
+        "DS-PANEL-008"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-LAYOUT-019",
+      "group": "mistake",
+      "text": "Do not leave PanelLayout without a height. A push panel takes the full height of its row.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

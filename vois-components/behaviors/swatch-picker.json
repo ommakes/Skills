@@ -1,0 +1,219 @@
+{
+  "id": "swatch-picker",
+  "name": "Swatch picker",
+  "purpose": "Pick one color from a fixed set, such as a theme's palette, with an optional None.",
+  "notFor": [
+    {
+      "use": "ColorPicker",
+      "when": "Any color is allowed. Vois has no free color picker."
+    },
+    {
+      "use": "Select",
+      "when": "The choices are names, not colors."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-popover 1.3.1, @radix-ui/react-radio-group 1.5.1 and @radix-ui/react-roving-focus 1.2.1 (dist/index.mjs), and registry/vois/swatch-picker/swatch-picker.tsx",
+    "note": "Swatch picker is outside the Notion UI SDK inventory, whose Color Picker page is a free color picker. Behaviors come from the item's own design notes and the DS rules, checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Trigger",
+      "required": true,
+      "note": "A field that shows the chosen swatch, its name and a chevron."
+    },
+    {
+      "part": "Popup",
+      "required": true,
+      "note": "A Radix Popover that holds one radio group."
+    },
+    {
+      "part": "Group heading",
+      "required": false,
+      "note": "Names a group of swatches."
+    },
+    {
+      "part": "Swatch",
+      "required": true,
+      "note": "One radio per color, named by its label."
+    },
+    {
+      "part": "None",
+      "required": false,
+      "note": "A full-width row for no color, shown when noneLabel is given."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SWATCH-PICKER-001",
+      "group": "interaction",
+      "text": "Clicking the trigger opens the swatches. Clicking a swatch chooses it and closes the popup.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: a pointer click (detail 1 or more) on a swatch closes the popover, and the radio group sets the value",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-002",
+      "group": "interaction",
+      "text": "Arrow keys move through every swatch in reading order and choose as they go, and the popup stays open.",
+      "support": "native",
+      "evidence": "react-radio-group checks an item that an arrow key focuses; swatch-picker.tsx closes the popup only on a click with detail over 0",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-003",
+      "group": "interaction",
+      "text": "Escape closes the popup and puts back the color that was chosen when it opened.",
+      "support": "differs",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: each arrow key calls onValueChange at once, and Escape only closes the popover",
+      "note": "Arrow keys choose, they do not preview. Escape keeps the last swatch reached. Store the value on open and restore it on Escape if that is wrong.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-004",
+      "group": "keyboard",
+      "text": "Enter chooses the focused swatch and closes the popup.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: the radio group's onKeyDown sets the value from the focused swatch and closes on Enter",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-005",
+      "group": "keyboard",
+      "text": "Up and Down move one row in the grid.",
+      "support": "differs",
+      "evidence": "react-radio-group: every arrow key moves to the next or previous item in order",
+      "note": "Up and Down move one swatch, as Right and Left do, not one row.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-006",
+      "group": "keyboard",
+      "text": "Home and End move to the first and last swatch and choose it.",
+      "support": "differs",
+      "evidence": "react-roving-focus maps Home and End to the first and last item, but react-radio-group checks an item on focus only after an arrow key",
+      "note": "Home and End move focus only. Space or Enter chooses.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-007",
+      "group": "focus",
+      "text": "Opening the popup puts focus on the chosen swatch, or on the first one when nothing is chosen.",
+      "support": "native",
+      "evidence": "react-popover moves focus into the content on open; react-roving-focus sends focus that enters the group to the checked item, or the first",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-008",
+      "group": "focus",
+      "text": "Closing the popup returns focus to the trigger.",
+      "support": "native",
+      "evidence": "react-popover: Content returns focus to the trigger on close",
+      "rules": [
+        "DS-A11Y-036"
+      ]
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-009",
+      "group": "focus",
+      "text": "The chosen ring and the focus ring never sit on the same pixels.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: chosen is a 2px ring after a 2px gap, and focus is an outline 4px further out",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-010",
+      "group": "state",
+      "text": "With a name, the chosen value is submitted with the form.",
+      "support": "supply",
+      "note": "SwatchPicker takes no name, and its radio group renders in a portal outside the form, so nothing is submitted. Add a hidden input with the value.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-011",
+      "group": "state",
+      "text": "A disabled picker cannot be opened.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: disabled goes to the Popover trigger button",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-012",
+      "group": "state",
+      "text": "The value is the swatch's value, or an empty string for None.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: the None item's value is \"\", and onValueChange gives the radio group's value",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-013",
+      "group": "accessibility",
+      "text": "Each swatch is announced by its color name and its place in the set.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: each swatch is a Radix radio with aria-label set to its label, in a group labelled by its heading",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-014",
+      "group": "accessibility",
+      "text": "The chosen color's name shows in the trigger, so nobody has to tell colors apart by hue.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: the trigger shows the chosen label beside its swatch",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-015",
+      "group": "accessibility",
+      "text": "The trigger is named by a visible label and still announces the chosen color.",
+      "support": "differs",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: an aria-label passed to SwatchPicker goes on the trigger, where it replaces the trigger's text, and on the radio group",
+      "note": "With aria-label the chosen color's name is not read on the trigger. Name it with FieldLabel or aria-labelledby instead.",
+      "rules": [
+        "DS-A11Y-030"
+      ]
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-016",
+      "group": "accessibility",
+      "text": "Each swatch's hit area is at least the minimum size.",
+      "support": "differs",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: swatches are 32 squares, 8 apart, with no larger hit area",
+      "note": "Each swatch is under --hit-area-min (44), and a larger target would overlap its neighbor at this spacing. Use larger swatches or more space on a touch screen.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-017",
+      "group": "accessibility",
+      "text": "A swatch's name shows on hover and on focus.",
+      "support": "differs",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: each color swatch sets title to its label",
+      "note": "The browser's title tip shows on hover only, never on focus or touch. The name is still spoken.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SWATCH-PICKER-018",
+      "group": "mistake",
+      "text": "Do not draw a swatch without an edge. A white swatch disappears on a white popup.",
+      "support": "supply",
+      "note": "SwatchPicker adds a 1px --border-overlap edge. Keep it if you restyle the swatches.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SWATCH-PICKER-019",
+      "group": "mistake",
+      "text": "Do not use it to pick any color. It has no hue control and no hex input.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

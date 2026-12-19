@@ -14,6 +14,11 @@
 // Use a Switch only for a setting that takes effect at once. In a form that is submitted later, use a
 // Checkbox (vois-components JOB-BINARY-PREFERENCE).
 //
+// Enter never toggles it. Like a native checkbox, Enter submits the form the Switch is in, the way the browser's
+// implicit submission does: through the form's first submit button, nothing if that button is disabled (by itself or
+// by a disabled fieldset), and with no submit button only when the form has at most one text-like field. Space still
+// toggles (Radix).
+//
 // Which state wins: disabled, then on, then off. data-* variants are written after disabled, so the on
 // color is guarded with not-disabled.
 import * as React from "react"
@@ -49,13 +54,50 @@ const switchVariants = cva(
   }
 )
 
+// Input types that block implicit submission when a form has no submit button (HTML, "implicit submission").
+const BLOCKS_IMPLICIT_SUBMIT = new Set(["text", "search", "url", "tel", "email", "password", "date", "month", "week", "time", "datetime-local", "number"])
+
+// Submits a form the way pressing Enter in one of its fields does. The Radix Switch is a type="button" element, and its
+// `form` prop goes to the hidden checkbox Radix adds, so a form named by id is looked up here.
+function submitImplicitly(control: HTMLButtonElement, formId?: string) {
+  const named = formId ? control.ownerDocument.getElementById(formId) : null
+  const form = named instanceof HTMLFormElement ? named : control.form
+  if (!form) return
+  const fields = Array.from(form.elements)
+  const submitter = fields.find(
+    (el): el is HTMLButtonElement | HTMLInputElement =>
+      (el instanceof HTMLButtonElement && el.type === "submit") ||
+      (el instanceof HTMLInputElement && (el.type === "submit" || el.type === "image"))
+  )
+  if (submitter) {
+    // :disabled also covers a button inside a disabled <fieldset>, which its own disabled property does not.
+    if (!submitter.matches(":disabled")) submitter.click()
+    return
+  }
+  if (fields.filter((el) => el instanceof HTMLInputElement && BLOCKS_IMPLICIT_SUBMIT.has(el.type)).length > 1) return
+  form.requestSubmit()
+}
+
 function Switch({
   className,
   size = "default",
+  onKeyDown,
   ...props
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & VariantProps<typeof switchVariants>) {
   return (
-    <SwitchPrimitive.Root data-slot="switch" data-size={size} className={cn(switchVariants({ size }), className)} {...props}>
+    <SwitchPrimitive.Root
+      data-slot="switch"
+      data-size={size}
+      className={cn(switchVariants({ size }), className)}
+      {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (event.defaultPrevented || event.key !== "Enter" || event.nativeEvent.isComposing) return
+        // Stopping Enter's default stops the click a button gets from it, so the Switch does not toggle.
+        event.preventDefault()
+        if (!event.repeat) submitImplicitly(event.currentTarget, props.form)
+      }}
+    >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(

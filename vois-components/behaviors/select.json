@@ -1,0 +1,255 @@
+{
+  "id": "select",
+  "name": "Select",
+  "purpose": "Choose one value from a short list in a popup. The trigger shows the chosen value.",
+  "notFor": [
+    {
+      "use": "Combobox",
+      "when": "The list is long, or typing should filter it."
+    },
+    {
+      "use": "RadioGroup",
+      "when": "There are 2 to 5 options and all of them should stay in view."
+    },
+    {
+      "use": "DropdownMenu",
+      "when": "The items are actions, not a value."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-19",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-select 2.4.1 (dist/index.mjs), and registry/vois/select/select.tsx",
+    "note": "Behaviors come from the Select page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser. Multiple selection, search, select all and the bottom sheet from that page have no Radix part and are left out."
+  },
+  "anatomy": [
+    {
+      "part": "Select (root)",
+      "required": true,
+      "note": "Holds the value and the open state."
+    },
+    {
+      "part": "SelectTrigger",
+      "required": true,
+      "note": "The field. It has the combobox role. Name it with a visible label."
+    },
+    {
+      "part": "SelectValue",
+      "required": true,
+      "note": "Shows the chosen item's text, or the placeholder."
+    },
+    {
+      "part": "SelectContent",
+      "required": true,
+      "note": "The popup list. Vois places it below the trigger by default."
+    },
+    {
+      "part": "SelectItem",
+      "required": true,
+      "note": "One per option, each with a unique value."
+    },
+    {
+      "part": "SelectGroup and SelectLabel",
+      "required": false,
+      "note": "Name a group of items."
+    },
+    {
+      "part": "SelectSeparator",
+      "required": false,
+      "note": "A line between groups. It is not an option."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SELECT-001",
+      "group": "interaction",
+      "text": "Opening the trigger shows the list. Choosing an item closes it, and the trigger shows that item's text.",
+      "support": "native",
+      "evidence": "react-select: Item handleSelect calls onUserSelect and onOpenChange(false); Value renders the selected ItemText",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-002",
+      "group": "interaction",
+      "text": "A mouse opens the list on press, so press, drag and release on an item chooses it. Touch and pen open it on a tap.",
+      "support": "native",
+      "evidence": "react-select: Trigger opens on pointerdown for a mouse and on click otherwise; Item chooses on pointerup for a mouse and on click otherwise",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-003",
+      "group": "interaction",
+      "text": "With the trigger focused and the list closed, typing chooses the next matching item without opening the list.",
+      "support": "native",
+      "evidence": "react-select: Trigger onKeyDown runs typeahead and calls onUserSelect",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-004",
+      "group": "interaction",
+      "text": "Related items can be grouped under a spoken name, and a separator never becomes an option.",
+      "support": "native",
+      "evidence": "react-select: Group has role group labelled by its Label; Separator is aria-hidden",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-005",
+      "group": "interaction",
+      "text": "Pressing outside the open list closes it without activating what is behind it.",
+      "support": "native",
+      "evidence": "react-select: Content is a DismissableLayer with disableOutsidePointerEvents",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-006",
+      "group": "interaction",
+      "text": "The list opens below the trigger and does not cover it. It flips above when there is no room below.",
+      "support": "native",
+      "evidence": "registry/vois/select/select.tsx: SelectContent sets position to popper by default; react-select places popper content with collision flipping",
+      "note": "Radix's own default, item-aligned, puts the chosen item over the trigger. Pass position=\"item-aligned\" to get it back.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-007",
+      "group": "interaction",
+      "text": "A clear action returns to the placeholder and puts focus back on the trigger.",
+      "support": "supply",
+      "note": "Radix has no clear part. Put a clear button beside the trigger, set the value to undefined, and focus the trigger.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-008",
+      "group": "state",
+      "text": "A placeholder shows while nothing is chosen.",
+      "support": "native",
+      "evidence": "react-select: Value shows the placeholder while the value is \"\" or undefined, and the Trigger sets data-placeholder",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-009",
+      "group": "state",
+      "text": "A disabled select cannot be focused or changed. The arrow keys skip disabled items.",
+      "support": "native",
+      "evidence": "react-select: Trigger passes disabled to its button; the content's arrow keys move only between enabled items",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-010",
+      "group": "state",
+      "text": "A read-only select stays focusable and submits its value, but it cannot be changed.",
+      "support": "supply",
+      "note": "Radix has no read-only mode. Show the value as text, or control the value and ignore changes.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-011",
+      "group": "state",
+      "text": "With a name, the value is submitted with the form. A required select blocks submit until something is chosen, a form reset restores the starting value, and autofill works.",
+      "support": "native",
+      "evidence": "react-select: SelectBubbleInput renders a hidden native select with name, required, autoComplete and form; the root listens for the form's reset event",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-012",
+      "group": "keyboard",
+      "text": "Space, Enter, Up and Down open the list from the trigger.",
+      "support": "native",
+      "evidence": "react-select: OPEN_KEYS are space, Enter, ArrowUp and ArrowDown",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-013",
+      "group": "keyboard",
+      "text": "In the open list, Up and Down move through the items, Home and End go to the first and last, typing moves to a match, and Enter or Space chooses.",
+      "support": "native",
+      "evidence": "react-select: Content onKeyDown handles the arrows, Home, End and typeahead; Item onKeyDown chooses on Enter and space",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-014",
+      "group": "keyboard",
+      "text": "The arrow keys wrap from the last item to the first, unless wrapping is turned off.",
+      "support": "differs",
+      "evidence": "react-select: Content onKeyDown moves to the next enabled item after the current one and never wraps",
+      "note": "Radix stops at either end and has no loop prop. Accept it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-015",
+      "group": "keyboard",
+      "text": "Escape closes the list and returns focus to the trigger. Tab does nothing while the list is open.",
+      "support": "native",
+      "evidence": "react-select: DismissableLayer closes on Escape; Content onKeyDown prevents Tab; FocusScope returns focus to the trigger on close",
+      "rules": [
+        "DS-A11Y-036"
+      ]
+    },
+    {
+      "id": "BHV-SELECT-016",
+      "group": "focus",
+      "text": "The highlighted item scrolls into view as the keyboard moves.",
+      "support": "native",
+      "evidence": "react-select: focusFirst calls scrollIntoView with block nearest on the item it focuses",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-017",
+      "group": "state",
+      "text": "While the list is open, the rest of the page is hidden from screen readers and does not scroll.",
+      "support": "native",
+      "evidence": "react-select: Content calls hideOthers and wraps itself in RemoveScroll",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-018",
+      "group": "accessibility",
+      "text": "The trigger has the combobox role and the popup is a listbox of options.",
+      "support": "native",
+      "evidence": "react-select: Trigger role combobox with aria-expanded and aria-controls; Content role listbox; Item role option",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-019",
+      "group": "accessibility",
+      "text": "The trigger is named by its visible label. The chosen value shown in the trigger is not its name.",
+      "support": "supply",
+      "note": "Use FieldLabel inside Field with SelectTrigger in FieldControl, or aria-labelledby. Use aria-label only when the design shows no label.",
+      "rules": [
+        "DS-A11Y-030"
+      ]
+    },
+    {
+      "id": "BHV-SELECT-020",
+      "group": "accessibility",
+      "text": "In a field, the description and the error describe the trigger, and an invalid select is marked invalid.",
+      "support": "supply",
+      "note": "FieldControl puts aria-describedby and aria-invalid on SelectTrigger, and the trigger draws the invalid look.",
+      "rules": [
+        "DS-A11Y-031"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SELECT-021",
+      "group": "mistake",
+      "text": "Do not give an item the value \"\". It reads as no value, so the placeholder shows.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-022",
+      "group": "mistake",
+      "text": "Do not put the clear button inside the trigger. A button cannot hold another button.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SELECT-023",
+      "group": "mistake",
+      "text": "Do not leave an icon-only item without a spoken label.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

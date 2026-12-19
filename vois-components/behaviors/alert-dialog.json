@@ -156,7 +156,7 @@
       "text": "Opening the dialog focuses its first answer, so the least destructive answer should come first.",
       "support": "differs",
       "evidence": "alert-dialog.tsx: onOpenAutoFocus calls preventDefault, then focuses cancelRef (the AlertDialogCancel part)",
-      "note": "Radix focuses Cancel, not the first answer in the footer. Use AlertDialogCancel for the safe answer. If there is no AlertDialogCancel, focus lands on the content. If you pass your own onOpenAutoFocus and call preventDefault, Radix skips the Cancel focus.",
+      "note": "Radix focuses Cancel, not the first answer in the footer. Use AlertDialogCancel for the safe answer, and put it first so the tab order starts with it too. If there is no AlertDialogCancel, Radix moves focus nowhere: it stays on the control that opened the dialog, outside it. If you pass your own onOpenAutoFocus and call preventDefault, Radix skips the Cancel focus.",
       "rules": [
         "DS-A11Y-020"
       ]

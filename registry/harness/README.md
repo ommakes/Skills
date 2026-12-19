@@ -27,6 +27,7 @@ node ../vois-loop/scripts/a11y-baseline.mjs --report .vois/render/report.json --
 - `build.mjs` bundles `src/main.tsx` with esbuild and compiles `src/app.css` with Tailwind. The components import `@/components/ui/<name>` and `@/lib/<name>`, which resolve only inside an app. The build resolves them from the install targets in `registry.json`, so the harness renders the files the registry ships. `@/lib/utils` (shadcn's `cn`) is the one file that is not a registry file: `src/lib/utils.ts`.
 - `src/app.css` wires the items the way the registry README tells an app to: tokens first, then the theme.
 - A page shows the **light and the dark theme one after the other**, each in its own region. A `?theme=dark` or `?theme=light` page shows one theme, and dark also goes on `<html>`, so overlays that render in a portal (select, menus, dialog) are dark too. A page with a `?state=` and no theme shows light alone, because two open overlays at once would fight over focus.
+- `buildHarness({ base, out })` builds it under another path. CI uses `/`. `scripts/build-site.mjs` builds it into `public/harness/` with the base `/harness/`, so the component pages on `registry.voisdesign.com` can embed it; the page reads the base from a meta tag and asks search engines not to index those views.
 - `serve.mjs` answers `app.js` and `app.css` by name and every other path with the page. It is for CI and local checks only.
 
 ## Add a component
