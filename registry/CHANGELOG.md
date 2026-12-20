@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.42.1] - 2026-12-20
+
+- Combobox: when the popup opens, a screen reader now hears the chosen option first. cmdk only points the search field at the highlighted option after the highlight moves, so the field pointed at nothing until you pressed an arrow key. Found by the new `combobox:test` check in a real browser.
+
 ## [0.42.0] - 2026-12-20
 
 - Combobox: the list is named "Options" (new `listLabel` prop) instead of cmdk's default "Suggestions", which told screen reader users the wrong thing about a list of options.

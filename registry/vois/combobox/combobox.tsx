@@ -99,6 +99,22 @@ function toList(value: string | string[] | null | undefined): string[] {
   return value == null ? [] : [value]
 }
 
+// cmdk tells the search field which option is highlighted (aria-activedescendant) only after the highlight moves, so
+// a screen reader would open the popup without hearing the chosen option. Once the list is in the page, this highlights
+// the chosen option again the way a pointer over it does, which is the one path where cmdk updates that attribute.
+function AnnounceChosen({ value }: { value: string | undefined }) {
+  const ref = React.useRef<HTMLSpanElement>(null)
+  React.useEffect(() => {
+    if (value === undefined) return
+    const root = ref.current?.closest("[cmdk-root]")
+    const item = Array.from(root?.querySelectorAll<HTMLElement>("[data-option-value]") ?? []).find(
+      (el) => el.dataset.optionValue === value
+    )
+    item?.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))
+  }, [value])
+  return <span ref={ref} hidden />
+}
+
 function Combobox(props: ComboboxProps) {
   const {
     options,
@@ -283,6 +299,7 @@ function Combobox(props: ComboboxProps) {
                       onSelect={() => choose(option.value)}
                       aria-checked={multiple ? isChosen : undefined}
                       data-chosen={isChosen || undefined}
+                      data-option-value={option.value}
                       className="data-[chosen]:text-[color:var(--text-accent)]"
                     >
                       <span className="min-w-0 flex-1 truncate">{option.label}</span>
@@ -294,6 +311,7 @@ function Combobox(props: ComboboxProps) {
               </CommandGroup>
             ))}
           </CommandList>
+          {multiple ? null : <AnnounceChosen value={chosen[0]} />}
         </Command>
       </PopoverContent>
       {/* The form field. Visually hidden but in the page, so the browser can check `required` and point at it. */}
