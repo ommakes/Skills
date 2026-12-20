@@ -30,6 +30,8 @@ Every interactive element has a hit area of at least `var(--hit-area-min)` in bo
 }
 ```
 
+The divider between resizable panes is the one exception to the minimum across its line: a band as wide as `--hit-area-min` would sit over both panes and take their clicks, so its grab area is narrower across the line and runs its full length along it, and the keyboard moves it too (`references/resizable-panels.md`, `[DS-SPLIT-001]` and `[DS-SPLIT-005]`).
+
 ## Focus States
 
 Three focus pseudo-classes. Know when to use each one.

@@ -4,11 +4,11 @@
     "components": 89,
     "jobs": 24,
     "cards": 34,
-    "rules": 260,
-    "linkedRules": 90,
-    "globalRules": 170,
+    "rules": 282,
+    "linkedRules": 102,
+    "globalRules": 180,
     "pathNodes": 249,
-    "fieldRules": 23
+    "fieldRules": 37
   },
   "aliases": {
     "accordion": [
@@ -1386,6 +1386,18 @@
       "rules": [
         {
           "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-DATE-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-DATE-007",
           "via": [
             "card"
           ]
@@ -3142,12 +3154,12 @@
       "registry": "vois-resizable",
       "card": {
         "id": "resizable",
-        "rows": 17,
+        "rows": 25,
         "support": {
           "differs": 1,
           "native": 6,
-          "supply": 6,
-          "unchecked": 4
+          "supply": 13,
+          "unchecked": 5
         }
       },
       "jobs": [],
@@ -3165,13 +3177,79 @@
           ]
         },
         {
+          "rule": "DS-PANEL-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-PANEL-005",
           "via": [
             "card"
           ]
         },
         {
+          "rule": "DS-PANEL-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-PANEL-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-009",
           "via": [
             "card"
           ]
@@ -3418,7 +3496,14 @@
       "jobs": [
         "JOB-SECONDARY-CONTENT"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-SPLIT-005",
+          "via": [
+            "mentions"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -4098,6 +4183,12 @@
           ]
         },
         {
+          "rule": "DS-DATE-010",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
           "rule": "DS-ELEVATION-002",
           "via": [
             "mentions"
@@ -4166,7 +4257,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
-      "rule": "Every interactive element has a hit area of at least var(--hit-area-min) in both dimensions. The visual element can be smaller. Extend the hit area with a pseudo-element, and never size the visible control with this token. On a coarse pointer (any-pointer: coarse) the minimum is var(--hit-area-coarse) (48)."
+      "rule": "Every interactive element has a hit area of at least var(--hit-area-min) in both dimensions. The visual element can be smaller. Extend the hit area with a pseudo-element, and never size the visible control with this token. On a coarse pointer (any-pointer: coarse) the minimum is var(--hit-area-coarse) (48). The one exception is the divider between resizable panes, whose grab area is narrower across the line and runs its full length (DS-SPLIT-001)."
     },
     "DS-A11Y-002": {
       "category": "DS-A11Y",
@@ -4384,6 +4475,24 @@
       "verification": "judgment",
       "rule": "Control heights come from the size tokens. Button heights are 28 (`--size-action-medium`), 36 (`--size-action-large`) and 48 (`--size-action-x-large`), and 36 is the default on web, 48 on native. The circular action is 56 (`--size-action-circular`) and no other action or control is 56 (an avatar can be, and so can the `icon-lg` icon button on a coarse pointer, DS-ICON-003). Input and Select are `--size-field-web` (36) on web and `--size-field-native` (48) on native. `--size-field-compact` (32) is only for an inline field nested in a table or a dense row. A Button next to a field matches the field's height."
     },
+    "DS-DATE-005": {
+      "category": "DS-DATE",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Count today, tomorrow, yesterday, the calendar's today marker, this week and the edges of ranges such as Last 7 days in the user's time zone (their product setting, else the device's zone). Never take today from `toISOString()` or `toJSON()`, which give the UTC date."
+    },
+    "DS-DATE-007": {
+      "category": "DS-DATE",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Store a calendar day as the text `YYYY-MM-DD` and keep it as text until it is shown. Never pass a date-only string (`YYYY-MM-DD` or `YYYY-MM`) to `new Date()` or `Date.parse()`, which read it as midnight UTC and show the day before west of UTC. Build a `Date` from the parts in local time when a component needs one, and convert back at the edge of the form. An all-day range keeps both ends included; add a day for an exclusive end only where an API asks for it."
+    },
+    "DS-DATE-010": {
+      "category": "DS-DATE",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A relative label picks its unit by size: `now` under a minute, minutes under an hour, hours under a day while on the same calendar day, calendar days (`yesterday`, `in 3 days`) under a week once the calendar day differs, then the absolute date by `DS-DATE-001` and `DS-DATE-002`. Days count by calendar days in the user's zone. Every relative label sits in `<time datetime>` with the full value, and the absolute date, time and zone are one step away in a Tooltip or the detail view, never in a `title` attribute."
+    },
     "DS-ELEVATION-002": {
       "category": "DS-ELEVATION",
       "severity": "recommended",
@@ -4569,6 +4678,60 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "For rectangular Buttons, multiply --shape-button-base by the visible height divided by the default Button height. Use the coarse-pointer height for non-circular icon buttons. Exclude invisible hit-area extensions. Circular buttons stay round and joined ButtonGroup seams stay square. The native focus outline follows the resolved button corners with the focus offset and width tokens."
+    },
+    "DS-SPLIT-001": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "The divider's visible line stays 1px of `--border-default` and is never thickened to be easier to grab. An invisible grab area centered on it takes the pointer: at least 10px across with a fine pointer and 20px with a coarse one. The line takes its active color only after the pointer rests on it for `--motion-duration-instant`; a press and a drag show it at once, and keyboard focus shows the focus ring (DS-A11Y-002). This grab area is the stated exception to `DS-A11Y-001`: along the line it runs the full length of the group, and a band as wide as `--hit-area-min` would take clicks meant for both panes. Keep the library's direction and one-way limit cursors."
+    },
+    "DS-SPLIT-002": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Every pane has a minimum size, and every pane but one has a maximum. That one is the fill pane: it takes the room the others leave and has a minimum of its own (`--main-min` beside a side panel). Chrome such as a sidebar, inspector or terminal is sized in pixels from the panel tokens; a content split such as an editor and its preview is sized in percentages."
+    },
+    "DS-SPLIT-003": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A collapsible pane collapses to a rail (`--nav-rail`, icons only) or to zero, only once a drag goes a threshold past its minimum, and opens again only past the same distance from the collapsed size. Its content keeps the minimum width and is clipped, so nothing rewraps and rail icons do not move. A pane collapsed to zero is `inert`, a rail icon has a tooltip with its label, a pane opens to the size it had, and a pane collapsed to zero has a toggle outside it."
+    },
+    "DS-SPLIT-004": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A double click on the divider resets the panes to their default sizes, opening a collapsed pane. Escape during a drag puts every pane back where the drag started and ends the drag."
+    },
+    "DS-SPLIT-005": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "The divider is a focusable `role=\"separator\"` with `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-controls`, a name that says what it moves (`aria-label=\"Resize sidebar\"`), and `aria-valuetext` where the number misleads (\"Sidebar collapsed\"). Arrow keys along the split move it a step, Home and End go to the ends of its range, Enter collapses or opens a collapsible pane, F6 goes to the next divider. When a pane that holds focus collapses, focus moves to its divider or toggle, never to the page."
+    },
+    "DS-SPLIT-006": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "detector",
+      "rule": "Pane sizes and collapsed state are saved per layout when a drag ends, a key step lands or a pane collapses or opens, not on every move, and are restored before the first paint: from a cookie read on the server, or by hiding the group for one frame when only `localStorage` holds them. The default layout never shows and then jumps."
+    },
+    "DS-SPLIT-007": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "A dragged size follows the pointer and a keyboard step lands at once: never a CSS transition on a pane's size (`transition-all`, or a transition on `width`, `height`, `flex`, `flex-grow` or `flex-basis`). A collapse, open or reset from a button or double click may animate on `--motion-duration-base` with `--motion-ease-standard`, run by the code that sets the size for that move only; one from the keyboard (Enter, a shortcut) lands at once (DS-ANIMATION-003). Under reduced motion those land at once and only the labels crossfade over `--motion-duration-fast`; dragging is unchanged."
+    },
+    "DS-SPLIT-008": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Below `--breakpoint-md`, or wherever the panel rules say the panes no longer fit (each pane of a list and detail needs `--pane-min`), a split shows one pane and the others become overlays or screens of their own by the panel rules (`DS-PANEL-002`, `DS-PANEL-007`). No divider stays on screen where nobody can drag it. Saved sizes come back when the window is wide again."
+    },
+    "DS-SPLIT-009": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "In a right-to-left layout the divider moves the way the person sees it: dragging left and the left arrow both move it left, and collapse targets mirror. Check it by hand, because `react-resizable-panels` reads a group's arrow keys the same way in both directions."
     },
     "DS-SURFACE-004": {
       "category": "DS-SURFACE",
@@ -7368,6 +7531,58 @@
       "rule": "The default time to check a value is when the user leaves the field, then again on submit. Once a field shows an error, re-check on every keystroke so the error clears the moment it is fixed.",
       "never": []
     },
+    "FIELD-DATE-AMBIGUOUS": {
+      "category": "dates",
+      "title": "Say which reading of a numeric date you used",
+      "severity": "required",
+      "rule": "Read a numeric date in the locale's order. If only one reading is a real day, use it. If both are, use the locale's reading and name the other next to the field (\"Wed, Mar 4, 2026 (not Apr 3)\").",
+      "never": []
+    },
+    "FIELD-DATE-ECHO": {
+      "category": "dates",
+      "title": "Say the parsed date back beside the field",
+      "severity": "required",
+      "rule": "Show the date the field read, in words with the weekday, next to the field and tied to it with `aria-describedby`. Update it as help while the person types, announce the committed value once through a polite live region, and show the resolved date in the box on blur. The format example is in hint text, not only the placeholder (`DS-DATE-013`).",
+      "never": []
+    },
+    "FIELD-DATE-KEYS": {
+      "category": "dates",
+      "title": "Keys in a date text field",
+      "severity": "recommended",
+      "rule": "The field is a labeled `<input type=\"text\">`. Enter commits, Escape restores the last committed value, and Arrow Up and Down step a day (a week with Shift) only while the field holds a readable date.",
+      "never": []
+    },
+    "FIELD-DATE-KIND": {
+      "category": "dates",
+      "title": "Pick the date row by how the person knows the date",
+      "severity": "required",
+      "rule": "A fixed date the person reads off something (birth date, expiry, date of loss) uses the `date` row: number keyboard and a format example. A day counted from today (due date, follow-up, meeting day) uses `date-relative`, and a start and end uses `date-range`; both take words, so they use the text keyboard. A calendar may sit next to the field, but typing always works.",
+      "never": []
+    },
+    "FIELD-DATE-LEAN": {
+      "category": "dates",
+      "title": "A bare word points the way the field leans",
+      "severity": "required",
+      "rule": "Each field leans forward (the default: due dates, scheduling) or back (filters on past data, logs, a date of loss, a birth date). Forward, a bare weekday is the next one after today; back, the most recent one. this is the current week's day, next is next week's and last is last week's. Weeks start on the locale's first day, and today is the user's today. A two-digit year is the nearest year with those digits in the field's direction.",
+      "never": []
+    },
+    "FIELD-DATE-PHRASES": {
+      "category": "dates",
+      "title": "Accept the words people say",
+      "severity": "required",
+      "rule": "A `date-relative` or `date-range` field accepts day words, weekdays with this, next or last, offsets such as in 3 days, month and day in either order, ends of periods, ranges such as last 7 days, and numeric or ISO dates. No input mask, no forced separators, no blocked letters. Never answer readable input with \"Invalid date\"; say what the field can read, with one example.",
+      "never": [
+        "an input mask on a date that takes words",
+        "\"Invalid date\" for input a person would understand"
+      ]
+    },
+    "FIELD-DATE-TIMING": {
+      "category": "dates",
+      "title": "Help while typing, errors on blur",
+      "severity": "required",
+      "rule": "While typing, finish half-typed words and keep the last readable date, dimmed, when the text cannot be read yet. Show a hint once typing pauses. Show an error only on blur or submit, for text that still cannot be read or a date outside the allowed range, and say the range. A weekday that does not match the date keeps the date and flags the weekday.",
+      "never": []
+    },
     "FIELD-FORMAT-BLUR": {
       "category": "core",
       "title": "Format on blur and keep the cursor",
@@ -7442,6 +7657,59 @@
       "title": "Undo an accepted prefill",
       "severity": "required",
       "rule": "After the user accepts a suggestion or a bulk prefill, keep an Undo available until they leave the page or submit.",
+      "never": []
+    },
+    "FIELD-RANGE-GRID": {
+      "category": "dates",
+      "title": "Keyboard and screen reader behavior on top of the Calendar card",
+      "severity": "required",
+      "rule": "On top of the Calendar card's grid behavior: focus keeps the same day number when the month changes (or the last day of a shorter month), the band follows keyboard focus, the text field and the presets come before the grid in tab order, and only the committed range is announced.",
+      "never": []
+    },
+    "FIELD-RANGE-LIMITS": {
+      "category": "dates",
+      "title": "Days outside the limits stay in the grid",
+      "severity": "required",
+      "rule": "Days before the earliest or after the latest allowed date stay in the grid, disabled, never removed. Say the limit in text near the calendar, because a disabled day cannot be focused, and use the same limits in the text field's error.",
+      "never": [
+        "removing days or weeks outside the allowed range"
+      ]
+    },
+    "FIELD-RANGE-MOTION": {
+      "category": "dates",
+      "title": "Month changes slide, jumps fade",
+      "severity": "recommended",
+      "rule": "Moving one month slides the grid along its axis with motion tokens; a jump of more than one month fades. Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
+      "never": []
+    },
+    "FIELD-RANGE-PRESETS": {
+      "category": "dates",
+      "title": "Presets that fit the job",
+      "severity": "recommended",
+      "rule": "A picker for looking at data offers presets that end today or earlier (Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This quarter, This year); a planning picker offers presets that start today or later (Tomorrow, Next week, In 2 weeks, Next month). Presets are toggle buttons in a labeled group, the matching one shows `aria-pressed=\"true\"` however the range was chosen, and choosing one moves the calendar only when the range's end is out of view.",
+      "never": [
+        "a data preset that ends in the future"
+      ]
+    },
+    "FIELD-RANGE-PREVIEW": {
+      "category": "dates",
+      "title": "Preview the range while picking",
+      "severity": "required",
+      "rule": "After the first pick, a lighter band runs to the day under the pointer or keyboard focus. The second pick commits, a backwards pick is swapped, and Escape drops the half-picked range and restores the previous one. A drag previews the same way and the band holds across the gaps between days.",
+      "never": []
+    },
+    "FIELD-RANGE-STEADY": {
+      "category": "dates",
+      "title": "The range calendar keeps one height",
+      "severity": "required",
+      "rule": "Every month shows six week rows. Show two months side by side on a wide screen and one on a narrow one; with two months, days from the neighboring months are blank.",
+      "never": []
+    },
+    "FIELD-RANGE-SUMMARY": {
+      "category": "dates",
+      "title": "Say the picked range and its length",
+      "severity": "required",
+      "rule": "A summary says the range in words and its length counting both ends (\"Mar 4–10, 2026 · 7 days\"), with the zone when the range is made of times. It is announced once, through a polite live region, when a range is committed, never as the band moves.",
       "never": []
     },
     "FIELD-SENSITIVE-LOOKUP": {

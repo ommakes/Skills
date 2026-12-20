@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.57.1] - 2026-12-20
+
+### Changed
+- Resizable card: `BHV-RESIZABLE-005` says the arrow step is 5% of the group, since the card warns that a bare number means pixels. `BHV-RESIZABLE-021` says keyboard focus shows the focus ring, as `DS-SPLIT-001` now does.
+
+---
+
+## [1.57.0] - 2026-12-20
+
+### Added
+- **Resizable card: eight rows for the new vois-tokens resizable panel rules (`DS-SPLIT`).** Escape cancels a drag (supply), right-to-left arrow keys (unchecked: the library's group keys do not flip), focus moves to the divider when a focused panel collapses (supply), the hover color waits for a short rest (supply: the library reports hover at once, and `vois-resizable` adds the wait in registry 0.43.1), a panel at zero is inert and rail icons get tooltips (supply), `aria-valuetext` (supply), and two mistakes: a transition on a panel's size, and a divider kept on a phone.
+
+### Changed
+- Every Resizable row that a `DS-SPLIT` rule covers names it, and the persistence row points to the cookie recipe in `vois-tokens/references/resizable-panels.md`.
+- `data/retrieval-index.json` rebuilt.
+
+---
+
+## [1.56.1] - 2026-12-20
+
+### Changed
+- The Calendar behavior card links its date lines to the new date rules in `vois-tokens` 1.55.0: `BHV-CALENDAR-014` (today marked) to `DS-DATE-005` (today is the user's today), and `BHV-CALENDAR-015` and `-020` (Date objects, convert at the edge) to `DS-DATE-007` (plain dates stay `YYYY-MM-DD` text). The range picker rules built on top of the card are in `vois-fields/references/dates.md`.
+- `data/retrieval-index.json` rebuilt: it now carries the 13 `DS-DATE` rules and the 14 new `FIELD-DATE` and `FIELD-RANGE` rules.
+
+---
+
 ## [1.56.0] - 2026-12-20
 
 ### Added

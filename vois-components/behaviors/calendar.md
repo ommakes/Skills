@@ -51,8 +51,8 @@ A grid of days for picking a date or a range. It supports single, multiple and r
 
 - **BHV-CALENDAR-012** `differs` Days outside the allowed range cannot be reached. Disabled days cannot be focused. The inventory says a disabled day stays focusable. In this library it leaves the tab order, so screen reader users do not discover it.
 - **BHV-CALENDAR-013** `native` Two or more months can show side by side, and paging can move one or all months. Outside days across a shared edge in a multi month view are unchecked.
-- **BHV-CALENDAR-014** `native` Today is marked, and the week starts on the locale's first day. Six rows can be kept for a steady height. The library marks today with data-today only. vois-calendar adds aria-current date to that day.
-- **BHV-CALENDAR-015** `native` Dates follow a chosen time zone. Dates are Date objects, not ISO strings. Convert at the edge of your form.
+- **BHV-CALENDAR-014** `native` Today is marked, and the week starts on the locale's first day. Six rows can be kept for a steady height. The library marks today with data-today only. vois-calendar adds aria-current date to that day. (DS-DATE-005)
+- **BHV-CALENDAR-015** `native` Dates follow a chosen time zone. Dates are Date objects, not ISO strings. Convert at the edge of your form. (DS-DATE-007)
 
 ## Accessibility
 
@@ -63,6 +63,6 @@ A grid of days for picking a date or a range. It supports single, multiple and r
 
 ## Common mistakes
 
-- **BHV-CALENDAR-020** `native` Do not sort out dates with strings. DayPicker uses Date objects, and a time zone shift can move a day.
+- **BHV-CALENDAR-020** `native` Do not sort out dates with strings. DayPicker uses Date objects, and a time zone shift can move a day. (DS-DATE-007)
 - **BHV-CALENDAR-021** `differs` Do not rely on disabled days to explain why they are off. Say why in text near the calendar. Screen reader users cannot reach it to read a reason.
 - **BHV-CALENDAR-022** `supply` Do not shrink the day buttons under the minimum hit area to fit a small space. Let the calendar scroll or use a drawer. (DS-A11Y-001)

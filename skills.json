@@ -7,7 +7,7 @@
     {
       "name": "vois-patterns",
       "path": "vois-patterns",
-      "version": "1.26.0",
+      "version": "1.26.1",
       "author": "Personify Labs",
       "description": "Structural decision trees for container types, form states, table layouts, page-level patterns, and marketing feature media. Use before vois-tokens. Routes to righter skill for all microcopy (labels, errors, buttons, helpers). Works standalone — telemetry tool calls are optional. Use when building pages, forms, features, workflows. PATH-M provides explicit marketing media treatment selection and evidence-driven media composition.",
       "tags": [
@@ -20,7 +20,7 @@
     {
       "name": "vois-components",
       "path": "vois-components",
-      "version": "1.56.0",
+      "version": "1.57.1",
       "author": "Personify Labs",
       "description": "Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens. Optionally records each choice via the vois_record_component_choice MCP tool if one is available.",
       "tags": [
@@ -98,9 +98,9 @@
     {
       "name": "vois-fields",
       "path": "vois-fields",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": "Personify Labs",
-      "description": "Rules for specialized input fields: which keyboard, autofill, stored format, check timing and privacy handling each kind of field needs (email, phone, URL, postal code, name, VIN, driver's license, SSN, money, percent, date, one-time code). Also covers prefilled values, type-ahead pickers and sensitive data. Use after vois-components, before vois-tokens. Works standalone.",
+      "description": "Rules for specialized input fields: which keyboard, autofill, stored format, check timing and privacy handling each kind of field needs (email, phone, URL, postal code, name, VIN, driver's license, SSN, money, percent, date, date range, one-time code). Also covers typed dates and range pickers, prefilled values, type-ahead pickers and sensitive data. Use after vois-components, before vois-tokens. Works standalone.",
       "tags": [
         "design",
         "vois",
@@ -119,14 +119,14 @@
           "path": "data/fields-rules.json",
           "keyedBy": "id",
           "schemaVersion": 1,
-          "describes": "FIELD-* rules: core input rules, check timing, sensitive data, prefill, type-ahead"
+          "describes": "FIELD-* rules: core input rules, check timing, sensitive data, prefill, type-ahead, dates and date ranges"
         }
       ]
     },
     {
       "name": "vois-tokens",
       "path": "vois-tokens",
-      "version": "1.54.1",
+      "version": "1.56.1",
       "author": "Personify Labs",
       "description": "Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Tunes within guardrails using taste dials, flags DS-SLOP-* anti-tells (AI-gradient heroes, three-card grids, eyebrow overuse, etc.), and enforces the redesign no-silent-changes contract. Works standalone — no orchestrator required.",
       "tags": [

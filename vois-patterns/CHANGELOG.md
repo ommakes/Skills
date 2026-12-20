@@ -5,6 +5,13 @@
 
 ---
 
+## [1.26.1] - 2026-12-20
+
+### Changed
+- Table columns (`table-list.md`): date-entry columns point to `vois-fields/references/dates.md` for typed dates and ranges, and a date column keeps one format in every row (`DS-DATE-012` in vois-tokens).
+
+---
+
 ## [1.26.0] - 2026-12-20
 
 ### Changed

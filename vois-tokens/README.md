@@ -1,6 +1,6 @@
 # Vois Tokens Skill
 
-**Version 1.54.1** · For use with Claude Code, Claude.ai, and any Claude-powered agentic coding tool. Works standalone — no MCP server or orchestrator required.
+**Version 1.56.1** · For use with Claude Code, Claude.ai, and any Claude-powered agentic coding tool. Works standalone — no MCP server or orchestrator required.
 
 Where it fits: this skill covers the Identity layer in the [Composition Blueprint](https://osuthar.com/work/vois/blueprint), which breaks a web page into five layers.
 
@@ -57,6 +57,7 @@ Every rule has a unique ID like `[DS-SPACING-001]` or `[DS-A11Y-005]`. If a `voi
 | `DS-LAYOUT` | Viewport units, `content-visibility` |
 | `DS-GRID` | Grid classes, margins and gutters, card grid column counts, content max |
 | `DS-PANEL` | Push and overlay side panels, panel widths, two-pane lists |
+| `DS-SPLIT` | Resizable split views: divider and grab area, pane limits, collapse, keyboard and ARIA, saved sizes, no transitions on dragged sizes |
 | `DS-TABLE` | Table scroll owner, sticky header and column, scrollbar styling, one-axis wheel lock |
 | `DS-TAILWIND` | Tailwind v4 migration patterns, utility rules |
 | `DS-ANIMATION` | Timing, easing, reduced motion, scale/origin |

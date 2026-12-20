@@ -16,12 +16,15 @@
 //
 // Look. The line is 1px --border-default. Its hit area is wider than the line: the library grows it to 10 px with a fine
 // pointer and 20 px with a coarse one (resizeTargetMinimumSize), and the ring draws on the line. The line turns
-// --border-state-active while it is hovered or dragged. A focused handle gets the shared focus ring (--focus-ring-width and
+// --border-state-active while it is hovered (after the hover wait below) or dragged. A focused handle gets the shared focus ring (--focus-ring-width and
 // -offset, --border-state-focus), drawn from the keyboard only. The grip is a 12 by 16 --bg-card chip with a --border-default
 // edge and two columns of dots in --icon-subtle.
 //
+// Hover intent (vois-tokens DS-SPLIT-001). The hover color waits --motion-duration-instant, so a pointer that only crosses
+// the line on its way somewhere else does not light it. A press or a drag turns it at once, and leaving it turns it back at once.
+//
 // Motion. Nothing animates here: a panel follows the pointer or the key press at once, so reduced motion has nothing to
-// remove. The color change on the line is not animated either.
+// remove. The color change on the line is a step after the hover wait, not a fade, so it stays the same under reduced motion.
 import * as React from "react"
 import { Group, Panel, Separator } from "react-resizable-panels"
 
@@ -65,6 +68,10 @@ function ResizableHandle({
         // aria-orientation is the line's own direction: vertical is a line between two columns.
         "aria-[orientation=vertical]:w-px aria-[orientation=horizontal]:h-px",
         "data-[separator=hover]:bg-[color:var(--border-state-active)] data-[separator=active]:bg-[color:var(--border-state-active)]",
+        // Hover intent (vois-tokens DS-SPLIT-001): the hover color waits --motion-duration-instant, so a pointer that only
+        // crosses the line does not light it. The delay lives on the hover state alone, so leaving hover, a press and a drag
+        // change the color at once. Nothing animates: the change is a step after the wait.
+        "data-[separator=hover]:transition-[background-color] data-[separator=hover]:duration-0 data-[separator=hover]:delay-[var(--motion-duration-instant)]",
         "focus-visible:outline-solid focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)]",
         className
       )}
