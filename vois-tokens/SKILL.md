@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.53.1
+version: 1.54.0
 ---
 
 # Vois Tokens Skill
@@ -88,7 +88,8 @@ building fresh, not just the bare rule text:**
 | `references/tailwind-v4.md` | Tailwind v3→v4 migration, container queries, arbitrary values | `[DS-TAILWIND]` |
 | `references/stylex.md` | Projects using StyleX instead of Tailwind — build setup, `defineVars`/`createTheme`, variant composition | `[DS-STYLEX]` |
 | `references/animation.md` | Timing, easing, reduced motion, Motion library usage, motion tokens | `[DS-ANIMATION]` `[DS-MOTION-001]` `[DS-MOTION-002]` `[DS-MOTION-003]` `[DS-MOTION-004]` `[DS-MOTION-005]` `[DS-MOTION-006]` `[DS-MOTION-007]`. For when to morph, see `vois-patterns/references/motion.md`; for morph specs, see `vois-components/references/motion-morphs.md` |
-| `references/accessibility.md` | Touch targets, focus states, contrast, semantic HTML, what the code using a component must supply (tooltip, select, field errors, tabs, table, toast, switch, menu, loading) | `[DS-A11Y]` |
+| `references/page-transitions.md` | Page and route changes: only the content area moves, direction from the destination, slow pages fade, unique shared elements, scroll, focus and title after each navigation, a Next.js App Router recipe | `[DS-MOTION-008]` to `[DS-MOTION-012]` |
+| `references/accessibility.md` | Touch targets, focus states, contrast, semantic HTML, what the code using a component must supply (tooltip, select, field errors, tabs, table, toast, switch, menu, loading), focus and title after a navigation | `[DS-A11Y]` |
 | `references/overlays.md` | Dialog structure, bottom sheets and full-screen forms on phones, dialog accessibility (name, first focus, return focus, Escape, dragging) | `[DS-MODAL-004]` to `[DS-MODAL-007]` `[DS-RESPONSIVE-008]` to `[DS-RESPONSIVE-010]` `[DS-A11Y-019]` to `[DS-A11Y-023]` |
 | `references/questionnaire-ui.md` | Respondent-facing questionnaires: required labels, focus per question, reduced motion, sticky bar and keyboard, 56px option rows, poll and quiz results | `[DS-A11Y-024]` to `[DS-A11Y-028]` `[DS-RESPONSIVE-011]` to `[DS-RESPONSIVE-013]` |
 | `references/css-architecture.md` | @theme setup, selector specificity, media queries | `[DS-CSS]` |
@@ -164,6 +165,11 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] No `transition: all` `[DS-TAILWIND-005]`
 - [ ] Hover effects guarded on touch devices `[DS-ANIMATION-007]`
 - [ ] `will-change` only set when stutter is actually observed, only on transform/opacity/filter `[DS-ANIMATION-009]`
+- [ ] A page transition moves only the content area; header, nav, sidebar and tab bar stay still `[DS-MOTION-008]`
+- [ ] Page direction comes from the destination, the page slides by `--motion-distance-short` and fades, never scales or blurs, and crossfades under reduced motion `[DS-MOTION-009]`
+- [ ] A page that is not ready within about 100ms fades to its loading state instead of sliding `[DS-MOTION-010]`
+- [ ] Every view transition name is unique; one shared element travels (two for a pair), at most three named elements change per navigation `[DS-MOTION-011]`
+- [ ] After every navigation: scroll reset or restored, focus on the new heading, title updated `[DS-MOTION-012]` `[DS-A11Y-038]`
 
 **Glass (only when asked for)**
 - [ ] Glass only on chrome and floating layers, at most 3 per viewport `[DS-GLASS-001]`; one of the three tiers `[DS-GLASS-002]`
@@ -183,6 +189,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] `<br>` not used for spacing `[DS-A11Y-012]`
 - [ ] `<ul>`/`<ol>` used for lists, not stacked divs `[DS-A11Y-011]`
 - [ ] `loading="lazy"` on below-the-fold images `[DS-A11Y-013]`
+- [ ] After a client-side navigation, focus moves to the new page's heading and the title names the new page `[DS-A11Y-038]`
 - [ ] Each component's name, label, description or live region is supplied by the caller: tooltip, select, field error, tabs, table, toast, switch, menu, loading `[DS-A11Y-029]` to `[DS-A11Y-037]`
 
 **Layout**

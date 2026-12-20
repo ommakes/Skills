@@ -71,6 +71,10 @@ The slow duration token is for large elements only: drawers, sheets, and modals 
 
 A morph runs inside one duration token. The old content leaves while the new content arrives, and the parts that stay move to their new places during the same token. Never run "out" for one token and then "in" for another. Two tokens in sequence double the time: `--motion-duration-base` out plus base in is 500ms, which breaks `[DS-ANIMATION-001]`. Frame measurements of a shipped iOS wallet put a button label morph at roughly 100 to 170ms in total.
 
+## Page Transitions
+
+A page or route change has its own rules: only the content area moves, direction comes from the destination, slow pages fade, shared elements stay few and unique, and every navigation resets scroll, focus and title. They live in `references/page-transitions.md` (`[DS-MOTION-008]` to `[DS-MOTION-012]`), with a Next.js App Router recipe.
+
 ## Tray Container `[DS-MOTION-004]`
 
 A tray is a persistent bottom container that shows one step at a time. It is one element. Steps swap inside it and its height follows the new step. It never unmounts between steps, or the user sees a new sheet each time instead of one sheet that changed. The spec is `vois-components/references/motion-tray.md`.

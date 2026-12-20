@@ -1,5 +1,5 @@
 {
-  "source": "vois-tokens/references/*.md (18 files; excludes anti-slop.md and hooks.md — see note)",
+  "source": "vois-tokens/references/*.md (22 files; excludes anti-slop.md and hooks.md — see note)",
   "note": "anti-slop.md (DS-SLOP-*) is intentionally excluded: it is self-declared judgment-only content graded by reading the code, not a lookup table (see references/anti-slop.md). hooks.md (DS-HOOKS) documents an automated-check tool, not a rule source. Both stay Markdown. The optional `engines` field on a rule (`[\"tailwind\"]` or `[\"stylex\"]`) marks it as specific to one styling engine; a rule with no `engines` field applies under either. Every rule also has `verification`: `detector` (a check in scripts/registry.mjs catches some or all violations of it, named in `detector`; passing the check does not prove the rule is met, and gaps are listed in references/hooks.md), `spec` (a chart-spec check), `rendered` (needs the page rendered) or `judgment` (an agent reads the code). It says how a rule can be checked, which is a different question from `enforcement` (whether a hook may deny the edit) and `severity` (how much the rule weighs).",
   "categories": {
     "DS-A11Y": "Accessibility",
@@ -447,6 +447,64 @@
       "enforcement": "advisory",
       "verification": "judgment",
       "applies_when": "a decorative or expressive animation, an ambient loop, or an easter egg"
+    },
+    {
+      "id": "DS-MOTION-008",
+      "category": "DS-MOTION",
+      "category_label": "Motion",
+      "source_file": "vois-tokens/references/page-transitions.md",
+      "rule": "In a page transition only the content area moves. The header, sidebar, tab bar and other app chrome stay still: they do not slide, scale or fade with the page. Wrap only the region that changes (in the Next.js App Router, the page, not the layout), and give each piece of chrome its own `view-transition-name` with its animations off.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-MOTION-008",
+      "applies_when": "a page or route change is animated"
+    },
+    {
+      "id": "DS-MOTION-009",
+      "category": "DS-MOTION",
+      "category_label": "Motion",
+      "source_file": "vois-tokens/references/page-transitions.md",
+      "rule": "A page transition's direction comes from the destination: forward enters from the inline end, back mirrors it, peers such as route tabs move by their order, a view that opens over its parent enters the way its container does while the parent stays still, and an unrelated destination crossfades. The page slides by `--motion-distance-short` and fades. It never scales and never blurs; only the page left behind may dim and blur, as the `DS-MOTION-005` context treatment while a shared element travels. Under reduced motion every page change is a crossfade over `--motion-duration-fast`.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-MOTION-009",
+      "applies_when": "a page or route change is animated"
+    },
+    {
+      "id": "DS-MOTION-010",
+      "category": "DS-MOTION",
+      "category_label": "Motion",
+      "source_file": "vois-tokens/references/page-transitions.md",
+      "rule": "Slide to a page only when it is ready to show. If the next page cannot render within about 100ms of the tap, fade instead and show the loading state at the destination. Never hold the old page on screen waiting for the network so the slide can play, and never pause a slide halfway while the page loads.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a page transition to a route whose data is not cached or prefetched"
+    },
+    {
+      "id": "DS-MOTION-011",
+      "category": "DS-MOTION",
+      "category_label": "Motion",
+      "source_file": "vois-tokens/references/page-transitions.md",
+      "rule": "One shared element travels per page transition, two when they read as a pair, and never more than three named elements change between the pages (anchored chrome, which does not change, is not counted). Every `view-transition-name` is unique on the page when it is captured: a duplicate makes the browser skip the whole transition. In a list, build each name from the item's id or use `match-element`, never one literal name on every item.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-MOTION-011",
+      "applies_when": "shared elements or view-transition names in a page transition"
+    },
+    {
+      "id": "DS-MOTION-012",
+      "category": "DS-MOTION",
+      "category_label": "Motion",
+      "source_file": "vois-tokens/references/page-transitions.md",
+      "rule": "Every page change resets scroll to the top of a new page and restores it on back and forward, moves focus to the new page's main heading, and updates the document title (`DS-A11Y-038`). None of it waits for the animation to end.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "any client-side navigation, animated or not"
     },
     {
       "id": "DS-COLOR-001",
@@ -2610,6 +2668,16 @@
       "category_label": "Accessibility",
       "source_file": "vois-tokens/references/accessibility.md",
       "rule": "A Spinner or Skeleton that stands for loading has a text name (\"Loading orders\") in a polite live region, or `aria-busy=\"true\"` on the region that is loading. A spinner with no text next to it is not decoration.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-A11Y-038",
+      "category": "DS-A11Y",
+      "category_label": "Accessibility",
+      "source_file": "vois-tokens/references/accessibility.md",
+      "rule": "After a client-side navigation, move focus to the new page's main heading (an `<h1>` with `tabindex=\"-1\"`, or `<main>` when there is no heading or it has not loaded yet) and set the document title to name the new page. Not on the document's first load. This holds with or without a page transition and does not wait for the animation.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"

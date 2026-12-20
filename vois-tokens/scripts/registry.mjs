@@ -23,6 +23,7 @@ import { rawShadow, dockedShadow } from "./elevation-checks.mjs";
 import { footerButtons, nestedModal } from "./overlay-checks.mjs";
 import { missingWebkitTwin, literalGlassBlur, animatedGlassBlur } from "./glass-checks.mjs";
 import { paletteRefs } from "./token-layer-checks.mjs";
+import { chromeTransition, pageScaleBlur, repeatedListName } from "./page-transition-checks.mjs";
 
 export { cssBlocks };
 
@@ -537,6 +538,30 @@ export const RULES = [
       }
       return findings;
     },
+  },
+  {
+    id: "DS-MOTION-008",
+    title: "App chrome animated in a page transition",
+    severity: "quality",
+    extensions: ALL_EXT,
+    fixHint: "Keep the header, nav, sidebar and tab bar still: wrap only the page content, and switch off the chrome's view transition animations.",
+    check: chromeTransition,
+  },
+  {
+    id: "DS-MOTION-009",
+    title: "Page transition scales, or blurs the new page",
+    severity: "quality",
+    extensions: CSS_EXT,
+    fixHint: "Slide the page by --motion-distance-short and fade it. Do not scale it, and do not blur the new page.",
+    check: pageScaleBlur,
+  },
+  {
+    id: "DS-MOTION-011",
+    title: "One view transition name on every item of a list",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Make each name unique: build it from the item's id, or use match-element.",
+    check: repeatedListName,
   },
   {
     id: "DS-LAYOUT-001",

@@ -24,8 +24,8 @@ const badTsxFindings = findingsFor("bad.tsx");
 const badCssFindings = findingsFor("bad.css");
 const goodTsxFindings = findingsFor("good.tsx");
 
-const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007"]);
-const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
+const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
+const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-MOTION-011", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
 
 for (const rule of RULES) {
   if (CSS_EXT_ONLY_RULE_IDS.has(rule.id)) {
@@ -2738,4 +2738,182 @@ test("a block count that is not a non-negative integer never downgrades a blocki
   const cache = { files: {}, blockCounts: {} };
   for (let n = 1; n <= 3; n++) assert.equal(bumpBlockCount(cache, "a.tsx", "DS-X"), n);
   assert.equal(isDowngraded(cache, "a.tsx", "DS-X"), true, "three real blocks still downgrade");
+});
+
+// ----- Page transitions (references/page-transitions.md) -----
+
+const ruleHits = (file, content, id) => detectFile(file, content).filter((f) => f.ruleId === id);
+
+test("DS-MOTION-011 flags one literal view transition name on every item of a .map()", () => {
+  const cases = [
+    `{items.map((item) => (<ViewTransition name="card" key={item.id}><Card /></ViewTransition>))}`,
+    `{items.map((item) => <ViewTransition name={"card"}><Card /></ViewTransition>)}`,
+    "{items.map((item) => <ViewTransition name={`card`}><Card /></ViewTransition>)}",
+    `{items.map((item) => <div style={{ viewTransitionName: "card" }} />)}`,
+    `{items.map((item) => <div className="rounded [view-transition-name:card]" />)}`,
+    `{items?.map((item) => <React.ViewTransition name="card"><Card /></React.ViewTransition>)}`,
+    `{rows.map((row) => <p key={row.id}>Don't miss <ViewTransition name="card"><b /></ViewTransition></p>)}`,
+  ];
+  for (const c of cases) assert.equal(ruleHits("a.tsx", c, "DS-MOTION-011").length, 1, c);
+});
+
+test("DS-MOTION-011 leaves unique names, keywords, names outside a list and lists that never close alone", () => {
+  const cases = [
+    "{items.map((item) => <ViewTransition name={`card-${item.id}`}><Card /></ViewTransition>)}",
+    "{items.map((item) => <div style={{ viewTransitionName: `card-${item.id}` }} />)}",
+    `{items.map((item) => <div style={{ viewTransitionName: name }} />)}`,
+    `{items.map((item) => <div className="[view-transition-name:match-element]" />)}`,
+    "{items.map((item) => <div className={`[view-transition-name:card-${item.id}]`} />)}",
+    `{items.map((item) => <ViewTransition name="auto"><Card /></ViewTransition>)}`,
+    `{items.map((item) => <ViewTransition><Card /></ViewTransition>)}`,
+    `<ViewTransition name="hero"><Hero /></ViewTransition>`,
+    `{open ? <ViewTransition name="panel"><A /></ViewTransition> : <ViewTransition name="panel"><B /></ViewTransition>}`,
+    `{items.map((item) => <li>{item.title}</li>)}\n<ViewTransition name="hero"><Hero /></ViewTransition>`,
+    `{items.map((item) => <li>it's {item.title}</li>)}\n<ViewTransition name="hero"><Hero /></ViewTransition>`,
+    `{items.map((item) => <li>{item.title}</li>\n<ViewTransition name="hero"><Hero /></ViewTransition>`,
+    `const css = "{items.map(x => '[view-transition-name:card]')}"; `,
+  ];
+  for (const c of cases) assert.deepEqual(ruleHits("a.tsx", c, "DS-MOTION-011"), [], c);
+});
+
+test("DS-MOTION-011 reads many lists and many names in linear time", () => {
+  const unclosed = "{items.map((x) => ".repeat(20_000) + `<ViewTransition name="card" />`;
+  const many = `{items.map((x) => (<>${'<div style={{ viewTransitionName: "card" }} />'.repeat(5000)}</>))}`;
+  const t = performance.now();
+  assert.equal(ruleHits("a.tsx", unclosed, "DS-MOTION-011").length, 0);
+  assert.equal(ruleHits("a.tsx", many, "DS-MOTION-011").length, 5000);
+  assert.ok(performance.now() - t < 3000, "took too long");
+});
+
+test("DS-MOTION-008 flags an animation on a chrome name's view transition snapshot", () => {
+  const cases = [
+    `::view-transition-new(site-header) { animation: fade-in 150ms ease-out; }`,
+    `::view-transition-group(appSidebar) { animation-name: slide; }`,
+    `::view-transition-old(tab_bar) { animation: var(--motion-duration-fast) both fade-out; }`,
+    `::view-transition-old(.page-forward), ::view-transition-old(bottom-nav) { animation: fade-out 100ms both; }`,
+    `@media (prefers-reduced-motion: no-preference) {\n  ::view-transition-new(nav) { animation: slide-in 250ms; }\n}`,
+  ];
+  for (const c of cases) assert.equal(ruleHits("a.css", c, "DS-MOTION-008").length, 1, c);
+});
+
+test("DS-MOTION-008 leaves anchored chrome, page classes, root and content names alone", () => {
+  const cases = [
+    `::view-transition-group(app-header), ::view-transition-new(app-header) { animation: none; }\n::view-transition-old(app-header) { display: none; }`,
+    `::view-transition-new(site-header) { animation: none !important; z-index: 1; }`,
+    `::view-transition-new(.nav-forward) { animation: slide-in 250ms both; }`,
+    `::view-transition-new(root) { animation: fade-in 150ms both; }`,
+    `::view-transition-group(card-header) { animation-name: lift; }`,
+    `::view-transition-group(site-header) { animation-duration: 0s; }`,
+    `.site-header { animation: pulse 1s; view-transition-name: site-header; }`,
+  ];
+  for (const c of cases) assert.deepEqual(ruleHits("a.css", c, "DS-MOTION-008"), [], c);
+});
+
+test("DS-MOTION-008 flags a ViewTransition that wraps the chrome", () => {
+  assert.equal(ruleHits("page.tsx", `<ViewTransition enter="page-forward"><SiteHeader /><main>{children}</main></ViewTransition>`, "DS-MOTION-008").length, 1);
+  assert.equal(ruleHits("page.tsx", `<ViewTransition><div><Sidebar /></div>{children}</ViewTransition>`, "DS-MOTION-008").length, 1);
+  assert.equal(ruleHits("app/layout.tsx", `<ViewTransition enter={move} exit={move} default="none"><header>Logo</header>{children}</ViewTransition>`, "DS-MOTION-008").length, 1);
+  assert.equal(ruleHits("app/template.jsx", `<ViewTransition><nav>Links</nav>{children}</ViewTransition>`, "DS-MOTION-008").length, 1);
+});
+
+test("DS-MOTION-008 leaves a page wrapper with content headers, a named anchor and an inert wrapper alone", () => {
+  const cases = [
+    ["page.tsx", `<ViewTransition enter="page-forward"><article><header><h1>Title</h1></header></article></ViewTransition>`],
+    ["page.tsx", `<ViewTransition enter="page-forward"><Card><CardHeader>Hi</CardHeader></Card><PageHeader /></ViewTransition>`],
+    ["layout.tsx", `<ViewTransition name="site-header"><Header /></ViewTransition>`],
+    ["layout.tsx", `<ViewTransition default="none"><Header />{children}</ViewTransition>`],
+    ["layout.tsx", `<SiteHeader /><ViewTransition enter="page-forward">{children}</ViewTransition>`],
+    ["layout.tsx", `<ViewTransition enter="page-forward">{children}</ViewTransition><nav>Links</nav>`],
+    ["page.tsx", `<ViewTransition enter="page-forward"><Header />`],
+  ];
+  for (const [file, c] of cases) assert.deepEqual(ruleHits(file, c, "DS-MOTION-008"), [], `${file}: ${c}`);
+});
+
+test("DS-MOTION-009 flags a page transition that scales, or that blurs the new page", () => {
+  const cases = [
+    `::view-transition-old(root) { animation: shrink 250ms both; }\n@keyframes shrink { to { transform: scale(0.95); } }`,
+    `::view-transition-new(.page-forward) { animation: arrive 250ms both; }\n@keyframes arrive { from { opacity: 0; filter: blur(3px); } }`,
+    `::view-transition-new(*) { transform: scale(1.02); }`,
+    `::view-transition-new(.nav-back) { animation-name: fade, grow; }\n@keyframes fade { from { opacity: 0; } }\n@keyframes grow { from { scale: 0.9; } }`,
+    `@media (prefers-reduced-motion: no-preference) {\n  ::view-transition-old(.page-back) { animation: 100ms ease-out both zoom-out; }\n}\n@keyframes zoom-out { to { scale: 1.1 1.1; } }`,
+  ];
+  for (const c of cases) assert.equal(ruleHits("a.css", c, "DS-MOTION-009").length, 1, c);
+});
+
+test("DS-MOTION-009 leaves slides, fades, the context blur and shared elements alone", () => {
+  const cases = [
+    `::view-transition-new(.page-forward) { animation: slide 250ms both; }\n@keyframes slide { from { translate: 12px 0; opacity: 0; } }`,
+    `::view-transition-old(root) { animation: dim 250ms both; }\n@keyframes dim { to { opacity: 0.6; filter: blur(4px); } }`,
+    `::view-transition-new(.page-forward) { animation: settle 250ms both; }\n@keyframes settle { to { scale: 1; filter: blur(0); } }`,
+    `::view-transition-old(photo-1) { animation: shrink 250ms both; }\n@keyframes shrink { to { scale: 0.9; } }`,
+    `::view-transition-group(.shared) { animation-duration: var(--motion-duration-slow); }`,
+    `::view-transition-new(.page-forward) { animation: defined-elsewhere 250ms both; }`,
+    `.card { animation: grow 1s; }\n@keyframes grow { from { scale: 0.5; } }`,
+  ];
+  for (const c of cases) assert.deepEqual(ruleHits("a.css", c, "DS-MOTION-009"), [], c);
+});
+
+test("DS-MOTION-009 reads keyframes that never close in linear time", () => {
+  const css = "@keyframes a {".repeat(25_000) + `\n::view-transition-new(root) { animation: a 1s; }`;
+  assert.ok(css.length < 400_000, "the input must be read, not skipped as too long");
+  const t = performance.now();
+  assert.deepEqual(ruleHits("a.css", css, "DS-MOTION-009"), []);
+  assert.ok(performance.now() - t < 3000, "took too long");
+});
+
+test("the Next.js recipe in page-transitions.md triggers no finding", () => {
+  const md = readFileSync(join(HERE, "..", "references", "page-transitions.md"), "utf8");
+  const blocks = (lang) => [...md.matchAll(new RegExp("```" + lang + "\\n([\\s\\S]*?)```", "g"))].map((m) => m[1]);
+  const css = blocks("css");
+  const tsx = blocks("tsx");
+  assert.ok(css.length >= 2 && tsx.length >= 4, "the recipe's code blocks were not found");
+  assert.deepEqual(detectFile("app/globals.css", css.join("\n")), []);
+  for (const [i, code] of tsx.entries()) assert.deepEqual(detectFile(`recipe-${i}.tsx`, code), [], code);
+});
+
+test("DS-MOTION-011 leaves a name that a condition in the callback puts on one item alone", () => {
+  const cases = [
+    `{items.map((item) => item.id === active ? <ViewTransition name="hero"><A /></ViewTransition> : <A />)}`,
+    `{items.map((item) => (<li>{item.id === active && <div style={{ viewTransitionName: "hero" }} />}</li>))}`,
+    `{items.map((item) => { if (item.id === active) return <ViewTransition name="hero"><A /></ViewTransition>; return <A />; })}`,
+  ];
+  for (const c of cases) assert.deepEqual(ruleHits("a.tsx", c, "DS-MOTION-011"), [], c);
+  // Optional chaining and ?? are not conditions, and a map that closed before the name does not cover it.
+  assert.equal(ruleHits("a.tsx", `{items?.map((item) => <ViewTransition name={item?.x ?? "card"} />)}{rows.map((row) => <ViewTransition name="card" />)}`, "DS-MOTION-011").length, 1);
+  assert.equal(ruleHits("a.tsx", `{a.map((x) => x)}{b.map((y) => (<li>{c.map((z) => z)}<ViewTransition name="card" /></li>))}`, "DS-MOTION-011").length, 1);
+});
+
+test("DS-MOTION-008 reads many nested wrappers in linear time", () => {
+  const n = 8000;
+  const code = `<ViewTransition enter="x">`.repeat(n) + "<SiteHeader />" + "</ViewTransition>".repeat(n);
+  const t = performance.now();
+  assert.equal(ruleHits("page.tsx", code, "DS-MOTION-008").length, n);
+  assert.ok(performance.now() - t < 3000, "took too long");
+});
+
+test("DS-MOTION-011: a ? or && that does not lead to the name does not hide a duplicate, and .flatMap and typed maps are lists", () => {
+  const flagged = [
+    `{items.map((i: { id?: string }) => <ViewTransition name="card"><A /></ViewTransition>)}`,
+    `{items.map((i) => (<li><p>Why?</p><ViewTransition name="card"><A /></ViewTransition></li>))}`,
+    `{items.map((i) => (<li>{i.badge && <B />}<ViewTransition name="card"><A /></ViewTransition></li>))}`,
+    `{items.map((i) => (<li>{i.on ? <B /> : null}<div style={{ viewTransitionName: "card" }} /></li>))}`,
+    `{groups.flatMap((g) => g.items.map((i) => <ViewTransition name="card"><A /></ViewTransition>))}`,
+    `{items.flatMap((i) => [<ViewTransition name="card"><A /></ViewTransition>])}`,
+    `{items.map<JSX.Element>((i) => <ViewTransition name="card"><A /></ViewTransition>)}`,
+    `{items.map<Array<string>>((i) => <ViewTransition name="card"><A /></ViewTransition>)}`,
+  ];
+  for (const c of flagged) assert.equal(ruleHits("a.tsx", c, "DS-MOTION-011").length, 1, c);
+});
+
+test("DS-MOTION-008: an animation that plays no keyframes does not count as animating the chrome", () => {
+  for (const c of [`::view-transition-new(site-header) { animation: none 0s; }`, `::view-transition-new(site-header) { animation: 0s none; }`, `::view-transition-new(site-header) { animation: unset; }`, `::view-transition-group(site-header) { animation: var(--motion-duration-fast) ease-out; }`]) {
+    assert.deepEqual(ruleHits("a.css", c, "DS-MOTION-008"), [], c);
+  }
+});
+
+test("DS-MOTION-009: a class with a ::view-transition-group rule is a shared element, not a page", () => {
+  const shared = `::view-transition-group(.shared) { animation-duration: 1s; }\n::view-transition-new(.shared) { animation: grow 1s; }\n@keyframes grow { from { scale: 0.5; } }`;
+  assert.deepEqual(ruleHits("a.css", shared, "DS-MOTION-009"), []);
+  const page = `::view-transition-group(.shared) { animation-duration: 1s; }\n::view-transition-new(.page-forward) { animation: grow 1s; }\n@keyframes grow { from { scale: 0.5; } }`;
+  assert.equal(ruleHits("a.css", page, "DS-MOTION-009").length, 1);
 });

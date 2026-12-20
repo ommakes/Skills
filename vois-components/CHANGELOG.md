@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.55.2] - 2026-12-20
+
+### Changed
+- `retrieval-index.json` is rebuilt for vois-tokens 1.54.0, so `query.mjs` packets carry its new page transition rules (`DS-MOTION-008` to `DS-MOTION-012`) and `DS-A11Y-038` among the global rules.
+
+---
+
 ## [1.55.1] - 2026-12-20
 
 ### Changed

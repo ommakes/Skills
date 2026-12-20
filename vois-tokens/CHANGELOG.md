@@ -4,6 +4,25 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.54.0] - 2026-12-20
+
+### Added
+- **Page transitions, in a new `references/page-transitions.md`.** Five rules for how a page or route change moves:
+  - `DS-MOTION-008`: only the content area moves. Header, sidebar, tab bar and other chrome stay still and get their own view transition name with animations off.
+  - `DS-MOTION-009`: direction comes from the destination (forward from the inline end, back mirrored, peers by order, a view over its parent enters like its container, unrelated pages crossfade). The page slides by `--motion-distance-short` and fades, never scales, and the new page never blurs. Under reduced motion every page change is the `--motion-duration-fast` crossfade from `DS-ANIMATION-004`.
+  - `DS-MOTION-010`: a page that cannot render within about 100ms fades to its loading state instead of sliding. Never hold the old page waiting for the network, never pause a slide halfway.
+  - `DS-MOTION-011`: one shared element travels per navigation (two for a pair), and at most three named elements change between the pages; anchored chrome is not counted. Every name is unique when captured, because a duplicate makes the browser skip the whole transition.
+  - `DS-MOTION-012`: every navigation resets or restores scroll, moves focus to the new heading and updates the title, without waiting for the animation.
+- A Next.js App Router recipe: `transitionTypes` on `<Link>`, a `<ViewTransition>` page wrapper (in each page, not the layout), anchored chrome, the CSS with the fade for everyone and the slide only under `prefers-reduced-motion: no-preference`, a shared element, and a root-layout component that moves focus to the new heading. A test runs every detector on the recipe and expects no finding.
+- `DS-A11Y-038`: after a client-side navigation, focus moves to the new page's main heading and the document title names the new page.
+- Three detectors, in `scripts/page-transition-checks.mjs`, also in the CI gate and the ESLint plugin:
+  - `DS-MOTION-008`: a `::view-transition-*` rule that animates a chrome name, or a `<ViewTransition>` that wraps a site-wide chrome component (or a `<header>` or `<nav>` in a layout or template file).
+  - `DS-MOTION-009` (CSS only): a page-level `::view-transition-old` or `-new` (`root`, `*` or a class) whose keyframes or declarations scale, or that blur the new page.
+  - `DS-MOTION-011`: one literal view transition name on every item of a `.map()`.
+- `references/animation.md` points to the new file.
+
+---
+
 ## [1.53.1] - 2026-12-20
 
 ### Fixed
