@@ -200,3 +200,98 @@ test("Escape closes without a change, and Down Arrow on the trigger opens the li
   assert.equal(await trigger(p, 0).innerText(), "Zürich");
   await p.close();
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// What a screen reader is told: roles, names, states and the active option, read from the browser's accessibility
+// tree through Playwright's role queries (they use the computed accessible name). A person still has to listen with a
+// real screen reader for wording and timing; these catch a broken name, role or state before that.
+
+const a11y = (p) => ({
+  trigger: (name) => p.getByRole("combobox", { name, exact: true }).and(p.locator("[data-slot=combobox-trigger]")),
+  dialog: () => p.getByRole("dialog", { name: "Search cities", exact: true }),
+});
+
+test("Screen reader: each trigger is a combobox named by its visible label, with its hint as the description", { skip }, async () => {
+  const p = await page();
+  const { trigger: t } = a11y(p);
+  for (const name of ["Office city", "Cities to compare", "Home city", "Region (disabled)"]) assert.equal(await t(name).count(), 1, name);
+  assert.equal(await t("Office city").getAttribute("aria-expanded"), "false");
+  const described = await t("Office city").evaluate((el) =>
+    (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent ?? "").join(" ")
+  );
+  assert.match(described, /Type to search\. Accents don't matter\./);
+  await p.close();
+});
+
+test("Screen reader: the required field is marked invalid and its error is part of its description", { skip }, async () => {
+  const p = await page();
+  const home = a11y(p).trigger("Home city");
+  assert.equal(await home.getAttribute("aria-invalid"), "true");
+  assert.equal(await home.getAttribute("aria-required"), "true");
+  const described = await home.evaluate((el) =>
+    (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent ?? "").join(" ")
+  );
+  assert.match(described, /Choose your home city\./);
+  assert.equal(await a11y(p).trigger("Region (disabled)").isDisabled(), true);
+  await p.close();
+});
+
+test("Screen reader: open, focus is on a search field in a named dialog, and the field points at the active option", { skip }, async () => {
+  const p = await page();
+  const { trigger: t, dialog } = a11y(p);
+  await t("Office city").click();
+  await searchReady(p);
+  assert.equal(await t("Office city").getAttribute("aria-expanded"), "true");
+  assert.equal(await dialog().count(), 1);
+  const search = dialog().getByRole("combobox", { name: "Search cities", exact: true });
+  assert.equal(await search.count(), 1, "the search field has cmdk's combobox role and the search label as its name");
+  assert.equal(await search.evaluate((el) => el === document.activeElement), true);
+  const list = dialog().getByRole("listbox", { name: "Options", exact: true });
+  assert.equal(await list.count(), 1);
+  assert.equal(await search.getAttribute("aria-controls"), await list.getAttribute("id"));
+  // The chosen option starts active, so the screen reader hears it first, with its state.
+  // cmdk sets the attribute a render or two after the field takes focus, so wait for it rather than read it at once.
+  const active = await search.evaluate(
+    (el) =>
+      new Promise((resolve) => {
+        const read = () => el.getAttribute("aria-activedescendant");
+        if (read()) return resolve(read());
+        const observer = new MutationObserver(() => {
+          if (read()) {
+            observer.disconnect();
+            resolve(read());
+          }
+        });
+        observer.observe(el, { attributes: true, attributeFilter: ["aria-activedescendant"] });
+        setTimeout(() => {
+          observer.disconnect();
+          resolve(read());
+        }, 2000);
+      })
+  );
+  assert.ok(active, "a highlighted option is announced");
+  const activeOption = p.locator(`[id="${active}"]`);
+  assert.equal(await activeOption.getAttribute("data-value"), "zurich");
+  assert.match(await activeOption.evaluate((el) => el.textContent ?? ""), /Zürich.*chosen/);
+  assert.equal(await activeOption.getAttribute("aria-selected"), "true");
+  await p.keyboard.press("ArrowDown");
+  const next = await search.getAttribute("aria-activedescendant");
+  assert.notEqual(next, active, "the arrow key moves the announced option");
+  assert.equal(await p.locator(`[id="${next}"]`).getAttribute("aria-selected"), "true");
+  // Disabled options are announced as unavailable.
+  assert.equal(await list.getByRole("option", { name: "Kyiv (unavailable)", disabled: true }).count(), 1);
+  await p.keyboard.press("Escape");
+  await p.close();
+});
+
+test("Screen reader: in multiple mode the chosen options are announced as checked, and the others as not checked", { skip }, async () => {
+  const p = await page();
+  await a11y(p).trigger("Cities to compare").click();
+  await searchReady(p);
+  const list = a11y(p).dialog().getByRole("listbox", { name: "Options", exact: true });
+  assert.equal(await list.getByRole("option", { name: "Lisbon", checked: true }).count(), 1);
+  assert.equal(await list.getByRole("option", { name: "Montréal", checked: true }).count(), 1);
+  assert.equal(await list.getByRole("option", { name: "Malmö", checked: false }).count(), 1);
+  await p.keyboard.press("Escape");
+  await p.close();
+});

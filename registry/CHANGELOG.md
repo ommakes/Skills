@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [0.42.1] - 2026-12-20
+
+- Combobox: when the popup opens, a screen reader now hears the chosen option first. cmdk only points the search field at the highlighted option after the highlight moves, so the field pointed at nothing until you pressed an arrow key. Found by the new `combobox:test` check in a real browser.
+
+## [0.42.0] - 2026-12-20
+
+- Combobox: the list is named "Options" (new `listLabel` prop) instead of cmdk's default "Suggestions", which told screen reader users the wrong thing about a list of options.
+- `combobox:test` checks what a screen reader is told, in a real browser: each trigger's name and description, the invalid and disabled states, the named dialog and search field, the option the search field points at as you move, disabled options, and checked options in multiple mode. A person still has to listen with a real screen reader for wording and timing.
+
 ## [0.41.0] - 2026-12-19
 
 - Add `vois-combobox`: search a list and choose one value, or several with `multiple`. It is built from `vois-popover` and `vois-command` (cmdk), the shadcn/ui recipe, so it adds no library. The trigger has the Vois Input heights and states and the combobox role. Typing filters by label ignoring case and accents, the arrow keys skip disabled options, and Enter chooses. Single mode closes and returns focus to the trigger, and multiple mode toggles, keeps the list open and clears the search. A visually hidden native select submits the value, checks `required` and follows a form reset. Chips, a clear button and server results are not built. Its page is on `registry.voisdesign.com/components/combobox/`.

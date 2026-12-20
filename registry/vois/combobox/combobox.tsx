@@ -11,7 +11,9 @@
 //   />
 //
 // The trigger is a button with role="combobox" whose popup is a dialog (the ARIA combobox-with-dialog pattern), named by
-// searchLabel. In multiple mode each option says whether it is chosen with aria-checked. Its name comes from the visible label: put it in a Vois Field
+// searchLabel. The list is named by listLabel ("Options"). The search field points at the active option with
+// aria-activedescendant, so a screen reader reads each option as the arrow keys move. In multiple mode each option says
+// whether it is chosen with aria-checked. Its name comes from the visible label: put it in a Vois Field
 // (FieldControl wires id, aria-describedby and aria-invalid to it) or pass aria-labelledby. It has the Vois Input
 // heights (`size`: default 36, native 48, compact 32, vois-tokens DS-COMPONENT-007) and the --input-* states.
 //
@@ -54,6 +56,8 @@ type Shared = {
   searchLabel?: string
   /** Shown when nothing matches the search. */
   emptyText?: string
+  /** The list's accessible name. cmdk would call it "Suggestions", which is wrong for a list of options. */
+  listLabel?: string
   name?: string
   form?: string
   required?: boolean
@@ -95,12 +99,32 @@ function toList(value: string | string[] | null | undefined): string[] {
   return value == null ? [] : [value]
 }
 
+// The chosen option starts highlighted and scrolled into view (single mode). cmdk's own `defaultValue` would highlight
+// it but never tell the search field (aria-activedescendant), so a screen reader would hear no option until an arrow key.
+// cmdk sets that attribute only when the highlight changes. So the list starts on cmdk's default, its first option, and
+// once it is in the page this moves the highlight to the chosen option the way a pointer over it does.
+function AnnounceChosen({ value }: { value: string | undefined }) {
+  const ref = React.useRef<HTMLSpanElement>(null)
+  React.useEffect(() => {
+    if (value === undefined) return
+    const root = ref.current?.closest("[cmdk-root]")
+    const item = Array.from(root?.querySelectorAll<HTMLElement>("[data-option-value]") ?? []).find(
+      (el) => el.dataset.optionValue === value
+    )
+    if (!item) return
+    item.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))
+    item.scrollIntoView({ block: "nearest" })
+  }, [value])
+  return <span ref={ref} hidden />
+}
+
 function Combobox(props: ComboboxProps) {
   const {
     options,
     placeholder = "Choose an option",
     searchLabel = "Search",
     emptyText = "No results",
+    listLabel = "Options",
     name,
     form,
     required = false,
@@ -246,8 +270,6 @@ function Combobox(props: ComboboxProps) {
       >
         <Command
           label={searchLabel}
-          // The chosen option starts highlighted and scrolled into view (single mode).
-          defaultValue={multiple ? undefined : chosen[0]}
           // The popup sits at the end of the page, so Tab would leave the form. Close it instead: focus returns to the
           // trigger, and the next Tab moves on in the page's order.
           onKeyDown={(event) => {
@@ -263,7 +285,7 @@ function Combobox(props: ComboboxProps) {
           }}
         >
           <CommandInput placeholder={searchLabel} value={search} onValueChange={setSearch} />
-          <CommandList>
+          <CommandList label={listLabel}>
             <CommandEmpty>{emptyText}</CommandEmpty>
             {groups.map((group, index) => (
               <CommandGroup key={group.name ?? `__${index}`} heading={group.name}>
@@ -278,6 +300,7 @@ function Combobox(props: ComboboxProps) {
                       onSelect={() => choose(option.value)}
                       aria-checked={multiple ? isChosen : undefined}
                       data-chosen={isChosen || undefined}
+                      data-option-value={option.value}
                       className="data-[chosen]:text-[color:var(--text-accent)]"
                     >
                       <span className="min-w-0 flex-1 truncate">{option.label}</span>
@@ -289,6 +312,7 @@ function Combobox(props: ComboboxProps) {
               </CommandGroup>
             ))}
           </CommandList>
+          {multiple ? null : <AnnounceChosen value={chosen[0]} />}
         </Command>
       </PopoverContent>
       {/* The form field. Visually hidden but in the page, so the browser can check `required` and point at it. */}
