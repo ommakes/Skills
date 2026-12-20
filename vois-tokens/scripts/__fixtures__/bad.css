@@ -53,3 +53,10 @@
 
 /* DS-TOKEN-001: a palette step used as a value. The alias on the line above it is fine. */
 .status-draft { --status-accent: var(--blue-9); border-color: var(--blue-9); }
+
+/* DS-MOTION-008: the anchored header is given its own animation, so the chrome moves with the page. */
+::view-transition-new(site-header) { animation: page-fade-in 150ms ease-out; }
+
+/* DS-MOTION-009: the incoming page grows from 0.95 and sharpens from a blur. */
+::view-transition-new(.page-forward) { animation: page-zoom-in var(--motion-duration-base) var(--motion-ease-standard) both; }
+@keyframes page-zoom-in { from { opacity: 0; scale: 0.95; filter: blur(4px); } }

@@ -1,6 +1,6 @@
 // Fixture: one deliberate violation per CODE_EXT-applicable [DS-*] rule.
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { Check, X as CloseIcon } from "lucide-react";
 
 const legacyOverride = "color: red !important;"; // DS-TAILWIND-004
@@ -111,4 +111,23 @@ function BadDialog() {
 // DS-TOKEN-001: a Global palette step named in component code instead of the token that aliases it
 export function PaletteMisuse() {
   return <span className="bg-(--blue-9) text-[color:var(--gray-a11)]">Draft</span>;
+}
+
+// DS-MOTION-008: the page transition wraps the site header, so the chrome slides with the page.
+// DS-MOTION-011: one literal view transition name on every row, so the names repeat.
+export function BadPageTransition({ orders }: { orders: { id: string; number: string }[] }) {
+  return (
+    <ViewTransition enter="page-forward" exit="page-forward">
+      <SiteHeader />
+      <ul>
+        {orders.map((order) => (
+          <li key={order.id}>
+            <ViewTransition name="order-card">
+              <span>{order.number}</span>
+            </ViewTransition>
+          </li>
+        ))}
+      </ul>
+    </ViewTransition>
+  );
 }

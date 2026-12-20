@@ -140,6 +140,10 @@ What the code that uses a component must supply. Radix and native elements alrea
 - A menu or popover closes on Escape and returns focus to its trigger, as a dialog does (DS-A11Y-021, DS-A11Y-022). Build them from Radix (`DropdownMenu`, `Popover`), not from a positioned `div`. `[DS-A11Y-036]`
 - A Spinner or Skeleton that stands for loading has a text name ("Loading orders") in a polite live region, or `aria-busy="true"` on the region that is loading. A spinner with no text next to it is not decoration. `[DS-A11Y-037]`
 
+## Page Changes
+
+After a client-side navigation, move focus to the new page's main heading (an `<h1>` with `tabindex="-1"`, or the `<main>` region when the page has no heading or has not loaded yet) and set the document title to name the new page. A full page load does both on its own. A client-side route change does neither, so without them a screen reader keeps reading the old position and the next Tab starts from wherever focus was left. Do not move focus on the document's first load. This holds with or without a page transition, and it does not wait for the animation to end. The recipe is in `references/page-transitions.md` `[DS-MOTION-012]`. `[DS-A11Y-038]`
+
 ## Color and Meaning
 
 Never use color as the only signal for state. Error, success, and warning states always need a secondary indicator — an icon, a text label, or both. `[DS-A11Y-017]`
