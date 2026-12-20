@@ -81,7 +81,7 @@ test("recommended: required rules are errors and every other rule warns, as chec
 test("recommended leaves out only the CSS-only detectors, and lints only .js, .jsx, .ts and .tsx", () => {
   const listed = new Set(Object.keys(vois.configs.recommended.rules));
   const left = RULES.filter((r) => !listed.has(`vois/${ruleName(r.id)}`)).map((r) => r.id).sort();
-  assert.deepEqual(left, ["DS-CSS-002", "DS-CSS-003", "DS-CSS-007"]);
+  assert.deepEqual(left, ["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
   for (const id of left) assert.ok(RULES.find((r) => r.id === id).extensions.every((e) => e === ".css" || e === ".scss"), id);
   assert.deepEqual(vois.configs.recommended.files, ["**/*.{js,jsx,ts,tsx}"]);
   assert.deepEqual(vois.configs.recommended.ignores, [...SKIP_DIRS].map((d) => `**/${d}/**`));
