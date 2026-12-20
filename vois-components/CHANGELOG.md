@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.57.2] - 2026-12-20
+
+### Changed
+From the Dec 20 review of each behavior card against its component:
+- **Rows that told a builder the wrong thing:** `BHV-DROPDOWN-MENU-016` is gone (it asked for a submenu Escape fix that vois-dropdown-menu already has, and row 018 says so). `BHV-ALERT-DIALOG-019` no longer says the alert dialog is never a sheet: it is one below 768px.
+- **Rows behind the code:** `BHV-PAGINATION-003` is `supply` (the caller passes disabled at each end). `BHV-ALERT-DIALOG-022`, `BHV-DIALOG-018`, `BHV-INPUT-OTP-012` and `BHV-PROGRESS-005` are `differs` with evidence from the Vois file. `BHV-INPUT-005`, `-010`, `-011` and `BHV-COMBOBOX-029` are `native` with evidence. `BHV-SWATCH-PICKER-017` says why the swatch picker keeps `title` (a Tooltip would close on each arrow move and take the first Escape), as a stated exception to `BHV-TOOLTIP-021`, and `BHV-TOOLTIP-013` says why a skip-delay open still fades. Notes fixed on `BHV-ALERT-DIALOG-015` (use a plain Button with loading, since AlertDialogAction closes on click), `BHV-PROGRESS-001`, `BHV-DRAWER-014`, `BHV-CHECKBOX-005` (unlike the switch, it does not submit), `BHV-NAVIGATION-MENU-014`, `BHV-TABS-009` and `BHV-HOVER-CARD-005`. `BHV-CALENDAR-019` gives 48 on a coarse pointer, `BHV-TOAST-012` lists the five Vois variants, and `BHV-CAROUSEL-007` cites `DS-ANIMATION-003` and `-004`.
+- **New row:** `BHV-COMBOBOX-034`, the chosen option starts highlighted and is read first in single mode. The combobox basis says its browser tests passed in public CI.
+- **SKILL.md:** says what a support tag is checked against (the library, or the Vois source for Vois-built pieces), and notes that the registry DataTable draws its own skeleton rows.
+- `motion-morphs.md` Directional: the inline end and start, flipped for right-to-left, as `DS-MOTION-009` says for pages. `motion-context.md` shrink into depth: an element, never a whole page.
+
+---
+
 ## [1.57.1] - 2026-12-20
 
 ### Changed

@@ -48,7 +48,7 @@ A row or column of slides that the person moves through one at a time, with Prev
 ## State
 
 - **BHV-CAROUSEL-006** `native` Scrolling is by position and a duration in Embla's own units, not by a CSS duration. There is no CSS duration to bind to a motion token. (DS-MOTION-001)
-- **BHV-CAROUSEL-007** `supply` Under reduced motion a button or a key press jumps to the slide. After a button press the slides fade in where they land; a key press stays instant. scrollPrev and scrollNext take a jump argument. vois-carousel passes the reduced motion setting, and its scrollPrev and scrollNext (the buttons, and useCarousel) also fade the Embla container in over --motion-duration-fast. A drag still settles with Embla's friction. (DS-MOTION-007)
+- **BHV-CAROUSEL-007** `supply` Under reduced motion a button or a key press jumps to the slide. After a button press the slides fade in where they land; a key press stays instant. scrollPrev and scrollNext take a jump argument. vois-carousel passes the reduced motion setting, and its scrollPrev and scrollNext (the buttons, and useCarousel) also fade the Embla container in over --motion-duration-fast. A drag still settles with Embla's friction. (DS-ANIMATION-003, DS-ANIMATION-004)
 - **BHV-CAROUSEL-008** `native` The carousel can run horizontally or vertically. A vertical one needs a height on its content.
 - **BHV-CAROUSEL-009** `unchecked` With loop on, the buttons never reach an end. Embla has a loop option. vois-carousel passes it through and the end state was not tested with it.
 - **BHV-CAROUSEL-010** `unchecked` Right to left content reverses the direction of the slides and of the keys. Embla has a direction option. The arrow keys in vois-carousel are not mirrored.

@@ -149,9 +149,9 @@
       "group": "interaction",
       "text": "A pointer that stops inside the shape on an item it was crossing hands over to that item after 50 ms, and a pointer that turns away hands over at once. There is no fixed time window.",
       "support": "differs",
+      "evidence": "registry/scripts/dropdown-menu.test.mjs, with a clock the page could not move: stopped on Delete, held at 49 ms and picked at 50 ms; turned away on Delete, picked at once, with no wait",
       "note": "Radix gives a still pointer no response while its shape lasts. Decided on 2026-12-03 (hover cards stay on Radix's delay: see BHV-HOVER-CARD-003). The 50 ms comes from a design post that quotes a CHI 2015 study that was not checked here; the UI SDK gives no number.",
-      "rules": [],
-      "evidence": "registry/scripts/dropdown-menu.test.mjs, with a clock the page could not move: stopped on Delete, held at 49 ms and picked at 50 ms; turned away on Delete, picked at once, with no wait"
+      "rules": []
     },
     {
       "id": "BHV-DROPDOWN-MENU-008",
@@ -220,15 +220,6 @@
       "rules": []
     },
     {
-      "id": "BHV-DROPDOWN-MENU-016",
-      "group": "keyboard",
-      "text": "Escape inside a submenu closes only the submenu and returns focus to its trigger.",
-      "support": "differs",
-      "evidence": "react-menu: SubContent onEscapeKeyDown calls rootContext.onClose; in a real browser Escape in a submenu closed both menus and focus went to the root trigger. ArrowLeft closed only the submenu and focus went to the submenu trigger",
-      "note": "Tested fix: control the submenu with the open prop on DropdownMenuSub, and in SubContent onEscapeKeyDown call event.preventDefault(), set it closed and focus the SubTrigger. The first Escape then closes the submenu and the second closes the menu. The SDK ties this row to DS-A11Y-036, but that rule asks only that Escape close a menu and return focus to its trigger, which Radix already does. See the row that asks which one to follow.",
-      "rules": []
-    },
-    {
       "id": "BHV-DROPDOWN-MENU-017",
       "group": "keyboard",
       "text": "Escape closes the menu and returns focus to its trigger.",
@@ -244,9 +235,9 @@
       "group": "keyboard",
       "text": "Escape inside a submenu closes only that submenu and puts focus on its trigger. A second Escape closes the menu and returns focus to its trigger.",
       "support": "differs",
+      "evidence": "react-menu: SubContent onEscapeKeyDown calls the root onClose, so Escape closes the whole menu; vois-dropdown-menu prevents that, closes the submenu and focuses its trigger; in a real browser the first Escape left the menu open with focus on Share, and the second closed it with focus on Options (registry/scripts/dropdown-menu.test.mjs)",
       "note": "The UI SDK says Escape closes the submenu. Decided on 2026-12-03. It takes one more key press to leave a deep menu. A second Escape closes the menu even when it comes while the submenu is still fading (tested with no wait between the two). Both ways fit DS-A11Y-036.",
-      "rules": [],
-      "evidence": "react-menu: SubContent onEscapeKeyDown calls the root onClose, so Escape closes the whole menu; vois-dropdown-menu prevents that, closes the submenu and focuses its trigger; in a real browser the first Escape left the menu open with focus on Share, and the second closed it with focus on Options (registry/scripts/dropdown-menu.test.mjs)"
+      "rules": []
     },
     {
       "id": "BHV-DROPDOWN-MENU-019",

@@ -34,7 +34,7 @@ Switch between related panels that share the same space, with one tab selected a
 - **BHV-TABS-006** `supply` The indicator measures the selected tab and follows it. It measures again when a tab or the list changes size. It does not animate on its first placement. Radix has no indicator part.
 - **BHV-TABS-007** `native` Panels unmount when another tab is selected by default. Keeping a panel mounted keeps its hidden content and local state, such as a draft.
 - **BHV-TABS-008** `supply` A closed panel can stay available to the browser's Find command. A match in closed content selects its tab and keeps that panel mounted. Radix does not use hidden=until-found.
-- **BHV-TABS-009** `native` The previous panel stays mounted through its exit animation, then unmounts or hides.
+- **BHV-TABS-009** `native` The previous panel stays mounted through its exit animation, then unmounts or hides. vois-tabs adds no exit animation, so the old panel hides at once.
 - **BHV-TABS-010** `supply` Panels can slide in the direction the selection moved. Radix gives no direction. Track the last selection yourself and set a data attribute.
 - **BHV-TABS-011** `native` The app can own the selected tab. It can reject a requested change. The change callback does not run for the initial selection. Radix has no controller object. Another control selects a tab by setting the value.
 - **BHV-TABS-012** `supply` A tab can render as a link so selection navigates. Arrow keys follow the link when they select it. A modified click such as Command-click keeps its normal browser behavior and does not select the tab. Radix selects on mouse down and does not check the Command key. Handle modified clicks yourself.

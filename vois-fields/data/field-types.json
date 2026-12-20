@@ -144,7 +144,7 @@
       "meaning": "A fixed calendar day the person reads off something, such as a birth date, an expiry date or a date of loss.",
       "input": { "type": "text", "inputmode": "numeric", "autocomplete": "off", "autocapitalize": "none", "spellcheck": false },
       "stored": { "format": "string", "rule": "ISO 8601, YYYY-MM-DD, whatever the shown format is." },
-      "shown": "A format example such as MM/DD/YYYY, in the user's locale order, in hint text tied to the field, not only in the placeholder.",
+      "shown": "A format example such as MM/DD/YYYY, in the user's locale order, in hint text tied to the field, not only in the placeholder. When a numeric date reads two ways, the date it read is said back in words beside the field (FIELD-DATE-AMBIGUOUS, FIELD-DATE-ECHO).",
       "check": { "when": "blur", "how": "A real calendar day within the allowed range. Incomplete while typing is not an error.", "blocksTyping": false, "isProof": false, "proofNote": "A real day may still be the wrong day, such as a swapped day and month." },
       "privacy": { "class": "personal", "mask": false, "inUrl": false, "inLogs": false, "inAnalytics": false, "suggestions": false },
       "confidence": "proposed",

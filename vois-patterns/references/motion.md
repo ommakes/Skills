@@ -28,18 +28,19 @@ Timing and easing values come from motion tokens. See `vois-tokens/references/an
 
 Run these in order. Stop at the first yes.
 
-1. Does the same element appear in the next state? Use a **shared element transfer**, with its context treatment.
-2. Does a button run an action and show its result (idle, working, done)? Use a **status button**. If the committing action replaces its surface, use **collapse to indicator**.
-3. Does a label or short title change in a way that raises the stakes or changes the step? Use a **label morph**.
-4. Does an icon change to show a new action in place (menu to close, close to back, play to pause)? Use an **icon morph**.
-5. Does a number change? Live data uses the **number ticker**. A number the user types uses **typed input**.
-6. Does the user move sideways between peers (tabs, segments, steppers)? Use a **directional transition**, at a speed that matches how often it happens.
-7. Does a transient surface show a sequence of steps from the bottom of the screen, one job per step, over the screen the user came from? Use a **tray**.
-8. Does a single transient panel open from the control that triggered it? Use **grow-from-trigger**.
-9. Does a list reorder, regroup, or accept a drag because of the user? Use **reorder and regroup**.
-10. Does the user change a chart's range, filter or series? Use a **chart range change**. A refetch or live update is not one.
-11. Does a control change availability, a placeholder resolve to a value, or a progress step advance? Use a **small state change**.
-12. None of the above: a crossfade at the fast duration, or nothing.
+1. Does the whole page or route change (a link, a route tab, a step to a new URL)? Follow the page transition rules in `vois-tokens/references/page-transitions.md` (`DS-MOTION-008` to `DS-MOTION-012`): only the content area moves, the direction comes from the destination, and a slow page fades. If an element also appears on both pages, go on to step 2 for it.
+2. Does the same element appear in the next state? Use a **shared element transfer**, with its context treatment.
+3. Does a button run an action and show its result (idle, working, done)? Use a **status button**. If the committing action replaces its surface, use **collapse to indicator**.
+4. Does a label or short title change in a way that raises the stakes or changes the step? Use a **label morph**.
+5. Does an icon change to show a new action in place (menu to close, close to back, play to pause)? Use an **icon morph**.
+6. Does a number change? Live data uses the **number ticker**. A number the user types uses **typed input**.
+7. Does the user move sideways between peers (tabs, segments, steppers)? Use a **directional transition**, at a speed that matches how often it happens.
+8. Does a transient surface show a sequence of steps from the bottom of the screen, one job per step, over the screen the user came from? Use a **tray**.
+9. Does a single transient panel open from the control that triggered it? Use **grow-from-trigger**.
+10. Does a list reorder, regroup, or accept a drag because of the user? Use **reorder and regroup**.
+11. Does the user change a chart's range, filter or series? Use a **chart range change**. A refetch or live update is not one.
+12. Does a control change availability, a placeholder resolve to a value, or a progress step advance? Use a **small state change**.
+13. None of the above: a crossfade at the fast duration, or nothing.
 
 ## Morph types
 

@@ -93,7 +93,7 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 
 **Columns:**
 
-- Use date pickers for date-entry columns (`vois-fields/references/dates.md` for typed dates and ranges)
+- Date-entry columns take a typed date, with a picker beside it as a second way in (`[FIELD-DATE-KIND]` in `vois-fields/references/dates.md`, which also covers ranges)
 - A date column keeps one format in every row, with the year on all rows if any row needs it (`DS-DATE-012` in vois-tokens)
 - Bold the text in first column (table entry name)
 - Numbers are right-aligned. Text is left-aligned. Headers align with their data.

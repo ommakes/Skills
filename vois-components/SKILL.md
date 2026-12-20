@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.57.1
+version: 1.57.2
 ---
 
 # Vois Component Selection Skill
@@ -115,7 +115,7 @@ Do this before you write markup for any piece of UI.
 | Trend, comparison, share, distribution | Chart: walk the vois-dataviz decision tree | A table of raw rows |
 | 100+ rows, sortable, bulk actions | DataTable | Table |
 | Open a record from a table row | Sheet (full page if the record is big) | Dialog |
-| Table first load | Skeleton rows under real headers, built with skullet | Spinner |
+| Table first load | Skeleton rows under real headers, built with skullet (the registry DataTable draws its own pulse rows) | Spinner |
 | Persistent app navigation | Sidebar | Drawer |
 | Contextual tools for selected item | Sheet or Panel | Sidebar, Drawer |
 | Button opens a menu or navigates away | Button with trailing icon | Leading icon |
@@ -203,7 +203,7 @@ The job ids, which `scripts/check-rule-sync.mjs` checks against each job's `sour
 
 **Component names:** `data/component-names.json` maps every component in the UI SDK behavior inventory to its canonical name, its shadcn/ui source and its Vois registry item, with a status (`have`, `covered`, `build`, `compose`, `defer`, `skip`).
 
-**Behavior cards (pilot):** After you pick a component, read its card if one exists: `behaviors/<id>.md` for Tabs, Dialog, Combobox, Popover, Accordion, Toggle group, Alert dialog, Menubar, Pagination, Toast, Navigation menu, Calendar, Progress, Separator, InputOTP, Carousel, Drawer, Resizable, Dropdown menu, Hover card and DataTable so far. A card lists how the component must behave (keyboard, focus, state, accessibility), each line with an ID like `BHV-TABS-004` and a support tag. `native` means the library does it, so do not undo it. `differs` means the library does something else, so read the note. `supply` means you build it. `decide` means a product or design choice is open, so ask. `unchecked` means nobody has checked the library yet, so test it before you rely on it. If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
+**Behavior cards (pilot):** After you pick a component, read its card if one exists: `behaviors/<id>.md` for Tabs, Dialog, Combobox, Popover, Accordion, Toggle group, Alert dialog, Menubar, Pagination, Toast, Navigation menu, Calendar, Progress, Separator, InputOTP, Carousel, Drawer, Resizable, Dropdown menu, Hover card and DataTable so far. A card lists how the component must behave (keyboard, focus, state, accessibility), each line with an ID like `BHV-TABS-004` and a support tag. Each card's basis says what the tags were checked against: the library for most cards, or the Vois source for cards about a piece Vois builds itself (Button, Card, Field, Input, Combobox). `native` means that thing does it, so do not undo it. `differs` means it does something else, so read the note: where the library leaves a gap and the Vois item fills it, the row is `differs` with evidence from the Vois file. `supply` means nothing in the stack does it and you build it; where an older card tags a Vois-built behavior `supply`, its note names the Vois item. `decide` means a product or design choice is open, so ask. `unchecked` means nobody has checked the library yet, so test it before you rely on it. If there is no card, the component has no written behavior rules yet, so say so and do not invent them. `behaviors/<id>.json` is the source and the `.md` is generated. `node vois-components/scripts/behaviors.mjs` checks them, and `--write` rebuilds the `.md`.
 
 ---
 

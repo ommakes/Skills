@@ -4,7 +4,19 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
-## Unreleased
+## [1.57.0] - 2026-12-20
+
+### Changed
+From the Dec 20 review of the rules against each other:
+- `DS-ANIMATION-003`: a single activation that leaves the page, such as Enter on a link, is not a repeated interaction; the page change moves the way the same click would (`DS-MOTION-009`).
+- `DS-ANIMATION-004`: a small part that marks a control's new state where the person pressed it (a switch thumb, a disclosure chevron) stays instant, like other input-driven changes. The control's color still eases.
+- `DS-MOTION-009`: an arrow-key move between route tabs swaps at once, Enter on a link moves like a click, and with the MOTION dial at 1 to 3 every page change is a crossfade.
+- `DS-MOTION-012` and `DS-A11Y-038`: focus stays on a route tab after a route-tab change, as the recipe already did.
+- `DS-A11Y-028` (JSON): animated result bars stay inside `DS-ANIMATION-001` and crossfade under reduced motion. The old text allowed 400ms and no motion at all, which neither the Markdown nor `DS-ANIMATION-004` said.
+- `DS-TYPOGRAPHY-003`: a large display figure such as a KPI hero number uses the body sans with proportional figures (`DV-CLARITY-009`).
+- `DS-DATE-010`: a Tooltip is never the only place for the absolute date; with no detail view, a tap on the label opens it in a Popover (`DS-A11Y-029`).
+- `animation.md` Tooltips: moving between tooltips skips the delay, not the fade. Radix cannot tell that open from a keyboard-focus open, so "no animation" could not be built without losing the focus fade (vois-tooltip keeps it).
+- README version line was behind (1.50.0); it now matches.
 
 ### Fixed
 - **`DS-MKT-009`, `DS-MKT-010` and `DS-MKT-011` meant different rules in `references/marketing-type-and-spacing.md` and the SKILL.md checklist than in `data/vois-rules.json` and the private repo.** The Markdown said frame radius (16/20px), chrome padding and scroll motion; the rules data, `PATH-M` (`DS-MKT-010` for the frame radius) and vois-skills say media width, frame radius (12/16px) and frame elevation. The Markdown now matches vois-skills word for word, and `scripts/check-mirror.mjs` compares the file from now on, so it cannot drift again.

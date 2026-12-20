@@ -4,7 +4,7 @@
 
 - **UI animations:** under `300ms` as a default. `[DS-ANIMATION-001]`
 - **Large elements** (drawers, bottom sheets, modals entering): up to `500ms`. `[DS-ANIMATION-002]`
-- **Never animate keyboard-triggered interactions.** Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit `[DS-ANIMATION-010]`. `[DS-ANIMATION-003]`
+- **Never animate keyboard-triggered interactions.** Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit `[DS-ANIMATION-010]`. A single activation that leaves the page, such as Enter on a link, is not a repeated interaction: the page change moves the way the same click would (`DS-MOTION-009`). `[DS-ANIMATION-003]`
 
 ## Motion Tokens `[DS-MOTION-001]`
 
@@ -131,7 +131,7 @@ Always respect `prefers-reduced-motion`. People turn it on for real reasons: ves
 - **Nothing moves.** No slide, travel, scale, rotation, parallax, zoom, blur ramp or layout animation.
 - **Nothing cuts.** A change that would have moved crossfades in place instead: opacity only, over `--motion-duration-fast` with `--motion-ease-standard`. A hard cut makes the eye hunt for what changed and can feel like a jump. The fast token is the one already set aside for small crossfades: short enough that nobody waits, long enough to see. An exit that already fades out on `--motion-duration-instant` keeps that token: drop its movement and leave its timing.
 - **Changes that do not move keep their timing.** Opacity and color (text, fill, border, background) run on their usual token, which already stays under the `[DS-ANIMATION-001]` limit. A `box-shadow` is not a color change (a ring can grow, a shadow can spread), so a transition that lists it keeps only its color properties: `transition-[background-color,box-shadow] motion-reduce:transition-[background-color]`.
-- **Input-driven changes stay instant.** Anything that follows a finger (a drag, a scrub), a keyboard move `[DS-ANIMATION-003]`, or a value that updates faster than the fade can finish. A fade there only trails the input.
+- **Input-driven changes stay instant.** Anything that follows a finger (a drag, a scrub), a keyboard move `[DS-ANIMATION-003]`, a value that updates faster than the fade can finish, or a small part that marks a control's new state right where the person pressed it (a switch thumb, a disclosure chevron). A fade there only trails the input; the control's color still eases.
 - **Loops stop** `[DS-MOTION-007]`. A loading indicator stays on screen with its label: a spinner's arc stops turning and an indeterminate bar shows a still fill. A determinate bar still shows each new value, with its fill set to the value and no transition.
 
 Build the fade as the default and add movement only for people who have not asked for less. Writing it the other way round (move by default, strip it under `reduce`) is how fades get stripped too.
@@ -239,7 +239,7 @@ const styles = stylex.create({
 ## Tooltips
 
 - First appearance: slight delay before showing (prevents accidental activation).
-- Moving between tooltips: no delay, no animation.
+- Moving between tooltips: no delay. The short fade still plays: Radix marks a skip-delay open and a keyboard-focus open the same way, so a component cannot drop the animation for one without the other.
 
 ## Button Press `[DS-ANIMATION-008]`
 

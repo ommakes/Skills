@@ -842,7 +842,7 @@ Hit targets are bigger than the marks: at least var(--hit-area-min) (DS-A11Y-001
 
 ##### `[DV-A11Y-008]` required, auto, detector `slow-chart-animation`
 
-Chart animation is at most 300ms (DS-ANIMATION-001) and off under prefers-reduced-motion (DS-ANIMATION-004). It runs on first mount and when the user changes the range, filter or series. It never replays on a refetch, a poll or a live update.
+Chart animation is at most 300ms (DS-ANIMATION-001). Under prefers-reduced-motion nothing grows, slides or morphs: the new plot crossfades in place over --motion-duration-fast (DS-ANIMATION-004). It runs on first mount and when the user changes the range, filter or series. It never replays on a refetch, a poll or a live update.
 
 - **Do:** isAnimationActive on first mount and on a range the user chose, 300ms or less.
 - **Don't:** animationDuration 1500 on every data update, or any animation on a background refetch.
@@ -1437,7 +1437,7 @@ Chart token roles: chart-1 to chart-8 categorical, a one-hue sequential ramp, a 
 
 ##### `[DV-IMPL-005]` recommended, auto, detector `slow-chart-animation`
 
-Animate on first mount and when the user changes the range, filter or series, 300ms or less, off under reduced motion, never on refresh.
+Animate on first mount and when the user changes the range, filter or series, 300ms or less, a crossfade instead of a morph under reduced motion, never on refresh.
 
 - **Do:** isAnimationActive={false} on refetch and live updates. A range the user picked may animate.
 - **Don't:** Animate every refetch.

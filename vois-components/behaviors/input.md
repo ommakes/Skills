@@ -43,7 +43,7 @@ A single line field for a value the person types, such as a name, an email or a 
 
 ## Focus
 
-- **BHV-INPUT-005** `supply` Keyboard and pointer focus show the focus ring outside the edge, and the size does not change. vois-input already does this. (DS-A11Y-002, DS-A11Y-003)
+- **BHV-INPUT-005** `native` Keyboard and pointer focus show the focus ring outside the edge, and the size does not change. (DS-A11Y-002, DS-A11Y-003)
 - **BHV-INPUT-006** `supply` After a rejected submit, focus moves to the first invalid field. Neither Input nor Field moves focus. The form does it (FIELD-TIMING-SUBMIT). (DS-ANIMATION-010)
 
 ## State
@@ -51,8 +51,8 @@ A single line field for a value the person types, such as a name, an email or a 
 - **BHV-INPUT-007** `supply` No error shows while the user types the first time. A local check runs on blur and again on submit. vois-fields owns the timing (FIELD-CHECK-BLUR, FIELD-INCOMPLETE).
 - **BHV-INPUT-008** `supply` Once an error shows, the value is checked on each keystroke. The error stays until the value is fixed and has no timed revert. A server rejection cannot be checked locally. Do not call the server per keystroke; clear that error when the value changes and check again on submit. (DS-ANIMATION-010)
 - **BHV-INPUT-009** `supply` A rejected submit shakes the first invalid field once. Blur and typing never shake it. With vois-field, bump errorMotionEvent on that Field only. It handles replay, reduced motion, disabled and read-only. Inside an InputGroup the whole group moves. (DS-ANIMATION-010, DS-ANIMATION-003, DS-ANIMATION-004)
-- **BHV-INPUT-010** `supply` Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text. The browser gives the behavior and vois-input draws both looks.
-- **BHV-INPUT-011** `supply` A value filled in for the user is marked as prefilled and stays editable. Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.
+- **BHV-INPUT-010** `native` Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text. The browser gives the behavior and vois-input draws both looks.
+- **BHV-INPUT-011** `native` A value filled in for the user is marked as prefilled and stays editable. Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.
 
 ## Accessibility
 

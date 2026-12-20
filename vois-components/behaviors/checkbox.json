@@ -76,7 +76,7 @@
       "text": "Enter submits its form and does not toggle the checkbox.",
       "support": "differs",
       "evidence": "react-checkbox: Trigger onKeyDown calls preventDefault on Enter",
-      "note": "Enter does nothing on a Radix checkbox: it neither toggles nor submits.",
+      "note": "Enter does nothing on a Radix checkbox: it neither toggles nor submits, and vois-checkbox adds nothing. vois-switch does submit on Enter (BHV-SWITCH-007), so the two differ here.",
       "rules": []
     },
     {

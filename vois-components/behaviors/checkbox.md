@@ -36,7 +36,7 @@ Turn one option on or off, or pick several options from a set.
 ## Keyboard
 
 - **BHV-CHECKBOX-004** `native` Space checks or unchecks the checkbox, and checks a mixed one.
-- **BHV-CHECKBOX-005** `differs` Enter submits its form and does not toggle the checkbox. Enter does nothing on a Radix checkbox: it neither toggles nor submits.
+- **BHV-CHECKBOX-005** `differs` Enter submits its form and does not toggle the checkbox. Enter does nothing on a Radix checkbox: it neither toggles nor submits, and vois-checkbox adds nothing. vois-switch does submit on Enter (BHV-SWITCH-007), so the two differ here.
 
 ## Focus
 

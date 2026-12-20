@@ -47,7 +47,7 @@ A field for a short one time code sent by text or email. Each character gets its
 
 - **BHV-INPUT-OTP-010** `native` The slots are a visual display only. The group adds no tab stops beyond the one input.
 - **BHV-INPUT-OTP-011** `differs` The active slot is marked only while the field is focused. An empty active slot shows a blinking caret. vois-input-otp draws the caret with a step keyframe that stops under reduced motion. (DS-ANIMATION-004)
-- **BHV-INPUT-OTP-012** `supply` The active slot shows the focus ring as an external ring that keeps its offset in the error state. The library gives isActive. The ring, its width and its offset come from the focus tokens. Read-only slots show no ring on the slot. (DS-A11Y-002)
+- **BHV-INPUT-OTP-012** `differs` The active slot shows the focus ring as an external ring that keeps its offset in the error state. The library gives isActive only. vois-input-otp draws the ring from the focus tokens on the active slot and keeps it on in the error and read-only states (input-otp.tsx). (DS-A11Y-002)
 
 ## State
 

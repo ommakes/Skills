@@ -56,7 +56,7 @@
       "text": "Leaving out the value puts the bar in an indeterminate state: no percentage, no fill width, and a sweeping highlight (a still full-width fill when reduced motion is on).",
       "support": "differs",
       "evidence": "progress.tsx: value null sets data-state indeterminate and leaves aria-valuenow and aria-valuetext off",
-      "note": "Radix gives the state and the attributes only. The sweep, the still fill and the reduced motion branch are yours to draw.",
+      "note": "Radix gives the state and the attributes only. vois-progress draws the sweep, and a still full-width fill under reduced motion (progress.tsx).",
       "rules": [
         "DS-ANIMATION-004"
       ]
@@ -92,8 +92,9 @@
       "id": "BHV-PROGRESS-005",
       "group": "state",
       "text": "The fill width follows the value.",
-      "support": "supply",
-      "note": "Radix draws no width. Set it from data-value and data-max, or from your own math.",
+      "support": "differs",
+      "evidence": "registry/vois/progress/progress.tsx: the indicator style sets translateX(-(100 - percent)%) from the clamped value",
+      "note": "Radix draws no width. vois-progress moves the fill with translateX from the value (progress.tsx). Set it yourself only on a bar you build.",
       "rules": []
     },
     {

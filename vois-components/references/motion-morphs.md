@@ -125,7 +125,7 @@ Use when the user moves between peers: tabs, segments, steppers.
 
 **Behavior**
 
-- Direction comes from the index change. A move to a later peer enters from the right. A move to an earlier peer enters from the left.
+- Direction comes from the index change. A move to a later peer enters from the inline end (the right in a left-to-right language). A move to an earlier peer enters from the inline start. Right-to-left languages flip both, as `DS-MOTION-009` does for pages.
 - The slide distance is `--motion-distance-short`, a small fraction of the container, never the full width.
 - A move made with a keyboard does not slide. It swaps instantly. `DS-ANIMATION-003` forbids animating keyboard-triggered changes, and repeated arrow-key moves feel slow when animated.
 - Pointer moves slide. The caller must say which input caused the change.

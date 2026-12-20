@@ -53,7 +53,7 @@ A short message about something that just happened, such as a save or an undo. I
 
 ## State
 
-- **BHV-TOAST-012** `differs` A toast has types: neutral, success, warning and error, each with its own icon. Radix type and Vois variant are different things. There is no loading variant.
+- **BHV-TOAST-012** `differs` A toast has types: default, notice, negative, positive and info, each with its own icon. Radix type and Vois variant are different things. There is no loading variant.
 
 ## Accessibility
 

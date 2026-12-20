@@ -121,7 +121,7 @@ Use a relative label ("5 min ago", "in 3 days") for things where how recent matt
 
 Once a value is an hour or more away and on another calendar day in the user's zone, it switches to calendar words, even under 24 hours: something from 11 PM last night is "yesterday" at 1 AM, not "2h ago" pretending to be today. A feed may switch to the absolute date sooner; pick one cut-off per product and keep it.
 
-Every relative label sits in a `<time datetime>` with the full value, and the absolute date, time and zone are one step away: in a Tooltip on hover and focus, or in the record's detail view. Do not use a `title` attribute for this (`LOOKALIKE-011`).
+Every relative label sits in a `<time datetime>` with the full value, and the absolute date, time and zone are one step away: in the record's detail view, or in a Tooltip on hover and focus. A Tooltip never holds the only copy, because it does not open on touch (`DS-A11Y-029`): where there is no detail view, a tap on the label opens it in a Popover. Do not use a `title` attribute for this (`LOOKALIKE-011`).
 
 ### One shared clock `[DS-DATE-011]`
 

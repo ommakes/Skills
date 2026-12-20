@@ -35,7 +35,7 @@ Links that move between pages of a long list or table. It shows where the person
 
 - **BHV-PAGINATION-001** `native` Each page is a real link. Modifier clicks and a middle click open it in a new tab. A router link must be rendered by hand with the same classes, because PaginationLink has no asChild.
 - **BHV-PAGINATION-002** `supply` Pressing the current page does nothing. PaginationLink only marks the active one. Skip the navigation in your own handler.
-- **BHV-PAGINATION-003** `native` Next on the last page and Previous on the first page are disabled. A disabled link leaves the tab order, so keyboard users skip it. (DS-A11Y-011)
+- **BHV-PAGINATION-003** `supply` Next on the last page and Previous on the first page are disabled. vois-pagination does not know the page or the total (BHV-PAGINATION-004), so it cannot tell which end it is at. Pass disabled to Previous on the first page and to Next on the last: it then sets aria-disabled, tabIndex -1 and a click handler that calls preventDefault. A disabled link leaves the tab order, so keyboard users skip it. (DS-A11Y-011)
 - **BHV-PAGINATION-004** `supply` The bar works out its own page numbers from the total. Vois Pagination is plain markup. Do the count and the range in your own code.
 - **BHV-PAGINATION-005** `supply` With many pages, the list shows the first, the last and a window around the current page, with an ellipsis for the gaps. The Ellipsis part only draws the dots. Choose the window in your own code.
 - **BHV-PAGINATION-006** `supply` First and Last jump buttons are available. There are no PaginationFirst or PaginationLast parts. Add links with the same classes.

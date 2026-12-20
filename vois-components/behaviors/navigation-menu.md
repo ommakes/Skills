@@ -53,7 +53,7 @@ The main site navigation, with panels that open from the top bar. Each item is a
 - **BHV-NAVIGATION-MENU-011** `native` The link for the current page is marked and shown as current. The Indicator does not follow the current page. It shows only for the hovered or open trigger.
 - **BHV-NAVIGATION-MENU-012** `native` The open item can be controlled.
 - **BHV-NAVIGATION-MENU-013** `native` A sub menu nests inside a panel. This avoids a second navigation landmark.
-- **BHV-NAVIGATION-MENU-014** `native` The panel opens in a direction that matches the move, so it slides from the side you came from. Style it with the data-motion attribute. vois-navigation-menu does not: its panel fades in and moves 4px down, and under reduced motion it only fades, in place.
+- **BHV-NAVIGATION-MENU-014** `native` The panel opens in a direction that matches the move, so it slides from the side you came from. Style it with the data-motion attribute. vois-navigation-menu does not: its panel fades in and moves 4px down, and under reduced motion the panel only fades in place, while the viewport's resize between panels and the chevron turn change at once.
 
 ## Accessibility
 

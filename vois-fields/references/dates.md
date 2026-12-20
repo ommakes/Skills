@@ -110,7 +110,7 @@ The Calendar card covers the grid: one tab stop, arrows by day and week, Page Up
 
 ### Motion `[FIELD-RANGE-MOTION]`
 
-Moving to the next or previous month slides the grid along its axis; a jump of more than one month, or to a preset far away, fades instead, because a slide would claim the months are next to each other. Use the motion tokens (`DS-MOTION-001`). Under reduced motion, every month change is the crossfade in `DS-ANIMATION-004`, and the values, the summary and the announcement still update.
+Pressing the previous or next month button slides the grid along its axis; a jump of more than one month, or to a preset far away, fades instead, because a slide would claim the months are next to each other. A month change from the keyboard (Page Up, Page Down, or an arrow that crosses the edge of the month) swaps the grid at once, because a keyboard move never slides (`DS-ANIMATION-003`). Use the motion tokens (`DS-MOTION-001`). Under reduced motion, every month change is the crossfade in `DS-ANIMATION-004`, and the values, the summary and the announcement still update.
 
 ## Never
 

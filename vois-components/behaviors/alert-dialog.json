@@ -201,7 +201,7 @@
       "group": "state",
       "text": "After a second of waiting, screen readers hear a waiting message. An error from a failed attempt clears on the next attempt or when the dialog opens again.",
       "support": "supply",
-      "note": "Add a live region and a timer in your pending state.",
+      "note": "AlertDialogAction takes no loading prop and closes the dialog on click. For an async confirm, put a plain Vois Button with loading in its place: after about a second it fills a polite status region with loadingLabel (BHV-BUTTON-010). Close the dialog yourself when the work ends. Clearing an old error on the next attempt or on reopening is yours to build.",
       "rules": []
     },
     {
@@ -234,19 +234,25 @@
     {
       "id": "BHV-ALERT-DIALOG-019",
       "group": "accessibility",
-      "text": "It is always modal, never closes on an outside press, and never presents as a sheet.",
+      "text": "It is always modal and never closes on an outside press.",
       "support": "native",
       "evidence": "alert-dialog.tsx: Root passes modal true and omits the modal prop; outside events are prevented",
-      "note": "vois-alert-dialog has no sheet presentation.",
+      "note": "Below the medium breakpoint it presents as a bottom sheet (BHV-ALERT-DIALOG-022), and it stays modal there too.",
       "rules": []
     },
     {
       "id": "BHV-ALERT-DIALOG-022",
       "group": "state",
       "text": "Present terminal choices such as delete, discard and the final step of a double confirmation as bottom sheets below the medium breakpoint. Keep the action above a visible Cancel. Use the full-screen form pattern on phones when confirmation requires typing.",
-      "support": "supply",
-      "note": "The Vois registry supplies this layout while retaining the Radix alertdialog role, Cancel focus and outside-press behavior. A second confirmation step replaces the current overlay content.",
-      "rules": ["DS-RESPONSIVE-008", "DS-RESPONSIVE-009", "DS-RESPONSIVE-010", "DS-MODAL-006"]
+      "support": "differs",
+      "evidence": "registry/vois/alert-dialog/alert-dialog.tsx: fixed to the bottom edge below 768px, centered at --width-dialog-sm above it; the footer is flex-col-reverse below md",
+      "note": "vois-alert-dialog presents as a bottom sheet below 768px with the footer stacked and the primary action on top (alert-dialog.tsx), and keeps the Radix alertdialog role, Cancel focus and outside-press behavior. The full-screen form for a typed confirmation is yours to build. A second confirmation step replaces the current overlay content.",
+      "rules": [
+        "DS-RESPONSIVE-008",
+        "DS-RESPONSIVE-009",
+        "DS-RESPONSIVE-010",
+        "DS-MODAL-006"
+      ]
     }
   ],
   "mistakes": [

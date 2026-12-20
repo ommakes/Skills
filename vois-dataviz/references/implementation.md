@@ -199,14 +199,14 @@ No axes, no grid, a numeric value beside it, `aria-hidden` when that value and d
 
 ## Motion
 
-Animate on first mount and when the user changes the range, filter or series. Keep it to 300ms or less, off under `prefers-reduced-motion`, and never on a refetch, a poll or a live update `[DV-A11Y-008]` `[DV-IMPL-005]`:
+Animate on first mount and when the user changes the range, filter or series. Keep it to 300ms or less, a crossfade instead of a morph under `prefers-reduced-motion` (`DS-ANIMATION-004`), and never on a refetch, a poll or a live update `[DV-A11Y-008]` `[DV-IMPL-005]`:
 
 ```tsx
 // motionDuration is in seconds, from motion-tokens.ts (vois-tokens/references/animation.md).
 const reduce = useReducedMotion();
 const { data, isFetching } = useSeries(range); // keyed by range, so each range has its own data
 const [pick, setPick] = useState(0); // counts the user's own picks; mounting is the first
-const [animate, setAnimate] = useState(!reduce); // on at first mount, never on under reduced motion
+const [animate, setAnimate] = useState(!reduce); // on at first mount; under reduced motion the line never morphs
 const pickRange = (r: Range) => { setPick((n) => n + 1); setAnimate(!reduce); setRange(r); }; // only the user's pick opens the window
 
 // The window closes on a timer once the request has settled, one animation plus one more beat for a chart
@@ -226,7 +226,7 @@ useEffect(() => {
 />
 ```
 
-The animation window opens in two places: the first mount, and the user's own pick. It closes a short time after the request settles, so a slow response still gets its morph. A refetch or a poll never opens it (it changes the data but never calls `pickRange`), so once the window is closed nothing moves. Under reduced motion it never opens. Each range has its own query key, so a background refetch of the old range cannot draw into the new one. A poll that lands inside the short window after a pick can still animate once. This example is not run against a live chart in this repo, so check it in your own app: mount with cached data, pick the range that is already selected, change to a range with identical data, then poll, and confirm nothing moves once the short window has closed. For a range change, the line morphs and the header figures roll. The behavior, and a helper that interpolates between real points, are in `vois-components/references/motion-context.md` (Chart range change). Check how your chart library handles a different number of points. If the morph looks wrong, crossfade the plot instead.
+The animation window opens in two places: the first mount, and the user's own pick. It closes a short time after the request settles, so a slow response still gets its morph. A refetch or a poll never opens it (it changes the data but never calls `pickRange`), so once the window is closed nothing moves. Under reduced motion the window never opens, so the line never morphs. A range the user picks still needs a visible change: crossfade the plot and the header figures over `--motion-duration-fast`, as `vois-components/references/motion-context.md` (Chart range change, Reduced motion) describes. A refetch or a poll does not fade. Each range has its own query key, so a background refetch of the old range cannot draw into the new one. A poll that lands inside the short window after a pick can still animate once. This example is not run against a live chart in this repo, so check it in your own app: mount with cached data, pick the range that is already selected, change to a range with identical data, then poll, and confirm nothing moves once the short window has closed. For a range change, the line morphs and the header figures roll. The behavior, and a helper that interpolates between real points, are in `vois-components/references/motion-context.md` (Chart range change). Check how your chart library handles a different number of points. If the morph looks wrong, crossfade the plot instead.
 
 ## Responsive
 

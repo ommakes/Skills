@@ -10,7 +10,7 @@ Use with Shared element transfer in `motion-morphs.md` when an element travels b
 
 1. **Context treatment.** The content the traveller leaves behind and the content that is covered dim, and may blur up to the `DS-SURFACE-014` value. Never blur the travelling element. Blur is the costliest of the properties the spec allows on low-end devices, so dim alone is acceptable `[DS-MOTION-005]`.
 2. **Container expansion.** A row or card can become the page header. The traveller moves, its siblings dim and fade, and the new page's content fades in under the settled element.
-3. **Shrink into depth.** When the next step is a deeper layer and not a sibling, the persistent element scales down (to 0.9 or more, never from 0) and fades behind the new step. Back reverses it.
+3. **Shrink into depth.** When the next step is a deeper layer and not a sibling, the persistent element (an element, never a whole page: a page never scales, `DS-MOTION-009`) scales down (to 0.9 or more, never from 0) and fades behind the new step. Back reverses it.
 4. **Symmetric.** Back carries the element home along the same path. If the home slot no longer exists, crossfade.
 5. **Indicator hand-off.** A pending state that goes on after its surface closes (a spinner, a progress mark) travels to where the user can find it next: a nav item, or the original card. It keeps one identity across the hand-off. If the destination is off screen, skip the travel and show the indicator at the destination.
 6. **One at a time.** One shared element travels on a screen. Two only when they are a pair, such as an amount and its unit.

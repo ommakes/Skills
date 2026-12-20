@@ -98,7 +98,7 @@
     {
       "id": "DASH-DATE-RANGE", "node_type": "component", "name": "Date range picker",
       "when": "The date range control inside the filter bar.",
-      "structure": ["Trigger shows the resolved range, plus the timezone", "Popover: presets as rows or chips (Today, Yesterday, 7, 14, 30, 90 days, This month, Year to date, All time)", "Two-month calendar with the range highlighted", "Footer: custom start and end fields, Cancel, Apply", "Comparison select beside it, 'vs previous period' by default"],
+      "structure": ["Trigger shows the resolved range, plus the timezone", "Popover: presets as rows or chips (Today, Yesterday, 7, 14, 30, 90 days, This month, Year to date, All time)", "Two-month calendar with the range highlighted; the grid, the range preview, the typed start and end fields and the text summary follow vois-fields/references/dates.md (FIELD-RANGE-*)", "Footer: custom start and end fields, Cancel, Apply. Unlike a form range field it commits on Apply, because every card refetches, and it always shows the timezone, because the data is cut by it", "Comparison select beside it, 'vs previous period' by default"],
       "vois_components": ["Popover", "Calendar", "Select", "Button", "Input"],
       "must_follow": ["DV-FILTER-002", "DV-FILTER-003", "DV-FILTER-005", "DV-CONSIST-006", "DV-A11Y-005"],
       "anti_patterns": ["Making users click two dates for 'last 30 days'"],

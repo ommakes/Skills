@@ -16,12 +16,12 @@ Where the user is going sets the direction. The user should be able to tell from
 
 - **Forward**, one level deeper or to the next step: the new page enters from the inline end (the right in a left-to-right language) and the old page leaves toward the start.
 - **Back**, up a level or to the previous step: the exact mirror of forward.
-- **Peers** such as route tabs or segments: by their order. A later tab enters from the end, an earlier one from the start, as `vois-components/references/motion-morphs.md` (Directional transition) says. A tab move made with the arrow keys swaps at once `[DS-ANIMATION-003]`.
+- **Peers** such as route tabs or segments: by their order. A later tab enters from the end, an earlier one from the start, as `vois-components/references/motion-morphs.md` (Directional transition) says. A tab move made with the arrow keys swaps at once `[DS-ANIMATION-003]`. Enter on a link or a tab is one activation, not a repeated move, so it moves the way a click does.
 - **Over its parent**: a view that opens over the page it came from, such as a detail sheet or a route shown as a modal, enters the way its container does (`references/overlays.md`). The parent stays still behind it. Closing it reverses the entrance.
 - **No relation**, such as a jump to another top-level section or a link from search: a crossfade. A slide would claim a relation that is not there.
 - Right-to-left languages flip the inline direction.
 
-The page slides along its axis by `--motion-distance-short`, a small fraction of its width, and fades while it does. It never scales and never blurs. A page that grows or shrinks reads as a zoom into or out of something, which is the job of a shared element, and a blurred page is hard to read for the whole move. The one exception is the context treatment in `[DS-MOTION-005]`: while a shared element travels, the page it leaves behind may dim and blur up to the `[DS-SURFACE-014]` value. The new page is never blurred.
+The page slides along its axis by `--motion-distance-short`, a small fraction of its width, and fades while it does. With the MOTION dial at 1 to 3, which allows no travel, every page change is a crossfade. It never scales and never blurs. A page that grows or shrinks reads as a zoom into or out of something, which is the job of a shared element, and a blurred page is hard to read for the whole move. The one exception is the context treatment in `[DS-MOTION-005]`: while a shared element travels, the page it leaves behind may dim and blur up to the `[DS-SURFACE-014]` value. The new page is never blurred.
 
 Timing follows `references/animation.md`. The new page slides and fades in on `--motion-duration-base`. The old page fades out on `--motion-duration-instant` and moves on the same clock, so the two overlap and the move takes one token. A route tab bar, which the user changes often, uses `--motion-duration-fast`. Easing is `--motion-ease-standard`.
 
@@ -51,7 +51,7 @@ A shared element is one that exists on both pages and travels from its old place
 Every page change does three things, animated or not, and none of them waits for the animation to end.
 
 - **Scroll.** A new page starts at its top. Back and forward restore the position the user left.
-- **Focus.** Focus moves to the new page's main heading, so a screen reader starts reading there and the next Tab starts from the content, not from the top of the chrome `[DS-A11Y-038]`. Not on the first load of the document, where the browser already starts at the top.
+- **Focus.** Focus moves to the new page's main heading, so a screen reader starts reading there and the next Tab starts from the content, not from the top of the chrome `[DS-A11Y-038]`. Not on the first load of the document, where the browser already starts at the top. Not after a route tab either: focus stays on the tab the person chose, as a tab list expects, and the recipe below skips it.
 - **Title.** The document title names the new page `[DS-A11Y-038]`.
 
 ## Next.js App Router recipe

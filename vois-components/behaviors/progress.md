@@ -36,11 +36,11 @@ A bar that shows how far a task has come, or an indeterminate state while the pr
 
 ## State
 
-- **BHV-PROGRESS-001** `differs` Leaving out the value puts the bar in an indeterminate state: no percentage, no fill width, and a sweeping highlight (a still full-width fill when reduced motion is on). Radix gives the state and the attributes only. The sweep, the still fill and the reduced motion branch are yours to draw. (DS-ANIMATION-004)
+- **BHV-PROGRESS-001** `differs` Leaving out the value puts the bar in an indeterminate state: no percentage, no fill width, and a sweeping highlight (a still full-width fill when reduced motion is on). Radix gives the state and the attributes only. vois-progress draws the sweep, and a still full-width fill under reduced motion (progress.tsx). (DS-ANIMATION-004)
 - **BHV-PROGRESS-002** `native` While the value is below the maximum the bar is marked as progressing. At the maximum it is marked complete. Style with data-state. Radix names the state loading, not progressing.
 - **BHV-PROGRESS-003** `differs` A value outside the range is clamped for the fill, the percentage and the announced value. Radix does not clamp. An out of range value turns the bar indeterminate. vois-progress clamps to 0 through max before it passes the value on; with Radix alone, clamp in your own code.
 - **BHV-PROGRESS-004** `differs` The range defaults to 0 through 100. A custom range fills the track by position. There is no min prop, so a range that starts above 0 must be mapped to 0 through max by you.
-- **BHV-PROGRESS-005** `supply` The fill width follows the value. Radix draws no width. Set it from data-value and data-max, or from your own math.
+- **BHV-PROGRESS-005** `differs` The fill width follows the value. Radix draws no width. vois-progress moves the fill with translateX from the value (progress.tsx). Set it yourself only on a bar you build.
 - **BHV-PROGRESS-006** `supply` The displayed value can be formatted with units, decimal places or custom text, in the locale's digits. Radix only formats the announced text, through getValueLabel (default whole percent). Format the visible value yourself, for example with Intl.NumberFormat.
 - **BHV-PROGRESS-007** `supply` In right to left content the track fills from the right. Radix has no direction logic. Use a logical property or flip the fill with the document direction.
 

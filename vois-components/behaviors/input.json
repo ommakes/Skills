@@ -92,8 +92,8 @@
       "id": "BHV-INPUT-005",
       "group": "focus",
       "text": "Keyboard and pointer focus show the focus ring outside the edge, and the size does not change.",
-      "support": "supply",
-      "note": "vois-input already does this.",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: focus-visible outline with --focus-ring-width and --focus-ring-offset, no border-radius change",
       "rules": [
         "DS-A11Y-002",
         "DS-A11Y-003"
@@ -143,7 +143,8 @@
       "id": "BHV-INPUT-010",
       "group": "state",
       "text": "Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text.",
-      "support": "supply",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: disabled and read-only looks (read-only drops the edge and fill and shows plain text); the browser blocks focus and submission for disabled",
       "note": "The browser gives the behavior and vois-input draws both looks.",
       "rules": []
     },
@@ -151,7 +152,8 @@
       "id": "BHV-INPUT-011",
       "group": "state",
       "text": "A value filled in for the user is marked as prefilled and stays editable.",
-      "support": "supply",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: the prefill prop sets data-prefill and the info edge and fill; an error look wins",
       "note": "Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.",
       "rules": []
     },

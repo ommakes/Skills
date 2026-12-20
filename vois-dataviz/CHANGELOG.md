@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.3.0] - 2026-12-20
+
+### Changed
+
+- **`DV-A11Y-008` and `DV-IMPL-005`: under reduced motion the plot crossfades instead of morphing.** They said chart animation is off, which cut the change and contradicted `DS-ANIMATION-004`, the rule they cite. The implementation notes, the review checklist and the detector's message say the same now.
+- `DASH-DATE-RANGE` points to `vois-fields/references/dates.md` for the grid, preview, typed ends and summary, and says why the dashboard picker still commits on Apply and always shows the zone.
+
+---
+
 ## [1.2.2] - 2026-11-27
 
 ### Fixed

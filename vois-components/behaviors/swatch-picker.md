@@ -59,7 +59,7 @@ Pick one color from a fixed set, such as a theme's palette, with an optional Non
 - **BHV-SWATCH-PICKER-014** `native` The chosen color's name shows in the trigger, so nobody has to tell colors apart by hue. (DS-A11Y-017)
 - **BHV-SWATCH-PICKER-015** `differs` The trigger is named by a visible label and still announces the chosen color. With aria-label the chosen color's name is not read on the trigger. Name it with FieldLabel or aria-labelledby instead. (DS-A11Y-030)
 - **BHV-SWATCH-PICKER-016** `differs` Each swatch's hit area is at least the minimum size. Each swatch is under --hit-area-min (44), and a larger target would overlap its neighbor at this spacing. Use larger swatches or more space on a touch screen. (DS-A11Y-001)
-- **BHV-SWATCH-PICKER-017** `differs` A swatch's name shows on hover and on focus. The browser's title tip shows on hover only, never on focus or touch. The name is still spoken.
+- **BHV-SWATCH-PICKER-017** `differs` A swatch's name shows on hover and on focus. The title tip shows on pointer hover only. A keyboard user reads the name in the trigger, which updates as the arrows choose, and a screen reader hears the aria-label. A Vois Tooltip is not used here, an exception to BHV-TOOLTIP-021: Radix clicks a radio when an arrow key focuses it, which closes the tooltip at once, and a tooltip open on the focused swatch would take the first Escape away from the popup.
 
 ## Common mistakes
 

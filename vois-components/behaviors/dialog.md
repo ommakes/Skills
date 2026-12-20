@@ -62,7 +62,7 @@ Open a focused task over the page.
 ## Accessibility
 
 - **BHV-DIALOG-017** `native` The dialog is labelled by its title. It is described by its description only while one is shown. It is marked as modal while it is modal. (DS-A11Y-019)
-- **BHV-DIALOG-018** `supply` An icon-only close button needs an accessible name. (DS-A11Y-007, DS-A11Y-019)
+- **BHV-DIALOG-018** `differs` An icon-only close button needs an accessible name. Radix draws no close button. vois-dialog's built-in close button (showCloseButton) has a visually hidden Close label. A close button you add yourself needs its own name. (DS-A11Y-007, DS-A11Y-019)
 
 ## Common mistakes
 

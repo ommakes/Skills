@@ -49,7 +49,7 @@ Name a control, or add a short plain-text hint, when the pointer rests on it or 
 
 ## State
 
-- **BHV-TOOLTIP-013** `native` The tooltip fades and grows from its trigger. Under reduced motion it only fades, in place. (DS-ANIMATION-004, DS-ANIMATION-006)
+- **BHV-TOOLTIP-013** `native` The tooltip fades and grows from its trigger. Under reduced motion it only fades, in place. Radix marks a keyboard-focus open and a skip-delay open the same way (instant-open), so the fade plays on both. A move to the next tooltip skips the delay, not the fade. (DS-ANIMATION-004, DS-ANIMATION-006)
 
 ## Accessibility
 

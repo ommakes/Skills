@@ -64,9 +64,9 @@
       "group": "interaction",
       "text": "Hover cards keep Radix's 300 ms close delay. They do not use the safe polygon.",
       "support": "native",
+      "evidence": "react-hover-card: closeDelay defaults to 300 and Trigger onPointerLeave starts that timer; vois-hover-card passes no closeDelay",
       "note": "Decided on 2026-12-03: hover cards do not get the safe polygon that the menubar and the dropdown submenus use. A pointer that takes longer than 300 ms to cross the gap finds the card closing. Ask before changing it.",
-      "rules": [],
-      "evidence": "react-hover-card: closeDelay defaults to 300 and Trigger onPointerLeave starts that timer; vois-hover-card passes no closeDelay"
+      "rules": []
     },
     {
       "id": "BHV-HOVER-CARD-004",
@@ -83,7 +83,7 @@
       "text": "On touch screens a tap follows the link without opening the preview, since there is no hover.",
       "support": "differs",
       "evidence": "react-hover-card: Trigger skips touch for the pointer events but opens on focus; in a real browser (Chromium, touch) a tap focused the link, the link was followed, and the card opened 710 ms later. When the link was blurred straight after the tap the card stayed closed",
-      "note": "Where a tap leaves the page, nobody sees the card. Where it does not, as with client-side routing, the card can open after the tap. To stop it, handle onFocus on the trigger and call event.preventDefault() for a tap, since Radix then skips its own handler. Not run in a browser.",
+      "note": "Where a tap leaves the page, nobody sees the card. Where it does not, as with client-side routing, the card can open after the tap. To stop it, handle onFocus on the trigger and call event.preventDefault() for a tap, since Radix then skips its own handler. That workaround was not run in a browser.",
       "rules": []
     },
     {

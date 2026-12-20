@@ -159,7 +159,7 @@
     {
       "id": "BHV-TOAST-012",
       "group": "state",
-      "text": "A toast has types: neutral, success, warning and error, each with its own icon.",
+      "text": "A toast has types: default, notice, negative, positive and info, each with its own icon.",
       "support": "differs",
       "evidence": "toast.tsx: Radix type is foreground or background and only sets urgency; vois-toast adds variant with icons",
       "note": "Radix type and Vois variant are different things. There is no loading variant.",

@@ -113,7 +113,8 @@
       "support": "supply",
       "note": "scrollPrev and scrollNext take a jump argument. vois-carousel passes the reduced motion setting, and its scrollPrev and scrollNext (the buttons, and useCarousel) also fade the Embla container in over --motion-duration-fast. A drag still settles with Embla's friction.",
       "rules": [
-        "DS-MOTION-007"
+        "DS-ANIMATION-003",
+        "DS-ANIMATION-004"
       ]
     },
     {

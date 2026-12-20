@@ -4,7 +4,7 @@
 
 - Use **no more than 3 text styles** in any single component or section. `[DS-TYPOGRAPHY-001]`
 - Never skip heading levels. `h1` then `h2` then `h3`. Never `h1` directly to `h3`. `[DS-TYPOGRAPHY-002]`
-- Use the **monospace variant** for all numeric data — prices, counts, measurements, timestamps. Add `font-variant-numeric: tabular-nums` when numbers appear in columns or need to align. `[DS-TYPOGRAPHY-003]`
+- Use the **monospace variant** for all numeric data — prices, counts, measurements, timestamps. Add `font-variant-numeric: tabular-nums` when numbers appear in columns or need to align. A large display figure, such as the hero number on a KPI tile, is the exception: it uses the body sans with proportional figures (`DV-CLARITY-009` in vois-dataviz). `[DS-TYPOGRAPHY-003]`
 - Font size communicates hierarchy. If two things feel equally important, one of them should be deprioritized. `[DS-TYPOGRAPHY-004]`
 
 ## Type Scale

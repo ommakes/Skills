@@ -55,15 +55,15 @@ A question that needs an answer before the person can go on, such as confirming 
 
 - **BHV-ALERT-DIALOG-013** `differs` The dialog slides up and fades in as it opens, and slides down and fades out before it disappears. The Vois item slides on phones and fades and scales the centered card on larger screens. Under reduced motion neither moves: the card and the scrim only fade in place, in on --motion-duration-fast and out on --motion-duration-instant.
 - **BHV-ALERT-DIALOG-014** `supply` While an answer's work is running, its button stays focusable and is marked busy and disabled, and the other answers are marked disabled. Set aria-busy and aria-disabled on the Action, and disabled on Cancel, from your own pending state. vois-button has a loading prop you can use for the Action.
-- **BHV-ALERT-DIALOG-015** `supply` After a second of waiting, screen readers hear a waiting message. An error from a failed attempt clears on the next attempt or when the dialog opens again. Add a live region and a timer in your pending state.
+- **BHV-ALERT-DIALOG-015** `supply` After a second of waiting, screen readers hear a waiting message. An error from a failed attempt clears on the next attempt or when the dialog opens again. AlertDialogAction takes no loading prop and closes the dialog on click. For an async confirm, put a plain Vois Button with loading in its place: after about a second it fills a polite status region with loadingLabel (BHV-BUTTON-010). Close the dialog yourself when the work ends. Clearing an old error on the next attempt or on reopening is yours to build.
 - **BHV-ALERT-DIALOG-016** `native` A trigger can be disabled.
 - **BHV-ALERT-DIALOG-017** `supply` The content is marked while the on-screen keyboard covers part of the page. Radix has no such flag. This only matters for a dialog with a field.
-- **BHV-ALERT-DIALOG-022** `supply` Present terminal choices such as delete, discard and the final step of a double confirmation as bottom sheets below the medium breakpoint. Keep the action above a visible Cancel. Use the full-screen form pattern on phones when confirmation requires typing. The Vois registry supplies this layout while retaining the Radix alertdialog role, Cancel focus and outside-press behavior. A second confirmation step replaces the current overlay content. (DS-RESPONSIVE-008, DS-RESPONSIVE-009, DS-RESPONSIVE-010, DS-MODAL-006)
+- **BHV-ALERT-DIALOG-022** `differs` Present terminal choices such as delete, discard and the final step of a double confirmation as bottom sheets below the medium breakpoint. Keep the action above a visible Cancel. Use the full-screen form pattern on phones when confirmation requires typing. vois-alert-dialog presents as a bottom sheet below 768px with the footer stacked and the primary action on top (alert-dialog.tsx), and keeps the Radix alertdialog role, Cancel focus and outside-press behavior. The full-screen form for a typed confirmation is yours to build. A second confirmation step replaces the current overlay content. (DS-RESPONSIVE-008, DS-RESPONSIVE-009, DS-RESPONSIVE-010, DS-MODAL-006)
 
 ## Accessibility
 
 - **BHV-ALERT-DIALOG-018** `native` The dialog uses the alert-dialog role. Screen readers announce its title and description. This Radix version does not warn when the Description is missing, so check for it yourself. Always include one. (DS-A11Y-019)
-- **BHV-ALERT-DIALOG-019** `native` It is always modal, never closes on an outside press, and never presents as a sheet. vois-alert-dialog has no sheet presentation.
+- **BHV-ALERT-DIALOG-019** `native` It is always modal and never closes on an outside press. Below the medium breakpoint it presents as a bottom sheet (BHV-ALERT-DIALOG-022), and it stays modal there too.
 
 ## Common mistakes
 

@@ -53,7 +53,7 @@ A modal panel that slides in from the bottom, top, left or right of the screen, 
 - **BHV-DRAWER-011** `supply` A bottom or top drawer is at most 90dvh tall. Its body scrolls inside, with the header and footer in view, and the scroll never reaches the page. Put overscroll-behavior contain on the scrolling part. vois-drawer's DrawerBody does. A body with nothing focusable in it needs tabIndex 0 so a keyboard can scroll it. (DS-MODAL-002, DS-MODAL-004, DS-RESPONSIVE-008)
 - **BHV-DRAWER-012** `differs` The slide and the scrim run on a motion token. Under reduced motion the drawer does not slide: it and the scrim fade in place. Vaul's own timing is a literal. vois-drawer overrides it with !important on --motion-duration-slow and --motion-ease-emphasized, and under reduced motion swaps Vaul's slide for an opacity fade (in on --motion-duration-fast, out on --motion-duration-instant) and turns off the transform transition that settles a released drag. A drag still follows the pointer. (DS-MOTION-001, DS-MOTION-002)
 - **BHV-DRAWER-013** `supply` On a phone the footer stacks and the primary action is on top. Put the secondary action first in the markup. vois-drawer reverses the column below md. (DS-RESPONSIVE-008)
-- **BHV-DRAWER-014** `supply` Safe areas: the edges that touch the screen pad by the safe-area insets. (DS-RESPONSIVE-010)
+- **BHV-DRAWER-014** `supply` Safe areas: the edges that touch the screen pad by the safe-area insets. Vaul adds no padding. vois-drawer pads each docked edge with the env(safe-area-inset-*) values, and moves the close button in by the right inset on a right drawer. (DS-RESPONSIVE-010)
 
 ## Accessibility
 
