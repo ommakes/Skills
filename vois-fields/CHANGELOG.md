@@ -4,6 +4,22 @@ All notable changes to the Vois Fields skill are documented here.
 
 ---
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- **Dates and date ranges, in a new `references/dates.md`.** Fourteen rules in a new `dates` category:
+  - `FIELD-DATE-KIND`: pick the row by how the person knows the date. A fixed date read off something stays `date` (number keyboard, format example); a day counted from today is the new `date-relative` row; a start and an end is the new `date-range` row. Both new rows use the text keyboard, because they take words.
+  - Typed input: accept day words, weekdays, offsets, month and day in either order, ends of periods and ranges, with no mask and no "Invalid date" for readable input (`FIELD-DATE-PHRASES`); a bare weekday or two-digit year points the way the field leans, forward by default, back for past data and birth dates (`FIELD-DATE-LEAN`); a numeric date that reads two ways says which reading was used and names the other (`FIELD-DATE-AMBIGUOUS`); the parsed date is said back in words beside the field, tied with `aria-describedby` and announced once on commit (`FIELD-DATE-ECHO`); help while typing, errors only on blur or submit (`FIELD-DATE-TIMING`); Enter, Escape and arrow keys in the text field (`FIELD-DATE-KEYS`).
+  - Range picker, on top of the Calendar behavior card: six week rows every month (`FIELD-RANGE-STEADY`); a band that previews the range after the first pick, swaps a backwards pick and drops on Escape (`FIELD-RANGE-PREVIEW`); a summary with the length counting both ends, announced once (`FIELD-RANGE-SUMMARY`); presets that end today for data and start today for planning, as toggle buttons with `aria-pressed` (`FIELD-RANGE-PRESETS`); days outside the limits disabled, never removed, with the limit in text (`FIELD-RANGE-LIMITS`); focus, tab order and announcements (`FIELD-RANGE-GRID`); month changes slide and jumps fade, with the `DS-ANIMATION-004` crossfade under reduced motion (`FIELD-RANGE-MOTION`).
+- `data/field-types.json`: `date-relative` and `date-range` rows (14 rows now). A test checks that all three date rows store `YYYY-MM-DD` and that the two that take words never get a number keyboard.
+
+### Changed
+- The `date` row now says it is for a fixed date (birth date, expiry, date of loss), and that its format example sits in hint text tied to the field, not only in the placeholder. `vois-tokens` 1.55.0 adds a detector for that (`DS-DATE-013`) and the display, time zone and storage rules for dates (`DS-DATE-001` to `DS-DATE-013`).
+- "Not covered yet" no longer lists date ranges. It lists time of day and date-time inputs instead.
+- `docs/field-explainer.html` carries the new rows.
+
+---
+
 ## [1.0.2] - 2026-12-04
 
 ### Changed

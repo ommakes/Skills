@@ -134,3 +134,22 @@ test("the VIN row follows the rules it is built on: 17 characters, uppercase, te
   assert.ok(v.never.some((x) => /paste/i.test(x)));
   assert.ok(v.stored.rule.includes("I, O and Q"));
 });
+
+test("the date rows follow dates.md: YYYY-MM-DD stored, digits for a fixed date, words for the other two", () => {
+  const d = real();
+  for (const id of ["date", "date-relative", "date-range"]) {
+    const r = row(d, id);
+    assert.ok(r, id);
+    assert.equal(r.input.type, "text", id);
+    assert.ok(r.stored.rule.includes("YYYY-MM-DD"), id);
+    assert.equal(r.check.when, "blur", id);
+  }
+  assert.equal(row(d, "date").input.inputmode, "numeric", "a fixed date is typed as digits");
+  // A field that takes words (next fri, last 7 days) must not get a number keyboard.
+  for (const id of ["date-relative", "date-range"]) assert.equal(row(d, id).input.inputmode, "text", id);
+  assert.match(row(d, "date-range").stored.rule, /both included/);
+  // Every FIELD-DATE and FIELD-RANGE rule lives in dates.md.
+  const rules = JSON.parse(readFileSync(join(dir, "fields-rules.json"), "utf8")).rules.filter((r) => /^FIELD-(?:DATE|RANGE)-/.test(r.id));
+  assert.ok(rules.length >= 10);
+  for (const r of rules) assert.equal(r.source_file, "vois-fields/references/dates.md", r.id);
+});

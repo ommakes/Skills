@@ -24,6 +24,7 @@ import { footerButtons, nestedModal } from "./overlay-checks.mjs";
 import { missingWebkitTwin, literalGlassBlur, animatedGlassBlur } from "./glass-checks.mjs";
 import { paletteRefs } from "./token-layer-checks.mjs";
 import { chromeTransition, pageScaleBlur, repeatedListName } from "./page-transition-checks.mjs";
+import { todayFromIso, dateOnlyParse, calendarMath, placeholderOnlyFormat } from "./date-checks.mjs";
 
 export { cssBlocks };
 
@@ -562,6 +563,38 @@ export const RULES = [
     extensions: CODE_EXT,
     fixHint: "Make each name unique: build it from the item's id, or use match-element.",
     check: repeatedListName,
+  },
+  {
+    id: "DS-DATE-005",
+    title: "Today taken from toISOString()",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Count the day in the user's time zone, for example Intl.DateTimeFormat(\"en-CA\", { timeZone }).format(date).",
+    check: todayFromIso,
+  },
+  {
+    id: "DS-DATE-007",
+    title: "Date-only string parsed by Date",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Keep a calendar day as YYYY-MM-DD text; build a Date from its parts in local time only where a component needs one.",
+    check: dateOnlyParse,
+  },
+  {
+    id: "DS-DATE-009",
+    title: "Date math in milliseconds, or months with no clamp",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Add days to the calendar date with setDate, and clamp an added month to the last day of the target month.",
+    check: calendarMath,
+  },
+  {
+    id: "DS-DATE-013",
+    title: "Date format only in a placeholder",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Put the format example in hint text under the label and tie it to the field with aria-describedby.",
+    check: placeholderOnlyFormat,
   },
   {
     id: "DS-LAYOUT-001",

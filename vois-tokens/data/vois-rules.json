@@ -1,5 +1,5 @@
 {
-  "source": "vois-tokens/references/*.md (22 files; excludes anti-slop.md and hooks.md — see note)",
+  "source": "vois-tokens/references/*.md (23 files; excludes anti-slop.md and hooks.md — see note)",
   "note": "anti-slop.md (DS-SLOP-*) is intentionally excluded: it is self-declared judgment-only content graded by reading the code, not a lookup table (see references/anti-slop.md). hooks.md (DS-HOOKS) documents an automated-check tool, not a rule source. Both stay Markdown. The optional `engines` field on a rule (`[\"tailwind\"]` or `[\"stylex\"]`) marks it as specific to one styling engine; a rule with no `engines` field applies under either. Every rule also has `verification`: `detector` (a check in scripts/registry.mjs catches some or all violations of it, named in `detector`; passing the check does not prove the rule is met, and gaps are listed in references/hooks.md), `spec` (a chart-spec check), `rendered` (needs the page rendered) or `judgment` (an agent reads the code). It says how a rule can be checked, which is a different question from `enforcement` (whether a hook may deny the edit) and `severity` (how much the rule weighs).",
   "categories": {
     "DS-A11Y": "Accessibility",
@@ -24,7 +24,8 @@
     "DS-MKT": "Marketing Type and Spacing",
     "DS-TOKEN": "Token Layers and Names",
     "DS-SHAPE": "Shape",
-    "DS-GLASS": "Frosted Glass"
+    "DS-GLASS": "Frosted Glass",
+    "DS-DATE": "Dates and Times"
   },
   "rules": [
     {
@@ -2711,6 +2712,145 @@
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-001",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "In text people read, write the month as a word (`Mar 4, 2026`, or `4 Mar 2026` where the locale puts the day first), formatted with `Intl.DateTimeFormat` in the user's locale. Never show a numeric month and day such as `03/04/2026`. ISO dates (`2026-03-04`) are for data: stored values, APIs, file names and the `datetime` attribute of `<time>`.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-002",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Leave the year out when the date falls in the current year, counted in the user's zone, and show it for any other year. Keep the year anyway in a column or list where any date needs it, and on a record people come back to much later (a contract, an invoice, a policy term).",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-003",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Format a range with `Intl.DateTimeFormat.prototype.formatRange`: each shared part once, the ends joined by an en dash (`Mar 4–9`, `Mar 28 – Apr 3`, `Dec 28, 2026 – Jan 3, 2027`). A range inside the current year shows no year; one that crosses into another year names both. A stated length counts both ends.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-004",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "A plain calendar day (a due date, a birthday, an all-day event) never shows a time such as `12:00 AM`, and is never moved to another day by a time zone. When a value can be either a day or an instant, store which it is.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-005",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Count today, tomorrow, yesterday, the calendar's today marker, this week and the edges of ranges such as Last 7 days in the user's time zone (their product setting, else the device's zone). Never take today from `toISOString()` or `toJSON()`, which give the UTC date.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-DATE-005"
+    },
+    {
+      "id": "DS-DATE-006",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "A time that people in other places may read (a meeting, a deadline, a shared schedule, a log line, a recurring event) shows its zone: a name people know and, where the reader may not know it, the offset with a real minus sign. A zone switch keeps the instant, and marks `+1 day` or `−1 day` when the calendar day changes.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a time is shown to people who may be in another time zone"
+    },
+    {
+      "id": "DS-DATE-007",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Store a calendar day as the text `YYYY-MM-DD` and keep it as text until it is shown. Never pass a date-only string (`YYYY-MM-DD` or `YYYY-MM`) to `new Date()` or `Date.parse()`, which read it as midnight UTC and show the day before west of UTC. Build a `Date` from the parts in local time when a component needs one, and convert back at the edge of the form. An all-day range keeps both ends included; add a day for an exclusive end only where an API asks for it.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-DATE-007"
+    },
+    {
+      "id": "DS-DATE-008",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Store an instant (a meeting start, a payment, a log line) in UTC and show it in a zone chosen on purpose. When the event belongs to a place, store that place's zone with it, so a recurring event keeps its wall time when the clocks change.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-DATE-009",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "Do date math by the calendar. Add days to the calendar date, never as 86,400,000 milliseconds (a day on the clock change is 23 or 25 hours). Adding months stops at the end of a shorter month (Jan 31 plus one month is Feb 28 or 29); `setMonth(getMonth() + n)` without a clamp overflows into the next month. A wall time that does not exist moves forward to the first one that does, and a timed range that ends before it starts ends the next day.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-DATE-009"
+    },
+    {
+      "id": "DS-DATE-010",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "A relative label picks its unit by size: `now` under a minute, minutes under an hour, hours under a day while on the same calendar day, calendar days (`yesterday`, `in 3 days`) under a week once the calendar day differs, then the absolute date by `DS-DATE-001` and `DS-DATE-002`. Days count by calendar days in the user's zone. Every relative label sits in `<time datetime>` with the full value, and the absolute date, time and zone are one step away in a Tooltip or the detail view, never in a `title` attribute.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a date or time is shown relative to now"
+    },
+    {
+      "id": "DS-DATE-011",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "All relative labels on a page update from one shared timer set for the next moment any label changes, not one interval per label. It pauses while the page is hidden and catches up when it shows. A label that updates by itself does not animate and is not in a live region. Under reduced motion a date value the user changes follows `DS-ANIMATION-004`.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a page shows relative time labels"
+    },
+    {
+      "id": "DS-DATE-012",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "One date format per table column: the same pattern and length in every cell, in tabular numerals. If any row needs the year, every row shows it. Do not mix relative and absolute labels in one column. Sort by the stored value, never the shown text.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a table or list has a date column"
+    },
+    {
+      "id": "DS-DATE-013",
+      "category": "DS-DATE",
+      "category_label": "Dates and Times",
+      "source_file": "vois-tokens/references/dates.md",
+      "rule": "A date field people type into shows an example of the format in visible hint text tied to the field with `aria-describedby`, not only in the placeholder, which disappears once the person types.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-DATE-013",
+      "applies_when": "a field takes a typed date"
     }
   ]
 }

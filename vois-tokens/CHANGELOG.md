@@ -4,6 +4,25 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.55.0] - 2026-12-20
+
+### Added
+- **Dates and times, in a new `references/dates.md`.** Thirteen rules, `DS-DATE-001` to `DS-DATE-013`, in a new `DS-DATE` category:
+  - Display: the month as a word, never `03/04/2026` (`001`); the year only when it is not this year, except in a column that needs it and on records people keep (`002`); ranges through `formatRange` with each shared part once (`003`); no time on an all-day value (`004`).
+  - Time zones: today, tomorrow, the today marker and range edges counted in the user's zone, never cut from `toISOString()` (`005`); a zone on every time other people read, with a `+1 day` mark when a zone switch changes the day (`006`).
+  - Storage: plain dates stay `YYYY-MM-DD` text and never go through `new Date("YYYY-MM-DD")` (`007`); instants in UTC, with the event's zone stored when it belongs to a place (`008`).
+  - Date math by the calendar: days with `setDate`, months clamped to the month's end, missing wall times move forward, overnight ranges end the next day (`009`).
+  - Relative time: unit thresholds, then the absolute date after a week, with the full value in `<time datetime>` and a Tooltip (`010`); one shared clock that pauses while the page is hidden, no animation or live region on a ticking label, and the `DS-ANIMATION-004` crossfade under reduced motion (`011`).
+  - One date format per table column (`012`), and a typed date field shows its format in tied hint text, not only in the placeholder (`013`).
+- Four detectors, in `scripts/date-checks.mjs`, also in the CI gate and the ESLint plugin (all read code files only):
+  - `DS-DATE-005`: `toISOString()` or `toJSON()` cut to the first ten characters or split on `T`.
+  - `DS-DATE-007`: a date-only string (`"2026-03-04"`, `"2026-03"`, `` `${y}-${m}-${d}` ``) passed to `new Date()` or `Date.parse()`.
+  - `DS-DATE-009`: a whole number of days in milliseconds (up to about ten years), literal or a named constant, added to or taken from a time on the same line, and `setMonth(getMonth() + n)` with no clamp. A day count (a divisor, then `+ 1`), a timer delay and a lifetime named by its target or key (`accessTokenExpiresAt`, `maxAge`, `exp`) are left alone.
+  - `DS-DATE-013`: a date format such as `MM/DD/YYYY` written only in an input's placeholder, with no `aria-describedby`, spread props or `FieldControl`/`FormControl` wrapper.
+- `SKILL.md` lists the new file and a Dates and times checklist. The structured-lookups note now says 23 files (it said 17).
+
+---
+
 ## [1.54.1] - 2026-12-20
 
 ### Changed

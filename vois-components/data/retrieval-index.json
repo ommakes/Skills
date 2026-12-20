@@ -4,11 +4,11 @@
     "components": 89,
     "jobs": 24,
     "cards": 34,
-    "rules": 260,
-    "linkedRules": 90,
-    "globalRules": 170,
+    "rules": 273,
+    "linkedRules": 93,
+    "globalRules": 180,
     "pathNodes": 249,
-    "fieldRules": 23
+    "fieldRules": 37
   },
   "aliases": {
     "accordion": [
@@ -1386,6 +1386,18 @@
       "rules": [
         {
           "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-DATE-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-DATE-007",
           "via": [
             "card"
           ]
@@ -4098,6 +4110,12 @@
           ]
         },
         {
+          "rule": "DS-DATE-010",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
           "rule": "DS-ELEVATION-002",
           "via": [
             "mentions"
@@ -4383,6 +4401,24 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "Control heights come from the size tokens. Button heights are 28 (`--size-action-medium`), 36 (`--size-action-large`) and 48 (`--size-action-x-large`), and 36 is the default on web, 48 on native. The circular action is 56 (`--size-action-circular`) and no other action or control is 56 (an avatar can be, and so can the `icon-lg` icon button on a coarse pointer, DS-ICON-003). Input and Select are `--size-field-web` (36) on web and `--size-field-native` (48) on native. `--size-field-compact` (32) is only for an inline field nested in a table or a dense row. A Button next to a field matches the field's height."
+    },
+    "DS-DATE-005": {
+      "category": "DS-DATE",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Count today, tomorrow, yesterday, the calendar's today marker, this week and the edges of ranges such as Last 7 days in the user's time zone (their product setting, else the device's zone). Never take today from `toISOString()` or `toJSON()`, which give the UTC date."
+    },
+    "DS-DATE-007": {
+      "category": "DS-DATE",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Store a calendar day as the text `YYYY-MM-DD` and keep it as text until it is shown. Never pass a date-only string (`YYYY-MM-DD` or `YYYY-MM`) to `new Date()` or `Date.parse()`, which read it as midnight UTC and show the day before west of UTC. Build a `Date` from the parts in local time when a component needs one, and convert back at the edge of the form. An all-day range keeps both ends included; add a day for an exclusive end only where an API asks for it."
+    },
+    "DS-DATE-010": {
+      "category": "DS-DATE",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A relative label picks its unit by size: `now` under a minute, minutes under an hour, hours under a day while on the same calendar day, calendar days (`yesterday`, `in 3 days`) under a week once the calendar day differs, then the absolute date by `DS-DATE-001` and `DS-DATE-002`. Days count by calendar days in the user's zone. Every relative label sits in `<time datetime>` with the full value, and the absolute date, time and zone are one step away in a Tooltip or the detail view, never in a `title` attribute."
     },
     "DS-ELEVATION-002": {
       "category": "DS-ELEVATION",
@@ -7368,6 +7404,58 @@
       "rule": "The default time to check a value is when the user leaves the field, then again on submit. Once a field shows an error, re-check on every keystroke so the error clears the moment it is fixed.",
       "never": []
     },
+    "FIELD-DATE-AMBIGUOUS": {
+      "category": "dates",
+      "title": "Say which reading of a numeric date you used",
+      "severity": "required",
+      "rule": "Read a numeric date in the locale's order. If only one reading is a real day, use it. If both are, use the locale's reading and name the other next to the field (\"Wed, Mar 4, 2026 (not Apr 3)\").",
+      "never": []
+    },
+    "FIELD-DATE-ECHO": {
+      "category": "dates",
+      "title": "Say the parsed date back beside the field",
+      "severity": "required",
+      "rule": "Show the date the field read, in words with the weekday, next to the field and tied to it with `aria-describedby`. Update it as help while the person types, announce the committed value once through a polite live region, and show the resolved date in the box on blur. The format example is in hint text, not only the placeholder (`DS-DATE-013`).",
+      "never": []
+    },
+    "FIELD-DATE-KEYS": {
+      "category": "dates",
+      "title": "Keys in a date text field",
+      "severity": "recommended",
+      "rule": "The field is a labeled `<input type=\"text\">`. Enter commits, Escape restores the last committed value, and Arrow Up and Down step a day (a week with Shift) only while the field holds a readable date.",
+      "never": []
+    },
+    "FIELD-DATE-KIND": {
+      "category": "dates",
+      "title": "Pick the date row by how the person knows the date",
+      "severity": "required",
+      "rule": "A fixed date the person reads off something (birth date, expiry, date of loss) uses the `date` row: number keyboard and a format example. A day counted from today (due date, follow-up, meeting day) uses `date-relative`, and a start and end uses `date-range`; both take words, so they use the text keyboard. A calendar may sit next to the field, but typing always works.",
+      "never": []
+    },
+    "FIELD-DATE-LEAN": {
+      "category": "dates",
+      "title": "A bare word points the way the field leans",
+      "severity": "required",
+      "rule": "Each field leans forward (the default: due dates, scheduling) or back (filters on past data, logs, a date of loss, a birth date). Forward, a bare weekday is the next one after today; back, the most recent one. this is the current week's day, next is next week's and last is last week's. Weeks start on the locale's first day, and today is the user's today. A two-digit year is the nearest year with those digits in the field's direction.",
+      "never": []
+    },
+    "FIELD-DATE-PHRASES": {
+      "category": "dates",
+      "title": "Accept the words people say",
+      "severity": "required",
+      "rule": "A `date-relative` or `date-range` field accepts day words, weekdays with this, next or last, offsets such as in 3 days, month and day in either order, ends of periods, ranges such as last 7 days, and numeric or ISO dates. No input mask, no forced separators, no blocked letters. Never answer readable input with \"Invalid date\"; say what the field can read, with one example.",
+      "never": [
+        "an input mask on a date that takes words",
+        "\"Invalid date\" for input a person would understand"
+      ]
+    },
+    "FIELD-DATE-TIMING": {
+      "category": "dates",
+      "title": "Help while typing, errors on blur",
+      "severity": "required",
+      "rule": "While typing, finish half-typed words and keep the last readable date, dimmed, when the text cannot be read yet. Show a hint once typing pauses. Show an error only on blur or submit, for text that still cannot be read or a date outside the allowed range, and say the range. A weekday that does not match the date keeps the date and flags the weekday.",
+      "never": []
+    },
     "FIELD-FORMAT-BLUR": {
       "category": "core",
       "title": "Format on blur and keep the cursor",
@@ -7442,6 +7530,59 @@
       "title": "Undo an accepted prefill",
       "severity": "required",
       "rule": "After the user accepts a suggestion or a bulk prefill, keep an Undo available until they leave the page or submit.",
+      "never": []
+    },
+    "FIELD-RANGE-GRID": {
+      "category": "dates",
+      "title": "Keyboard and screen reader behavior on top of the Calendar card",
+      "severity": "required",
+      "rule": "On top of the Calendar card's grid behavior: focus keeps the same day number when the month changes (or the last day of a shorter month), the band follows keyboard focus, the text field and the presets come before the grid in tab order, and only the committed range is announced.",
+      "never": []
+    },
+    "FIELD-RANGE-LIMITS": {
+      "category": "dates",
+      "title": "Days outside the limits stay in the grid",
+      "severity": "required",
+      "rule": "Days before the earliest or after the latest allowed date stay in the grid, disabled, never removed. Say the limit in text near the calendar, because a disabled day cannot be focused, and use the same limits in the text field's error.",
+      "never": [
+        "removing days or weeks outside the allowed range"
+      ]
+    },
+    "FIELD-RANGE-MOTION": {
+      "category": "dates",
+      "title": "Month changes slide, jumps fade",
+      "severity": "recommended",
+      "rule": "Moving one month slides the grid along its axis with motion tokens; a jump of more than one month fades. Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
+      "never": []
+    },
+    "FIELD-RANGE-PRESETS": {
+      "category": "dates",
+      "title": "Presets that fit the job",
+      "severity": "recommended",
+      "rule": "A picker for looking at data offers presets that end today or earlier (Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This quarter, This year); a planning picker offers presets that start today or later (Tomorrow, Next week, In 2 weeks, Next month). Presets are toggle buttons in a labeled group, the matching one shows `aria-pressed=\"true\"` however the range was chosen, and choosing one moves the calendar only when the range's end is out of view.",
+      "never": [
+        "a data preset that ends in the future"
+      ]
+    },
+    "FIELD-RANGE-PREVIEW": {
+      "category": "dates",
+      "title": "Preview the range while picking",
+      "severity": "required",
+      "rule": "After the first pick, a lighter band runs to the day under the pointer or keyboard focus. The second pick commits, a backwards pick is swapped, and Escape drops the half-picked range and restores the previous one. A drag previews the same way and the band holds across the gaps between days.",
+      "never": []
+    },
+    "FIELD-RANGE-STEADY": {
+      "category": "dates",
+      "title": "The range calendar keeps one height",
+      "severity": "required",
+      "rule": "Every month shows six week rows. Show two months side by side on a wide screen and one on a narrow one; with two months, days from the neighboring months are blank.",
+      "never": []
+    },
+    "FIELD-RANGE-SUMMARY": {
+      "category": "dates",
+      "title": "Say the picked range and its length",
+      "severity": "required",
+      "rule": "A summary says the range in words and its length counting both ends (\"Mar 4–10, 2026 · 7 days\"), with the zone when the range is made of times. It is announced once, through a polite live region, when a range is committed, never as the band moves.",
       "never": []
     },
     "FIELD-SENSITIVE-LOOKUP": {

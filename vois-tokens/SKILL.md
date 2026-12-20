@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.54.1
+version: 1.55.0
 ---
 
 # Vois Tokens Skill
@@ -51,7 +51,7 @@ If no dials were passed, assume the mid defaults (V/M/D = 5/4/5).
 
 **Structured lookups — query these instead of scanning a whole reference file
 when you already know the rule ID, category, or token you need:**
-- `data/vois-rules.json` — every numbered `[DS-XXX-NNN]` rule from the 17 files
+- `data/vois-rules.json` — every numbered `[DS-XXX-NNN]` rule from the 23 files
   below, keyed by `id`, with `category` for filtering. Covers spacing,
   typography, color, components/modals, css-architecture, elevation,
   iconography, layout/responsive, surfaces, tailwind-v4, stylex, accessibility,
@@ -89,6 +89,7 @@ building fresh, not just the bare rule text:**
 | `references/stylex.md` | Projects using StyleX instead of Tailwind — build setup, `defineVars`/`createTheme`, variant composition | `[DS-STYLEX]` |
 | `references/animation.md` | Timing, easing, reduced motion, Motion library usage, motion tokens | `[DS-ANIMATION]` `[DS-MOTION-001]` `[DS-MOTION-002]` `[DS-MOTION-003]` `[DS-MOTION-004]` `[DS-MOTION-005]` `[DS-MOTION-006]` `[DS-MOTION-007]`. For when to morph, see `vois-patterns/references/motion.md`; for morph specs, see `vois-components/references/motion-morphs.md` |
 | `references/page-transitions.md` | Page and route changes: only the content area moves, direction from the destination, slow pages fade, unique shared elements, scroll, focus and title after each navigation, a Next.js App Router recipe | `[DS-MOTION-008]` to `[DS-MOTION-012]` |
+| `references/dates.md` | Dates and times on screen: month as a word, the year only when it is not this year, ranges, no time on all-day values, today in the user's zone, zones on shared times, storing plain dates and instants, calendar date math, relative time, one format per table column, typed date hints | `[DS-DATE-001]` to `[DS-DATE-013]` |
 | `references/accessibility.md` | Touch targets, focus states, contrast, semantic HTML, what the code using a component must supply (tooltip, select, field errors, tabs, table, toast, switch, menu, loading), focus and title after a navigation | `[DS-A11Y]` |
 | `references/overlays.md` | Dialog structure, bottom sheets and full-screen forms on phones, dialog accessibility (name, first focus, return focus, Escape, dragging) | `[DS-MODAL-004]` to `[DS-MODAL-007]` `[DS-RESPONSIVE-008]` to `[DS-RESPONSIVE-010]` `[DS-A11Y-019]` to `[DS-A11Y-023]` |
 | `references/questionnaire-ui.md` | Respondent-facing questionnaires: required labels, focus per question, reduced motion, sticky bar and keyboard, 56px option rows, poll and quiz results | `[DS-A11Y-024]` to `[DS-A11Y-028]` `[DS-RESPONSIVE-011]` to `[DS-RESPONSIVE-013]` |
@@ -216,6 +217,14 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] A complex table that scrolls both ways uses the one-axis wheel lock `[DS-TABLE-014]`
 - [ ] The scroll region is focusable, labeled, and the table keeps real table elements `[DS-TABLE-015]`
 - [ ] Header and row heights come from the `table_sizes` tokens, and the page sets the table offset `[DS-TABLE-019]`
+
+**Dates and times** (details in `references/dates.md`; typed input and pickers in `vois-fields`)
+- [ ] Month written as a word, the year only when it is not this year, ranges via `formatRange`, no time on an all-day value `[DS-DATE-001]` to `[DS-DATE-004]`
+- [ ] Today counted in the user's zone, never cut from `toISOString()` `[DS-DATE-005]`; times others read show their zone `[DS-DATE-006]`
+- [ ] Plain dates kept as `YYYY-MM-DD` text and never passed to `new Date()`; instants stored in UTC `[DS-DATE-007]` `[DS-DATE-008]`
+- [ ] Days added on the calendar, not in milliseconds; months clamped to the month's end `[DS-DATE-009]`
+- [ ] Relative labels switch to the date after a week, update from one shared clock, and never animate `[DS-DATE-010]` `[DS-DATE-011]`
+- [ ] One date format per table column `[DS-DATE-012]`; a typed date field shows its format in hint text, not only the placeholder `[DS-DATE-013]`
 
 **CSS**
 - [ ] No `#id` selectors used for styling `[DS-CSS-002]`

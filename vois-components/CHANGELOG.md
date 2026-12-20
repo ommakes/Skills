@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.56.1] - 2026-12-20
+
+### Changed
+- The Calendar behavior card links its date lines to the new date rules in `vois-tokens` 1.55.0: `BHV-CALENDAR-014` (today marked) to `DS-DATE-005` (today is the user's today), and `BHV-CALENDAR-015` and `-020` (Date objects, convert at the edge) to `DS-DATE-007` (plain dates stay `YYYY-MM-DD` text). The range picker rules built on top of the card are in `vois-fields/references/dates.md`.
+- `data/retrieval-index.json` rebuilt: it now carries the 13 `DS-DATE` rules and the 14 new `FIELD-DATE` and `FIELD-RANGE` rules.
+
+---
+
 ## [1.56.0] - 2026-12-20
 
 ### Added
