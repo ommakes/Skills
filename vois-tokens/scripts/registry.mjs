@@ -24,6 +24,7 @@ import { footerButtons, nestedModal } from "./overlay-checks.mjs";
 import { missingWebkitTwin, literalGlassBlur, animatedGlassBlur } from "./glass-checks.mjs";
 import { paletteRefs } from "./token-layer-checks.mjs";
 import { chromeTransition, pageScaleBlur, repeatedListName } from "./page-transition-checks.mjs";
+import { panelWithoutMin, dividerAccess, groupWithoutSave, panelSizeTransition } from "./resizable-checks.mjs";
 import { todayFromIso, dateOnlyParse, calendarMath, placeholderOnlyFormat } from "./date-checks.mjs";
 
 export { cssBlocks };
@@ -632,6 +633,38 @@ export const RULES = [
     extensions: ALL_EXT,
     fixHint: "Use a panel token: --panel-push-default (between --panel-push-min and --panel-push-max), a --panel-overlay-sm, -md or -lg tier, or --pane-min.",
     check: rawPanelWidth,
+  },
+  {
+    id: "DS-SPLIT-002",
+    title: "Resizable panel with no minimum size",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Give every panel a minSize (pixels from the panel tokens for chrome, a percentage for a content split), and every panel but the fill pane a maxSize.",
+    check: panelWithoutMin,
+  },
+  {
+    id: "DS-SPLIT-005",
+    title: "Divider with no name, or a drag handle the keyboard cannot use",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Name each divider (aria-label=\"Resize sidebar\"). A hand-built divider needs role=\"separator\", tabIndex={0}, aria-valuenow and its range, and keys for the arrows, Home and End.",
+    check: dividerAccess,
+  },
+  {
+    id: "DS-SPLIT-006",
+    title: "Resizable group that never saves its sizes",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Save the layout in onLayoutChanged and pass it back as defaultLayout, read from a cookie on the server so the first paint already has it.",
+    check: groupWithoutSave,
+  },
+  {
+    id: "DS-SPLIT-007",
+    title: "CSS transition on a resizable panel's size",
+    severity: "quality",
+    extensions: ALL_EXT,
+    fixHint: "Take the transition off the panel. A dragged size follows the pointer at once; animate a collapse or reset from code, for that move only.",
+    check: panelSizeTransition,
   },
   {
     id: "DS-TYPOGRAPHY-009",

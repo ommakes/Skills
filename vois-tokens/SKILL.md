@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.55.0
+version: 1.56.1
 ---
 
 # Vois Tokens Skill
@@ -84,6 +84,7 @@ building fresh, not just the bare rule text:**
 | `references/iconography.md` | Icon sizing, stroke width | `[DS-ICON]` |
 | `references/layout-and-responsive.md` | Viewport height units, content-visibility, breakpoints, form, field, dialog widths, auto-growing textareas | `[DS-LAYOUT]` `[DS-RESPONSIVE]` `[DS-LAYOUT-WIDTH]` `[DS-LAYOUT-FIELD]` |
 | `references/grid.md` | Grid classes, margins and gutters, how many columns a card grid holds, push and overlay side panels, the same on web, Flutter and native | `[DS-GRID]` `[DS-PANEL]` |
+| `references/resizable-panels.md` | Split views with a draggable divider: thin line and wide grab area, minimum and maximum sizes and one fill pane, collapse to a rail or to zero, double-click reset and Escape, keyboard and separator ARIA, saving sizes without a jump on reload, no transitions on dragged sizes, narrow windows, right-to-left, a Next.js recipe | `[DS-SPLIT]` |
 | `references/data-tables.md` | Table scroll owner, sticky header and first column, scrollbar styling, one-axis wheel lock, responsive table layout, scroll-region accessibility | `[DS-TABLE]` |
 | `references/tailwind-v4.md` | Tailwind v3→v4 migration, container queries, arbitrary values | `[DS-TAILWIND]` |
 | `references/stylex.md` | Projects using StyleX instead of Tailwind — build setup, `defineVars`/`createTheme`, variant composition | `[DS-STYLEX]` |
@@ -201,6 +202,11 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Tested at the start of each grid class: narrow, sm, md, lg `[DS-RESPONSIVE-002]`
 - [ ] Grid class comes from the region width. Margins and gutters are `--grid-*` tokens. Card grids use the column formula, not fixed counts `[DS-GRID-001]` `[DS-GRID-004]` `[DS-GRID-007]`
 - [ ] Side panels push or overlay by the width rules, and are full screen below `--breakpoint-md`. Panel widths are tokens `[DS-PANEL-002]` `[DS-PANEL-003]` `[DS-PANEL-006]` `[DS-PANEL-008]`
+- [ ] A resizable divider is a 1px line with a wider grab area; every pane has a minimum, every pane but the fill pane a maximum `[DS-SPLIT-001]` `[DS-SPLIT-002]`
+- [ ] A collapsed pane does not rewrap its content, a pane collapsed to zero is inert, and focus moves to the divider when a focused pane collapses `[DS-SPLIT-003]` `[DS-SPLIT-005]`
+- [ ] Each divider has a name and the keyboard can move it; double-click resets and Escape cancels a drag `[DS-SPLIT-004]` `[DS-SPLIT-005]`
+- [ ] Pane sizes are saved per layout and restored before the first paint; no CSS transition on a dragged size `[DS-SPLIT-006]` `[DS-SPLIT-007]`
+- [ ] Below `--breakpoint-md` a split is one pane, and right-to-left moves the divider the way it looks `[DS-SPLIT-008]` `[DS-SPLIT-009]`
 - [ ] At the tightest breakpoint, primary content stayed full-size and secondary content reflowed/collapsed/hid first — text wasn't shrunk to fit before those were tried `[DS-RESPONSIVE-006]` `[DS-RESPONSIVE-007]`
 - [ ] No `padding-bottom`/`margin-top` used to space siblings — use `gap` on parent `[DS-LAYOUT-COMP-001]`
 - [ ] No wrapper divs that serve no layout purpose `[DS-LAYOUT-COMP-002]`

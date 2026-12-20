@@ -4,8 +4,8 @@
     "components": 89,
     "jobs": 24,
     "cards": 34,
-    "rules": 273,
-    "linkedRules": 93,
+    "rules": 282,
+    "linkedRules": 102,
     "globalRules": 180,
     "pathNodes": 249,
     "fieldRules": 37
@@ -3154,12 +3154,12 @@
       "registry": "vois-resizable",
       "card": {
         "id": "resizable",
-        "rows": 17,
+        "rows": 25,
         "support": {
           "differs": 1,
           "native": 6,
-          "supply": 6,
-          "unchecked": 4
+          "supply": 13,
+          "unchecked": 5
         }
       },
       "jobs": [],
@@ -3177,13 +3177,79 @@
           ]
         },
         {
+          "rule": "DS-PANEL-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-PANEL-005",
           "via": [
             "card"
           ]
         },
         {
+          "rule": "DS-PANEL-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-PANEL-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-SPLIT-009",
           "via": [
             "card"
           ]
@@ -3430,7 +3496,14 @@
       "jobs": [
         "JOB-SECONDARY-CONTENT"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-SPLIT-005",
+          "via": [
+            "mentions"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -4184,7 +4257,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
-      "rule": "Every interactive element has a hit area of at least var(--hit-area-min) in both dimensions. The visual element can be smaller. Extend the hit area with a pseudo-element, and never size the visible control with this token. On a coarse pointer (any-pointer: coarse) the minimum is var(--hit-area-coarse) (48)."
+      "rule": "Every interactive element has a hit area of at least var(--hit-area-min) in both dimensions. The visual element can be smaller. Extend the hit area with a pseudo-element, and never size the visible control with this token. On a coarse pointer (any-pointer: coarse) the minimum is var(--hit-area-coarse) (48). The one exception is the divider between resizable panes, whose grab area is narrower across the line and runs its full length (DS-SPLIT-001)."
     },
     "DS-A11Y-002": {
       "category": "DS-A11Y",
@@ -4605,6 +4678,60 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "For rectangular Buttons, multiply --shape-button-base by the visible height divided by the default Button height. Use the coarse-pointer height for non-circular icon buttons. Exclude invisible hit-area extensions. Circular buttons stay round and joined ButtonGroup seams stay square. The native focus outline follows the resolved button corners with the focus offset and width tokens."
+    },
+    "DS-SPLIT-001": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "The divider's visible line stays 1px of `--border-default` and is never thickened to be easier to grab. An invisible grab area centered on it takes the pointer: at least 10px across with a fine pointer and 20px with a coarse one. The line takes its active color only after the pointer rests on it for `--motion-duration-instant`; a press and a drag show it at once, and keyboard focus shows the focus ring (DS-A11Y-002). This grab area is the stated exception to `DS-A11Y-001`: along the line it runs the full length of the group, and a band as wide as `--hit-area-min` would take clicks meant for both panes. Keep the library's direction and one-way limit cursors."
+    },
+    "DS-SPLIT-002": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Every pane has a minimum size, and every pane but one has a maximum. That one is the fill pane: it takes the room the others leave and has a minimum of its own (`--main-min` beside a side panel). Chrome such as a sidebar, inspector or terminal is sized in pixels from the panel tokens; a content split such as an editor and its preview is sized in percentages."
+    },
+    "DS-SPLIT-003": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A collapsible pane collapses to a rail (`--nav-rail`, icons only) or to zero, only once a drag goes a threshold past its minimum, and opens again only past the same distance from the collapsed size. Its content keeps the minimum width and is clipped, so nothing rewraps and rail icons do not move. A pane collapsed to zero is `inert`, a rail icon has a tooltip with its label, a pane opens to the size it had, and a pane collapsed to zero has a toggle outside it."
+    },
+    "DS-SPLIT-004": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "A double click on the divider resets the panes to their default sizes, opening a collapsed pane. Escape during a drag puts every pane back where the drag started and ends the drag."
+    },
+    "DS-SPLIT-005": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "The divider is a focusable `role=\"separator\"` with `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-controls`, a name that says what it moves (`aria-label=\"Resize sidebar\"`), and `aria-valuetext` where the number misleads (\"Sidebar collapsed\"). Arrow keys along the split move it a step, Home and End go to the ends of its range, Enter collapses or opens a collapsible pane, F6 goes to the next divider. When a pane that holds focus collapses, focus moves to its divider or toggle, never to the page."
+    },
+    "DS-SPLIT-006": {
+      "category": "DS-SPLIT",
+      "severity": "recommended",
+      "verification": "detector",
+      "rule": "Pane sizes and collapsed state are saved per layout when a drag ends, a key step lands or a pane collapses or opens, not on every move, and are restored before the first paint: from a cookie read on the server, or by hiding the group for one frame when only `localStorage` holds them. The default layout never shows and then jumps."
+    },
+    "DS-SPLIT-007": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "A dragged size follows the pointer and a keyboard step lands at once: never a CSS transition on a pane's size (`transition-all`, or a transition on `width`, `height`, `flex`, `flex-grow` or `flex-basis`). A collapse, open or reset from a button or double click may animate on `--motion-duration-base` with `--motion-ease-standard`, run by the code that sets the size for that move only; one from the keyboard (Enter, a shortcut) lands at once (DS-ANIMATION-003). Under reduced motion those land at once and only the labels crossfade over `--motion-duration-fast`; dragging is unchanged."
+    },
+    "DS-SPLIT-008": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Below `--breakpoint-md`, or wherever the panel rules say the panes no longer fit (each pane of a list and detail needs `--pane-min`), a split shows one pane and the others become overlays or screens of their own by the panel rules (`DS-PANEL-002`, `DS-PANEL-007`). No divider stays on screen where nobody can drag it. Saved sizes come back when the window is wide again."
+    },
+    "DS-SPLIT-009": {
+      "category": "DS-SPLIT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "In a right-to-left layout the divider moves the way the person sees it: dragging left and the left arrow both move it left, and collapse targets mirror. Check it by hand, because `react-resizable-panels` reads a group's arrow keys the same way in both directions."
     },
     "DS-SURFACE-004": {
       "category": "DS-SURFACE",

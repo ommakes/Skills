@@ -132,6 +132,18 @@ export function BadPageTransition({ orders }: { orders: { id: string; number: st
   );
 }
 
+// DS-SPLIT-002: the inbox panel has no minimum size.
+// DS-SPLIT-005: the divider has no name.
+// DS-SPLIT-006: the group never saves or restores its sizes.
+// DS-SPLIT-007: the detail panel's size is animated, so the drag lags.
+export function BadSplit() {
+  return (
+    <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanel defaultSize="30%">Inbox</ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel minSize="40%" className="transition-all">Detail</ResizablePanel>
+    </ResizablePanelGroup>
+
 // DS-DATE-005: today cut from the UTC timestamp, so it is tomorrow in the evening west of UTC.
 // DS-DATE-007: a date-only string read as midnight UTC.
 // DS-DATE-009: a week added as milliseconds, and a month added with no clamp.

@@ -4,6 +4,43 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.56.1] - 2026-12-20
+
+### Changed
+From the Dec 20 review of the splitter rules against the rest:
+- `DS-SPLIT-001`: keyboard focus shows the focus ring, not the active color (vois-resizable never drew the color on focus). The grab-area exception to `DS-A11Y-001` is now in the JSON of both rules, not only in the Markdown, so retrieval carries it.
+- `DS-SPLIT-002`: when the window shrinks, panes give way in the panel rules' order (sidebar to rail, `DS-PANEL-004`, then panel to overlay, `DS-PANEL-003`) before your own split collapses its least important pane.
+- `DS-SPLIT-007`: a collapse started from the keyboard (Enter on the divider, a shortcut) lands at once (`DS-ANIMATION-003`); under reduced motion the label crossfade is what keeps a size change from cutting.
+- `DS-SPLIT-008`: a split also drops to one pane wherever the panes no longer fit by the panel rules (`--pane-min` for a list and detail, `DS-PANEL-007`), not only below `--breakpoint-md`.
+
+---
+
+## [1.56.0] - 2026-12-20
+
+### Added
+- **Resizable panels, in a new `references/resizable-panels.md`, and a new `DS-SPLIT` category.** Nine rules for a split view whose divider people drag or move with the keyboard:
+  - `DS-SPLIT-001`: the divider is a 1px `--border-default` line, never thickened, with an invisible grab area of at least 10px (fine pointer) and 20px (coarse), the `vois-resizable` defaults. The active color waits for `--motion-duration-instant` of hover; press, drag and focus show it at once.
+  - `DS-SPLIT-002`: every pane has a minimum, every pane but the fill pane a maximum. Chrome is sized in pixels from the panel tokens, content splits in percentages.
+  - `DS-SPLIT-003`: collapse to a `--nav-rail` rail or to zero, past a threshold with the same distance back to open; content pinned so nothing rewraps, a pane at zero is `inert`, rail icons get tooltips, a pane reopens to its last size and has a toggle outside it.
+  - `DS-SPLIT-004`: double-click resets, Escape during a drag restores where it started.
+  - `DS-SPLIT-005`: separator role, orientation, value, range and controls, a name, `aria-valuetext` where the number misleads, arrows, Home, End, Enter and F6, and focus moves to the divider when a focused pane collapses.
+  - `DS-SPLIT-006`: sizes saved per layout when a move ends, restored before the first paint (a cookie read on the server, or the group hidden for one frame).
+  - `DS-SPLIT-007`: no CSS transition on a dragged size; a collapse or reset from a button may animate from code on `--motion-duration-base`. Under reduced motion those land at once and labels crossfade over `--motion-duration-fast`; dragging is unchanged.
+  - `DS-SPLIT-008`: below `--breakpoint-md` a split is one pane, the others overlays or screens by `DS-PANEL-002` and `DS-PANEL-007`.
+  - `DS-SPLIT-009`: right-to-left moves the divider the way it looks; the library's group keys do not flip, so check it by hand.
+- A Next.js App Router recipe: saved layouts read from cookies on the server, a sidebar that collapses to a rail, a content split, and a preview that collapses to zero with `inert` and focus handed to its divider. A test runs every detector on the recipe and expects no finding.
+- Four detectors, in `scripts/resizable-checks.mjs`, also in the CI gate and the ESLint plugin. They read shadcn's `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle`, and the parts imported from `react-resizable-panels` under any local name:
+  - `DS-SPLIT-002`: a panel with no `minSize`.
+  - `DS-SPLIT-005`: a divider with no `aria-label` or `aria-labelledby`, and a hand-built drag handle or focusable separator missing the separator role, `tabIndex`, `aria-valuenow`, a key handler or a name.
+  - `DS-SPLIT-006`: a group with no saved layout (`defaultLayout`, `onLayoutChanged` and the like).
+  - `DS-SPLIT-007`: `transition-all`, a size in `transition-[...]` or a size transition in the style of a panel, and a size transition on a panel selector in CSS.
+
+### Changed
+- `DS-A11Y-001` (accessibility.md) says the divider between resizable panes is the one exception to the minimum across its line, and why.
+- `references/animation.md` and `DS-PANEL-005` (grid.md) point to the new file.
+
+---
+
 ## [1.55.0] - 2026-12-20
 
 ### Added

@@ -25,7 +25,7 @@ const badCssFindings = findingsFor("bad.css");
 const goodTsxFindings = findingsFor("good.tsx");
 
 const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
-const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
+const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
 
 for (const rule of RULES) {
   if (CSS_EXT_ONLY_RULE_IDS.has(rule.id)) {
@@ -2916,6 +2916,142 @@ test("DS-MOTION-009: a class with a ::view-transition-group rule is a shared ele
   assert.deepEqual(ruleHits("a.css", shared, "DS-MOTION-009"), []);
   const page = `::view-transition-group(.shared) { animation-duration: 1s; }\n::view-transition-new(.page-forward) { animation: grow 1s; }\n@keyframes grow { from { scale: 0.5; } }`;
   assert.equal(ruleHits("a.css", page, "DS-MOTION-009").length, 1);
+});
+
+// ----- Resizable panels (references/resizable-panels.md) -----
+
+const split = (file, text) => detectFile(file, text).filter((f) => f.ruleId.startsWith("DS-SPLIT")).map((f) => `${f.ruleId}@${f.line}`);
+const SHADCN_IMPORT = 'import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";\n';
+
+test("DS-SPLIT-002, -005 and -006 flag a panel with no minimum, a divider with no name and a group that never saves", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup orientation="horizontal">',
+    '  <ResizablePanel defaultSize="30%">a</ResizablePanel>',
+    "  <ResizableHandle withHandle />",
+    '  <ResizablePanel minSize="20%">b</ResizablePanel>',
+    "</ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text).sort(), ["DS-SPLIT-002@3", "DS-SPLIT-005@4", "DS-SPLIT-006@2"]);
+});
+
+test("DS-SPLIT-002, -005 and -006 read the library's own parts under the names the import gives them", () => {
+  const v4 = 'import { Group, Panel as Pane, Separator } from "react-resizable-panels";\nexport const A = () => <Group><Pane /><Separator /></Group>;';
+  assert.deepEqual(split("a.tsx", v4).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+  const v3 = 'import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";\n<PanelGroup direction="horizontal"><Panel /><PanelResizeHandle /></PanelGroup>';
+  assert.deepEqual(split("a.tsx", v3).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+  const ns = 'import * as RRP from "react-resizable-panels";\n<RRP.Group><RRP.Panel /><RRP.Separator /></RRP.Group>';
+  assert.deepEqual(split("a.tsx", ns).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+});
+
+test("DS-SPLIT-002, -005 and -006 leave Panel, Group and Separator from other libraries alone", () => {
+  const text = 'import { Separator } from "@/components/ui/separator";\nimport { Panel } from "@/components/ui/panel";\n<Group><Panel /><Separator orientation="vertical" /></Group>';
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-002, -005 and -006 pass a complete split, aria-labelledby, any saved-layout prop, and a tag that spreads props", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup orientation="horizontal" defaultLayout={saved} onLayoutChanged={save}>',
+    '  <ResizablePanel minSize={240} maxSize={400}>a</ResizablePanel>',
+    '  <ResizableHandle aria-labelledby="sidebar-title" />',
+    '  <ResizablePanel minSize="40%">b</ResizablePanel>',
+    "</ResizablePanelGroup>",
+    '<ResizablePanelGroup autoSaveId="mail"><ResizablePanel {...panel} /><ResizableHandle {...handle} /></ResizablePanelGroup>',
+    "<ResizablePanelGroup {...props}><ResizablePanel minSize={10} /></ResizablePanelGroup>",
+    "<ResizablePanelGroup onLayout={save}><ResizablePanel minSize={10} /></ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-002 and -005 do not take a longer attribute for the one they need", () => {
+  const text = SHADCN_IMPORT + '<ResizablePanelGroup defaultLayout={l}><ResizablePanel data-minSize="1" /><ResizableHandle data-aria-label="x" /></ResizablePanelGroup>';
+  assert.deepEqual(split("a.tsx", text).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2"]);
+});
+
+test("DS-SPLIT-005 flags a hand-built drag handle and a focusable separator that the keyboard cannot use", () => {
+  const text = [
+    'export const A = () => <div className="w-px cursor-col-resize" onPointerDown={start} />;',
+    'export const B = () => <div role="separator" tabIndex={0} aria-label="Resize list" />;',
+    "export const C = () => <span style={{ cursor: \"row-resize\" }} onMouseDown={start} role={'separator'} tabIndex={0} aria-label=\"Resize\" />;",
+  ].join("\n");
+  const found = detectFile("a.tsx", text).filter((f) => f.ruleId === "DS-SPLIT-005");
+  assert.deepEqual(found.map((f) => f.line), [1, 2, 3]);
+  assert.match(found[0].message, /role="separator", tabIndex, aria-valuenow, an onKeyDown/);
+  assert.doesNotMatch(found[1].message, /role=|tabIndex|a name/);
+  assert.match(found[2].message, /aria-valuenow, an onKeyDown/);
+});
+
+test("DS-SPLIT-005 passes a complete hand-built divider, a static separator and a resize cursor with no drag", () => {
+  const text = [
+    'export const A = () => <div role="separator" tabIndex={0} aria-valuenow={30} aria-valuemin={10} aria-valuemax={60} onKeyDown={keys} aria-label="Resize list" className="cursor-col-resize" onPointerDown={start} />;',
+    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-default)]" />;',
+    'export const C = () => <div className="cursor-col-resize">Columns</div>;',
+    'export const D = () => <div className="cursor-col-resize" onPointerDown={start} {...separatorProps} />;',
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-007 flags transition-all, a size in transition-[...] and a size in a style transition on a panel", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup defaultLayout={l}>',
+    '  <ResizablePanel minSize="10%" className="md:transition-all">a</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" className="transition-[flex-grow,opacity]">b</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "flex-basis 200ms ease" }}>c</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transitionProperty: "width" }}>d</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "200ms" }}>e</ResizablePanel>',
+    "</ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), ["DS-SPLIT-007@3", "DS-SPLIT-007@4", "DS-SPLIT-007@5", "DS-SPLIT-007@6", "DS-SPLIT-007@7"]);
+});
+
+test("DS-SPLIT-007 leaves color and opacity transitions, a state-scoped class and a var() transition alone", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup defaultLayout={l}>',
+    '  <ResizablePanel minSize="10%" className="transition-colors transition-[opacity] data-[collapsing=true]:transition-all">a</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "opacity 150ms, color 150ms" }}>b</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "var(--panel-transition)" }}>c</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "opacity 150ms cubic-bezier(0.4, 0, 0.2, 1)" }}>d</ResizablePanel>',
+    "</ResizablePanelGroup>",
+    '<div className="transition-all">not a panel</div>',
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-007 in CSS: a size transition on a panel selector, not on its pseudo-element, a state class or another element", () => {
+  const css = [
+    "[data-panel] { transition: width 200ms ease; }",
+    '[data-slot="resizable-panel"] { transition: 200ms; }',
+    ".layout > .resizable-panel { transition-property: opacity, flex-basis; }",
+    "[data-panel]:hover { transition: flex 1s; }",
+    ".resizable-panel { transition: opacity 200ms, color 200ms; }",
+    ".resizable-panel.is-toggling { transition: flex-grow 250ms; }",
+    '[data-panel][data-collapsing="true"] { transition: flex-grow 250ms; }',
+    ".resizable-panel::before { transition: width 1s; }",
+    ".resizable-panel .label { transition: width 1s; }",
+    ".sidebar { transition: width 200ms; }",
+    "[data-panel] { transition: var(--panel-transition); }",
+    "[data-panel] { transition: none; }",
+    ".resizable-panel { transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms steps(4, end); }",
+    "[data-panel] { transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), flex-grow 1s; }",
+  ].join("\n");
+  assert.deepEqual(split("a.css", css), ["DS-SPLIT-007@1", "DS-SPLIT-007@2", "DS-SPLIT-007@3", "DS-SPLIT-007@4", "DS-SPLIT-007@14"]);
+});
+
+test("the Next.js recipe in resizable-panels.md triggers no finding", () => {
+  const md = readFileSync(join(HERE, "../references/resizable-panels.md"), "utf8");
+  const blocks = [...md.matchAll(/```tsx\n([\s\S]*?)```/g)].map((m) => m[1]);
+  assert.ok(blocks.length >= 2, "the recipe has its code blocks");
+  blocks.forEach((b, i) => assert.deepEqual(detectFile(`recipe-${i}.tsx`, b), [], `block ${i}`));
+});
+
+test("the DS-SPLIT checks read many tags, and a tag that never closes, in linear time", () => {
+  const many = SHADCN_IMPORT + "<ResizablePanel>".repeat(20000);
+  let t = Date.now();
+  assert.equal(detectFile("a.tsx", many).filter((f) => f.ruleId === "DS-SPLIT-002").length, 20000);
+  assert.ok(Date.now() - t < 5000, `many tags took ${Date.now() - t}ms`);
+  t = Date.now();
+  detectFile("a.tsx", SHADCN_IMPORT + "<ResizablePanel className={" + "a".repeat(200000));
+  detectFile("a.css", "[data-panel] { transition: " + "width ".repeat(50000));
+  assert.ok(Date.now() - t < 5000, `unclosed input took ${Date.now() - t}ms`);
 });
 
 // ----- Dates (references/dates.md) -----
