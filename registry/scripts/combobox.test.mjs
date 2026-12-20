@@ -250,7 +250,25 @@ test("Screen reader: open, focus is on a search field in a named dialog, and the
   assert.equal(await list.count(), 1);
   assert.equal(await search.getAttribute("aria-controls"), await list.getAttribute("id"));
   // The chosen option starts active, so the screen reader hears it first, with its state.
-  const active = await search.getAttribute("aria-activedescendant");
+  // cmdk sets the attribute a render or two after the field takes focus, so wait for it rather than read it at once.
+  const active = await search.evaluate(
+    (el) =>
+      new Promise((resolve) => {
+        const read = () => el.getAttribute("aria-activedescendant");
+        if (read()) return resolve(read());
+        const observer = new MutationObserver(() => {
+          if (read()) {
+            observer.disconnect();
+            resolve(read());
+          }
+        });
+        observer.observe(el, { attributes: true, attributeFilter: ["aria-activedescendant"] });
+        setTimeout(() => {
+          observer.disconnect();
+          resolve(read());
+        }, 2000);
+      })
+  );
   assert.ok(active, "a highlighted option is announced");
   const activeOption = p.locator(`[id="${active}"]`);
   assert.equal(await activeOption.getAttribute("data-value"), "zurich");
