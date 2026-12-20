@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.54.1] - 2026-12-20
+
+### Changed
+- `DS-MOTION-010` (page transitions) and `DS-A11Y-037` (accessibility) point to the skullet guidance in `vois-components`: build a loading skeleton with skullet so it takes the exact space of the content, and use its `label` prop as the text name.
+
+---
+
 ## [1.54.0] - 2026-12-20
 
 ### Added

@@ -138,7 +138,7 @@ What the code that uses a component must supply. Radix and native elements alrea
 - A toast is announced in a polite live region (assertive only for an error that needs attention now), keeps showing while it is hovered or has focus, and stays long enough to read. A toast never holds the only copy of a result or the only way to do an action: the page shows the same result. `[DS-A11Y-034]`
 - A Switch, Checkbox or Radio has a visible text label that is tied to the control (a wrapping `<label>` or `htmlFor`), so a click on the label toggles it. A Switch label names the setting ("Email alerts"), not the action, and does not change when the state changes. `[DS-A11Y-035]`
 - A menu or popover closes on Escape and returns focus to its trigger, as a dialog does (DS-A11Y-021, DS-A11Y-022). Build them from Radix (`DropdownMenu`, `Popover`), not from a positioned `div`. `[DS-A11Y-036]`
-- A Spinner or Skeleton that stands for loading has a text name ("Loading orders") in a polite live region, or `aria-busy="true"` on the region that is loading. A spinner with no text next to it is not decoration. `[DS-A11Y-037]`
+- A Spinner or Skeleton that stands for loading has a text name ("Loading orders") in a polite live region, or `aria-busy="true"` on the region that is loading. A spinner with no text next to it is not decoration. skullet's `label` prop is that name (`vois-components`, Skeletons). `[DS-A11Y-037]`
 
 ## Page Changes
 

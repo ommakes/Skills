@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.56.0] - 2026-12-20
+
+### Added
+- **Skeletons: Use skullet.** A new section in `SKILL.md`. For "Page load or content fetch" on the web, build the skeleton with the `skullet` library instead of hand-drawing boxes. It measures the real content, so the skeleton takes the exact space and nothing moves on reveal. The section covers `data` and `sample`, one layout rather than two copies, wrapping only what waits (table rows, not headers), `id` and `label`, `SkeletonSuspense` and `loading.tsx`, the `--skullet-*` style variables pointed at tokens, `--skullet-animation: none` under reduced motion, pinning the pre 1.0 version, and the non-web fallback.
+
+### Changed
+- The two Quick Reference rows for page load and table first load name skullet.
+
+---
+
 ## [1.55.2] - 2026-12-20
 
 ### Changed
