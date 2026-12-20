@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## Unreleased
+
+### Fixed
+- **`DS-MKT-009`, `DS-MKT-010` and `DS-MKT-011` meant different rules in `references/marketing-type-and-spacing.md` and the SKILL.md checklist than in `data/vois-rules.json` and the private repo.** The Markdown said frame radius (16/20px), chrome padding and scroll motion; the rules data, `PATH-M` (`DS-MKT-010` for the frame radius) and vois-skills say media width, frame radius (12/16px) and frame elevation. The Markdown now matches vois-skills word for word, and `scripts/check-mirror.mjs` compares the file from now on, so it cannot drift again.
+
+---
+
 ## [1.54.1] - 2026-12-20
 
 ### Changed

@@ -1,3 +1,10 @@
+## Unreleased
+
+### Fixed
+- `references/marketing-feature-media.md`: the owner table names `DS-MKT-009` to `011` for frame width, radius and elevation, and no longer lists `DS-MKT-011` under motion (as in vois-skills PR 200).
+
+---
+
 ## [1.26.0] - 2026-12-20
 
 ### Changed

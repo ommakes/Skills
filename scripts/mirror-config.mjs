@@ -24,6 +24,9 @@ export const SHARED_CODE = [
   "vois-components/data/behavior-card.schema.json",
   "vois-components/scripts/behaviors.mjs",
   "vois-components/scripts/behaviors.test.mjs",
+  // Rule text that lives only in Markdown: DS-MKT-009 to 011 once meant different rules here than in the JSON and the
+  // private repo, and nothing compared them.
+  "vois-tokens/references/marketing-type-and-spacing.md",
 ];
 
 
