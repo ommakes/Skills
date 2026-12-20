@@ -60,3 +60,6 @@
 /* DS-MOTION-009: the incoming page grows from 0.95 and sharpens from a blur. */
 ::view-transition-new(.page-forward) { animation: page-zoom-in var(--motion-duration-base) var(--motion-ease-standard) both; }
 @keyframes page-zoom-in { from { opacity: 0; scale: 0.95; filter: blur(4px); } }
+
+/* DS-SPLIT-007: the panel's size is animated, so every drag step chases the pointer. */
+[data-slot="resizable-panel"] { transition: flex-grow 200ms ease; }

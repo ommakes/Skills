@@ -168,7 +168,9 @@
       "support": "native",
       "evidence": "react-day-picker: data-today, weekStartsOn, locale and fixedWeeks props",
       "note": "The library marks today with data-today only. vois-calendar adds aria-current date to that day.",
-      "rules": []
+      "rules": [
+        "DS-DATE-005"
+      ]
     },
     {
       "id": "BHV-CALENDAR-015",
@@ -177,7 +179,9 @@
       "support": "native",
       "evidence": "react-day-picker: timeZone and today props",
       "note": "Dates are Date objects, not ISO strings. Convert at the edge of your form.",
-      "rules": []
+      "rules": [
+        "DS-DATE-007"
+      ]
     },
     {
       "id": "BHV-CALENDAR-016",
@@ -224,7 +228,9 @@
       "text": "Do not sort out dates with strings. DayPicker uses Date objects, and a time zone shift can move a day.",
       "support": "native",
       "evidence": "react-day-picker: selected and onSelect use Date",
-      "rules": []
+      "rules": [
+        "DS-DATE-007"
+      ]
     },
     {
       "id": "BHV-CALENDAR-021",

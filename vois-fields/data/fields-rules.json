@@ -6,7 +6,8 @@
     "timing": "When to check a value",
     "sensitive": "Sensitive and personal data",
     "prefill": "Prefilled values",
-    "type-ahead": "Record pickers and type-ahead"
+    "type-ahead": "Record pickers and type-ahead",
+    "dates": "Dates and date ranges"
   },
   "rules": [
     {
@@ -256,6 +257,142 @@
         "auto-selecting the first result on Enter or blur",
         "storing the label as the value"
       ]
+    },
+    {
+      "id": "FIELD-DATE-KIND",
+      "category": "dates",
+      "title": "Pick the date row by how the person knows the date",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "A fixed date the person reads off something (birth date, expiry, date of loss) uses the `date` row: number keyboard and a format example. A day counted from today (due date, follow-up, meeting day) uses `date-relative`, and a start and end uses `date-range`; both take words, so they use the text keyboard. A calendar may sit next to the field, but typing always works.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-DATE-PHRASES",
+      "category": "dates",
+      "title": "Accept the words people say",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "A `date-relative` or `date-range` field accepts day words, weekdays with this, next or last, offsets such as in 3 days, month and day in either order, ends of periods, ranges such as last 7 days, and numeric or ISO dates. No input mask, no forced separators, no blocked letters. Never answer readable input with \"Invalid date\"; say what the field can read, with one example.",
+      "severity": "required",
+      "confidence": "proposed",
+      "never": [
+        "an input mask on a date that takes words",
+        "\"Invalid date\" for input a person would understand"
+      ]
+    },
+    {
+      "id": "FIELD-DATE-LEAN",
+      "category": "dates",
+      "title": "A bare word points the way the field leans",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Each field leans forward (the default: due dates, scheduling) or back (filters on past data, logs, a date of loss, a birth date). Forward, a bare weekday is the next one after today; back, the most recent one. this is the current week's day, next is next week's and last is last week's. Weeks start on the locale's first day, and today is the user's today. A two-digit year is the nearest year with those digits in the field's direction.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-DATE-AMBIGUOUS",
+      "category": "dates",
+      "title": "Say which reading of a numeric date you used",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Read a numeric date in the locale's order. If only one reading is a real day, use it. If both are, use the locale's reading and name the other next to the field (\"Wed, Mar 4, 2026 (not Apr 3)\").",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-DATE-ECHO",
+      "category": "dates",
+      "title": "Say the parsed date back beside the field",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Show the date the field read, in words with the weekday, next to the field and tied to it with `aria-describedby`. Update it as help while the person types, announce the committed value once through a polite live region, and show the resolved date in the box on blur. The format example is in hint text, not only the placeholder (`DS-DATE-013`).",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-DATE-TIMING",
+      "category": "dates",
+      "title": "Help while typing, errors on blur",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "While typing, finish half-typed words and keep the last readable date, dimmed, when the text cannot be read yet. Show a hint once typing pauses. Show an error only on blur or submit, for text that still cannot be read or a date outside the allowed range, and say the range. A weekday that does not match the date keeps the date and flags the weekday.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-DATE-KEYS",
+      "category": "dates",
+      "title": "Keys in a date text field",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "The field is a labeled `<input type=\"text\">`. Enter commits, Escape restores the last committed value, and Arrow Up and Down step a day (a week with Shift) only while the field holds a readable date.",
+      "severity": "recommended",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-RANGE-STEADY",
+      "category": "dates",
+      "title": "The range calendar keeps one height",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Every month shows six week rows. Show two months side by side on a wide screen and one on a narrow one; with two months, days from the neighboring months are blank.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-RANGE-PREVIEW",
+      "category": "dates",
+      "title": "Preview the range while picking",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "After the first pick, a lighter band runs to the day under the pointer or keyboard focus. The second pick commits, a backwards pick is swapped, and Escape drops the half-picked range and restores the previous one. A drag previews the same way and the band holds across the gaps between days.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-RANGE-SUMMARY",
+      "category": "dates",
+      "title": "Say the picked range and its length",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "A summary says the range in words and its length counting both ends (\"Mar 4–10, 2026 · 7 days\"), with the zone when the range is made of times. It is announced once, through a polite live region, when a range is committed, never as the band moves.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-RANGE-PRESETS",
+      "category": "dates",
+      "title": "Presets that fit the job",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "A picker for looking at data offers presets that end today or earlier (Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This quarter, This year); a planning picker offers presets that start today or later (Tomorrow, Next week, In 2 weeks, Next month). Presets are toggle buttons in a labeled group, the matching one shows `aria-pressed=\"true\"` however the range was chosen, and choosing one moves the calendar only when the range's end is out of view.",
+      "severity": "recommended",
+      "confidence": "proposed",
+      "never": [
+        "a data preset that ends in the future"
+      ]
+    },
+    {
+      "id": "FIELD-RANGE-LIMITS",
+      "category": "dates",
+      "title": "Days outside the limits stay in the grid",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Days before the earliest or after the latest allowed date stay in the grid, disabled, never removed. Say the limit in text near the calendar, because a disabled day cannot be focused, and use the same limits in the text field's error.",
+      "severity": "required",
+      "confidence": "proposed",
+      "never": [
+        "removing days or weeks outside the allowed range"
+      ]
+    },
+    {
+      "id": "FIELD-RANGE-GRID",
+      "category": "dates",
+      "title": "Keyboard and screen reader behavior on top of the Calendar card",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "On top of the Calendar card's grid behavior: focus keeps the same day number when the month changes (or the last day of a shorter month), the band follows keyboard focus, the text field and the presets come before the grid in tab order, and only the committed range is announced.",
+      "severity": "required",
+      "confidence": "proposed"
+    },
+    {
+      "id": "FIELD-RANGE-MOTION",
+      "category": "dates",
+      "title": "Month changes slide, jumps fade",
+      "source_file": "vois-fields/references/dates.md",
+      "rule": "Moving one month slides the grid along its axis with motion tokens; a jump of more than one month fades. Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
+      "severity": "recommended",
+      "confidence": "proposed"
     }
   ]
 }

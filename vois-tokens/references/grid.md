@@ -140,7 +140,7 @@ While a push panel is open, the app shell keeps the full sidebar only if the win
 
 ### Push panel width `[DS-PANEL-005]`
 
-A push panel is `--panel-push-default` wide. If people can resize it, keep it between `--panel-push-min` and `--panel-push-max`. The main content never goes below `--main-min`.
+A push panel is `--panel-push-default` wide. If people can resize it, keep it between `--panel-push-min` and `--panel-push-max`. The main content never goes below `--main-min`. How the divider, collapse, keyboard and saved sizes behave is in `references/resizable-panels.md` (`[DS-SPLIT-001]` to `[DS-SPLIT-009]`).
 
 ### Overlay width `[DS-PANEL-006]`
 

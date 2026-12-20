@@ -141,14 +141,40 @@
     {
       "id": "date",
       "label": "Single date",
-      "meaning": "A calendar day.",
+      "meaning": "A fixed calendar day the person reads off something, such as a birth date, an expiry date or a date of loss.",
       "input": { "type": "text", "inputmode": "numeric", "autocomplete": "off", "autocapitalize": "none", "spellcheck": false },
       "stored": { "format": "string", "rule": "ISO 8601, YYYY-MM-DD, whatever the shown format is." },
-      "shown": "A visible format hint such as MM/DD/YYYY, in the user's locale order.",
+      "shown": "A format example such as MM/DD/YYYY, in the user's locale order, in hint text tied to the field, not only in the placeholder.",
       "check": { "when": "blur", "how": "A real calendar day within the allowed range. Incomplete while typing is not an error.", "blocksTyping": false, "isProof": false, "proofNote": "A real day may still be the wrong day, such as a swapped day and month." },
       "privacy": { "class": "personal", "mask": false, "inUrl": false, "inLogs": false, "inAnalytics": false, "suggestions": false },
       "confidence": "proposed",
-      "needsTest": "Typed text against the native date input on real phones. Birth dates and dates a few days away need different pickers."
+      "needsTest": "Typed text against the native date input on real phones. Birth dates and dates a few days away need different pickers: this row is for the first kind, date-relative for the second."
+    },
+    {
+      "id": "date-relative",
+      "label": "Date counted from today",
+      "meaning": "A calendar day the person thinks of from today, such as a due date, a follow-up or a meeting day.",
+      "input": { "type": "text", "inputmode": "text", "autocomplete": "off", "autocapitalize": "none", "spellcheck": false },
+      "stored": { "format": "string", "rule": "ISO 8601, YYYY-MM-DD, resolved in the user's time zone. Not the words the person typed." },
+      "shown": "As typed while the field has focus, with the date it read said back in words beside it (Fri, Mar 6). The resolved date in the box on blur. A format example in hint text under the label.",
+      "check": { "when": "blur", "how": "Reads as a real day inside the allowed range, from words (next fri, in 2 weeks), a month and day, or a numeric date. A half-typed word is help, not an error.", "blocksTyping": false, "isProof": false, "proofNote": "A readable date can still be the wrong day. The date said back beside the field lets the person catch it." },
+      "privacy": { "class": "internal", "mask": false, "inUrl": false, "inLogs": true, "inAnalytics": false, "suggestions": false },
+      "confidence": "proposed",
+      "never": ["An input mask, or blocked letters: the field takes words.", "\"Invalid date\" for words a person would understand."],
+      "needsTest": "Phrase coverage and the forward or back lean with real users, in a locale that puts the day first, and the parsed date read out by a screen reader."
+    },
+    {
+      "id": "date-range",
+      "label": "Date range",
+      "meaning": "Two calendar days, a start and an end, both included: a report period, a trip, a filter on a table.",
+      "input": { "type": "text", "inputmode": "text", "autocomplete": "off", "autocapitalize": "none", "spellcheck": false },
+      "stored": { "format": "string", "rule": "Two ISO 8601 dates, YYYY-MM-DD, start and end, both included. Add a day for an exclusive end only where an API asks for it." },
+      "shown": "A text field that takes a range in words (last 7 days, mar 4 to mar 9), a calendar with presets next to it, and a summary with the range in words and its length (Mar 4–10, 2026 · 7 days).",
+      "check": { "when": "blur", "how": "Both ends read as real days inside the allowed range. A start after the end is swapped, not refused.", "blocksTyping": false, "isProof": false, "proofNote": "A readable range can still be the wrong range. The summary with its length lets the person catch it." },
+      "privacy": { "class": "internal", "mask": false, "inUrl": false, "inLogs": true, "inAnalytics": false, "suggestions": false },
+      "confidence": "proposed",
+      "never": ["A calendar that changes height from month to month.", "Removing days outside the allowed range: disable them."],
+      "needsTest": "The range picker with keyboard only and with a screen reader, the presets for data versus planning, and two months against one on a phone."
     }
   ]
 }

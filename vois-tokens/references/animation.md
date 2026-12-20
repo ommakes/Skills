@@ -75,6 +75,8 @@ A morph runs inside one duration token. The old content leaves while the new con
 
 A page or route change has its own rules: only the content area moves, direction comes from the destination, slow pages fade, shared elements stay few and unique, and every navigation resets scroll, focus and title. They live in `references/page-transitions.md` (`[DS-MOTION-008]` to `[DS-MOTION-012]`), with a Next.js App Router recipe.
 
+A pane that a person resizes by dragging its divider follows the pointer with no transition at all, and a keyboard step lands at once. A collapse or reset from a button may animate. That is in `references/resizable-panels.md` `[DS-SPLIT-007]`.
+
 ## Tray Container `[DS-MOTION-004]`
 
 A tray is a persistent bottom container that shows one step at a time. It is one element. Steps swap inside it and its height follows the new step. It never unmounts between steps, or the user sees a new sheet each time instead of one sheet that changed. The spec is `vois-components/references/motion-tray.md`.

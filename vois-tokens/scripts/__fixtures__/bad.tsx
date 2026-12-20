@@ -131,3 +131,33 @@ export function BadPageTransition({ orders }: { orders: { id: string; number: st
     </ViewTransition>
   );
 }
+
+// DS-SPLIT-002: the inbox panel has no minimum size.
+// DS-SPLIT-005: the divider has no name.
+// DS-SPLIT-006: the group never saves or restores its sizes.
+// DS-SPLIT-007: the detail panel's size is animated, so the drag lags.
+export function BadSplit() {
+  return (
+    <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanel defaultSize="30%">Inbox</ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel minSize="40%" className="transition-all">Detail</ResizablePanel>
+    </ResizablePanelGroup>
+
+// DS-DATE-005: today cut from the UTC timestamp, so it is tomorrow in the evening west of UTC.
+// DS-DATE-007: a date-only string read as midnight UTC.
+// DS-DATE-009: a week added as milliseconds, and a month added with no clamp.
+// DS-DATE-013: the date format only in the placeholder.
+export function BadDueDate({ start }: { start: Date }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const launch = new Date("2026-03-04");
+  const nextWeek = new Date(start.getTime() + 7 * 86400000);
+  const renewal = new Date(start);
+  renewal.setMonth(renewal.getMonth() + 1);
+  return (
+    <label>
+      Due date ({today}, {launch.getDate()}, {nextWeek.getDate()}, {renewal.getDate()})
+      <Input name="due" placeholder="MM/DD/YYYY" />
+    </label>
+  );
+}

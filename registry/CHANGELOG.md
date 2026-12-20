@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.43.1] - 2026-12-20
+
+- **Resizable: the divider's hover color waits for hover intent** (vois-tokens `DS-SPLIT-001`). The line turns `--border-state-active` only after the pointer rests on it for `--motion-duration-instant`, so a pointer that crosses it on the way somewhere else does not light it. A press and a drag still turn it at once, and leaving the line turns it back at once. Nothing fades: the color changes in one step after the wait. The browser test checks the wait, the press and the way back.
+
 ## [0.43.0] - 2026-12-20
 
 Reduced motion now fades instead of cutting (vois-tokens `DS-ANIMATION-004`, 1.53.0). Before, every item switched motion off under `prefers-reduced-motion`, so menus, dialogs and panels popped in and out and color changes snapped. Now nothing moves and nothing cuts:

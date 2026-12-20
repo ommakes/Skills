@@ -20,7 +20,7 @@
     "library": "react-resizable-panels",
     "checkedAt": "2026-11-25",
     "source": "bvaughn/react-resizable-panels@4.24.2, dist/react-resizable-panels.js",
-    "note": "Behaviors come from the vois-resizable source and its browser test (registry/scripts/resizable.test.mjs). The Notion UI SDK inventory page for Resizable was not read for this card. The support tag on each row was checked against version 4.24.2 on the checked date, and the rows marked unchecked were not. The shadcn component names the parts ResizablePanelGroup, ResizablePanel and ResizableHandle, and the library names them Group, Panel and Separator."
+    "note": "Behaviors come from the vois-resizable source and its browser test (registry/scripts/resizable.test.mjs). The Notion UI SDK inventory page for Resizable was not read for this card. The support tag on each row was checked against version 4.24.2 on the checked date, and the rows marked unchecked were not. The shadcn component names the parts ResizablePanelGroup, ResizablePanel and ResizableHandle, and the library names them Group, Panel and Separator. Rows 018 to 025 were added on 2026-12-20 with the vois-tokens resizable panel rules (DS-SPLIT); their notes were read in the same library version and not driven in a browser."
   },
   "anatomy": [
     {
@@ -46,7 +46,9 @@
       "text": "Dragging the divider resizes the two panels beside it, and a drag starting a few pixels from the line works too.",
       "support": "native",
       "evidence": "dist/react-resizable-panels.js: the group listens for pointer events on the document and the separator hit area is wider than the line (resizeTargetMinimumSize, fine 10 and coarse 20); the browser test drags from 4 px off the line",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-001"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-002",
@@ -55,7 +57,8 @@
       "support": "native",
       "evidence": "dist/react-resizable-panels.js: panel constraints are applied to every layout change; the browser test drags the inbox panel to its 20% minimum",
       "rules": [
-        "DS-PANEL-005"
+        "DS-PANEL-005",
+        "DS-SPLIT-002"
       ]
     },
     {
@@ -64,7 +67,9 @@
       "text": "A double click on the divider resets the panels to their default sizes.",
       "support": "unchecked",
       "note": "The library has disableDoubleClick on the separator. The reset was not driven in a browser.",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-004"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-004",
@@ -72,15 +77,19 @@
       "text": "A collapsible panel collapses when it is dragged under its minimum and opens again past a threshold.",
       "support": "unchecked",
       "note": "The library has collapsible, collapsedSize and collapsedThreshold on the panel. vois-resizable passes them through and they were not tested.",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-003"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-005",
       "group": "keyboard",
-      "text": "The arrow keys along the split move the divider by 5, Home and End go to the ends of its range, and an arrow across the split does nothing.",
+      "text": "The arrow keys along the split move the divider by 5% of the group, Home and End go to the ends of its range, and an arrow across the split does nothing.",
       "support": "native",
       "evidence": "dist/react-resizable-panels.js: the separator keydown handler moves 5 on an arrow of its own axis, -100 on Home and 100 on End; the browser test checks all of them",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-005"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-006",
@@ -88,7 +97,9 @@
       "text": "Enter collapses or restores a collapsible panel next to the divider, and F6 moves focus to the next divider.",
       "support": "unchecked",
       "note": "Both are in the library's keydown handler. They were read there and not driven in a browser.",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-005"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-007",
@@ -112,15 +123,19 @@
       "text": "The divider shows hover and drag with a color change, and a disabled one shows a not-allowed cursor.",
       "support": "supply",
       "note": "The library sets data-separator to hover, active, focus, inactive or disabled. vois-resizable colors the line from it.",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-001"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-010",
       "group": "state",
       "text": "Sizes can be remembered between visits.",
       "support": "unchecked",
-      "note": "The library has defaultLayout, onLayoutChanged and useDefaultLayout. Not wired or tested here.",
-      "rules": []
+      "note": "The library has defaultLayout, onLayoutChanged and useDefaultLayout. vois-resizable does not wire them and this was not tested here. vois-tokens/references/resizable-panels.md has a recipe that saves to a cookie and renders the saved sizes on the server, so a reload does not jump.",
+      "rules": [
+        "DS-SPLIT-006"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-011",
@@ -129,7 +144,9 @@
       "support": "native",
       "evidence": "dist/react-resizable-panels.js: role separator, aria-orientation, aria-valuenow, aria-valuemin, aria-valuemax and aria-controls; the browser test reads orientation, value and controls",
       "note": "aria-orientation is the line's own direction: vertical for a divider between two columns.",
-      "rules": []
+      "rules": [
+        "DS-SPLIT-005"
+      ]
     },
     {
       "id": "BHV-RESIZABLE-012",
@@ -138,7 +155,8 @@
       "support": "supply",
       "note": "The library adds no name. Pass aria-label such as Resize sidebar.",
       "rules": [
-        "DS-A11Y-007"
+        "DS-A11Y-007",
+        "DS-SPLIT-005"
       ]
     },
     {
@@ -148,7 +166,8 @@
       "support": "native",
       "evidence": "dist/react-resizable-panels.js: see the keydown handler in BHV-RESIZABLE-005",
       "rules": [
-        "DS-A11Y-023"
+        "DS-A11Y-023",
+        "DS-SPLIT-005"
       ]
     },
     {
@@ -159,7 +178,68 @@
       "note": "A number is pixels in this library. Read the push panel tokens, or pass the same sizes as the tokens hold, and keep the main area over --main-min.",
       "rules": [
         "DS-PANEL-005",
-        "DS-PANEL-008"
+        "DS-PANEL-008",
+        "DS-SPLIT-002"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-018",
+      "group": "interaction",
+      "text": "Escape during a drag puts the panels back where the drag started, and the drag ends.",
+      "support": "supply",
+      "note": "The group's pointer handling has no Escape key; the library's Escape handling belongs to its workspace drag, not to Group (dist/react-resizable-panels.js, read 2026-12-20). vois-resizable does not do this. Keep the layout from the start of the drag (getLayout on the group ref) and restore it on Escape.",
+      "rules": [
+        "DS-SPLIT-004"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-019",
+      "group": "keyboard",
+      "text": "In a right-to-left layout the left arrow moves the divider left.",
+      "support": "unchecked",
+      "note": "The group's keydown handler reads the left arrow as smaller for the first panel in either direction, which moves the divider right when that panel sits on the right (dist/react-resizable-panels.js, read 2026-12-20). Not driven in a browser. If it runs backwards, swap the two arrows in a key handler on the divider.",
+      "rules": [
+        "DS-SPLIT-009"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-020",
+      "group": "focus",
+      "text": "When a panel that holds focus collapses, focus moves to its divider or to the toggle that collapsed it, never to the page.",
+      "support": "supply",
+      "note": "The library does not move focus when a panel collapses. Check in onResize and focus the divider through its elementRef, as the recipe in vois-tokens/references/resizable-panels.md does.",
+      "rules": [
+        "DS-SPLIT-005"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-021",
+      "group": "state",
+      "text": "The divider's hover color waits until the pointer rests on it for --motion-duration-instant. A press and a drag show it at once, and keyboard focus shows the focus ring.",
+      "support": "supply",
+      "note": "The library reports hover at once. vois-resizable puts a transition with no duration and a --motion-duration-instant delay on the hover state alone (registry 0.43.1), and its browser test checks the wait, a press and leaving.",
+      "rules": [
+        "DS-SPLIT-001"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-022",
+      "group": "state",
+      "text": "A panel collapsed to zero is inert, and each icon on a collapsed rail has a tooltip with its label.",
+      "support": "supply",
+      "note": "The library sets neither on a group's panel. Wrap the panel's content and set inert from onResize.",
+      "rules": [
+        "DS-SPLIT-003"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-023",
+      "group": "accessibility",
+      "text": "The divider has aria-valuetext where the number alone misleads, such as Sidebar collapsed.",
+      "support": "supply",
+      "note": "The library sets aria-valuenow, aria-valuemin and aria-valuemax but no value text. Pass aria-valuetext to ResizableHandle.",
+      "rules": [
+        "DS-SPLIT-005"
       ]
     }
   ],
@@ -186,7 +266,28 @@
       "text": "Do not leave a divider without a name.",
       "support": "supply",
       "rules": [
-        "DS-A11Y-007"
+        "DS-A11Y-007",
+        "DS-SPLIT-005"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-024",
+      "group": "mistake",
+      "text": "Do not put a transition on a panel's size, such as transition-all. Each drag step then chases the pointer and the line lags behind the hand.",
+      "support": "supply",
+      "rules": [
+        "DS-SPLIT-007"
+      ]
+    },
+    {
+      "id": "BHV-RESIZABLE-025",
+      "group": "mistake",
+      "text": "Do not keep a divider on a phone. Below --breakpoint-md show one panel and open the others as overlays or screens of their own.",
+      "support": "supply",
+      "rules": [
+        "DS-SPLIT-008",
+        "DS-PANEL-002",
+        "DS-PANEL-007"
       ]
     }
   ]

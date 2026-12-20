@@ -25,7 +25,7 @@ const badCssFindings = findingsFor("bad.css");
 const goodTsxFindings = findingsFor("good.tsx");
 
 const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
-const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-MOTION-011", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
+const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
 
 for (const rule of RULES) {
   if (CSS_EXT_ONLY_RULE_IDS.has(rule.id)) {
@@ -2916,4 +2916,345 @@ test("DS-MOTION-009: a class with a ::view-transition-group rule is a shared ele
   assert.deepEqual(ruleHits("a.css", shared, "DS-MOTION-009"), []);
   const page = `::view-transition-group(.shared) { animation-duration: 1s; }\n::view-transition-new(.page-forward) { animation: grow 1s; }\n@keyframes grow { from { scale: 0.5; } }`;
   assert.equal(ruleHits("a.css", page, "DS-MOTION-009").length, 1);
+});
+
+// ----- Resizable panels (references/resizable-panels.md) -----
+
+const split = (file, text) => detectFile(file, text).filter((f) => f.ruleId.startsWith("DS-SPLIT")).map((f) => `${f.ruleId}@${f.line}`);
+const SHADCN_IMPORT = 'import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";\n';
+
+test("DS-SPLIT-002, -005 and -006 flag a panel with no minimum, a divider with no name and a group that never saves", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup orientation="horizontal">',
+    '  <ResizablePanel defaultSize="30%">a</ResizablePanel>',
+    "  <ResizableHandle withHandle />",
+    '  <ResizablePanel minSize="20%">b</ResizablePanel>',
+    "</ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text).sort(), ["DS-SPLIT-002@3", "DS-SPLIT-005@4", "DS-SPLIT-006@2"]);
+});
+
+test("DS-SPLIT-002, -005 and -006 read the library's own parts under the names the import gives them", () => {
+  const v4 = 'import { Group, Panel as Pane, Separator } from "react-resizable-panels";\nexport const A = () => <Group><Pane /><Separator /></Group>;';
+  assert.deepEqual(split("a.tsx", v4).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+  const v3 = 'import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";\n<PanelGroup direction="horizontal"><Panel /><PanelResizeHandle /></PanelGroup>';
+  assert.deepEqual(split("a.tsx", v3).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+  const ns = 'import * as RRP from "react-resizable-panels";\n<RRP.Group><RRP.Panel /><RRP.Separator /></RRP.Group>';
+  assert.deepEqual(split("a.tsx", ns).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2", "DS-SPLIT-006@2"]);
+});
+
+test("DS-SPLIT-002, -005 and -006 leave Panel, Group and Separator from other libraries alone", () => {
+  const text = 'import { Separator } from "@/components/ui/separator";\nimport { Panel } from "@/components/ui/panel";\n<Group><Panel /><Separator orientation="vertical" /></Group>';
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-002, -005 and -006 pass a complete split, aria-labelledby, any saved-layout prop, and a tag that spreads props", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup orientation="horizontal" defaultLayout={saved} onLayoutChanged={save}>',
+    '  <ResizablePanel minSize={240} maxSize={400}>a</ResizablePanel>',
+    '  <ResizableHandle aria-labelledby="sidebar-title" />',
+    '  <ResizablePanel minSize="40%">b</ResizablePanel>',
+    "</ResizablePanelGroup>",
+    '<ResizablePanelGroup autoSaveId="mail"><ResizablePanel {...panel} /><ResizableHandle {...handle} /></ResizablePanelGroup>',
+    "<ResizablePanelGroup {...props}><ResizablePanel minSize={10} /></ResizablePanelGroup>",
+    "<ResizablePanelGroup onLayout={save}><ResizablePanel minSize={10} /></ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-002 and -005 do not take a longer attribute for the one they need", () => {
+  const text = SHADCN_IMPORT + '<ResizablePanelGroup defaultLayout={l}><ResizablePanel data-minSize="1" /><ResizableHandle data-aria-label="x" /></ResizablePanelGroup>';
+  assert.deepEqual(split("a.tsx", text).sort(), ["DS-SPLIT-002@2", "DS-SPLIT-005@2"]);
+});
+
+test("DS-SPLIT-005 flags a hand-built drag handle and a focusable separator that the keyboard cannot use", () => {
+  const text = [
+    'export const A = () => <div className="w-px cursor-col-resize" onPointerDown={start} />;',
+    'export const B = () => <div role="separator" tabIndex={0} aria-label="Resize list" />;',
+    "export const C = () => <span style={{ cursor: \"row-resize\" }} onMouseDown={start} role={'separator'} tabIndex={0} aria-label=\"Resize\" />;",
+  ].join("\n");
+  const found = detectFile("a.tsx", text).filter((f) => f.ruleId === "DS-SPLIT-005");
+  assert.deepEqual(found.map((f) => f.line), [1, 2, 3]);
+  assert.match(found[0].message, /role="separator", tabIndex, aria-valuenow, an onKeyDown/);
+  assert.doesNotMatch(found[1].message, /role=|tabIndex|a name/);
+  assert.match(found[2].message, /aria-valuenow, an onKeyDown/);
+});
+
+test("DS-SPLIT-005 passes a complete hand-built divider, a static separator and a resize cursor with no drag", () => {
+  const text = [
+    'export const A = () => <div role="separator" tabIndex={0} aria-valuenow={30} aria-valuemin={10} aria-valuemax={60} onKeyDown={keys} aria-label="Resize list" className="cursor-col-resize" onPointerDown={start} />;',
+    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-default)]" />;',
+    'export const C = () => <div className="cursor-col-resize">Columns</div>;',
+    'export const D = () => <div className="cursor-col-resize" onPointerDown={start} {...separatorProps} />;',
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-007 flags transition-all, a size in transition-[...] and a size in a style transition on a panel", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup defaultLayout={l}>',
+    '  <ResizablePanel minSize="10%" className="md:transition-all">a</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" className="transition-[flex-grow,opacity]">b</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "flex-basis 200ms ease" }}>c</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transitionProperty: "width" }}>d</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "200ms" }}>e</ResizablePanel>',
+    "</ResizablePanelGroup>",
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), ["DS-SPLIT-007@3", "DS-SPLIT-007@4", "DS-SPLIT-007@5", "DS-SPLIT-007@6", "DS-SPLIT-007@7"]);
+});
+
+test("DS-SPLIT-007 leaves color and opacity transitions, a state-scoped class and a var() transition alone", () => {
+  const text = SHADCN_IMPORT + [
+    '<ResizablePanelGroup defaultLayout={l}>',
+    '  <ResizablePanel minSize="10%" className="transition-colors transition-[opacity] data-[collapsing=true]:transition-all">a</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "opacity 150ms, color 150ms" }}>b</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "var(--panel-transition)" }}>c</ResizablePanel>',
+    '  <ResizablePanel minSize="10%" style={{ transition: "opacity 150ms cubic-bezier(0.4, 0, 0.2, 1)" }}>d</ResizablePanel>',
+    "</ResizablePanelGroup>",
+    '<div className="transition-all">not a panel</div>',
+  ].join("\n");
+  assert.deepEqual(split("a.tsx", text), []);
+});
+
+test("DS-SPLIT-007 in CSS: a size transition on a panel selector, not on its pseudo-element, a state class or another element", () => {
+  const css = [
+    "[data-panel] { transition: width 200ms ease; }",
+    '[data-slot="resizable-panel"] { transition: 200ms; }',
+    ".layout > .resizable-panel { transition-property: opacity, flex-basis; }",
+    "[data-panel]:hover { transition: flex 1s; }",
+    ".resizable-panel { transition: opacity 200ms, color 200ms; }",
+    ".resizable-panel.is-toggling { transition: flex-grow 250ms; }",
+    '[data-panel][data-collapsing="true"] { transition: flex-grow 250ms; }',
+    ".resizable-panel::before { transition: width 1s; }",
+    ".resizable-panel .label { transition: width 1s; }",
+    ".sidebar { transition: width 200ms; }",
+    "[data-panel] { transition: var(--panel-transition); }",
+    "[data-panel] { transition: none; }",
+    ".resizable-panel { transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms steps(4, end); }",
+    "[data-panel] { transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), flex-grow 1s; }",
+  ].join("\n");
+  assert.deepEqual(split("a.css", css), ["DS-SPLIT-007@1", "DS-SPLIT-007@2", "DS-SPLIT-007@3", "DS-SPLIT-007@4", "DS-SPLIT-007@14"]);
+});
+
+test("the Next.js recipe in resizable-panels.md triggers no finding", () => {
+  const md = readFileSync(join(HERE, "../references/resizable-panels.md"), "utf8");
+  const blocks = [...md.matchAll(/```tsx\n([\s\S]*?)```/g)].map((m) => m[1]);
+  assert.ok(blocks.length >= 2, "the recipe has its code blocks");
+  blocks.forEach((b, i) => assert.deepEqual(detectFile(`recipe-${i}.tsx`, b), [], `block ${i}`));
+});
+
+test("the DS-SPLIT checks read many tags, and a tag that never closes, in linear time", () => {
+  const many = SHADCN_IMPORT + "<ResizablePanel>".repeat(20000);
+  let t = Date.now();
+  assert.equal(detectFile("a.tsx", many).filter((f) => f.ruleId === "DS-SPLIT-002").length, 20000);
+  assert.ok(Date.now() - t < 5000, `many tags took ${Date.now() - t}ms`);
+  t = Date.now();
+  detectFile("a.tsx", SHADCN_IMPORT + "<ResizablePanel className={" + "a".repeat(200000));
+  detectFile("a.css", "[data-panel] { transition: " + "width ".repeat(50000));
+  assert.ok(Date.now() - t < 5000, `unclosed input took ${Date.now() - t}ms`);
+});
+
+// ----- Dates (references/dates.md) -----
+
+const dateHits = (content, id, file = "a.tsx") => detectFile(file, content).filter((f) => f.ruleId === id);
+
+test("DS-DATE-005 flags a calendar day cut from toISOString() or toJSON()", () => {
+  const cases = [
+    "const today = new Date().toISOString().slice(0, 10);",
+    "const today = new Date().toISOString().substring(0,10);",
+    "const d = date.toISOString().substr( 0, 10 );",
+    'const d = date.toISOString().split("T")[0];',
+    "const d = date?.toISOString()?.split('T')[0];",
+    "const d = date.toISOString().split(`T`).at(0);",
+    'const d = date.toISOString().split("T").shift();',
+    "const d = date.toJSON().slice(0, 10);",
+    "const d = new Date()\n  .toISOString()\n  .slice(0, 10);",
+  ];
+  for (const c of cases) assert.equal(dateHits(c, "DS-DATE-005").length, 1, c);
+});
+
+test("DS-DATE-005 leaves a full timestamp, other slices and the user's-zone formatter alone", () => {
+  const cases = [
+    "const stamp = new Date().toISOString();",
+    "const time = date.toISOString().slice(11, 16);",
+    "const year = date.toISOString().slice(0, 4);",
+    'const parts = date.toISOString().split("T");',
+    'const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date());',
+    "// const today = new Date().toISOString().slice(0, 10);",
+    "const d = date.toLocaleDateString().slice(0, 10);",
+  ];
+  for (const c of cases) assert.deepEqual(dateHits(c, "DS-DATE-005"), [], c);
+});
+
+test("DS-DATE-007 flags a date-only string passed to new Date() or Date.parse()", () => {
+  const cases = [
+    'const d = new Date("2026-03-04");',
+    "const d = new Date('2026-03');",
+    "const d = new Date(`2026-03-04`);",
+    "const d = new Date( `${year}-${month}-${day}` );",
+    "const d = new Date(`${y}-${String(m).padStart(2, '0')}`);",
+    'const t = Date.parse("2026-12-31");',
+  ];
+  for (const c of cases) assert.equal(dateHits(c, "DS-DATE-007").length, 1, c);
+});
+
+test("DS-DATE-007 leaves timestamps, a variable, local parts and look-alike calls alone", () => {
+  const cases = [
+    'const d = new Date("2026-03-04T09:00:00Z");',
+    'const d = new Date("2026-03-04T00:00");',
+    "const d = new Date(dueDate);",
+    "const d = new Date(2026, 2, 4);",
+    "const d = new Date(`${day}T00:00:00`);",
+    'const d = myDate.parse("2026-03-04");',
+    'const d = new DateTime("2026-03-04");',
+    'const d = new Date("20260304");',
+    'const label = "new Date(\\"2026-03-04\\")";',
+  ];
+  for (const c of cases) assert.deepEqual(dateHits(c, "DS-DATE-007"), [], c);
+});
+
+test("DS-DATE-009 flags a day added as milliseconds next to a time, by literal or by a named constant", () => {
+  const cases = [
+    "const t = new Date(Date.now() + 86400000);",
+    "const t = new Date(Date.now() - 86_400_000);",
+    "const t = new Date(d.getTime() + 7 * 24 * 60 * 60 * 1000);",
+    "const t = new Date(d.getTime() + days * 1000 * 60 * 60 * 24);",
+    "const t = new Date(d.getTime() + days * (24 * 60 * 60 * 1000));",
+    "const t = new Date(864e5 + d.valueOf());",
+    "const t = new Date(d.getTime() + 30 * 86400000);",
+    "const DAY = 24 * 60 * 60 * 1000;\nconst t = new Date(d.getTime() + DAY);",
+    "const ONE_DAY_MS: number = 86400000;\nconst t = new Date(Date.now() - 2 * ONE_DAY_MS);",
+    "let ms = start.getTime();\nms += 86400000; d.setTime(ms + 86400000);",
+    "const due = new Date(d.getTime() + 864E5);",
+    // A lifetime word elsewhere on the line does not hide calendar math: only the target or key counts.
+    "const next = new Date(session.start.getTime() + 7 * 86400000);",
+    "const visit = new Date(cacheRow.lastVisit.getTime() + 86400000);",
+    "const expiry = row.expiresAt; const next = new Date(d.getTime() + 86400000);",
+  ];
+  for (const c of cases) assert.equal(dateHits(c, "DS-DATE-009").length, 1, c);
+});
+
+test("DS-DATE-009 leaves a difference, a duration with no time, a lifetime, a sign and other numbers alone", () => {
+  const cases = [
+    "const days = Math.round((b.getTime() - a.getTime()) / 86400000);",
+    "const days = (b.getTime() - a.getTime()) / DAY;",
+    "const days = Math.round((b.getTime() - a.getTime()) / 86400000) + 1;",
+    "const days = (end.getTime() - start.getTime()) / DAY_MS + 1;",
+    "const epochDay = Math.floor(Date.now() / 86400000) - offset;",
+    "setTimeout(tick, 86400000 - (Date.now() % 86400000));",
+    "const t = new Date(1767225600000 + i * 3600000);",
+    "const accessTokenExpiresAt = new Date(Date.now() + 86400000);",
+    "const refreshTokenTtl = Date.now() + 30 * 86400000;",
+    "const cache = { staleAt: new Date().getTime() + 86400000 };",
+    "setTimeout(refresh, 86400000);",
+    "const DAY = 24 * 60 * 60 * 1000;",
+    "const expiresAt = new Date(Date.now() + 30 * 86400000);",
+    "const token = { exp: Date.now() + 86400000 };",
+    "res.cookie('sid', id, { maxAge: Date.now() + 86400000 });",
+    "res.cookie('sid', id, { \"max-age\": Date.now() + 86400000 });",
+    "const max = new Date(-8640000000000000);",
+    "const before = new Date(-86400000);",
+    "const t = new Date(Date.now(), -86400000);",
+    "const t = new Date(Date.now() + 3600000);",
+    "const t = new Date(Date.now() + 186400000);",
+    "const n = 86400000 + 1;",
+    "d.setDate(d.getDate() + 7);",
+  ];
+  for (const c of cases) assert.deepEqual(dateHits(c, "DS-DATE-009"), [], c);
+});
+
+test("DS-DATE-009 flags setMonth(getMonth() + n) and leaves a clamped month alone", () => {
+  for (const c of ["d.setMonth(d.getMonth() + 1);", "d.setUTCMonth(d.getUTCMonth() - 3);", "row.due?.setMonth(row.due.getMonth()+n);"]) {
+    assert.equal(dateHits(c, "DS-DATE-009").length, 1, c);
+  }
+  const clamped = [
+    "d.setMonth(d.getMonth() + 1, 1);",
+    "d.setMonth(d.getMonth() + 1, Math.min(day, 28));",
+    "d.setDate(1);\nd.setMonth(d.getMonth() + 1);",
+    "row.due.setDate(1); row.due.setMonth(row.due.getMonth() + 1);",
+    "d.setMonth(next);",
+    "const out = new Date(d.getFullYear(), d.getMonth() + n, 1);",
+  ];
+  for (const c of clamped) assert.deepEqual(dateHits(c, "DS-DATE-009"), [], c);
+});
+
+test("DS-DATE-009: setDate(1) on another date does not excuse the month add", () => {
+  assert.equal(dateHits("other.setDate(1);\nd.setMonth(d.getMonth() + 1);", "DS-DATE-009").length, 1);
+  assert.equal(dateHits("dd.setDate(1);\nd.setMonth(d.getMonth() + 1);", "DS-DATE-009").length, 1);
+});
+
+test("DS-DATE-009: one line with two day terms is one finding, and the month check stops at the call's end", () => {
+  assert.equal(dateHits("const t = new Date(d.getTime() + 86400000 - 86400000 + DAY_X);", "DS-DATE-009").length, 1);
+  // The comma belongs to the outer call, not to setMonth: still unclamped.
+  assert.equal(dateHits("use(d.setMonth(d.getMonth() + 1), other);", "DS-DATE-009").length, 1);
+});
+
+test("DS-DATE-013 flags a date format written only in a placeholder", () => {
+  const cases = [
+    '<Input name="due" placeholder="MM/DD/YYYY" />',
+    "<input placeholder='dd.mm.yyyy' />",
+    '<Input placeholder={"YYYY-MM-DD"} />',
+    "<Input placeholder={`m/d/yy`} onChange={(e) => set(e.target.value > 2)} />",
+    '<input\n  type="text"\n  placeholder="DD / MM / YYYY"\n/>',
+  ];
+  for (const c of cases) assert.equal(dateHits(c, "DS-DATE-013").length, 1, c);
+});
+
+test("DS-DATE-013 leaves a tied hint, wired wrappers, spreads and other placeholders alone", () => {
+  const cases = [
+    '<Input placeholder="MM/DD/YYYY" aria-describedby="due-hint" />',
+    '<FieldControl><Input placeholder="MM/DD/YYYY" /></FieldControl>',
+    '<FormControl>\n  <Input placeholder="MM/DD/YYYY" />\n</FormControl>',
+    '<Input {...field} placeholder="MM/DD/YYYY" />',
+    '<Input placeholder="MM/YY" />',
+    '<Input placeholder="MM/DD" />',
+    '<Input placeholder="Search by date" />',
+    '<Input data-placeholder="MM/DD/YYYY" />',
+    '<Select placeholder="MM/DD/YYYY" />',
+    '<Input placeholder="DD/DD/YYYY" />',
+    '<Input placeholder="MM/DD/YYYY" aria-describedby={hintId} />',
+  ];
+  for (const c of cases) assert.deepEqual(dateHits(c, "DS-DATE-013"), [], c);
+});
+
+test("DS-DATE-013: a closed, self-closing or longer-named wrapper, and an empty aria-describedby, do not excuse an input", () => {
+  const cases = [
+    '<FieldControl><Input id="a" /></FieldControl>\n<Input placeholder="MM/DD/YYYY" />',
+    '<FormControlLabel control={<Checkbox />} label="x" />\n<Input placeholder="MM/DD/YYYY" />',
+    '<FieldControlLabel />\n<Input placeholder="MM/DD/YYYY" />',
+    '<FieldControl />\n<Input placeholder="MM/DD/YYYY" />',
+    '<Input placeholder="MM/DD/YYYY" aria-describedby="" />',
+    '<Input placeholder="MM/DD/YYYY" aria-describedby={undefined} />',
+    '<Input placeholder="MM/DD/YYYY" aria-describedby={ null } />',
+  ];
+  for (const c of cases) assert.equal(dateHits(c, "DS-DATE-013").length, 1, c);
+  // Nested wrappers: the input is still inside the outer one after the inner one closes.
+  const nested = '<FormControl><FieldControl><span /></FieldControl><Input placeholder="MM/DD/YYYY" /></FormControl>';
+  assert.equal(dateHits(nested, "DS-DATE-013").length, 0);
+});
+
+test("DS-DATE-005 and DS-DATE-007: code written inside a string is read as code (known gap)", () => {
+  assert.equal(dateHits("const sample = 'new Date(\"2026-03-04\")';", "DS-DATE-007").length, 1);
+  assert.equal(dateHits("const sample = 'd.toISOString().slice(0, 10)';", "DS-DATE-005").length, 1);
+});
+
+test("the date checks read only code files, and leave CSS alone", () => {
+  for (const id of ["DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013"]) {
+    assert.deepEqual(RULES.find((r) => r.id === id).extensions, [".tsx", ".jsx", ".ts", ".js"], id);
+  }
+  assert.deepEqual(detectFile("a.css", '.a::after { content: "new Date(\\"2026-03-04\\")"; }').filter((f) => f.ruleId.startsWith("DS-DATE")), []);
+});
+
+test("the date checks stay fast on long runs of their openers", () => {
+  const big = [
+    "x.toISOString().".repeat(20_000),
+    "new Date(`${a}-".repeat(20_000),
+    "1 * ".repeat(40_000) + "\nnew Date(Date.now() + 1",
+    "d.setMonth(d.getMonth() + (".repeat(10_000),
+    '<Input placeholder="MM/DD/YYYY" '.repeat(5_000),
+    "const A = 86400000;\n".repeat(5_000) + "new Date(Date.now() + A);",
+  ];
+  const t = performance.now();
+  for (const c of big) detectFile("a.tsx", c);
+  assert.ok(performance.now() - t < 5000, "took too long");
 });
