@@ -11,7 +11,9 @@
 //   />
 //
 // The trigger is a button with role="combobox" whose popup is a dialog (the ARIA combobox-with-dialog pattern), named by
-// searchLabel. In multiple mode each option says whether it is chosen with aria-checked. Its name comes from the visible label: put it in a Vois Field
+// searchLabel. The list is named by listLabel ("Options"). The search field points at the active option with
+// aria-activedescendant, so a screen reader reads each option as the arrow keys move. In multiple mode each option says
+// whether it is chosen with aria-checked. Its name comes from the visible label: put it in a Vois Field
 // (FieldControl wires id, aria-describedby and aria-invalid to it) or pass aria-labelledby. It has the Vois Input
 // heights (`size`: default 36, native 48, compact 32, vois-tokens DS-COMPONENT-007) and the --input-* states.
 //
@@ -54,6 +56,8 @@ type Shared = {
   searchLabel?: string
   /** Shown when nothing matches the search. */
   emptyText?: string
+  /** The list's accessible name. cmdk would call it "Suggestions", which is wrong for a list of options. */
+  listLabel?: string
   name?: string
   form?: string
   required?: boolean
@@ -101,6 +105,7 @@ function Combobox(props: ComboboxProps) {
     placeholder = "Choose an option",
     searchLabel = "Search",
     emptyText = "No results",
+    listLabel = "Options",
     name,
     form,
     required = false,
@@ -263,7 +268,7 @@ function Combobox(props: ComboboxProps) {
           }}
         >
           <CommandInput placeholder={searchLabel} value={search} onValueChange={setSearch} />
-          <CommandList>
+          <CommandList label={listLabel}>
             <CommandEmpty>{emptyText}</CommandEmpty>
             {groups.map((group, index) => (
               <CommandGroup key={group.name ?? `__${index}`} heading={group.name}>
