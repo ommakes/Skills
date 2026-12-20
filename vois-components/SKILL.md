@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.55.2
+version: 1.56.0
 ---
 
 # Vois Component Selection Skill
@@ -94,7 +94,7 @@ Do this before you write markup for any piece of UI.
 | Rich content, triggered by click | Popover | Tooltip |
 | Immediate-effect binary setting | Switch | Checkbox |
 | Form field binary / consent | Checkbox | Switch |
-| Page load or content fetch | Skeleton | Spinner |
+| Page load or content fetch | Skeleton, built with skullet (see Skeletons) | Spinner, a hand-drawn skeleton |
 | Action in progress | Spinner (inline) | Skeleton |
 | Measurable long operation | Progress | Spinner |
 | True zero state | EmptyState with CTA | Blank space |
@@ -115,12 +115,28 @@ Do this before you write markup for any piece of UI.
 | Trend, comparison, share, distribution | Chart: walk the vois-dataviz decision tree | A table of raw rows |
 | 100+ rows, sortable, bulk actions | DataTable | Table |
 | Open a record from a table row | Sheet (full page if the record is big) | Dialog |
-| Table first load | Skeleton rows under real headers | Spinner |
+| Table first load | Skeleton rows under real headers, built with skullet | Spinner |
 | Persistent app navigation | Sidebar | Drawer |
 | Contextual tools for selected item | Sheet or Panel | Sidebar, Drawer |
 | Button opens a menu or navigates away | Button with trailing icon | Leading icon |
 | Button with a familiar action symbol | Button with leading icon (approved list only) | Custom or unfamiliar icon |
 | Button needs more input before it runs | Label ends with an ellipsis | Icon |
+
+---
+
+## Skeletons: Use skullet
+
+For "Page load or content fetch", build the skeleton with the `skullet` library on the web (React, Vue, Svelte, plain JavaScript or a web component). Do this before you hand-draw grey boxes. skullet lays the real content out unseen, then draws a bar for every line of text and a block for every image, control and button. The skeleton takes exactly the space the content will take, so nothing moves when the data arrives (`motion-context.md`, Placeholder to value).
+
+- **Wrap the real component.** Pass `data` (it loads while `data` is empty) and a `sample`: an object with the right shape and a realistic length. A short `"Lorem"` gives bars of the wrong width.
+- **One layout, not two.** Never copy a page layout into a second skeleton component. The two copies drift apart, and then the page jumps on reveal.
+- **Wrap only what waits.** For a table, wrap the rows and leave the real headers outside it.
+- **Set `id`** so the skeleton remembers its shape across visits. **Set `label`** ("Loading orders") so a screen reader gets the text name `DS-A11Y-037` asks for.
+- **React and Vue under Suspense:** use `SkeletonSuspense` with the sample as the fallback. In a Next.js `loading.tsx`, render the page's own component with the sample inside `<Skeleton loading>`. The page change rules in `vois-tokens/references/page-transitions.md` (`DS-MOTION-010`) still apply: the skeleton shows at once.
+- **Style it with tokens, never raw values.** skullet reads `--skullet-base`, `--skullet-highlight`, `--skullet-radius`, `--skullet-speed` and `--skullet-animation` (`shimmer`, `group-shimmer`, `pulse` or `none`). Point them at color and radius tokens.
+- **Reduced motion.** A shimmer is a loop, and loops stop (`DS-MOTION-007`). Set `--skullet-animation: none` inside `@media (prefers-reduced-motion: reduce)`, so the result does not depend on the library's own check.
+- **Pin the version.** skullet is pre 1.0 (0.0.3 when this was written). Pin it, and read the release notes when you upgrade.
+- **Not for an action in progress.** That is an inline Spinner. skullet is web only: on Flutter, SwiftUI or Compose, use the platform's placeholder and keep the same rules (reserve the space, name it for assistive tech, stop the loop under reduced motion).
 
 ---
 

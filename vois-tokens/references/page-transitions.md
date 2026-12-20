@@ -33,7 +33,7 @@ A slide only works when the next page is ready to show. If it cannot render with
 
 - Never hold the old page on screen while the network answers so that the slide can play once data arrives. The user taps and nothing happens.
 - Never start a slide and then pause it halfway while the page loads.
-- The skeleton or loading state appears at once, and the real content fades in over it when it arrives (`[DS-A11Y-037]` covers how it is announced).
+- The skeleton or loading state appears at once, and the real content fades in over it when it arrives (`[DS-A11Y-037]` covers how it is announced). Build the skeleton with skullet, so it takes the exact space of the content and the reveal moves nothing (`vois-components`, Skeletons).
 - In practice, a link to a route that usually needs more than about 100ms carries no direction, so the whole move is the fade.
 
 ## Shared elements: few and unique `[DS-MOTION-011]`
