@@ -99,9 +99,10 @@ function toList(value: string | string[] | null | undefined): string[] {
   return value == null ? [] : [value]
 }
 
-// cmdk tells the search field which option is highlighted (aria-activedescendant) only after the highlight moves, so
-// a screen reader would open the popup without hearing the chosen option. Once the list is in the page, this highlights
-// the chosen option again the way a pointer over it does, which is the one path where cmdk updates that attribute.
+// The chosen option starts highlighted and scrolled into view (single mode). cmdk's own `defaultValue` would highlight
+// it but never tell the search field (aria-activedescendant), so a screen reader would hear no option until an arrow key.
+// cmdk sets that attribute only when the highlight changes. So the list starts on cmdk's default, its first option, and
+// once it is in the page this moves the highlight to the chosen option the way a pointer over it does.
 function AnnounceChosen({ value }: { value: string | undefined }) {
   const ref = React.useRef<HTMLSpanElement>(null)
   React.useEffect(() => {
@@ -110,7 +111,9 @@ function AnnounceChosen({ value }: { value: string | undefined }) {
     const item = Array.from(root?.querySelectorAll<HTMLElement>("[data-option-value]") ?? []).find(
       (el) => el.dataset.optionValue === value
     )
-    item?.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))
+    if (!item) return
+    item.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }))
+    item.scrollIntoView({ block: "nearest" })
   }, [value])
   return <span ref={ref} hidden />
 }
@@ -267,8 +270,6 @@ function Combobox(props: ComboboxProps) {
       >
         <Command
           label={searchLabel}
-          // The chosen option starts highlighted and scrolled into view (single mode).
-          defaultValue={multiple ? undefined : chosen[0]}
           // The popup sits at the end of the page, so Tab would leave the form. Close it instead: focus returns to the
           // trigger, and the next Tab moves on in the page's order.
           onKeyDown={(event) => {
