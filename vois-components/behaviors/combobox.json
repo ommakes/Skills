@@ -16,7 +16,7 @@
     "library": "cmdk, inside the Radix Popover (through vois-command and vois-popover)",
     "checkedAt": "2026-12-19",
     "source": "registry/vois/combobox/combobox.tsx, with cmdk 1.1.1 and radix-ui 1.8.1 at the versions registry/package-lock.json pins",
-    "note": "Rewritten for the built vois-combobox. It follows the shadcn/ui combobox recipe (a button that opens a Popover with a Command inside), not the Base UI combobox the earlier draft described, so it adds no library. Chips, a clear button, a create option, select-all and server results are not built, and those rows say you supply them. registry/scripts/combobox.test.mjs checks rows 001, 005, 009, 018, 019, 022 and 028; its browser tests run only where Chromium is installed, and had not run when this was written."
+    "note": "Rewritten for the built vois-combobox. It follows the shadcn/ui combobox recipe (a button that opens a Popover with a Command inside), not the Base UI combobox the earlier draft described, so it adds no library. Chips, a clear button, a create option, select-all and server results are not built, and those rows say you supply them. registry/scripts/combobox.test.mjs checks rows 001, 005, 009, 018, 019, 022 and 028 by id, and its screen reader tests check row 034. Its browser tests run only where Chromium is installed; they passed in the public Skills CI on 2026-12-20."
   },
   "anatomy": [
     {
@@ -287,7 +287,9 @@
       "id": "BHV-COMBOBOX-029",
       "group": "accessibility",
       "text": "In a field, the field supplies the input's accessible name, description and error. Submitting a required field without a selection marks the input invalid.",
-      "support": "supply",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: inside a Field, FieldControl gives the trigger its id, aria-describedby and aria-invalid; combobox.test.mjs checks aria-invalid, aria-required and the description",
+      "note": "The invalid look comes from Field's invalid prop or a FieldError, not from the combobox on its own.",
       "rules": [
         "DS-A11Y-030"
       ]
@@ -307,6 +309,14 @@
       "group": "accessibility",
       "text": "When only a few rows render from a very long list, each rendered item still carries its position in the full list for screen readers.",
       "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-COMBOBOX-034",
+      "group": "accessibility",
+      "text": "In single mode the chosen option starts highlighted and scrolled into view, and a screen reader hears it first with its chosen state.",
+      "support": "native",
+      "evidence": "registry/vois/combobox/combobox.tsx: AnnounceChosen moves cmdk's highlight to the chosen option after mount, so the search field's aria-activedescendant points at it; combobox.test.mjs reads it as chosen in a real browser",
       "rules": []
     }
   ],

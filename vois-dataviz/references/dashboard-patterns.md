@@ -176,8 +176,8 @@
 
 1. Trigger shows the resolved range, plus the timezone
 2. Popover: presets as rows or chips (Today, Yesterday, 7, 14, 30, 90 days, This month, Year to date, All time)
-3. Two-month calendar with the range highlighted
-4. Footer: custom start and end fields, Cancel, Apply
+3. Two-month calendar with the range highlighted; the grid, the range preview, the typed start and end fields and the text summary follow vois-fields/references/dates.md (FIELD-RANGE-*)
+4. Footer: custom start and end fields, Cancel, Apply. Unlike a form range field it commits on Apply, because every card refetches, and it always shows the timezone, because the data is cut by it
 5. Comparison select beside it, 'vs previous period' by default
 
 - **Build from:** Popover, Calendar, Select, Button, Input

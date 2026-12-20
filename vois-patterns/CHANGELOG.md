@@ -1,3 +1,13 @@
+## [1.26.2] - 2026-12-20
+
+### Changed
+- `motion.md` decision test: a new first step sends a page or route change to `vois-tokens/references/page-transitions.md` (`DS-MOTION-008` to `012`). The test has thirteen steps now.
+- `table-list.md`: date-entry columns take a typed date with a picker beside it (`FIELD-DATE-KIND`), instead of "use date pickers".
+- `marketing-feature-media.md`: the owner table names `DS-MKT-009` to `011` for frame width, radius and elevation, and no longer lists `DS-MKT-011` under motion.
+- `data/patterns-rules.json` `PATH-PAGE-RECORD`: the properties panel uses the default push panel width, as `page-templates.json` already said, not 300px (`DS-PANEL-008`).
+
+---
+
 ## [1.26.1] - 2026-12-20
 
 ### Changed

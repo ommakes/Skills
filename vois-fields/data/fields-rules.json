@@ -388,9 +388,9 @@
     {
       "id": "FIELD-RANGE-MOTION",
       "category": "dates",
-      "title": "Month changes slide, jumps fade",
+      "title": "Pointer month changes slide, jumps fade, keys swap",
       "source_file": "vois-fields/references/dates.md",
-      "rule": "Moving one month slides the grid along its axis with motion tokens; a jump of more than one month fades. Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
+      "rule": "Pressing the previous or next month button slides the grid along its axis with motion tokens; a jump of more than one month fades. A month change from the keyboard swaps at once (`DS-ANIMATION-003`). Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
       "severity": "recommended",
       "confidence": "proposed"
     }

@@ -211,6 +211,7 @@
       "group": "state",
       "text": "Safe areas: the edges that touch the screen pad by the safe-area insets.",
       "support": "supply",
+      "note": "Vaul adds no padding. vois-drawer pads each docked edge with the env(safe-area-inset-*) values, and moves the close button in by the right inset on a right drawer.",
       "rules": [
         "DS-RESPONSIVE-010"
       ]

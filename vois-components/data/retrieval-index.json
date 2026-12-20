@@ -977,9 +977,9 @@
         "id": "alert-dialog",
         "rows": 22,
         "support": {
-          "differs": 3,
+          "differs": 4,
           "native": 8,
-          "supply": 11
+          "supply": 10
         }
       },
       "jobs": [
@@ -1482,6 +1482,18 @@
           ]
         },
         {
+          "rule": "DS-ANIMATION-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-ICON-003",
           "via": [
             "card"
@@ -1646,11 +1658,11 @@
       "registry": "vois-combobox",
       "card": {
         "id": "combobox",
-        "rows": 33,
+        "rows": 34,
         "support": {
           "decide": 2,
-          "native": 16,
-          "supply": 14,
+          "native": 18,
+          "supply": 13,
           "unchecked": 1
         }
       },
@@ -1905,9 +1917,9 @@
         "rows": 20,
         "support": {
           "decide": 1,
-          "differs": 1,
+          "differs": 2,
           "native": 7,
-          "supply": 8,
+          "supply": 7,
           "unchecked": 3
         }
       },
@@ -2213,9 +2225,9 @@
       "registry": "vois-dropdown-menu",
       "card": {
         "id": "dropdown-menu",
-        "rows": 39,
+        "rows": 38,
         "support": {
-          "differs": 10,
+          "differs": 9,
           "native": 12,
           "supply": 16,
           "unchecked": 1
@@ -2467,8 +2479,8 @@
         "id": "input",
         "rows": 17,
         "support": {
-          "native": 3,
-          "supply": 14
+          "native": 6,
+          "supply": 11
         }
       },
       "jobs": [
@@ -2598,9 +2610,9 @@
         "id": "input-otp",
         "rows": 25,
         "support": {
-          "differs": 7,
+          "differs": 8,
           "native": 9,
-          "supply": 9
+          "supply": 8
         }
       },
       "jobs": [
@@ -2819,8 +2831,8 @@
         "rows": 17,
         "support": {
           "differs": 1,
-          "native": 8,
-          "supply": 8
+          "native": 7,
+          "supply": 9
         }
       },
       "jobs": [
@@ -3002,6 +3014,12 @@
           "via": [
             "lookalike"
           ]
+        },
+        {
+          "rule": "DS-DATE-010",
+          "via": [
+            "mentions"
+          ]
         }
       ],
       "lookalikes": [
@@ -3041,9 +3059,9 @@
         "id": "progress",
         "rows": 16,
         "support": {
-          "differs": 4,
+          "differs": 5,
           "native": 4,
-          "supply": 8
+          "supply": 7
         }
       },
       "jobs": [
@@ -4413,13 +4431,13 @@
       "category": "DS-ANIMATION",
       "severity": "required",
       "verification": "judgment",
-      "rule": "Never animate keyboard-triggered interactions. Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit (`DS-ANIMATION-010`)."
+      "rule": "Never animate keyboard-triggered interactions. Repeated actions feel slower when animated. Keyboard users feel this. The one exception is the error shake after a rejected submit (`DS-ANIMATION-010`). A single activation that leaves the page, such as Enter on a link, is not a repeated interaction: the page change moves the way the same click would (`DS-MOTION-009`)."
     },
     "DS-ANIMATION-004": {
       "category": "DS-ANIMATION",
       "severity": "required",
       "verification": "detector",
-      "rule": "Always respect `prefers-reduced-motion`. Under it nothing moves (no slide, travel, scale, rotation, parallax, blur ramp or layout animation) and nothing cuts: a change that would have moved crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (an exit that already fades on `--motion-duration-instant` keeps it). Opacity and color changes keep their usual token. Drags, scrubs, keyboard moves and values that update faster than the fade stay instant. Loops stop, and a loading indicator stays visible and still with its label. Never use a global kill switch that sets every duration to 0.01ms: it turns the fade into a cut."
+      "rule": "Always respect `prefers-reduced-motion`. Under it nothing moves (no slide, travel, scale, rotation, parallax, blur ramp or layout animation) and nothing cuts: a change that would have moved crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (an exit that already fades on `--motion-duration-instant` keeps it). Opacity and color changes keep their usual token. Drags, scrubs, keyboard moves, values that update faster than the fade, and a small part that marks a control's new state where the person pressed it (a switch thumb, a disclosure chevron) stay instant. Loops stop, and a loading indicator stays visible and still with its label. Never use a global kill switch that sets every duration to 0.01ms: it turns the fade into a cut."
     },
     "DS-ANIMATION-006": {
       "category": "DS-ANIMATION",
@@ -4491,7 +4509,7 @@
       "category": "DS-DATE",
       "severity": "recommended",
       "verification": "judgment",
-      "rule": "A relative label picks its unit by size: `now` under a minute, minutes under an hour, hours under a day while on the same calendar day, calendar days (`yesterday`, `in 3 days`) under a week once the calendar day differs, then the absolute date by `DS-DATE-001` and `DS-DATE-002`. Days count by calendar days in the user's zone. Every relative label sits in `<time datetime>` with the full value, and the absolute date, time and zone are one step away in a Tooltip or the detail view, never in a `title` attribute."
+      "rule": "A relative label picks its unit by size: `now` under a minute, minutes under an hour, hours under a day while on the same calendar day, calendar days (`yesterday`, `in 3 days`) under a week once the calendar day differs, then the absolute date by `DS-DATE-001` and `DS-DATE-002`. Days count by calendar days in the user's zone. Every relative label sits in `<time datetime>` with the full value, and the absolute date, time and zone are one step away in the detail view or a Tooltip, never in a `title` attribute. A Tooltip is never the only copy (DS-A11Y-029): with no detail view, a tap on the label opens it in a Popover."
     },
     "DS-ELEVATION-002": {
       "category": "DS-ELEVATION",
@@ -6213,7 +6231,7 @@
       "group": "page-templates",
       "parent": "PATH-PAGE",
       "condition": "Level 3 (Detail), saas. One record in a SaaS product, such as a customer, a job, or a service. It shows status and lets people act.",
-      "outcome": "Use the Record detail skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: A back link replaces the breadcrumb. The primary action sits under the title and the rest go in an overflow menu. Tabs scroll sideways. Properties fold into one row. Desktop: Three actions in the header. Properties panel on the right at 300px. Facts go three across.",
+      "outcome": "Use the Record detail skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: A back link replaces the breadcrumb. The primary action sits under the title and the rest go in an overflow menu. Tabs scroll sideways. Properties fold into one row. Desktop: Three actions in the header. Properties panel on the right, at the default push panel width. Facts go three across.",
       "builds_on": [
         "PATH-DENSITY-STANDARD",
         "PATH-E",
@@ -7677,9 +7695,9 @@
     },
     "FIELD-RANGE-MOTION": {
       "category": "dates",
-      "title": "Month changes slide, jumps fade",
+      "title": "Pointer month changes slide, jumps fade, keys swap",
       "severity": "recommended",
-      "rule": "Moving one month slides the grid along its axis with motion tokens; a jump of more than one month fades. Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
+      "rule": "Pressing the previous or next month button slides the grid along its axis with motion tokens; a jump of more than one month fades. A month change from the keyboard swaps at once (`DS-ANIMATION-003`). Under reduced motion every month change is the `DS-ANIMATION-004` crossfade, and values, the summary and the announcement still update.",
       "never": []
     },
     "FIELD-RANGE-PRESETS": {

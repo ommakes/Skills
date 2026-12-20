@@ -1704,7 +1704,7 @@
       "source_file": "vois-patterns/references/page-templates.md",
       "pattern_name": "Record detail",
       "condition": "Level 3 (Detail), saas. One record in a SaaS product, such as a customer, a job, or a service. It shows status and lets people act.",
-      "outcome": "Use the Record detail skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: A back link replaces the breadcrumb. The primary action sits under the title and the rest go in an overflow menu. Tabs scroll sideways. Properties fold into one row. Desktop: Three actions in the header. Properties panel on the right at 300px. Facts go three across.",
+      "outcome": "Use the Record detail skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: A back link replaces the breadcrumb. The primary action sits under the title and the rest go in an overflow menu. Tabs scroll sideways. Properties fold into one row. Desktop: Three actions in the header. Properties panel on the right, at the default push panel width. Facts go three across.",
       "builds_on": [
         "PATH-DENSITY-STANDARD",
         "PATH-E",

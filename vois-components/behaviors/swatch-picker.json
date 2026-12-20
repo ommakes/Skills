@@ -194,8 +194,8 @@
       "group": "accessibility",
       "text": "A swatch's name shows on hover and on focus.",
       "support": "differs",
-      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: each color swatch sets title to its label",
-      "note": "The browser's title tip shows on hover only, never on focus or touch. The name is still spoken.",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: each color swatch sets title to its label; arrow keys choose as they go, and the trigger shows the chosen color's name",
+      "note": "The title tip shows on pointer hover only. A keyboard user reads the name in the trigger, which updates as the arrows choose, and a screen reader hears the aria-label. A Vois Tooltip is not used here, an exception to BHV-TOOLTIP-021: Radix clicks a radio when an arrow key focuses it, which closes the tooltip at once, and a tooltip open on the focused swatch would take the first Escape away from the popup.",
       "rules": []
     }
   ],

@@ -77,9 +77,8 @@
       "id": "BHV-PAGINATION-003",
       "group": "interaction",
       "text": "Next on the last page and Previous on the first page are disabled.",
-      "support": "native",
-      "evidence": "pagination.tsx: disabled sets aria-disabled, tabIndex -1 and a click handler that calls preventDefault",
-      "note": "A disabled link leaves the tab order, so keyboard users skip it.",
+      "support": "supply",
+      "note": "vois-pagination does not know the page or the total (BHV-PAGINATION-004), so it cannot tell which end it is at. Pass disabled to Previous on the first page and to Next on the last: it then sets aria-disabled, tabIndex -1 and a click handler that calls preventDefault. A disabled link leaves the tab order, so keyboard users skip it.",
       "rules": [
         "DS-A11Y-011"
       ]

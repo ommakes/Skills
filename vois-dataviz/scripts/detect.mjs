@@ -141,7 +141,7 @@ const DETECTORS = [
     run({ content }) {
       const hits = [];
       for (const m of content.matchAll(/animationDuration\s*[=:]\s*\{?\s*(\d+)/g)) {
-        if (Number(m[1]) > 300) hits.push({ index: m.index, message: `animationDuration ${m[1]}ms exceeds 300ms. Keep chart animation to 300ms or less (DV-A11Y-008). This check reads the duration only: also turn it off under prefers-reduced-motion and on a refetch.` });
+        if (Number(m[1]) > 300) hits.push({ index: m.index, message: `animationDuration ${m[1]}ms exceeds 300ms. Keep chart animation to 300ms or less (DV-A11Y-008). This check reads the duration only: also swap the morph for a crossfade under prefers-reduced-motion and turn it off on a refetch.` });
       }
       return hits;
     },

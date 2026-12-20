@@ -9,7 +9,7 @@ Search a list of options and choose one or several values.
 - Select: The list is short enough to scan without searching, about ten options or fewer.
 - Autocomplete: The value is the text itself, such as a search box, an address or a free-form field where anything typed is valid and suggestions only help fill it in.
 
-**Basis:** cmdk, inside the Radix Popover (through vois-command and vois-popover), checked 2026-12-19. Rewritten for the built vois-combobox. It follows the shadcn/ui combobox recipe (a button that opens a Popover with a Command inside), not the Base UI combobox the earlier draft described, so it adds no library. Chips, a clear button, a create option, select-all and server results are not built, and those rows say you supply them. registry/scripts/combobox.test.mjs checks rows 001, 005, 009, 018, 019, 022 and 028; its browser tests run only where Chromium is installed, and had not run when this was written.
+**Basis:** cmdk, inside the Radix Popover (through vois-command and vois-popover), checked 2026-12-19. Rewritten for the built vois-combobox. It follows the shadcn/ui combobox recipe (a button that opens a Popover with a Command inside), not the Base UI combobox the earlier draft described, so it adds no library. Chips, a clear button, a create option, select-all and server results are not built, and those rows say you supply them. registry/scripts/combobox.test.mjs checks rows 001, 005, 009, 018, 019, 022 and 028 by id, and its screen reader tests check row 034. Its browser tests run only where Chromium is installed; they passed in the public Skills CI on 2026-12-20.
 
 **Support tags**
 
@@ -73,9 +73,10 @@ Search a list of options and choose one or several values.
 
 ## Accessibility
 
-- **BHV-COMBOBOX-029** `supply` In a field, the field supplies the input's accessible name, description and error. Submitting a required field without a selection marks the input invalid. (DS-A11Y-030)
+- **BHV-COMBOBOX-029** `native` In a field, the field supplies the input's accessible name, description and error. Submitting a required field without a selection marks the input invalid. The invalid look comes from Field's invalid prop or a FieldError, not from the combobox on its own. (DS-A11Y-030)
 - **BHV-COMBOBOX-030** `supply` Decorative icons stay out of accessible names, filtering and match marks. An icon-only option still needs an accessible name. (DS-A11Y-007, DS-A11Y-008)
 - **BHV-COMBOBOX-031** `supply` When only a few rows render from a very long list, each rendered item still carries its position in the full list for screen readers.
+- **BHV-COMBOBOX-034** `native` In single mode the chosen option starts highlighted and scrolled into view, and a screen reader hears it first with its chosen state.
 
 ## Common mistakes
 

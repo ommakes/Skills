@@ -214,7 +214,7 @@
       "group": "accessibility",
       "text": "Each target is large enough to press.",
       "support": "differs",
-      "evidence": "registry/vois/calendar/calendar.tsx: day buttons use the --cal-cell size, 44 square on a coarse pointer and the minimum hit area otherwise",
+      "evidence": "registry/vois/calendar/calendar.tsx: day and nav buttons use --cal-cell, which is --hit-area-min (44) and --hit-area-coarse (48) on a coarse pointer",
       "note": "The library has no size rule. The Vois item sets it.",
       "rules": [
         "DS-A11Y-001"

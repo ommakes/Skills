@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.56.1
+version: 1.57.0
 ---
 
 # Vois Tokens Skill
@@ -244,9 +244,9 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Body text capped at `56ch` `[DS-MKT-005]`
 - [ ] Section gap at least 4x the heading-to-content gap `[DS-MKT-006]`
 - [ ] Gaps inside a block smaller than gaps between blocks `[DS-MKT-007]`
-- [ ] Feature media frames use marketing radius `[DS-MKT-009]`
-- [ ] Product UI in marketing media uses cropped device chrome `[DS-MKT-010]`
-- [ ] Reduced motion shows the final media frame `[DS-MKT-011]`
+- [ ] Feature media width follows the page shell; copy beside media stays at `56ch` `[DS-MKT-009]`
+- [ ] Feature frames use 12px mobile / 16px desktop radius unless a frame token overrides `[DS-MKT-010]`
+- [ ] Feature frames use at most one shadow step `[DS-MKT-011]`
 
 **Anti-slop** (see `references/anti-slop.md` — read it before flagging; several are dial-gated)
 - [ ] No centered-everything default above `VARIANCE 4` `[DS-SLOP-001]`

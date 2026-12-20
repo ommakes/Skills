@@ -4,6 +4,14 @@ All notable changes to the Vois Fields skill are documented here.
 
 ---
 
+## [1.1.1] - 2026-12-20
+
+### Changed
+- `FIELD-RANGE-MOTION`: only a press on the previous or next month button slides the grid. A month change from the keyboard (Page Up, Page Down, an arrow across the month's edge) swaps at once, as `DS-ANIMATION-003` asks.
+- `data/field-types.json`, `date` row: when a numeric date reads two ways, the date it read is said back beside the field (`FIELD-DATE-AMBIGUOUS`, `FIELD-DATE-ECHO`).
+
+---
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

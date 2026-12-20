@@ -142,8 +142,9 @@
       "id": "BHV-INPUT-OTP-012",
       "group": "focus",
       "text": "The active slot shows the focus ring as an external ring that keeps its offset in the error state.",
-      "support": "supply",
-      "note": "The library gives isActive. The ring, its width and its offset come from the focus tokens. Read-only slots show no ring on the slot.",
+      "support": "differs",
+      "evidence": "registry/vois/input-otp/input-otp.tsx: the active slot takes the shared focus ring tokens in every state, error and read-only included",
+      "note": "The library gives isActive only. vois-input-otp draws the ring from the focus tokens on the active slot and keeps it on in the error and read-only states (input-otp.tsx).",
       "rules": [
         "DS-A11Y-002"
       ]

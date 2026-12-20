@@ -237,7 +237,8 @@ Treat **200 KB as a preferred optimization target for ordinary static media, not
 | Token values | vois-tokens |
 | Device/chrome components | vois-components |
 | Accessibility | DS-A11Y |
-| Motion values | DS-ANIMATION-*, DS-MOTION-*, DS-MKT-011 |
+| Frame width, radius and elevation | DS-MKT-009, DS-MKT-010, DS-MKT-011 |
+| Motion values | DS-ANIMATION-*, DS-MOTION-* |
 | Slop rules | vois-tokens/references/anti-slop.md |
 | Marketing copy | righter |
 
