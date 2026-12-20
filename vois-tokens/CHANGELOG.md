@@ -6,6 +6,9 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ## [1.53.1] - 2026-12-20
 
+### Fixed
+- The ESLint plugin reports its version as 1.53.1, the same as `SKILL.md` and `skills.json`. It still said 1.53.0, which failed the plugin's own version test.
+
 ### Changed
 - `DS-ANIMATION-004`: a `box-shadow` is not a color change (a ring can grow, a shadow can spread), so under reduced motion a transition that lists it keeps only its color properties, for example `motion-reduce:transition-[background-color]`. This matches what vois-loop's rendered check already reports.
 - `DS-ANIMATION-004`: an exit that already fades out on `--motion-duration-instant` keeps that token under reduced motion; only its movement goes. The entrance fade stays on `--motion-duration-fast`.
