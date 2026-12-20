@@ -201,7 +201,7 @@ function negativeControlClass(kind: "radio" | "checkbox") {
 const choiceRowVariants = cva(
   [
     "group/choice relative flex min-h-[var(--size-56)] w-full items-center gap-[var(--space-padding-small)] rounded-[var(--radius-buttons-and-controls)] p-[var(--space-padding-x-small)] text-left",
-    "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   ],
   {
     variants: {

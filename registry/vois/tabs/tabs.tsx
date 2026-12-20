@@ -69,7 +69,7 @@ const attachedCurve = "pointer-events-none absolute bottom-0 size-[var(--attache
 const tabsTriggerClasses = [
   "group/tab relative inline-flex box-border appearance-none border-0 border-solid bg-transparent p-0 [font-family:inherit] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none [font-weight:var(--font-weight-semi-bold)]",
   "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)]",
-  "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[color,background-color,border-color]",
   "disabled:cursor-not-allowed",
   // pill
   "group-data-[variant=pill]/tabs-list:h-[var(--size-28)] group-data-[variant=pill]/tabs-list:gap-[var(--space-4)] group-data-[variant=pill]/tabs-list:rounded-[var(--shape-pill)] group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:px-[var(--space-padding-small)]",

@@ -181,7 +181,7 @@
       "text": "The panel opens in a direction that matches the move, so it slides from the side you came from.",
       "support": "native",
       "evidence": "navigation-menu.tsx: Content sets data-motion to from-start, from-end, to-start or to-end",
-      "note": "Style it with the data-motion attribute. It stops under reduced motion.",
+      "note": "Style it with the data-motion attribute. vois-navigation-menu does not: its panel fades in and moves 4px down, and under reduced motion it only fades, in place.",
       "rules": []
     },
     {

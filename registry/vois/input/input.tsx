@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils"
 const fieldClasses = [
   "w-full min-w-0 rounded-[var(--radius-input)] border border-[color:var(--input-border)] bg-[color:var(--input-resting)]",
   "px-[var(--space-padding-small)] text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)]",
-  "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[color,background-color,border-color]",
   "hover:border-[color:var(--border-state-hover)] hover:bg-[color:var(--input-hover)]",
   // Focus: the 1px edge stays, and a separate ring (an outline, so the size never changes) sits --focus-ring-offset
   // outside it. The browser draws an outline with the control's radius plus the offset, so the ring follows the

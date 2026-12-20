@@ -30,15 +30,29 @@ export interface TapToRankProps {
 
 const btn =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-input bg-background px-3 text-sm text-foreground " +
-  "transition-colors motion-reduce:transition-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground";
+  "transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground";
 
 interface RowProps {
   id: string; label: string; index: number; total: number; ranked: boolean;
   showMoveButtons: boolean; onMove: (d: -1 | 1) => void; copy: Copy;
 }
 
+const REDUCED = "(prefers-reduced-motion: reduce)";
+function subscribeReduced(onChange: () => void) {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+/** Whether the person asked for reduced motion: the device setting, and false (motion on) on the server. */
+function useReducedMotion() {
+  return React.useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
+}
+
 function Row({ id, label, index, total, ranked, showMoveButtons, onMove, copy }: RowProps) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  // The other rows glide aside while one is dragged or moved by key. Under reduced motion they step into place instead:
+  // the move follows the drag or the key press, so a fade would only trail it (DS-ANIMATION-004).
+  const reduced = useReducedMotion();
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id, transition: reduced ? null : undefined });
   return (
     <li
       ref={setNodeRef}

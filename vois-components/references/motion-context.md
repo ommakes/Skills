@@ -17,7 +17,7 @@ Use with Shared element transfer in `motion-morphs.md` when an element travels b
 
 **Tokens:** the travel `--motion-duration-slow` for a large element such as a card (`DS-MOTION-002`), and `--motion-duration-base` for a small one such as a spinner. The dim and blur ramp `--motion-duration-base`. Easing `--motion-ease-standard`.
 
-**Reduced motion:** crossfade in place. No blur. The dim ramp is no longer than a fade.
+**Reduced motion:** crossfade in place over `--motion-duration-fast`. No blur and no shrink. The dim runs inside the same fade.
 
 ## 2. Chart range change
 
@@ -32,7 +32,7 @@ Use when the user changes what a chart shows: a range (1D, 1W, 1M, 1Y), a filter
 5. The whole move runs in `--motion-duration-fast`. A shipped wallet's range change measures about 100 to 150ms.
 6. The chart is still readable with the motion off: the new series, the new labels and the new header values are correct on the first frame of the end state.
 
-**Reduced motion:** crossfade the plot, swap the header at once.
+**Reduced motion:** crossfade the plot and the header digits over `--motion-duration-fast`. The range pill does not slide: it fades to its new segment. The delta colour eases as usual.
 
 ## 3. Collapse to indicator
 
@@ -48,7 +48,7 @@ Use only when a committing action replaces its surface: confirming a transaction
 
 **Tokens:** `--motion-duration-fast` for the collapse, easing `--motion-ease-standard`. The hand-off uses the shared element tokens (a spinner is small, so `--motion-duration-base`). Each of the two moves runs inside one token `[DS-MOTION-003]`.
 
-**Reduced motion:** the button swaps to the indicator at once.
+**Reduced motion:** the button crossfades to the indicator in place, with no narrowing. The hand-off does not travel: the indicator fades in at its destination.
 
 ## 4. Small state changes
 
@@ -61,5 +61,5 @@ Use for the small changes around a component, so none of them snaps.
 - **Placeholder to value.** A skeleton, or a `$0.00` placeholder, resolves to the real value with a crossfade of `--motion-duration-fast`. Reserve the space first so nothing moves.
 - **Toast.** A short confirmation that drops in after a surface closes. It holds long enough to read, leaves on its own, and never covers an action. Easing `ease` (`vois-tokens/references/animation.md`).
 
-**Reduced motion:** every one of these becomes an instant change.
+**Reduced motion:** a tint change and a placeholder crossfade keep their timing, because they do not move. A segmented step indicator crossfades its active fill to the next segment instead of sliding it. A toast fades in and out without a drop.
 

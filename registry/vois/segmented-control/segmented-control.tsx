@@ -75,7 +75,7 @@ const toggleGroupItemClasses = [
   "first:rounded-l-[var(--shape-subtle)] last:rounded-r-[var(--shape-subtle)]",
   "text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
-  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] focus-visible:bg-[color:var(--segment-focus-inactive)]",
   "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] data-[state=on]:focus-visible:outline-transparent",
@@ -84,7 +84,7 @@ const toggleGroupItemClasses = [
 
 const toggleGroupIndicatorClasses = [
   "inline-flex h-[var(--size-28)] w-full items-center justify-center gap-[var(--space-8)] rounded-[var(--radii-6)] px-[var(--space-12)]",
-  "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
   "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-enabled/segment:group-focus-visible/segment:shadow-[inset_0_0_0_2px_var(--segment-focus-ring),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-disabled/segment:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",

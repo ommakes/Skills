@@ -35,7 +35,7 @@ export function LikertScale({ name, legend, helper, requirementLabel, labels, va
                 horizontal && "sm:min-w-0 sm:flex-1",
                 "sm:min-h-12",
                 horizontal && "sm:flex-col sm:justify-center sm:gap-2 sm:text-center sm:text-sm",
-                "transition-colors motion-reduce:transition-none hover:bg-muted",
+                "transition-colors hover:bg-muted",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 "data-[checked]:border-primary data-[checked]:bg-muted"
               )}

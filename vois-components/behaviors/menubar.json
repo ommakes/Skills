@@ -250,7 +250,7 @@
       "text": "Moving to the next menu, by pointer or by arrow key, leaves the next menu open.",
       "support": "differs",
       "evidence": "menubar.tsx: MenubarMenu passes onOpenChange to Menu.Root, which calls context.onMenuClose for any menu that reports closed; menu.tsx and dismissable-layer: the menu that is closing stays mounted until its exit animation ends and its layer dismisses on a press or focus outside it; registry/vois/menubar/menubar.tsx: MenubarContent onInteractOutside; scripts/menubar.test.mjs fails without it",
-      "note": "With the exit animation every Vois menu has, Radix closes the whole bar when you hover from File to Edit, the new menu too, and the same when you click a menu item in the new menu while the old one is still fading. It is hidden if motion is reduced, because then the old menu unmounts at once. Found in a real browser. vois-menubar makes a menu that is no longer the open one ignore presses and focus outside it, while another menu is open. If you pass your own onInteractOutside to MenubarContent, it runs first.",
+      "note": "With the exit animation every Vois menu has, Radix closes the whole bar when you hover from File to Edit, the new menu too, and the same when you click a menu item in the new menu while the old one is still fading. Reduced motion does not hide it, because the old menu still fades out (opacity only) before it unmounts. Found in a real browser. vois-menubar makes a menu that is no longer the open one ignore presses and focus outside it, while another menu is open. If you pass your own onInteractOutside to MenubarContent, it runs first.",
       "rules": []
     }
   ],

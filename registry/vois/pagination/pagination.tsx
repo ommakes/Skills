@@ -75,7 +75,7 @@ const itemClasses = [
   "relative inline-flex cursor-pointer items-center justify-center whitespace-nowrap select-none",
   "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-semi-bold)]",
   "rounded-[var(--shape-subtle)] text-[color:var(--text-state-resting)]",
-  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:bg-[color:var(--action-icon-hover)] hover:text-[color:var(--text-state-hover)]",
   "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--border-state-focus)]",
   // A taller pointer target without a taller item.

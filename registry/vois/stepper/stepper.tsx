@@ -28,7 +28,7 @@
 // The indicator is not in the tab order. The one exception: a complete step given onSelect becomes a
 // button, for flows where going back loses nothing the user typed. Other states ignore onSelect.
 //
-// Color changes take --motion-duration-fast and stop under prefers-reduced-motion (DS-ANIMATION-004).
+// Color changes take --motion-duration-fast, also under prefers-reduced-motion: nothing moves, so they keep their timing (DS-ANIMATION-004).
 import * as React from "react"
 import { cva } from "class-variance-authority"
 
@@ -87,7 +87,7 @@ const markerVariants = cva(
   [
     "relative inline-flex size-[var(--size-32)] shrink-0 items-center justify-center rounded-[var(--shape-circle)]",
     "text-[length:var(--font-size-medium)] leading-[var(--line-height-medium)] [font-weight:var(--font-weight-semi-bold)]",
-    "transition-[background-color,box-shadow,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "transition-[background-color,box-shadow,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color,color]",
   ],
   {
     variants: {
@@ -102,7 +102,7 @@ const markerVariants = cva(
   }
 )
 
-const labelVariants = cva("text-[length:var(--font-size-small)] leading-[var(--line-height-small)] transition-[color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none", {
+const labelVariants = cva("text-[length:var(--font-size-small)] leading-[var(--line-height-small)] transition-[color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]", {
   variants: {
     status: {
       upcoming: "[font-weight:var(--font-weight-regular)] text-[color:var(--text-subtle)]",
@@ -115,7 +115,7 @@ const labelVariants = cva("text-[length:var(--font-size-small)] leading-[var(--l
 })
 
 const connectorClasses = [
-  "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "bg-[color:var(--border-default)] data-[filled=true]:bg-[color:var(--border-state-focus)]",
 ]
 

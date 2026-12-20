@@ -45,19 +45,19 @@ Run these in order. Stop at the first yes.
 
 | Type | Use when | Do not use when | Reduced motion |
 |---|---|---|---|
-| Status button | A button runs an action and shows idle, working and done | The action has no visible result, or the library owns the loading state and you cannot render the states | Fill and icon change at once. The done state still holds. |
-| Collapse to indicator | A committing action replaces its surface and the result lives elsewhere | The surface stays, or the indicator has nowhere to go | Swap to the indicator at once |
-| Label morph | The new text keeps some letters and changes the step (Save to Saved, Craft to Creative) | Few letters match, it changes more than once a second, or it sits in a dense table | Instant swap |
+| Status button | A button runs an action and shows idle, working and done | The action has no visible result, or the library owns the loading state and you cannot render the states | States crossfade, the fill blends as usual, the check does not scale. The done state still holds. |
+| Collapse to indicator | A committing action replaces its surface and the result lives elsewhere | The surface stays, or the indicator has nowhere to go | Crossfade to the indicator in place, no narrowing |
+| Label morph | The new text keeps some letters and changes the step (Save to Saved, Craft to Creative) | Few letters match, it changes more than once a second, or it sits in a dense table | Crossfade the whole label |
 | Shared element | A card, amount, or avatar exists in both states | The element is different content with the same shape | Crossfade in place, no travel |
-| Icon morph | The icon's job changes in place | The two icons are unrelated shapes | Instant swap |
-| Number ticker | A value updates from live data | It updates more than about twice a second. Show the final value. | Instant swap |
-| Typed input | The user types a number | The value is not typed (use the ticker) | Instant swap |
-| Directional | Moving between peers shows direction | The move came from a keyboard | Crossfade |
+| Icon morph | The icon's job changes in place | The two icons are unrelated shapes | Crossfade, opacity only |
+| Number ticker | A value updates from live data | It updates more than about twice a second. Show the final value. | Crossfade the changed digits, no roll |
+| Typed input | The user types a number | The value is not typed (use the ticker) | Crossfade the entering digit, no roll |
+| Directional | Moving between peers shows direction | The move came from a keyboard | Crossfade, no slide |
 | Tray | A transient surface walks through steps over the current screen | The content is long, needs its own URL, or the user will stay | Resize at once, crossfade the content |
-| Grow-from-trigger | A short, single transient panel tied to what the user just did | The content is long, has several steps, or needs its own URL | Fade in place |
-| Reorder and regroup | The user sorts, groups, filters or drags and needs to see where things went | The list is static | Instant reposition |
+| Grow-from-trigger | A short, single transient panel tied to what the user just did | The content is long, has several steps, or needs its own URL | Fade in place, no scale |
+| Reorder and regroup | The user sorts, groups, filters or drags and needs to see where things went | The list is static | Crossfade to the new order, nothing travels |
 | Chart range change | The user changes a chart's range, filter or series | A refetch, a poll or a live append | Crossfade the plot |
-| Small state change | A control becomes available, a placeholder resolves, a step advances | The change is not visible to the user | Instant change |
+| Small state change | A control becomes available, a placeholder resolves, a step advances | The change is not visible to the user | Tints and placeholders keep their fade; slides become fades |
 
 ## Worked examples
 
@@ -118,7 +118,7 @@ The MOTION taste dial caps all of this (`vois-tokens` reads it; it defaults to 4
 
 ## Accessibility (required for every morph)
 
-1. **Reduced motion.** Respect `prefers-reduced-motion`. Every type above has a fallback. Reduced motion removes movement, never information.
+1. **Reduced motion.** Respect `prefers-reduced-motion`. Every type above has a fallback. Reduced motion removes movement, never information, and never cuts: what would have moved crossfades in place over `--motion-duration-fast` (`DS-ANIMATION-004`). Only changes that follow a finger or a key, or update faster than the fade, swap at once.
 2. **No meaning in motion alone.** The final state must read correctly from a still frame.
 3. **Screen readers.** Expose the final state once. Never announce intermediate frames or single letters. Hide the animated layer from assistive tech.
 4. **Input is never blocked.** A user can act during any transition. An interruption resolves to the newest state and continues from where the motion was.
@@ -158,7 +158,7 @@ Take the animation out of a flow and look at what is lost. This is the quickest 
 - [ ] Persistent elements travel. Changing elements morph.
 - [ ] Timing and easing come from tokens only
 - [ ] A morph runs in one token, not two in a row
-- [ ] Reduced-motion fallback defined
+- [ ] Reduced-motion fallback defined: a crossfade in place, never a cut
 - [ ] The final label is exposed once, to assistive tech
 - [ ] Focus preserved, input not blocked
 - [ ] Label pairs approved by righter

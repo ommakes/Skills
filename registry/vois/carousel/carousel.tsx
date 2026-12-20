@@ -22,7 +22,8 @@
 // carousel; set `className="basis-1/2"` on a CarouselItem to show more than one.
 //
 // Motion. Embla animates by physics in script, not by a CSS duration, so there is no duration here to take from the
-// motion tokens. Under reduced motion every move made by a button or a key jumps to the slide at once (Embla's `jump`).
+// motion tokens. Under reduced motion every move made by a button or a key jumps to the slide (Embla's `jump`), and a button's
+// jump fades the slides in over --motion-duration-fast so it does not cut. A key press stays instant (DS-ANIMATION-003).
 // A drag still follows the pointer and settles with Embla's friction, which is the input and not decoration.
 import * as React from "react"
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
@@ -63,6 +64,7 @@ function useCarousel() {
 }
 
 const REDUCED = "(prefers-reduced-motion: reduce)"
+const carouselKeyframes = "@keyframes vois-carousel-fade-in{from{opacity:0}}"
 function subscribeReduced(onChange: () => void) {
   const query = window.matchMedia(REDUCED)
   query.addEventListener("change", onChange)
@@ -116,8 +118,29 @@ function Carousel({
     setCanScrollNext(api.canScrollNext())
   }, [])
 
-  const scrollPrev = React.useCallback(() => api?.scrollPrev(reduced), [api, reduced])
-  const scrollNext = React.useCallback(() => api?.scrollNext(reduced), [api, reduced])
+  // Under reduced motion a jump would cut, so the slides fade in where they land (DS-ANIMATION-004). The fade is a CSS
+  // animation on the Embla container, restarted by setting data-fade again; CarouselContent removes it when it ends.
+  const fadeIn = React.useCallback(() => {
+    const node = api?.containerNode()
+    if (!node) return
+    node.removeAttribute("data-fade")
+    void node.offsetWidth // restart the animation when a second press comes before the first fade ends
+    node.setAttribute("data-fade", "")
+  }, [api])
+  // The buttons (and anything that calls useCarousel().scrollPrev or scrollNext) fade under reduced motion. Under it
+  // the arrow keys jump with no fade, since a fade would only trail the key press (DS-ANIMATION-003, -004).
+  const scrollPrev = React.useCallback(() => {
+    if (!api?.canScrollPrev()) return
+    api.scrollPrev(reduced)
+    if (reduced) fadeIn()
+  }, [api, reduced, fadeIn])
+  const scrollNext = React.useCallback(() => {
+    if (!api?.canScrollNext()) return
+    api.scrollNext(reduced)
+    if (reduced) fadeIn()
+  }, [api, reduced, fadeIn])
+  const keyPrev = React.useCallback(() => api?.scrollPrev(reduced), [api, reduced])
+  const keyNext = React.useCallback(() => api?.scrollNext(reduced), [api, reduced])
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDownCapture?.(event)
@@ -127,10 +150,10 @@ function Carousel({
     const nextKey = orientation === "horizontal" ? "ArrowRight" : "ArrowDown"
     if (event.key === prevKey) {
       event.preventDefault()
-      scrollPrev()
+      keyPrev()
     } else if (event.key === nextKey) {
       event.preventDefault()
-      scrollNext()
+      keyNext()
     }
   }
 
@@ -163,6 +186,9 @@ function Carousel({
         canScrollNext,
       }}
     >
+      <style href="vois-carousel-keyframes" precedence="default">
+        {carouselKeyframes}
+      </style>
       <div
         onKeyDownCapture={handleKeyDown}
         data-slot="carousel"
@@ -178,11 +204,23 @@ function Carousel({
   )
 }
 
-function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
+function CarouselContent({ className, onAnimationEnd, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel()
   return (
     <div ref={carouselRef} className="overflow-hidden" data-slot="carousel-content">
-      <div className={cn("flex", orientation === "horizontal" ? "-ml-[var(--space-16)]" : "-mt-[var(--space-16)] flex-col", className)} {...props} />
+      <div
+        className={cn(
+          "flex",
+          orientation === "horizontal" ? "-ml-[var(--space-16)]" : "-mt-[var(--space-16)] flex-col",
+          "motion-reduce:data-[fade]:animate-[vois-carousel-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+          className
+        )}
+        onAnimationEnd={(event) => {
+          onAnimationEnd?.(event)
+          if (event.target === event.currentTarget && event.animationName === "vois-carousel-fade-in") event.currentTarget.removeAttribute("data-fade")
+        }}
+        {...props}
+      />
     </div>
   )
 }

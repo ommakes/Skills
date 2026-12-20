@@ -34,7 +34,7 @@ const badgeVariants = cva(
   [
     "relative inline-flex w-fit shrink-0 items-center justify-center gap-[var(--space-4)] overflow-hidden whitespace-nowrap rounded-[var(--shape-pill)]",
     "px-[var(--space-padding-x-small)] [&>svg]:pointer-events-none [&>svg]:shrink-0",
-    "transition-[background-color,background-image,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "transition-[background-color,background-image,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     // Interactive only when it is a link or a button.
     "[a&]:cursor-pointer [button&]:cursor-pointer",
     "[a&]:overflow-visible [button&]:overflow-visible",

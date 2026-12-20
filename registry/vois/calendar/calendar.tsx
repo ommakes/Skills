@@ -150,7 +150,7 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
         className={cn(
           "pointer-events-none relative flex h-9 w-9 items-center justify-center rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)]",
           "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
-          "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+          "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           !rangeMiddle && "group-hover/btn:bg-[color:var(--bg-hover)] group-hover/btn:text-[color:var(--text-state-active)]",
           "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-default)]",
           "group-data-[outside]/day:text-[color:var(--text-state-disabled)]",

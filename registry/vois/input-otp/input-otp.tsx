@@ -99,7 +99,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const slotBase =
-  "relative flex size-[var(--size-40)] shrink-0 items-center justify-center text-[color:var(--text-primary)] text-[length:var(--font-size-medium)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-medium)] transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none"
+  "relative flex size-[var(--size-40)] shrink-0 items-center justify-center text-[color:var(--text-primary)] text-[length:var(--font-size-medium)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-medium)] transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[color,background-color,border-color]"
 
 // Shared edge: every slot draws top, bottom and left, and the last slot of a group also draws right, so two
 // slots never double their edge. The corners round on the outer slots only.

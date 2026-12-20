@@ -118,21 +118,43 @@ The easing applies to each leg between keyframes. To replay, remove `data-shake`
 
 Inspired by the error state shake on transitions.dev by Jakub Antalik. This is our own implementation.
 
-## Reduced Motion
+## Reduced Motion `[DS-ANIMATION-004]`
 
-Always respect `prefers-reduced-motion`. Users who set this have real reasons — vestibular disorders, epilepsy, motion sensitivity. `[DS-ANIMATION-004]`
+Always respect `prefers-reduced-motion`. People turn it on for real reasons: vestibular disorders, migraine, motion sickness. What hurts is things travelling across the screen, not things changing. So the rule is to remove movement and keep the change visible. Under `prefers-reduced-motion: reduce`:
+
+- **Nothing moves.** No slide, travel, scale, rotation, parallax, zoom, blur ramp or layout animation.
+- **Nothing cuts.** A change that would have moved crossfades in place instead: opacity only, over `--motion-duration-fast` with `--motion-ease-standard`. A hard cut makes the eye hunt for what changed and can feel like a jump. The fast token is the one already set aside for small crossfades: short enough that nobody waits, long enough to see. An exit that already fades out on `--motion-duration-instant` keeps that token: drop its movement and leave its timing.
+- **Changes that do not move keep their timing.** Opacity and color (text, fill, border, background) run on their usual token, which already stays under the `[DS-ANIMATION-001]` limit. A `box-shadow` is not a color change (a ring can grow, a shadow can spread), so a transition that lists it keeps only its color properties: `transition-[background-color,box-shadow] motion-reduce:transition-[background-color]`.
+- **Input-driven changes stay instant.** Anything that follows a finger (a drag, a scrub), a keyboard move `[DS-ANIMATION-003]`, or a value that updates faster than the fade can finish. A fade there only trails the input.
+- **Loops stop** `[DS-MOTION-007]`. A loading indicator stays on screen with its label: a spinner's arc stops turning and an indeterminate bar shows a still fill. A determinate bar still shows each new value, with its fill set to the value and no transition.
+
+Build the fade as the default and add movement only for people who have not asked for less. Writing it the other way round (move by default, strip it under `reduce`) is how fades get stripped too.
 
 ```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Everyone gets the fade. */
+.panel {
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.panel[data-state="closed"] { opacity: 0; }
+
+/* Movement only when the person has not asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-standard),
+      transform var(--motion-duration-base) var(--motion-ease-standard);
   }
+  .panel[data-state="closed"] { transform: translateY(var(--motion-distance-short)); }
 }
 ```
 
-In Motion, call the hook, or set `reducedMotion="user"` on a `MotionConfig` so transform and layout animations under it follow the OS setting. `DS-ANIMATION-004` accepts either in the same file:
+Tailwind: put the movement and its timing behind `motion-safe:`, and leave the fade unprefixed. In v4, `translate-y-*` sets the `translate` property, so transition `translate`, not `transform`.
+
+```tsx
+<div className="transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] data-[state=closed]:opacity-0 motion-safe:transition-[opacity,translate] motion-safe:duration-[var(--motion-duration-base)] motion-safe:data-[state=closed]:translate-y-[var(--motion-distance-short)]" />
+```
+
+In Motion, call the hook, drop the travel and shorten the fade:
 
 ```tsx
 import { useReducedMotion } from "motion/react"
@@ -141,10 +163,15 @@ import { motionDistance, motionDuration, motionEase } from "./motion-tokens"
 const shouldReduce = useReducedMotion()
 
 <motion.div
-  animate={{ opacity: 1, y: shouldReduce ? 0 : -motionDistance.short }}
-  transition={{ duration: shouldReduce ? 0 : motionDuration.base, ease: motionEase.standard }}
+  initial={{ opacity: 0, y: shouldReduce ? 0 : motionDistance.short }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: shouldReduce ? motionDuration.fast : motionDuration.base, ease: motionEase.standard }}
 />
 ```
+
+`<MotionConfig reducedMotion="user">` also works: Motion then skips transform and layout animations under it and keeps opacity and color, which is this rule. The fade keeps the component's own duration, so use the hook where it should be the fast token. `DS-ANIMATION-004` accepts the hook or the config in the same file.
+
+**Do not use a global kill switch** that sets every `animation-duration` and `transition-duration` to `0.01ms` under `reduce`. Vois used to recommend one. It turns every fade into a cut, the crossfade above included, and it only reaches CSS, so a Motion animation still travels unless its own code checks. Replace it with the pattern above. The detector counts the old block as handling and does not flag it, so a reviewer has to.
 
 ## Easing Rules
 

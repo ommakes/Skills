@@ -24,7 +24,7 @@ Use for a transient surface that shows one step at a time from the bottom of the
 |---|---|---|---|
 | 1 | `clip-path`. Hold the larger of the two heights and animate the top edge with an `inset()` | Default | 4 layouts per swap, the same class as an instant resize. Missed frames matched the instant baseline within noise. It clips `box-shadow`, so put the shadow on a wrapper outside the clipped element |
 | 2 | Transform. Lay out at the final height, take the outgoing step out of flow, and animate a `scaleY` from `from / to` with the content counter-scaled | The project already uses Motion layout | 5 layouts per swap. Rounded corners distort unless the library corrects them. The longest single frames in the heavy case (33ms at 6x throttle, 83ms at 12x) |
-| 3 | Instant resize with a crossfade | Reduced motion, or no approach holds frame rate on the target device | 3 layouts per swap. Always acceptable |
+| 3 | Instant resize with a crossfade | Reduced motion (the content crossfades over `--motion-duration-fast`), or no approach holds frame rate on the target device | 3 layouts per swap. Always acceptable |
 | 4 | Animate `height` | Content that cannot be measured before the swap | About 19 layouts per swap against 3 to 5. That is 1.6 to 2.2 times the layout time on a light tray and 1.2 to 1.4 times on a heavy one, where the content swap dominates. Its missed frames were within noise of the others, so on a light tray it may be fine. It stays last because it does the most layout work and the test cannot see a phone |
 
 The test did not separate the approaches on missed frames. The order above comes from layout work, single-frame spikes and visual fidelity.
@@ -33,7 +33,7 @@ Verify the chosen approach on a real iPhone and a mid-range Android before shipp
 
 **Tokens:** swap and resize `--motion-duration-base`, easing `--motion-ease-standard`. A tray that covers most of the screen may use `--motion-duration-slow` while it enters (`DS-MOTION-002`).
 
-**Reduced motion:** resize at once, crossfade the content.
+**Reduced motion:** resize at once and crossfade the content over `--motion-duration-fast`. The resize is the one change that does not fade: a fading edge reads worse than a clean one, and the content fade carries the change.
 
 ## 2. Tray lifecycle
 
@@ -52,5 +52,5 @@ Use with the Tray spec above for how a tray opens, hands over to a full screen, 
 
 **Tokens:** open, dismiss and relocation `--motion-duration-base`. Expand to full screen `--motion-duration-slow`. Easing `--motion-ease-standard`.
 
-**Reduced motion:** the tray fades in, the button swaps in place, the expand is an instant swap.
+**Reduced motion:** the tray and backdrop fade in and out with no rise. The relocated button crossfades in place, and the expand resizes at once while the step content crossfades. Every fade runs over `--motion-duration-fast`.
 

@@ -185,7 +185,7 @@
       "text": "The dialog slides up and fades in as it opens, and slides down and fades out before it disappears.",
       "support": "differs",
       "evidence": "alert-dialog.tsx: vois-alert-dialog keyframes through a style tag; Presence keeps the content mounted for the exit",
-      "note": "The Vois item slides on phones and fades and scales the centered card on larger screens. Motion stops under reduced motion.",
+      "note": "The Vois item slides on phones and fades and scales the centered card on larger screens. Under reduced motion neither moves: the card and the scrim only fade in place, in on --motion-duration-fast and out on --motion-duration-instant.",
       "rules": []
     },
     {

@@ -8,7 +8,7 @@
 // Vois Select:
 //   Surface: --elevation-surface-popup (the same white as --bg-card in light, the lightest step in dark, so a menu over a Dialog shows against it), a 1px --border-pretty edge, --shape-rounded corners, --shadow-medium, 8 padding, on
 //     --z-dropdown. It fades and grows from the trigger in --motion-duration-fast, and fades out in
-//     --motion-duration-instant; under reduced motion it appears and goes at once.
+//     --motion-duration-instant; under reduced motion it only fades, in place, on the same tokens.
 //   Item: 40 tall (size="sm" is 32), 12 padding on the left and 8 on the right, 8 between parts, --shape-subtle
 //     corners, 14/20 text. A leading icon is 20. A DropdownMenuShortcut is 12/16 medium at the end.
 //   States: resting --select-resting with --text-state-resting. Highlighted (pointer hover or arrow keys) is
@@ -59,14 +59,15 @@ function ChevronRight(props: React.ComponentProps<"svg">) {
 
 // Radix waits for the close animation before it unmounts the menu, so the fade needs keyframes.
 const menuKeyframes =
-  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}"
+  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-fade-in{from{opacity:0}}@keyframes vois-menu-fade-out{to{opacity:0}}"
 
 const surface = [
   "z-[var(--z-dropdown)] min-w-[8rem] overflow-x-hidden overflow-y-auto p-[var(--space-padding-x-small)]",
   "rounded-[var(--shape-rounded)] border text-[color:var(--text-primary)]",
   "motion-safe:data-[state=open]:animate-[vois-menu-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
   "motion-safe:data-[state=closed]:animate-[vois-menu-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-  "motion-reduce:animate-none",
+  "motion-reduce:data-[state=open]:animate-[vois-menu-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+  "motion-reduce:data-[state=closed]:animate-[vois-menu-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
 ]
 
 // The fill. Solid is the default. material="glass" is the standard glass tier (vois-tokens DS-GLASS): its own fill,

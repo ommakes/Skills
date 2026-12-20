@@ -49,7 +49,7 @@ Turn a setting on or off. The change takes effect at once.
 - **BHV-SWITCH-009** `supply` A read-only switch stays focusable and is submitted, but clicks and keys do not change it. Radix has no read-only mode. Control checked, ignore changes and set aria-readonly.
 - **BHV-SWITCH-010** `native` A switch that is on submits its value under its name, and off submits nothing. A required switch blocks submit until it is on, and a form reset restores its starting state.
 - **BHV-SWITCH-011** `supply` In an invalid field, the switch is marked invalid and its error shows under it in words. FieldControl sets aria-invalid. Vois Switch has no invalid look, so the error text carries the state. (DS-A11Y-031, DS-A11Y-017)
-- **BHV-SWITCH-012** `native` The thumb slides between the ends, and stays still under reduced motion. (DS-ANIMATION-004, DS-MOTION-001)
+- **BHV-SWITCH-012** `native` The thumb slides between the ends. Under reduced motion it moves at once, as the press asked, and the track color still fades. (DS-ANIMATION-004, DS-MOTION-001)
 
 ## Accessibility
 

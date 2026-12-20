@@ -48,7 +48,7 @@ Group content about one thing. A clickable card makes the whole card the target 
 - **BHV-CARD-008** `native` A disabled card cannot be followed, focused or opened in a new tab, and reads as unavailable.
 - **BHV-CARD-009** `differs` A disabled card keeps a router link out of reach too. With asChild around a router link, a middle-click or Open in new tab still follows it, and it is still read as a link. Leave the router link out while the card is disabled.
 - **BHV-CARD-010** `native` Disabled wins over focus, focus over pressed, and pressed over hover.
-- **BHV-CARD-011** `native` Hover and press change only the edge, the shadow and the fill, with no transition under reduced motion. (DS-ANIMATION-004)
+- **BHV-CARD-011** `native` Hover and press change only the edge, the shadow and the fill. Under reduced motion the fill still fades, and the edge and the shadow change at once. (DS-ANIMATION-004)
 
 ## Accessibility
 

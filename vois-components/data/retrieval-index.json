@@ -4328,7 +4328,7 @@
       "category": "DS-ANIMATION",
       "severity": "required",
       "verification": "detector",
-      "rule": "Always respect `prefers-reduced-motion`. Users who set this have real reasons — vestibular disorders, epilepsy, motion sensitivity."
+      "rule": "Always respect `prefers-reduced-motion`. Under it nothing moves (no slide, travel, scale, rotation, parallax, blur ramp or layout animation) and nothing cuts: a change that would have moved crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (an exit that already fades on `--motion-duration-instant` keeps it). Opacity and color changes keep their usual token. Drags, scrubs, keyboard moves and values that update faster than the fade stay instant. Loops stop, and a loading indicator stays visible and still with its label. Never use a global kill switch that sets every duration to 0.01ms: it turns the fade into a cut."
     },
     "DS-ANIMATION-006": {
       "category": "DS-ANIMATION",

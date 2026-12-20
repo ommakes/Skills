@@ -54,7 +54,7 @@ const toggleGroupItemClasses = [
   "not-first:-ml-px first:rounded-l-[var(--shape-subtle)] last:rounded-r-[var(--shape-subtle)]",
   // A taller pointer target without a taller button (the same trick as Segmented Control).
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
-  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:not-disabled:bg-[color:var(--toggle-group-hover)] hover:not-disabled:text-[color:var(--icon-primary)]",
   "data-[state=on]:not-disabled:bg-[color:var(--toggle-group-selected)] data-[state=on]:not-disabled:text-[color:var(--icon-primary)]",
   // Focus: a 2px ring drawn inside the edge, so the item does not grow. It rises over the neighbour's edge.

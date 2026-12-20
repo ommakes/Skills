@@ -210,6 +210,8 @@ import { motionSpring } from "./motion-tokens";
 </AnimatePresence>
 ```
 
+Under `prefers-reduced-motion`, drop the scale and the blur and keep the opacity crossfade, over `--motion-duration-fast` with `--motion-ease-standard` (`DS-ANIMATION-004`). The icon still changes visibly; it just does not grow.
+
 This is the crossfade for an icon swap that has no declared pair. A declared pair, such as `menu` to `close` or `close` to `back`, rotates one shared icon instead. That spec is in `vois-components/references/motion-morphs.md`, section 4. Decide with the pair list there first, and use this rule for everything else.
 
 If the project has no Motion dependency, don't add one just for this. Keep both icons in the DOM (one absolutely positioned over the other) and cross-fade with CSS using `var(--motion-ease-standard)` over `var(--motion-duration-base)` as the spring approximation — this still gets enter and exit since neither icon ever unmounts.

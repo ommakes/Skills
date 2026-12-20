@@ -54,7 +54,7 @@ function ScrollBar({
         data-slot="scroll-area-thumb"
         className={cn(
           "relative flex-1 rounded-[var(--shape-pill)] bg-[color:var(--border-default)]",
-          "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+          "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           "hover:bg-[color:var(--border-state-hover)] active:bg-[color:var(--border-state-hover)]"
         )}
       />
