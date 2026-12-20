@@ -99,6 +99,15 @@ test("a disabled handle is aria-disabled and does not move by pointer or key", {
   await page.close();
 });
 
+/** A CSS color as the rgba bytes a canvas draws for it, so oklch(...) and the same color written as oklab(...) compare equal. */
+const rgba = (page, color) => page.evaluate((c) => {
+  const x = document.createElement("canvas").getContext("2d");
+  x.fillStyle = "#000";
+  x.fillStyle = c;
+  x.fillRect(0, 0, 1, 1);
+  return [...x.getImageData(0, 0, 1, 1).data].join(",");
+}, color);
+
 test("the line turns the active color after a short hover, and the ring shows from the keyboard only", { skip }, async () => {
   const { page, inbox, centre } = await open();
   const read = () => inbox.evaluate((el) => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, state: el.dataset.separator }; });
@@ -116,9 +125,15 @@ test("the line turns the active color after a short hover, and the ring shows fr
     const el = document.querySelector('[role=separator]');
     return el.dataset.separator === "hover" && getComputedStyle(el).backgroundColor;
   })).jsonValue();
-  assert.equal(arrived, colors.rest, "a pointer that has only just arrived does not light the line yet (DS-SPLIT-001)");
-  await page.waitForFunction((want) => getComputedStyle(document.querySelector('[role=separator]')).backgroundColor === want, colors.active, { timeout: 2000 });
-  assert.equal((await read()).bg, colors.active, "after the wait, hover is --border-state-active");
+  // While the delayed transition waits, Chromium writes the unchanged color in its interpolation space (oklab(...)) rather
+  // than as declared (oklch(...)), so compare the drawn color, not the string.
+  assert.equal(await rgba(page, arrived), await rgba(page, colors.rest), "a pointer that has only just arrived does not light the line yet (DS-SPLIT-001)");
+  await page.waitForFunction((want) => {
+    const x = document.createElement("canvas").getContext("2d");
+    const px = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].join(","); };
+    return px(getComputedStyle(document.querySelector('[role=separator]')).backgroundColor) === px(want);
+  }, colors.active, { timeout: 2000 });
+  assert.equal(await rgba(page, (await read()).bg), await rgba(page, colors.active), "after the wait, hover is --border-state-active");
   await page.mouse.move(5, 5);
   await page.waitForFunction(() => document.querySelector('[role=separator]').dataset.separator !== "hover");
   assert.equal((await read()).bg, colors.rest, "leaving the line turns it back at once");
