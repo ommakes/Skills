@@ -1,6 +1,7 @@
 // Drives the vois-resizable story in a real browser and checks what the item adds to react-resizable-panels: the handle as a
 // named, focusable separator, dragging and the arrow keys, the minimum a panel keeps, a disabled handle that does not
-// move, and the look (hover color, a focus ring from the keyboard only, the grip). Needs the `playwright` package and a
+// move, and the look (a hover color that waits for hover intent, a press that shows at once, a focus ring from the keyboard
+// only, the grip). Needs the `playwright` package and a
 // Chromium; without them the tests are skipped, not passed.
 // Run: node registry/scripts/resizable.test.mjs
 import { test, before, after } from "node:test";
@@ -98,7 +99,7 @@ test("a disabled handle is aria-disabled and does not move by pointer or key", {
   await page.close();
 });
 
-test("the line turns the active color on hover, and the ring shows from the keyboard only", { skip }, async () => {
+test("the line turns the active color after a short hover, and the ring shows from the keyboard only", { skip }, async () => {
   const { page, inbox, centre } = await open();
   const read = () => inbox.evaluate((el) => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, state: el.dataset.separator }; });
   const colors = await page.evaluate(() => {
@@ -110,8 +111,18 @@ test("the line turns the active color on hover, and the ring shows from the keyb
   assert.equal(rest.outlineStyle, "none");
   const at = await centre(inbox);
   await page.mouse.move(at.x, at.y);
-  await page.waitForFunction(() => document.querySelector('[role=separator]').dataset.separator === "hover");
-  assert.equal((await read()).bg, colors.active, "hover is --border-state-active");
+  // Read the color in the same frame the library reports hover, so a slow round trip cannot outlast the wait.
+  const arrived = await (await page.waitForFunction(() => {
+    const el = document.querySelector('[role=separator]');
+    return el.dataset.separator === "hover" && getComputedStyle(el).backgroundColor;
+  })).jsonValue();
+  assert.equal(arrived, colors.rest, "a pointer that has only just arrived does not light the line yet (DS-SPLIT-001)");
+  await page.waitForFunction((want) => getComputedStyle(document.querySelector('[role=separator]')).backgroundColor === want, colors.active, { timeout: 2000 });
+  assert.equal((await read()).bg, colors.active, "after the wait, hover is --border-state-active");
+  await page.mouse.move(5, 5);
+  await page.waitForFunction(() => document.querySelector('[role=separator]').dataset.separator !== "hover");
+  assert.equal((await read()).bg, colors.rest, "leaving the line turns it back at once");
+  await page.mouse.move(at.x, at.y);
   await page.mouse.click(at.x, at.y);
   assert.equal((await read()).outlineStyle, "none", "a pointer focus draws no ring");
   await page.mouse.move(5, 5);
@@ -120,6 +131,19 @@ test("the line turns the active color on hover, and the ring shows from the keyb
   const ring = await read();
   assert.equal(ring.outlineStyle, "solid", "keyboard focus draws the ring");
   assert.equal(ring.outlineWidth, "2px");
+  await page.close();
+});
+
+test("a press on the line turns the active color at once, with no hover wait", { skip }, async () => {
+  const { page, inbox, centre } = await open();
+  const active = await page.evaluate(() => { const d = document.createElement("div"); d.style.color = "var(--border-state-active)"; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  const at = await centre(inbox);
+  // Arrive and press in one go, faster than the hover wait.
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.waitForFunction(() => document.querySelector('[role=separator]').dataset.separator === "active");
+  assert.equal(await inbox.evaluate((el) => getComputedStyle(el).backgroundColor), active, "a pressed line is --border-state-active straight away");
+  await page.mouse.up();
   await page.close();
 });
 
