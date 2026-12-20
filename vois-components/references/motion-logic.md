@@ -4,7 +4,7 @@ The specs in `motion-morphs.md` are enough to build from. This file holds the sm
 
 ## 1. Reading tokens
 
-A missing or unreadable token means no motion (0), never an invented default. Reduced motion also means 0.
+A missing or unreadable token means no motion (0), never an invented default. Reduced motion gives 0 too, so nothing travels. `readFadeMs` is not zeroed: it times the crossfade that replaces the movement (`DS-ANIMATION-004`).
 
 ```ts
 const TIME = /^((?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+))(ms|s)$/i;
@@ -50,6 +50,8 @@ export function readMotionEase(name: string): CubicBezier | null { // "ease-stan
   const v = readToken(name);
   return v === null ? null : parseCubicBezier(v);
 }
+
+export const readFadeMs = (): number => parseCssTimeToMs(readToken("duration-fast") ?? "") ?? 0;
 ```
 
 `--motion-distance-short` is only used in CSS (`translateY(var(--motion-distance-short))`). If missing, the declaration is invalid and the element does not travel.
@@ -150,7 +152,8 @@ Check your port: before any input it is `pointer`. A click gives `pointer`. Ente
 ```ts
 export function planIconChange(from: string, to: string,
     morphs: ReadonlyArray<readonly [string, string]>, reduced: boolean) {
-  if (from === to || reduced) return "none" as const;
+  if (from === to) return "none" as const;
+  if (reduced) return "fade" as const; // opacity only
   const declared = morphs.some(([a, b]) => (a === from && b === to) || (a === to && b === from));
   return declared ? ("rotate" as const) : ("crossfade" as const);
 }
@@ -173,7 +176,7 @@ export function transformOriginFor(anchor: Rect, panel: Rect): string {
 }
 ```
 
-Check your port: `menu`↔`close` declared gives `rotate` both ways, an undeclared pair gives `crossfade`, reduced gives `none`. Direction `0→1` by pointer is `1`, `2→1` is `-1`, any keyboard move is `0`. An anchor at left 100, top 200, 40x20, over a panel at left 50, top 150, 300x120 gives `70px 60px`.
+Check your port: `menu`↔`close` declared gives `rotate` both ways, an undeclared pair gives `crossfade`, reduced gives `fade`, the same icon `none`. Direction `0→1` by pointer is `1`, `2→1` is `-1`, any keyboard move is `0`. An anchor at left 100, top 200, 40x20, over a panel at left 50, top 150, 300x120 gives `70px 60px`.
 
 ## 6. Label alignment (label morph)
 

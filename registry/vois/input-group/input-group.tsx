@@ -134,7 +134,7 @@ function InputGroupAddon({ className, align = "inline-start", ...props }: React.
 const inputGroupButtonVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none cursor-pointer",
-    "transition-[color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "transition-[color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     // Focus ring (DS-A11Y-002): the button's own, never the group's.
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
     // Hit area at least --hit-area-min in both directions, without changing the visible size (DS-A11Y-001).

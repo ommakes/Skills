@@ -41,8 +41,8 @@ const buttonVariants = cva(
     // DS-SHAPE-008: tan(atan2(height, default height)) gives a unitless height ratio.
     "rounded-[var(--shape-button-base)] supports-[width:calc(1px*tan(atan2(1px,1px)))]:rounded-[calc(var(--shape-button-base)*tan(atan2(var(--vois-button-size,var(--size-action-large)),var(--size-action-large))))]",
     // Color and press motion come from the motion tokens. A keyboard press does not animate.
-    "transition-[scale,color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
-    "focus-visible:transition-none motion-reduce:transition-none",
+    "transition-[scale,color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[color,background-color,border-color]",
+    "focus-visible:transition-none",
     // The native outline follows the resolved corners, including when grouped buttons square off a seam.
     "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)]",
     // Hit area at least --hit-area-min in both directions, without changing the visible size (DS-A11Y-001).

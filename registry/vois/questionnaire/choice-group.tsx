@@ -79,7 +79,7 @@ export function ChoiceGroup({
               data-blocked={blocked || undefined}
               className={cn(
                 "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground",
-                "transition-colors motion-reduce:transition-none",
+                "transition-colors",
                 "hover:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 "data-[checked]:border-primary data-[checked]:bg-muted",
                 "data-[blocked]:cursor-not-allowed data-[blocked]:text-muted-foreground"

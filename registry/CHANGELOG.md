@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## [0.43.0] - 2026-12-20
+
+Reduced motion now fades instead of cutting (vois-tokens `DS-ANIMATION-004`, 1.53.0). Before, every item switched motion off under `prefers-reduced-motion`, so menus, dialogs and panels popped in and out and color changes snapped. Now nothing moves and nothing cuts:
+
+- **Overlays fade in place.** Dialog, Alert Dialog, Dropdown Menu, Menubar, Popover, Hover Card, Tooltip, Navigation Menu, Toast and Drawer drop their slide, rise or grow and only fade: in on `--motion-duration-fast`, out on `--motion-duration-instant`, with `--motion-ease-standard`. The scrims of Dialog and Alert Dialog were already opacity only, so they now run for everyone. Command and Combobox get it through Dialog and Popover.
+- **Navigation Menu fades out on close**, with motion allowed or not. Before, Radix removed the viewport, and the panel in it, the moment the menu closed, so the panel's exit fade never showed.
+- **Accordion, Collapsible and Inspector sections** change height at once and fade their content in and out.
+- **Carousel:** a Previous or Next press (or a call to `useCarousel().scrollPrev` / `scrollNext`) still jumps, then fades the slides in over `--motion-duration-fast`. An arrow key jumps with no fade (`DS-ANIMATION-003`).
+- **Color changes keep their timing** in Badge, Button (its press scale still needs motion), Calendar, Card, Checkbox, Choice List, Input, Input Group, Input OTP, Inspector, Menubar, Navigation Menu, Pagination, Segmented Control, Scroll Area, Stepper, Switch, Tabs, Toggle Group and the questionnaire rows. Where a transition also lists `box-shadow`, reduced motion keeps only the color properties, so an edge or ring changes at once.
+- **Tap to rank:** under reduced motion the other rows step into place while one is dragged or moved by key, instead of gliding (dnd-kit's sortable transition is off there).
+- **Unchanged on purpose:** the Switch thumb, the chevrons in Inspector and Navigation Menu, the Navigation Menu viewport's resize, a determinate Progress or poll bar, Radio Group and Choice Card rings, the Slider thumb ring and the Button press scale still change at once under reduced motion. Loops still stop: the Spinner arc, the Data Table skeleton pulse, the Input OTP caret blink and the indeterminate Progress sweep. The Field error shake is still skipped.
+- `npm run reduced-motion:test`: checks every item's classes and keyframes without a browser, and opens each overlay with reduced motion emulated in a real browser. `drawer:test` now expects the fade.
+
 ## [0.42.1] - 2026-12-20
 
 - Combobox: when the popup opens, a screen reader now hears the chosen option first. cmdk only points the search field at the highlighted option after the highlight moves, so the field pointed at nothing until you pressed an arrow key. Found by the new `combobox:test` check in a real browser.

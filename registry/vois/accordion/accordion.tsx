@@ -11,7 +11,8 @@
 // A disabled item (not in Figma) uses --text-state-disabled and the not-allowed cursor.
 //
 // The content opens and closes by height in --motion-duration-base, using the height Radix measures
-// (--radix-accordion-content-height). Under reduced motion it opens and closes at once. The keyframes ship as a
+// (--radix-accordion-content-height). Under reduced motion the height changes at once and the content fades in
+// (--motion-duration-fast) and out (--motion-duration-instant), opacity only. The keyframes ship as a
 // React 19 <style href precedence>, because Radix waits for the close animation before it hides the content.
 //
 // Keyboard: Tab reaches each header, Enter or Space toggles it, and Up, Down, Home and End move between headers
@@ -26,7 +27,7 @@ import { Accordion as AccordionPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const accordionKeyframes =
-  "@keyframes vois-accordion-down{from{height:0}to{height:var(--radix-accordion-content-height)}}@keyframes vois-accordion-up{from{height:var(--radix-accordion-content-height)}to{height:0}}"
+  "@keyframes vois-accordion-down{from{height:0}to{height:var(--radix-accordion-content-height)}}@keyframes vois-accordion-up{from{height:var(--radix-accordion-content-height)}to{height:0}}@keyframes vois-accordion-fade-in{from{opacity:0}}@keyframes vois-accordion-fade-out{to{opacity:0}}"
 
 function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return <AccordionPrimitive.Root data-slot="accordion" className={cn("flex w-full flex-col gap-[var(--space-v-between-items)]", className)} {...props} />
@@ -38,7 +39,7 @@ function AccordionItem({ className, ...props }: React.ComponentProps<typeof Acco
       data-slot="accordion-item"
       className={cn(
         "rounded-[var(--shape-rounded)] bg-[color:var(--bg-default)] p-[var(--space-padding-large)]",
-        "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+        "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
         "hover:bg-[color:var(--bg-subtle)] data-[disabled]:hover:bg-[color:var(--bg-default)]",
         className
       )}
@@ -95,11 +96,12 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
       data-slot="accordion-content"
       className={cn(
         "overflow-hidden text-[color:var(--text-subtle)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-regular)]",
-        // motion-safe: guards each state's animation, because a data-* variant would win over motion-reduce:animate-none.
-        // With no animation, Radix shows and hides the content at once.
+        // motion-safe: and motion-reduce: each guard one state's animation. Under reduced motion it fades in place, opacity only, so it never cuts (DS-ANIMATION-004).
+        // The height changes at once there; Radix still waits for the fade before it hides the content.
         "motion-safe:data-[state=open]:animate-[vois-accordion-down_var(--motion-duration-base)_var(--motion-ease-standard)]",
         "motion-safe:data-[state=closed]:animate-[vois-accordion-up_var(--motion-duration-base)_var(--motion-ease-standard)]",
-        "motion-reduce:animate-none",
+        "motion-reduce:data-[state=open]:animate-[vois-accordion-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+        "motion-reduce:data-[state=closed]:animate-[vois-accordion-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
         className
       )}
       {...props}

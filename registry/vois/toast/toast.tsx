@@ -58,9 +58,9 @@ const icons: Record<ToastVariant, React.ReactNode> = {
   info: <Svg fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 9h2v6h-2v-6Zm0-3h2v2h-2V8Z" /></Svg>,
 }
 
-// Radix unmounts a closed toast after its exit animation, so the slide needs keyframes.
+// Radix unmounts a closed toast after its exit animation, so the slide and the fades need keyframes.
 const toastKeyframes =
-  "@keyframes vois-toast-in{from{opacity:0;transform:translateY(8px)}}@keyframes vois-toast-out{to{opacity:0}}"
+  "@keyframes vois-toast-in{from{opacity:0;transform:translateY(8px)}}@keyframes vois-toast-out{to{opacity:0}}@keyframes vois-toast-fade-in{from{opacity:0}}"
 
 function ToastProvider(props: React.ComponentProps<typeof ToastPrimitive.Provider>) {
   return <ToastPrimitive.Provider {...props} />
@@ -104,7 +104,8 @@ function Toast({ className, variant = "default", icon = true, closeButton = true
           "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-semi-bold)]",
           "data-[state=open]:animate-[vois-toast-in_var(--motion-duration-base)_var(--motion-ease-emphasized)] data-[state=closed]:animate-[vois-toast-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:animate-[vois-toast-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-          "motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none",
+          // Under reduced motion it does not rise: it fades in place on --motion-duration-fast. The exit is a fade already.
+          "motion-reduce:data-[state=open]:animate-[vois-toast-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           variantClasses[variant],
           className,
         )}

@@ -129,9 +129,9 @@
     {
       "id": "BHV-SWITCH-012",
       "group": "state",
-      "text": "The thumb slides between the ends, and stays still under reduced motion.",
+      "text": "The thumb slides between the ends. Under reduced motion it moves at once, as the press asked, and the track color still fades.",
       "support": "native",
-      "evidence": "registry/vois/switch/switch.tsx: thumb translate transition in --motion-duration-fast, with motion-reduce:transition-none",
+      "evidence": "registry/vois/switch/switch.tsx: thumb translate transition in --motion-duration-fast with motion-reduce:transition-none; the track background-color transition has no motion-reduce override",
       "rules": [
         "DS-ANIMATION-004",
         "DS-MOTION-001"

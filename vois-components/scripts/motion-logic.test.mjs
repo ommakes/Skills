@@ -56,6 +56,7 @@ test("the doc still holds every helper the specs name", () => {
     "parseCssTimeToMs", "parseCubicBezier", "readMotionMs", "readMotionEase", "splitLabel", "keyedNumberChars",
     "changedKeys", "withinRateLimit", "inputSource", "planIconChange", "directionFor", "transformOriginFor",
     "alignLabels", "keyedTypedChars", "enterLeaveKeys", "fitScale", "resampleSeries", "morphSeries", "trayPlan", "heightFor",
+    "readFadeMs",
   ]) assert.equal(typeof lib[name], "function", `${name} is missing from motion-logic.md`);
 });
 
@@ -70,6 +71,7 @@ test("tokens: a missing or unreadable token means no motion", () => {
   assert.equal(lib.parseCubicBezier("cubic-bezier(1, 2, 3)"), null);
   assert.equal(lib.parseCubicBezier("ease-out"), null);
   assert.equal(lib.readMotionMs("duration-base"), 0, "no document means no motion");
+  assert.equal(lib.readFadeMs(), 0, "no document means no fade either");
   assert.equal(lib.readMotionEase("ease-standard"), null);
 });
 
@@ -119,9 +121,16 @@ test("tokens: reduced motion and bad tokens give 0, a good token gives its value
     assert.deepEqual(lib.readMotionEase("ease-standard"), [0.165, 0.84, 0.44, 1]);
     assert.equal(lib.readMotionEase("ease-bad"), null);
     assert.equal(lib.readMotionEase("ease-missing"), null);
+    assert.equal(lib.readFadeMs(), 0, "no fast token means no fade, never an invented one");
+    tokens["--motion-duration-fast"] = "150ms";
+    assert.equal(lib.readFadeMs(), 150);
     reduce = true;
     assert.equal(lib.prefersReducedMotion(), true);
     assert.equal(lib.readMotionMs("duration-base"), 0, "reduced motion wins over a good token");
+    assert.equal(lib.readMotionMs("duration-fast"), 0, "readMotionMs zeroes the fast token too: movement stops");
+    assert.equal(lib.readFadeMs(), 150, "the crossfade that replaces movement is not zeroed, or reduced motion would cut");
+    tokens["--motion-duration-fast"] = "quick";
+    assert.equal(lib.readFadeMs(), 0, "an unreadable fast token still means no fade");
   } finally {
     // Put back what was there, and delete what was not, so no stub leaves an undefined property behind.
     window.matchMedia = saved.matchMedia;
@@ -183,8 +192,10 @@ test("plans: icon, direction, grow origin", () => {
   assert.equal(lib.planIconChange("menu", "close", pairs, false), "rotate");
   assert.equal(lib.planIconChange("close", "menu", pairs, false), "rotate");
   assert.equal(lib.planIconChange("menu", "play", pairs, false), "crossfade");
-  assert.equal(lib.planIconChange("menu", "close", pairs, true), "none");
+  assert.equal(lib.planIconChange("menu", "close", pairs, true), "fade", "a declared pair does not rotate under reduced motion, and does not cut");
+  assert.equal(lib.planIconChange("menu", "play", pairs, true), "fade", "an undeclared pair fades without scale or blur");
   assert.equal(lib.planIconChange("menu", "menu", pairs, false), "none");
+  assert.equal(lib.planIconChange("menu", "menu", pairs, true), "none", "no change means nothing to fade");
   assert.equal(lib.directionFor(0, 1, "pointer"), 1);
   assert.equal(lib.directionFor(2, 1, "pointer"), -1);
   assert.equal(lib.directionFor(0, 3, "keyboard"), 0);

@@ -380,7 +380,7 @@ export const RULES = [
     title: "Animation present without prefers-reduced-motion handling",
     severity: "quality",
     extensions: ALL_EXT,
-    fixHint: "Add a prefers-reduced-motion fallback anywhere animation/transition is used.",
+    fixHint: "Add a prefers-reduced-motion branch: nothing moves, and anything that would have moved crossfades in place over --motion-duration-fast.",
     check({ content }) {
       // `animate-[spin_1s_linear_infinite]` (an arbitrary animation) counts as animation; `animate-none`
       // switches animation off, so on its own it does not.
@@ -907,7 +907,8 @@ export const RULES = [
           if (match[0] === "") re.lastIndex++;
         }
       };
-      // Zero is "no motion". 0.01ms is the reduced-motion value in references/animation.md. Neither is a literal.
+      // Zero is "no motion". 0.01ms is the old reduced-motion kill switch (references/animation.md now says to replace
+      // it); it stays allowed here so a project that still has it is not flagged for a literal on top. Neither is a literal.
       const isLiteral = (value, unit = "ms") => Math.abs(Number(value)) * (unit.toLowerCase() === "s" ? 1000 : 1) > 0.01;
       // A time: optional minus, a number (exponent allowed), then ms or s. The lookbehind keeps names like fade-150ms from matching.
       const TIME = /(?<![\w.-])(-?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+))(ms|s)\b/gi;

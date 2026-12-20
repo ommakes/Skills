@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.52.0
+version: 1.53.1
 ---
 
 # Vois Tokens Skill
@@ -160,7 +160,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] No keyboard-triggered animations `[DS-ANIMATION-003]`
 - [ ] `transform-origin` set to trigger point, not center `[DS-ANIMATION-006]`
 - [ ] No animations from `scale(0)` `[DS-ANIMATION-005]`
-- [ ] `prefers-reduced-motion` handled `[DS-ANIMATION-004]`
+- [ ] `prefers-reduced-motion` handled: nothing moves, and what would have moved crossfades over `--motion-duration-fast` instead of cutting `[DS-ANIMATION-004]`
 - [ ] No `transition: all` `[DS-TAILWIND-005]`
 - [ ] Hover effects guarded on touch devices `[DS-ANIMATION-007]`
 - [ ] `will-change` only set when stutter is actually observed, only on transform/opacity/filter `[DS-ANIMATION-009]`

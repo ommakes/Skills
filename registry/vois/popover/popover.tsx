@@ -11,7 +11,7 @@
 // outside, or when focus leaves. Focus moves into the content when it opens and returns to the trigger when it
 // closes, so it can hold fields and buttons. Radix keeps it on --z-overlay, flips and shifts it to stay 8px
 // inside the viewport, and never makes it wider than the space it reports. It fades and grows from the trigger
-// in --motion-duration-fast and fades out in --motion-duration-instant. Under reduced motion it appears and goes at once.
+// in --motion-duration-fast and fades out in --motion-duration-instant. Under reduced motion it only fades, in place.
 //
 // Serves vois-components "Focused overlay, exactly one field anchored to a row/item": one field or one short
 // choice next to the thing it changes. Not for a task with several fields (Sheet or Dialog), and not for a
@@ -23,7 +23,7 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 
 const popoverKeyframes =
-  "@keyframes vois-popover-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-popover-out{to{opacity:0;transform:scale(0.96)}}"
+  "@keyframes vois-popover-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-popover-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-popover-fade-in{from{opacity:0}}@keyframes vois-popover-fade-out{to{opacity:0}}"
 
 function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
@@ -62,10 +62,11 @@ function PopoverContent({
           "rounded-[var(--shape-rounded)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-small)]",
           "text-[color:var(--text-secondary)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-regular)]",
           "origin-(--radix-popover-content-transform-origin) outline-hidden",
-          // motion-safe: guards each state's animation, because a data-* variant would win over motion-reduce:animate-none.
+          // motion-safe: and motion-reduce: each guard one state's animation. Under reduced motion it fades in place, opacity only, so it never cuts (DS-ANIMATION-004).
           "motion-safe:data-[state=open]:animate-[vois-popover-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:data-[state=closed]:animate-[vois-popover-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-          "motion-reduce:animate-none",
+          "motion-reduce:data-[state=open]:animate-[vois-popover-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+          "motion-reduce:data-[state=closed]:animate-[vois-popover-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           className
         )}
         {...props}

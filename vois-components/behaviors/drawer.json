@@ -187,10 +187,10 @@
     {
       "id": "BHV-DRAWER-012",
       "group": "state",
-      "text": "The slide and the scrim run on a motion token, and stop under reduced motion.",
+      "text": "The slide and the scrim run on a motion token. Under reduced motion the drawer does not slide: it and the scrim fade in place.",
       "support": "differs",
       "evidence": "index.mjs: the injected stylesheet sets animation-duration .5s and a cubic-bezier curve, and the release code sets the same inline",
-      "note": "Vaul's own timing is a literal. vois-drawer overrides it with !important on --motion-duration-slow and --motion-ease-emphasized, and removes the animation under reduced motion. A drag still follows the pointer.",
+      "note": "Vaul's own timing is a literal. vois-drawer overrides it with !important on --motion-duration-slow and --motion-ease-emphasized, and under reduced motion swaps Vaul's slide for an opacity fade (in on --motion-duration-fast, out on --motion-duration-instant) and turns off the transform transition that settles a released drag. A drag still follows the pointer.",
       "rules": [
         "DS-MOTION-001",
         "DS-MOTION-002"

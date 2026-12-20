@@ -47,7 +47,7 @@ function Card({
           "bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
           "shadow-[inset_0_0_0_1px_var(--card-edge),var(--shadow-base)] [--card-edge:var(--border-pretty)]",
           "data-[interactive]:[--card-edge:var(--border-default)] has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
-          "transition-[box-shadow,background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+          "transition-[box-shadow,background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
           // interactive states. data-* and has-* come after hover and active, and each is guarded so
           // that disabled wins over focus, and focus wins over pressed and hover. The focus ring needs
           // no `interactive`: any CardLink in the card hides its own outline, so the card must draw it.

@@ -36,7 +36,7 @@ import { Button } from "@/components/ui/button"
 
 // Radix waits for the close animation before it unmounts the dialog, so the fade needs keyframes.
 const alertDialogKeyframes =
-  "@keyframes vois-alert-dialog-overlay-in{from{opacity:0}}@keyframes vois-alert-dialog-overlay-out{to{opacity:0}}@keyframes vois-alert-dialog-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-alert-dialog-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-alert-sheet-in{from{transform:translateY(100%)}}@keyframes vois-alert-sheet-out{to{transform:translateY(100%)}}"
+  "@keyframes vois-alert-dialog-overlay-in{from{opacity:0}}@keyframes vois-alert-dialog-overlay-out{to{opacity:0}}@keyframes vois-alert-dialog-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-alert-dialog-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-alert-sheet-in{from{transform:translateY(100%)}}@keyframes vois-alert-sheet-out{to{transform:translateY(100%)}}@keyframes vois-alert-dialog-fade-in{from{opacity:0}}@keyframes vois-alert-dialog-fade-out{to{opacity:0}}"
 
 function AlertDialog(props: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
@@ -56,9 +56,8 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
       data-slot="alert-dialog-overlay"
       className={cn(
         "fixed inset-0 z-[var(--z-modal)] bg-[color:var(--bg-overlay-dark)]",
-        "motion-safe:data-[state=open]:animate-[vois-alert-dialog-overlay-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
-        "motion-safe:data-[state=closed]:animate-[vois-alert-dialog-overlay-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-        "motion-reduce:animate-none",
+        "data-[state=open]:animate-[vois-alert-dialog-overlay-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+        "data-[state=closed]:animate-[vois-alert-dialog-overlay-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
         className
       )}
       {...props}
@@ -82,7 +81,8 @@ function AlertDialogContent({ className, children, ...props }: React.ComponentPr
           "motion-safe:max-[768px]:data-[state=closed]:animate-[vois-alert-sheet-out_var(--motion-duration-fast)_var(--motion-ease-standard)_forwards]",
           "motion-safe:min-[768px]:data-[state=open]:animate-[vois-alert-dialog-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:min-[768px]:data-[state=closed]:animate-[vois-alert-dialog-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-          "motion-reduce:animate-none",
+          "motion-reduce:data-[state=open]:animate-[vois-alert-dialog-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+          "motion-reduce:data-[state=closed]:animate-[vois-alert-dialog-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           className
         )}
         {...props}

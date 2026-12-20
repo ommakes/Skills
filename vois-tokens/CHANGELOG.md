@@ -4,6 +4,27 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.53.1] - 2026-12-20
+
+### Changed
+- `DS-ANIMATION-004`: a `box-shadow` is not a color change (a ring can grow, a shadow can spread), so under reduced motion a transition that lists it keeps only its color properties, for example `motion-reduce:transition-[background-color]`. This matches what vois-loop's rendered check already reports.
+- `DS-ANIMATION-004`: an exit that already fades out on `--motion-duration-instant` keeps that token under reduced motion; only its movement goes. The entrance fade stays on `--motion-duration-fast`.
+- `DS-A11Y-026` (questionnaires): the visible Reduce motion control starts from the device setting, off unless the person turned on Reduce Motion there. It never starts on by itself, and it keeps the person's own choice once they make one.
+
+---
+
+## [1.53.0] - 2026-12-20
+
+### Changed
+- **`DS-ANIMATION-004`: reduced motion is a short crossfade, not a cut.** Under `prefers-reduced-motion` nothing moves (no slide, travel, scale, rotation, parallax, blur ramp or layout animation), and a change that would have moved crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard`. Opacity and color changes keep their usual token. Drags, scrubs, keyboard moves and values that update faster than the fade stay instant. Loops stop, and a loading indicator stays visible and still with its label.
+- The rule's examples now build the fade as the default and add movement only under `prefers-reduced-motion: no-preference` (CSS), behind `motion-safe:` (Tailwind), or with `useReducedMotion()` shortening the fade to the fast token (Motion).
+- The global kill switch that set every duration to `0.01ms` is retired. It turned every fade into a cut, and it never reached Motion's JS animations. The rule now says to replace it. `DS-ANIMATION-004` still counts it as handling, and `DS-MOTION-001` still allows `0.01ms`, so projects that kept it are not flagged; `references/hooks.md` says a reviewer has to catch it.
+- `DS-SURFACE-014`: under reduced motion an icon swap keeps the opacity crossfade and drops the scale and blur.
+- `DS-A11Y-026` (questionnaires): between questions, a fade over `--motion-duration-fast`, not an instant swap.
+- The `DS-ANIMATION-004` fix hint names the crossfade.
+
+---
+
 ## [1.52.0] - 2026-12-12
 
 These changes merged earlier without a version bump.

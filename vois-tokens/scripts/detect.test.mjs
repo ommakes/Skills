@@ -581,7 +581,7 @@ test("DS-MOTION-001 checks every time value in a declaration, including multi-li
   assert.equal(motionHits(".a { animation: spin 0s linear, fade 300ms; }", "a.css").length, 1);
 });
 
-test("DS-MOTION-001 passes token references, zero, and the reduced-motion 0.01ms value", () => {
+test("DS-MOTION-001 passes token references, zero, and the old reduced-motion 0.01ms value", () => {
   assert.equal(motionHits('<div className="duration-[var(--motion-duration-fast)]" />').length, 0);
   assert.equal(motionHits('<div className="ease-[var(--motion-ease-standard)]" />').length, 0);
   assert.equal(motionHits('<div className="duration-0" />').length, 0);

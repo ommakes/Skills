@@ -118,15 +118,30 @@ test("the slide and the scrim use the motion tokens, not Vaul's own 0.5s", { ski
   await page.close();
 });
 
-test("under reduced motion it appears and goes at once", { skip }, async () => {
+test("under reduced motion it does not slide: the drawer and the scrim fade in and out in place", { skip }, async () => {
   const { page, content } = await open({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "Open bottom" }).click();
   await content.waitFor();
-  const names = await page.evaluate(() => [document.querySelector("[data-slot=drawer-content]"), document.querySelector("[data-slot=drawer-overlay]")].map((el) => getComputedStyle(el).animationName));
-  assert.deepEqual(names, ["none", "none"]);
-  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  const read = () => page.evaluate(() => [document.querySelector("[data-slot=drawer-content]"), document.querySelector("[data-slot=drawer-overlay]")].map((el) => {
+    const cs = getComputedStyle(el);
+    return { name: cs.animationName, duration: cs.animationDuration, timing: cs.animationTimingFunction, transition: cs.transitionProperty };
+  }));
+  const [drawer, scrim] = await read();
+  assert.equal(drawer.name, "vois-drawer-fade-in", "Vaul's slide is swapped for a fade");
+  assert.equal(scrim.name, "fadeIn", "the scrim keeps Vaul's fade");
+  for (const part of [drawer, scrim]) {
+    assert.equal(part.duration, "0.15s", "in on --motion-duration-fast");
+    assert.equal(part.transition, "none", "no transform transition, so a released drag does not glide back");
+  }
+  const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getKeyframes().some((k) => "transform" in k || "translate" in k)).length);
+  assert.equal(moving, 0, "nothing moves");
+  await page.waitForTimeout(250);
   await page.keyboard.press("Escape");
-  await content.waitFor({ state: "detached", timeout: 300 });
+  await page.waitForSelector("[data-slot=drawer-content][data-state=closed]", { timeout: 1000 });
+  const [closing] = await read();
+  assert.equal(closing.name, "vois-drawer-fade-out");
+  assert.equal(closing.duration, "0.1s", "out on --motion-duration-instant");
+  await content.waitFor({ state: "detached", timeout: 600 });
   await page.close();
 });
 

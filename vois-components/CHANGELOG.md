@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.55.1] - 2026-12-20
+
+### Changed
+- **The behavior cards follow the registry's reduced-motion crossfade** (registry 0.43.0). Alert Dialog, Tooltip, Drawer, Navigation Menu, Accordion and Menubar now say the part fades in place under reduced motion instead of appearing and going at once. Carousel says a button's jump fades the slides in and a key press stays instant. Switch says the thumb moves at once while the track color still fades. Card says the fill still fades while the edge and shadow change at once. Menubar's note no longer says reduced motion hides the hover-switch problem, because the old menu now fades out there too.
+
+---
+
+## [1.55.0] - 2026-12-20
+
+### Changed
+- **Reduced motion never cuts a morph.** Five of the morph specs said "instant swap" under reduced motion (label morph, number ticker and typed input, icon morph, reorder, status button), and the crossfades the others asked for were cut by the old global `0.01ms` block anyway. Every morph, tray and context spec now crossfades or fades in place over `--motion-duration-fast`, with no travel, scale or rotation (`DS-ANIMATION-004`). Only a change that follows a finger or a key, or updates faster than the fade, swaps at once. A tray still resizes at once while its content crossfades.
+- `motion-logic.md`: new `readFadeMs()` reads `--motion-duration-fast` and is not zeroed by reduced motion, because it times the crossfade that replaces movement. `readMotionMs` still gives 0 under reduced motion. `planIconChange` returns `fade` (opacity only) under reduced motion instead of `none`. The tests cover both.
+
+### Not changed yet
+- The registry components and their behavior cards still turn motion off with `motion-reduce:transition-none` or `motion-reduce:animate-none`, so under reduced motion they cut. They move to the crossfade in a follow-up, with their browser tests.
+
+---
+
 ## [1.54.0] - 2026-12-19
 
 ### Changed

@@ -34,7 +34,7 @@
 // file takes both over with the motion tokens, since DS-MOTION-001 allows no literal duration or curve. The slide and
 // the scrim fade run on --motion-duration-slow (a drawer is a large surface, DS-MOTION-002) and --motion-ease-emphasized.
 // Vaul's rules are not in a layer, so they beat Tailwind unless the override is !important. Under reduced motion the
-// drawer appears and goes at once, and a drag still follows the pointer (that is the input, not an animation).
+// drawer does not slide: it and the scrim fade in (--motion-duration-fast) and out (--motion-duration-instant) in place, and a drag still follows the pointer (that is the input, not an animation).
 //
 // Vaul adds its own <style> to the page when the module loads. An app with a strict style CSP needs to allow it.
 import * as React from "react"
@@ -69,13 +69,21 @@ function DrawerClose(props: React.ComponentProps<typeof DrawerPrimitive.Close>) 
 // handler sets the same on the element inline. Each override is !important for that reason.
 const motionTokens =
   "[animation-duration:var(--motion-duration-slow)]! [animation-timing-function:var(--motion-ease-emphasized)]! [transition-duration:var(--motion-duration-slow)]! [transition-timing-function:var(--motion-ease-emphasized)]!"
-const motionReduced = "motion-reduce:animate-none! motion-reduce:transition-none!"
+// Under reduced motion nothing slides (DS-ANIMATION-004): the drawer and the scrim fade in place, in on
+// --motion-duration-fast and out on --motion-duration-instant, with --motion-ease-standard. Vaul's scrim already fades
+// (its fadeIn and fadeOut), so it only takes the timing; the drawer swaps Vaul's slide for the fade below. The transform
+// transition Vaul uses to settle after a drag is turned off, so a released drawer does not glide back.
+const drawerKeyframes = "@keyframes vois-drawer-fade-in{from{opacity:0}}@keyframes vois-drawer-fade-out{to{opacity:0}}"
+const motionReducedTiming =
+  "motion-reduce:data-[state=open]:[animation-duration:var(--motion-duration-fast)]! motion-reduce:data-[state=closed]:[animation-duration:var(--motion-duration-instant)]! motion-reduce:[animation-timing-function:var(--motion-ease-standard)]! motion-reduce:transition-none!"
+const motionReducedFade =
+  "motion-reduce:data-[state=open]:[animation-name:vois-drawer-fade-in]! motion-reduce:data-[state=closed]:[animation-name:vois-drawer-fade-out]! motion-reduce:data-[state=closed]:[animation-fill-mode:forwards]!"
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Overlay>) {
   return (
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
-      className={cn("fixed inset-0 z-[var(--z-modal)] bg-[color:var(--bg-overlay-dark)]", motionTokens, motionReduced, className)}
+      className={cn("fixed inset-0 z-[var(--z-modal)] bg-[color:var(--bg-overlay-dark)]", motionTokens, motionReducedTiming, className)}
       {...props}
     />
   )
@@ -104,6 +112,9 @@ function DrawerContent({
 }) {
   return (
     <DrawerPortal>
+      <style href="vois-drawer-keyframes" precedence="default">
+        {drawerKeyframes}
+      </style>
       <DrawerOverlay />
       <DrawerPrimitive.Content
         data-slot="drawer-content"
@@ -119,7 +130,8 @@ function DrawerContent({
           // Below md a side drawer is the whole screen, with no edge, no corners and no pulled-out shadow.
           "max-md:data-[vaul-drawer-direction=left]:rounded-none max-md:data-[vaul-drawer-direction=left]:border-r-0 max-md:data-[vaul-drawer-direction=right]:rounded-none max-md:data-[vaul-drawer-direction=right]:border-l-0",
           motionTokens,
-          motionReduced,
+          motionReducedTiming,
+          motionReducedFade,
           className
         )}
         {...props}

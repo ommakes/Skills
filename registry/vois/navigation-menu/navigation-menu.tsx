@@ -42,7 +42,7 @@ function ChevronDown(props: React.ComponentProps<"svg">) {
 
 // Radix unmounts a closed panel after its exit animation, so the fade needs keyframes.
 const navKeyframes =
-  "@keyframes vois-nav-in{from{opacity:0;transform:translateY(-4px)}}@keyframes vois-nav-out{to{opacity:0;transform:translateY(-4px)}}"
+  "@keyframes vois-nav-in{from{opacity:0;transform:translateY(-4px)}}@keyframes vois-nav-out{to{opacity:0;transform:translateY(-4px)}}@keyframes vois-nav-fade-in{from{opacity:0}}@keyframes vois-nav-fade-out{to{opacity:0}}"
 
 function NavigationMenu({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Root>) {
   return (
@@ -78,7 +78,7 @@ const navigationMenuTriggerStyle = [
   "relative inline-flex h-[var(--size-40)] w-max cursor-pointer items-center justify-center gap-[var(--space-4)] whitespace-nowrap select-none",
   "rounded-[var(--radius-selectors)] bg-transparent px-[var(--space-padding-small)] py-[var(--space-padding-x-small)]",
   "text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-state-resting)]",
-  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:bg-[color:var(--bg-hover)] hover:text-[color:var(--text-state-hover)]",
   "data-[state=open]:bg-[color:var(--bg-pressed)] data-[state=open]:text-[color:var(--text-state-active)]",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
@@ -105,7 +105,8 @@ function NavigationMenuContent({ className, ...props }: React.ComponentProps<typ
         "top-0 left-0 w-full p-[var(--space-padding-large)] md:absolute md:w-auto",
         "motion-safe:data-[state=open]:animate-[vois-nav-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
         "motion-safe:data-[state=closed]:animate-[vois-nav-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-        "motion-reduce:animate-none",
+        "motion-reduce:data-[state=open]:animate-[vois-nav-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+        "motion-reduce:data-[state=closed]:animate-[vois-nav-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
         className,
       )}
       {...props}
@@ -122,7 +123,9 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
           "relative mt-[var(--space-8)] h-[var(--radix-navigation-menu-viewport-height)] w-full origin-top overflow-hidden md:w-[var(--radix-navigation-menu-viewport-width)]",
           "rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-subtle)] shadow-[var(--shadow-large)]",
           "transition-[width,height] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
-          "data-[state=closed]:hidden",
+          // Radix unmounts the viewport, and the panel in it, once its exit animation ends. Without one the menu cut on
+          // close. It is opacity only, so it runs for everyone (DS-ANIMATION-004).
+          "data-[state=closed]:animate-[vois-nav-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           className,
         )}
         {...props}
@@ -138,7 +141,7 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
       className={cn(
         "flex flex-col gap-[var(--space-padding-2x-small)] rounded-[var(--radius-small-container)] p-[var(--space-padding-small)] no-underline outline-none",
         "text-[length:var(--font-size-small)] leading-[var(--line-height-small)] text-[color:var(--text-primary)]",
-        "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+        "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
         "hover:bg-[color:var(--bg-hover)] focus-visible:bg-[color:var(--bg-hover)]",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
         "data-[active]:bg-[color:var(--bg-hover)]",

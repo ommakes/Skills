@@ -14,7 +14,7 @@ When one question replaces another, focus goes to the new title and a screen rea
 
 ## Motion `[DS-A11Y-026]`
 
-Honour `prefers-reduced-motion`. Add a visible Reduce motion control for people who have not set the OS option. Between questions use no slide or scale. An instant swap or a fade of 150ms or less is fine. `DS-ANIMATION-004` covers the base rule.
+Honour `prefers-reduced-motion`. Add a visible Reduce motion control for people who have not set the OS option. The control starts from the device setting: off unless the person has turned on Reduce Motion there. Never start it on, and keep the person's own choice once they make one. Between questions use no slide or scale. Fade the old question out and the new one in over `--motion-duration-fast`, as `DS-ANIMATION-004` says, so the change never cuts. `DS-ANIMATION-004` covers the base rule.
 
 ## Sticky bar and keyboard `[DS-RESPONSIVE-011]`
 

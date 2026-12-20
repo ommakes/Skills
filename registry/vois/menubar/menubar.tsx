@@ -57,14 +57,15 @@ function ChevronRight(props: React.ComponentProps<"svg">) {
 
 // Radix waits for the close animation before it unmounts the menu, so the fade needs keyframes.
 const menuKeyframes =
-  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}"
+  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-fade-in{from{opacity:0}}@keyframes vois-menu-fade-out{to{opacity:0}}"
 
 const surface = [
   "z-[var(--z-dropdown)] min-w-[196px] overflow-x-hidden overflow-y-auto p-[calc(var(--space-4)+2px)]",
   "rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--elevation-surface-popup)] text-[color:var(--text-primary)] shadow-[var(--shadow-large)]",
   "motion-safe:data-[state=open]:animate-[vois-menu-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
   "motion-safe:data-[state=closed]:animate-[vois-menu-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-  "motion-reduce:animate-none",
+  "motion-reduce:data-[state=open]:animate-[vois-menu-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+  "motion-reduce:data-[state=closed]:animate-[vois-menu-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
 ]
 
 const itemBase = [
@@ -249,7 +250,7 @@ function MenubarTrigger({
       className={cn(
         "relative flex cursor-default items-center justify-center rounded-[var(--shape-subtle)] px-[var(--space-padding-small)] py-[calc(var(--space-4)+2px)] outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
         "text-center text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-secondary)]",
-        "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+        "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
         "hover:not-data-[disabled]:bg-[color:var(--bg-hover)] hover:not-data-[disabled]:text-[color:var(--text-state-hover)]",
         "data-[state=open]:bg-[color:var(--bg-hover)] data-[state=open]:text-[color:var(--text-state-hover)]",
         "data-[disabled]:pointer-events-none data-[disabled]:text-[color:var(--text-state-disabled)]",

@@ -149,9 +149,9 @@
     {
       "id": "BHV-TOOLTIP-013",
       "group": "state",
-      "text": "The tooltip fades and grows from its trigger, and appears and goes at once under reduced motion.",
+      "text": "The tooltip fades and grows from its trigger. Under reduced motion it only fades, in place.",
       "support": "native",
-      "evidence": "registry/vois/tooltip/tooltip.tsx: vois-tooltip-in and vois-tooltip-out keyframes behind motion-safe, from the Radix transform origin, and motion-reduce:animate-none",
+      "evidence": "registry/vois/tooltip/tooltip.tsx: vois-tooltip-in and vois-tooltip-out keyframes behind motion-safe, from the Radix transform origin, and opacity-only vois-tooltip-fade-in and vois-tooltip-fade-out behind motion-reduce",
       "rules": [
         "DS-ANIMATION-004",
         "DS-ANIMATION-006"

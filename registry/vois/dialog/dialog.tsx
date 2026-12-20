@@ -18,7 +18,7 @@
 //   Footer: actions at the end, 16 apart, 16 padding on every side, and it wraps when the buttons do not fit.
 // Content goes between the header and the footer, in a DialogBody.
 // Motion: the scrim fades and the card fades and grows in --motion-duration-fast, and both fade out in
-// --motion-duration-instant. Under reduced motion they appear and go at once.
+// --motion-duration-instant. Under reduced motion the card does not grow: both only fade, on the same tokens.
 //
 // Focus: Radix moves focus into the dialog when it opens, keeps it there (Tab cycles inside), closes on Escape, and
 // puts focus back on the trigger. Every dialog needs a DialogTitle, even a visually hidden one (Radix warns if it
@@ -41,7 +41,7 @@ function X(props: React.ComponentProps<"svg">) {
 
 // Radix waits for the close animation before it unmounts the dialog, so the fade needs keyframes.
 const dialogKeyframes =
-  "@keyframes vois-dialog-overlay-in{from{opacity:0}}@keyframes vois-dialog-overlay-out{to{opacity:0}}@keyframes vois-dialog-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-dialog-out{to{opacity:0;transform:scale(0.96)}}"
+  "@keyframes vois-dialog-overlay-in{from{opacity:0}}@keyframes vois-dialog-overlay-out{to{opacity:0}}@keyframes vois-dialog-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-dialog-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-dialog-fade-in{from{opacity:0}}@keyframes vois-dialog-fade-out{to{opacity:0}}"
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -65,9 +65,8 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
       data-slot="dialog-overlay"
       className={cn(
         "fixed inset-0 z-[var(--z-modal)] bg-[color:var(--bg-overlay-dark)]",
-        "motion-safe:data-[state=open]:animate-[vois-dialog-overlay-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
-        "motion-safe:data-[state=closed]:animate-[vois-dialog-overlay-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-        "motion-reduce:animate-none",
+        "data-[state=open]:animate-[vois-dialog-overlay-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+        "data-[state=closed]:animate-[vois-dialog-overlay-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
         className
       )}
       {...props}
@@ -106,7 +105,8 @@ function DialogContent({
           "outline-hidden",
           "motion-safe:data-[state=open]:animate-[vois-dialog-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:data-[state=closed]:animate-[vois-dialog-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
-          "motion-reduce:animate-none",
+          "motion-reduce:data-[state=open]:animate-[vois-dialog-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+          "motion-reduce:data-[state=closed]:animate-[vois-dialog-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           className
         )}
         {...props}

@@ -78,7 +78,7 @@
       "text": "Opening or closing a panel animates its height. A panel that starts open appears at once without animation.",
       "support": "native",
       "evidence": "collapsible.tsx: sets --radix-collapsible-content-height and skips the animation on first mount; accordion.tsx re-exposes it as --radix-accordion-content-height",
-      "note": "You still write the keyframes. vois-accordion does (vois-accordion-down and vois-accordion-up).",
+      "note": "You still write the keyframes. vois-accordion does (vois-accordion-down and vois-accordion-up). Under reduced motion it does not animate the height: the height changes at once and the content fades in and out, opacity only.",
       "rules": []
     },
     {

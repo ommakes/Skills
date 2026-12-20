@@ -1,3 +1,10 @@
+## [1.26.0] - 2026-12-20
+
+### Changed
+- The morph types table's reduced-motion column follows the new `DS-ANIMATION-004`: no row cuts any more. What would have moved crossfades in place over `--motion-duration-fast`. The accessibility list and the checklist say the fallback is a crossfade, never a cut.
+
+---
+
 ## [1.25.2] - 2026-12-12
 
 ### Changed

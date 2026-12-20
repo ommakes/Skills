@@ -109,9 +109,9 @@
     {
       "id": "BHV-CAROUSEL-007",
       "group": "state",
-      "text": "Under reduced motion a button or a key press jumps to the slide at once.",
+      "text": "Under reduced motion a button or a key press jumps to the slide. After a button press the slides fade in where they land; a key press stays instant.",
       "support": "supply",
-      "note": "scrollPrev and scrollNext take a jump argument. vois-carousel passes the reduced motion setting. A drag still settles with Embla's friction.",
+      "note": "scrollPrev and scrollNext take a jump argument. vois-carousel passes the reduced motion setting, and its scrollPrev and scrollNext (the buttons, and useCarousel) also fade the Embla container in over --motion-duration-fast. A drag still settles with Embla's friction.",
       "rules": [
         "DS-MOTION-007"
       ]

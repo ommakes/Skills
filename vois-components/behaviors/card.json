@@ -143,9 +143,9 @@
     {
       "id": "BHV-CARD-011",
       "group": "state",
-      "text": "Hover and press change only the edge, the shadow and the fill, with no transition under reduced motion.",
+      "text": "Hover and press change only the edge, the shadow and the fill. Under reduced motion the fill still fades, and the edge and the shadow change at once.",
       "support": "native",
-      "evidence": "registry/vois/card/card.tsx: box-shadow and background-color transitions in --motion-duration-fast, with motion-reduce:transition-none",
+      "evidence": "registry/vois/card/card.tsx: box-shadow and background-color transitions in --motion-duration-fast, narrowed to background-color by motion-reduce:transition-[background-color]",
       "rules": [
         "DS-ANIMATION-004"
       ]

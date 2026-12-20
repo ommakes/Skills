@@ -21,7 +21,7 @@ const checkboxVariants = cva(
     "group peer relative inline-flex size-[var(--size-24)] shrink-0 items-center justify-center rounded-[var(--radii-4)] bg-transparent",
     // The 2px border is an inset ring, like Figma's inside stroke, so the mark sits in the full 24 box.
     "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
-    "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
+    "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--control-focus)]",
     "data-[state=checked]:shadow-none data-[state=indeterminate]:shadow-none",
     "disabled:cursor-not-allowed disabled:shadow-none disabled:bg-[color:var(--control-disabled)] disabled:text-[color:var(--icon-state-disabled)]",

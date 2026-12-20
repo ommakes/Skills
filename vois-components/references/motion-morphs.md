@@ -10,7 +10,7 @@ All the specs share these rules:
 
 - Transform and opacity first. Do not animate width, height, top, or left. The exceptions are named in the spec that needs them: `filter` blur for the content a travelling element leaves behind (`motion-context.md`), `clip-path` for a tray's height, and one last-resort height fallback (`motion-tray.md`).
 - A morph runs inside one duration token. Old and new overlap. Never run out for one token and then in for another `[DS-MOTION-003]`.
-- Reduced motion gives an instant swap, or a crossfade where the morph carries information.
+- Reduced motion never cuts. Nothing travels, scales or rotates, and the change crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (`DS-ANIMATION-004`). Color changes keep their timing. Only a change that follows a finger or a key, or updates faster than the fade, swaps at once. `motion-logic.md` gives the fade duration as `readFadeMs`.
 - A new value during a morph wins. The component shows the newest state with no stuck or half-finished frame. A transition retargeted mid-flight continues from where it is `[DS-MOTION-006]`.
 - The user can keep typing, tapping, and navigating while the morph runs.
 
@@ -43,7 +43,7 @@ Use when a label changes and keeps some of its text: Save to Saved, Review order
 
 **Web note.** Stay graphemes need one element each, keyed by their index in the new text. Motion's `layout` does the travel. Without a library, measure each before and after and animate the difference (FLIP).
 
-**Reduced motion:** swap instantly.
+**Reduced motion:** crossfade the whole label in place, old text out and new text in, in one grid cell so the button keeps its size. No letter travels or rises.
 
 ## 2. Shared element transfer
 
@@ -62,7 +62,7 @@ Use when the same element exists in two states: an avatar moving from a list row
 - Duration: `--motion-duration-slow` (large elements only, see `DS-MOTION-002`).
 - Easing: `--motion-ease-standard`, read as a cubic-bezier and handed to the library.
 
-**Reduced motion:** crossfade in place, no travel.
+**Reduced motion:** crossfade in place over `--motion-duration-fast`, no travel.
 
 ## 3. Number ticker and typed input
 
@@ -102,7 +102,7 @@ Use when the user types a number into a field: an amount, a quantity, a PIN leng
 - The header values follow the finger and the digits roll as in the ticker. On release they return to the resting figures with the same roll.
 - A change of sign flips the arrow (a 180 degree rotation) and eases the colour in the same move. The sign also stays in the text, never resting on colour or the arrow alone.
 
-**Reduced motion:** instant swap. The live region still announces the final value.
+**Reduced motion:** the ticker crossfades each changed digit in place, with no roll. Typed input does the same for the entering or leaving digit, and the figure re-centres and rescales at once. A scrub swaps the digits at once, because they follow the finger. Updates faster than about two a second still show the final value. The live region still announces the final value.
 
 ## 4. Icon morph
 
@@ -117,7 +117,7 @@ Use when one icon's job changes in place: menu to close, play to pause, chevron 
 
 **Tokens:** duration `--motion-duration-fast`, easing `--motion-ease-standard`.
 
-**Reduced motion:** instant swap.
+**Reduced motion:** crossfade the two icons in place, opacity only. No rotation, no scale, no blur.
 
 ## 5. Directional transition
 
@@ -133,7 +133,7 @@ Use when the user moves between peers: tabs, segments, steppers.
 
 **Tokens:** duration by frequency as above, easing `--motion-ease-standard`, distance `--motion-distance-short`.
 
-**Reduced motion:** crossfade, opacity only, no slide.
+**Reduced motion:** crossfade over `--motion-duration-fast`, opacity only, no slide. A keyboard move still swaps at once.
 
 ## 6. Grow-from-trigger
 
@@ -149,7 +149,7 @@ Use for a short, transient panel tied to what the user just did: a confirmation,
 
 **Tokens:** duration `--motion-duration-base`, easing `--motion-ease-standard`.
 
-**Reduced motion:** fade in place. The transform origin does not apply.
+**Reduced motion:** fade in place over `--motion-duration-fast`, with no scale. The transform origin does not apply.
 
 ## 7. Reorder and regroup
 
@@ -165,7 +165,7 @@ Use when the user sorts, groups, filters, or drags a list and needs to see where
 
 **Tokens:** duration `--motion-duration-base`, easing `--motion-ease-standard`.
 
-**Reduced motion:** instant reposition. The action bar appears without a slide.
+**Reduced motion:** nothing travels. Crossfade the list from the old order to the new one: items that leave fade out, new group headers fade in, and the list settles in its new order under the fade. A multi-select drag still follows the pointer, and the drop settles at once. The action bar fades in and out without a slide.
 
 ## 8. Status button
 
@@ -196,7 +196,7 @@ Use when a button shows the result of its own action: idle, working, done. A sav
 - Success color: the project's success color token, never a literal.
 - The hold is not a motion token. Name it as a constant in the component.
 
-**Reduced motion:** the fill and the icon change at once. The done state still holds for the same time, because it carries information.
+**Reduced motion:** the states crossfade over `--motion-duration-fast` and the fill blends as usual, because neither moves. The check fades in with no scale. The done state still holds for the same time, because it carries information.
 
 ## Still not specced
 
