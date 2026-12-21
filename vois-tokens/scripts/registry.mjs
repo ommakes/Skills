@@ -26,6 +26,7 @@ import { paletteRefs } from "./token-layer-checks.mjs";
 import { chromeTransition, pageScaleBlur, repeatedListName } from "./page-transition-checks.mjs";
 import { panelWithoutMin, dividerAccess, groupWithoutSave, panelSizeTransition } from "./resizable-checks.mjs";
 import { todayFromIso, dateOnlyParse, calendarMath, placeholderOnlyFormat } from "./date-checks.mjs";
+import { zoomBlocked, fluidTypeZoom, hoverOnlyReveal, containerSetup } from "./responsive-checks.mjs";
 
 export { cssBlocks };
 
@@ -611,6 +612,38 @@ export const RULES = [
     },
   },
   {
+    id: "DS-RESPONSIVE-014",
+    title: "Viewport tag that blocks zoom",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Remove maximum-scale and user-scalable=no (maximumScale and userScalable in a Next.js viewport export). To stop iOS zooming into a field, keep its text at 16px on touch.",
+    check: zoomBlocked,
+  },
+  {
+    id: "DS-TYPOGRAPHY-015",
+    title: "Fluid font size that cannot zoom",
+    severity: "quality",
+    extensions: ALL_EXT,
+    fixHint: "Give the size a rem term (clamp(1rem, 0.5rem + 2vw, 2rem)) and keep the maximum at most 2.5 times the minimum.",
+    check: fluidTypeZoom,
+  },
+  {
+    id: "DS-RESPONSIVE-016",
+    title: "Hidden until hover on every device",
+    severity: "quality",
+    extensions: ALL_EXT,
+    fixHint: "Hide it only inside @media (hover: hover) and (pointer: fine), and reveal it on :focus-within as well as :hover.",
+    check: hoverOnlyReveal,
+  },
+  {
+    id: "DS-RESPONSIVE-017",
+    title: "Container query that styles its own container, or a size container with no height",
+    severity: "quality",
+    extensions: ALL_EXT,
+    fixHint: "Put the container on a wrapper and the query's styles on its children. Use container-type: inline-size unless the box has a set height.",
+    check: containerSetup,
+  },
+  {
     id: "DS-GRID-007",
     title: "Hard-coded column count",
     severity: "quality",
@@ -688,12 +721,15 @@ export const RULES = [
   },
   {
     id: "DS-CSS-007",
-    title: "Hand-authored @media query in px",
+    title: "Hand-authored @media or @container query in px",
     severity: "quality",
     extensions: CSS_EXT,
-    fixHint: "Use em for hand-authored breakpoints, not px.",
+    fixHint: "Use em for hand-authored breakpoints, not px, in @media and @container queries.",
     check({ content, lines }) {
-      return scanRegex(content, lines, /@media[^{]*\d+px[^{]*\{/, "Hand-authored @media query uses px — use em.");
+      return [
+        ...scanRegex(content, lines, /@media[^{]*\d+px[^{]*\{/, "Hand-authored @media query uses px — use em."),
+        ...scanRegex(content, lines, /@container[^{]*\d+px[^{]*\{/, "Hand-authored @container query uses px — use em."),
+      ];
     },
   },
   {

@@ -418,3 +418,27 @@ test("DS-RESPONSIVE-002: the pixel list in the rule, the teams base and the clas
   const md = read("vois-tokens/references/layout-and-responsive.md");
   for (const m of mins) assert.ok(md.includes(`(${m}px)`), `${m}px missing from layout-and-responsive.md`);
 });
+
+test("DS-GRID-012: the region keeps room for the sm stack point at each shell change", () => {
+  const rows = g.shellHeadroom(T);
+  assert.deepEqual(rows.map((r) => [r.at, r.nav, r.region, r.needs]), [[768, "rail", 688, 616], [1024, "sidebar", 784, 616]]);
+  assert.ok(rows.every((r) => r.ok), JSON.stringify(rows));
+  const md = read("vois-tokens/references/grid.md");
+  assert.ok(md.includes("shellHeadroom()"), "grid.md names the test helper");
+});
+
+test("DS-GRID-012: a nav wide enough to leave too little room fails, and a token set that is not valid throws", () => {
+  const wide = structuredClone(T);
+  wide.nav.sidebar = 420; // 1024 - 420 = 604, under 600 + 16
+  const rows = g.shellHeadroom(wide);
+  assert.equal(rows.find((r) => r.nav === "sidebar").ok, false);
+  assert.equal(rows.find((r) => r.nav === "rail").ok, true);
+  const exact = structuredClone(T);
+  exact.nav.rail = 768 - 616; // exactly the room needed passes
+  assert.equal(g.shellHeadroom(exact).find((r) => r.nav === "rail").ok, true);
+  exact.nav.rail += 1;
+  assert.equal(g.shellHeadroom(exact).find((r) => r.nav === "rail").ok, false);
+  const broken = structuredClone(T);
+  delete broken.nav.rail;
+  assert.throws(() => g.shellHeadroom(broken));
+});

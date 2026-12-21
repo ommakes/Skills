@@ -25,7 +25,7 @@ const badCssFindings = findingsFor("bad.css");
 const goodTsxFindings = findingsFor("good.tsx");
 
 const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
-const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
+const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-RESPONSIVE-014", "DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
 
 for (const rule of RULES) {
   if (CSS_EXT_ONLY_RULE_IDS.has(rule.id)) {
@@ -3257,4 +3257,147 @@ test("the date checks stay fast on long runs of their openers", () => {
   const t = performance.now();
   for (const c of big) detectFile("a.tsx", c);
   assert.ok(performance.now() - t < 5000, "took too long");
+});
+
+// ---- responsive checks (responsive-checks.mjs) -------------------------------------------------
+
+const rsHits = (id, src, file = "src/Page.tsx") => detectFile(file, src).filter((f) => f.ruleId === id);
+
+test("DS-RESPONSIVE-014 flags a viewport tag or export that blocks zoom", () => {
+  for (const [code, file] of [
+    ['<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />', "src/_document.tsx"],
+    ['<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.5" />', "src/_document.tsx"],
+    ["<meta name='viewport' content='width=device-width,user-scalable=no'>", "src/_document.tsx"],
+    ['<meta name="viewport" content="initial-scale=1, user-scalable=0">', "src/_document.tsx"],
+    ['export const viewport: Viewport = { width: "device-width", maximumScale: 1 };', "app/layout.tsx"],
+    ['export const viewport = { width: "device-width", userScalable: false };', "app/layout.tsx"],
+    ['export function generateViewport() { return { maximumScale: 1.0 }; }', "app/layout.tsx"],
+  ]) assert.equal(rsHits("DS-RESPONSIVE-014", code, file).length, 1, code);
+});
+
+test("DS-RESPONSIVE-014 leaves alone a tag that still zooms, and scale words far from a viewport", () => {
+  for (const code of [
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />',
+    '<meta name="viewport" content="width=device-width, user-scalable=yes" />',
+    'export const viewport = { width: "device-width", maximumScale: 5, userScalable: true };',
+    "const map = { maximumScale: 1 }; // a map library's zoom, in a file that never says the v-word",
+    'const note = "maximum-scale=1";',
+    '{/* <meta name="viewport" content="width=device-width, maximum-scale=1" /> */}',
+    "// export const viewport = { maximumScale: 1 };",
+    '<meta name="viewport" content="width=device-width" data-x-maximum-scale=1 />',
+  ]) assert.equal(rsHits("DS-RESPONSIVE-014", code, "src/_document.tsx").length, 0, code);
+});
+
+test("DS-TYPOGRAPHY-015 flags fluid type that cannot zoom, in CSS, style objects and Tailwind", () => {
+  for (const [code, file] of [
+    ["h1 { font-size: 4vw; }", "a.css"],
+    ["h1 { font-size: 3.5vmin !important; }", "a.css"],
+    ["h1 { font-size: clamp(1rem, 4vw, 2rem); }", "a.css"],
+    ["h1 { font-size: clamp(1rem, 4cqi, 2rem); }", "a.css"],
+    ["h1 { font-size: clamp(1rem, 0.5rem + 4vw, 3rem); }", "a.css"], // 3 times the minimum
+    ["h1 { font-size: clamp(16px, 1rem + 2vw, 48px); }", "a.scss"],
+    ['<h1 style={{ fontSize: "5vw" }} />', "a.tsx"],
+    ["const s = stylex.create({ title: { fontSize: 'clamp(1rem, 3vw, 2rem)' } });", "a.tsx"],
+    ['<h1 className="text-[5vw]" />', "a.tsx"],
+    ['<h1 className="text-[length:clamp(1rem,3vw,2rem)]" />', "a.tsx"],
+    ['<h1 className="text-[clamp(1rem,_0.5rem_+_3vw,_4rem)]" />', "a.tsx"],
+  ]) assert.equal(rsHits("DS-TYPOGRAPHY-015", code, file).length, 1, code);
+});
+
+test("DS-TYPOGRAPHY-015 leaves alone fluid type that zooms and values it cannot read", () => {
+  for (const [code, file] of [
+    ["h1 { font-size: clamp(1rem, 2vw + 0.5rem, 2rem); }", "a.css"],
+    ["h1 { font-size: clamp(1rem, calc(.5rem + 2vw), 2.5rem); }", "a.css"], // exactly 2.5 times
+    ["h1 { font-size: calc(1rem + 1vw); }", "a.css"],
+    ["h1 { font-size: 2rem; }", "a.css"],
+    ["h1 { font-size: var(--text-h0); }", "a.css"],
+    ["h1 { font-size: clamp(var(--a), 4vw, var(--b)); }", "a.css"],
+    ["h1 { font-size: min(4vw, 2rem); }", "a.css"],
+    ["h1 { width: 4vw; line-height: 4vw; }", "a.css"],
+    ["/* h1 { font-size: 4vw; } */", "a.css"],
+    ['<h1 className="text-[2rem] w-[4vw]" />', "a.tsx"],
+    ['<h1 style={{ width: "5vw", fontSize: "2rem" }} />', "a.tsx"],
+    ['<h1 className="text-[clamp(1rem,0.5rem+2vw,2rem)]" />', "a.tsx"],
+  ]) assert.equal(rsHits("DS-TYPOGRAPHY-015", code, file).length, 0, code);
+});
+
+test("DS-RESPONSIVE-016 flags something hidden until hover on every device", () => {
+  for (const [code, file] of [
+    ['<td className="opacity-0 group-hover:opacity-100">Edit</td>', "a.tsx"],
+    ['<td className="invisible group-hover:visible group-focus-within:visible">Edit</td>', "a.tsx"],
+    ['<td className={cn("opacity-0", "hover:opacity-100", active && "ring")}>Edit</td>', "a.tsx"],
+    ['<td className="opacity-0 group-hover/row:opacity-100">Edit</td>', "a.tsx"],
+    ['<td className="!opacity-0 peer-hover:opacity-100">Edit</td>', "a.tsx"],
+    [".actions { opacity: 0; }\n.row:hover .actions { opacity: 1; }", "a.css"],
+    [".card .overlay { visibility: hidden; }\n.card:hover > .overlay, .card:focus-within > .overlay { visibility: visible; }", "a.css"],
+    ["@media (min-width: 48em) { .actions { opacity: 0; } }\n.row:hover .actions { opacity: 1; }", "a.scss"],
+    ["@media (any-hover: hover) { .actions { opacity: 0; } }\n.row:hover .actions { opacity: 1; }", "a.css"],
+    ["@media (any-pointer: fine) { .actions { opacity: 0; } }\n.row:hover .actions { opacity: 1; }", "a.css"],
+  ]) assert.equal(rsHits("DS-RESPONSIVE-016", code, file).length, 1, code);
+});
+
+test("DS-RESPONSIVE-016 leaves alone a gated hide, a visible resting state and a plain hover effect", () => {
+  for (const [code, file] of [
+    ['<td className="[@media(hover:hover)_and_(pointer:fine)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">Edit</td>', "a.tsx"],
+    ['<td className="pointer-fine:opacity-0 group-hover:opacity-100">Edit</td>', "a.tsx"],
+    ['<td className="opacity-60 hover:opacity-100">Edit</td>', "a.tsx"],
+    ['<td className="opacity-0 data-[state=open]:opacity-100">Menu</td>', "a.tsx"],
+    ['<td className="md:opacity-0 group-hover:opacity-100">Edit</td>', "a.tsx"],
+    ['<td data-opacity="opacity-0" className="group-hover:opacity-100">Edit</td>', "a.tsx"],
+    ["@media (hover: hover) and (pointer: fine) { .actions { opacity: 0; } }\n.row:hover .actions { opacity: 1; }", "a.css"],
+    [".actions { opacity: 0.6; }\n.row:hover .actions { opacity: 1; }", "a.css"],
+    [".card:hover { opacity: 1; }\n.card { opacity: 0; }", "a.css"],
+    [".actions:hover { opacity: 0; }\n.row:hover .actions { opacity: 1; }", "a.css"],
+  ]) assert.equal(rsHits("DS-RESPONSIVE-016", code, file).length, 0, code);
+});
+
+test("DS-RESPONSIVE-017 flags a container that queries itself, and a size container with no height", () => {
+  for (const [code, file] of [
+    [".card { container: card / inline-size; }\n@container card (width < 30em) { .card { padding: 0; } }", "a.css"],
+    [".card { container-type: inline-size; container-name: card; }\n@container card (width >= 30em) { .title, .card { gap: 0; } }", "a.css"],
+    [".panel { container-type: size; }", "a.css"],
+    [".panel { container: panel / size; }", "a.scss"],
+    ['<section className="@container @md:flex" />', "a.tsx"],
+    ['<section className="@container/main @lg/main:grid" />', "a.tsx"],
+    ['<section className={cn("@container", "@[37.5em]:flex")} />', "a.tsx"],
+    ['<section className="@container @max-md:hidden" />', "a.tsx"],
+  ]) assert.equal(rsHits("DS-RESPONSIVE-017", code, file).length, 1, code);
+});
+
+test("DS-RESPONSIVE-017 leaves alone queries on children and size containers with a height", () => {
+  for (const [code, file] of [
+    [".card { container: card / inline-size; }\n@container card (width < 30em) { .card-body { padding: 0; } }", "a.css"],
+    [".card { container-type: inline-size; }\n@container (width < 30em) { .card { padding: 0; } }", "a.css"], // unnamed: may be another container
+    [".panel { container-type: size; block-size: 20rem; }", "a.css"],
+    [".panel { container-type: size; height: 100%; }", "a.css"],
+    ['<section className="@container"><div className="@md:flex" /></section>', "a.tsx"],
+    ['<section className="@container/card @md/page:grid" />', "a.tsx"],
+    ['<section className="container md:flex" />', "a.tsx"],
+  ]) assert.equal(rsHits("DS-RESPONSIVE-017", code, file).length, 0, code);
+});
+
+test("DS-CSS-007 also flags a px @container query, and leaves an em one alone", () => {
+  assert.equal(rsHits("DS-CSS-007", "@container (width >= 600px) { .a { gap: 0; } }", "a.css").length, 1);
+  assert.equal(rsHits("DS-CSS-007", "@container card (width >= 37.5em) { .a { gap: 0; } }", "a.css").length, 0);
+});
+
+test("responsive checks read long inputs in linear time", () => {
+  const long = (s, n) => s.repeat(n);
+  const cases = [
+    ["a.css", "a { " + long(" ", 200000) + "}"],
+    ["a.css", long(".row:hover .a { opacity: 1; } .a { opacity: 0; }\n", 3000)],
+    ["a.css", long("@container card (width < 30em) { .x { gap: 0; } }\n", 3000) + ".card { container: card / inline-size; }"],
+    ["a.css", "@media " + long("(", 50000)],
+    ["a.tsx", long('<td className="opacity-0 group-hover:opacity-100" />\n', 3000)],
+    ["a.tsx", 'className={' + long("{", 50000)],
+    ["a.tsx", long('<p className={cn("opacity-0 hover:opacity-100", { a: { b: 1 }\n', 4000)],
+    ["a.tsx", long("font-size: clamp(", 20000)],
+    ["a.tsx", "viewport " + long("maximumScale: 1, ", 20000)],
+  ];
+  for (const [file, src] of cases) {
+    const t0 = performance.now();
+    detectFile(file, src);
+    assert.ok(performance.now() - t0 < 4000, `${file}: ${src.slice(0, 30)} took too long`);
+  }
 });

@@ -36,6 +36,14 @@ Window width picks the navigation, for the app shell:
 
 The site shell has a top bar and no side navigation. Region width is the window width minus the navigation width.
 
+### The bottom bar `[DS-GRID-011]`
+
+The bottom bar holds at most five destinations. Each one is an icon with a short label under it, never an icon alone (`references/iconography.md`). The bar's height grows by `env(safe-area-inset-bottom)`, so the home indicator never sits on it (`[DS-RESPONSIVE-015]`). It holds places to go, never actions. With more than five destinations, or a tree of them, the app bar shows a menu button instead, and the menu opens a drawer from the inline start. The bottom bar hides while the on-screen keyboard is open (`[DS-RESPONSIVE-018]`).
+
+### Room after a shell change `[DS-GRID-012]`
+
+When the rail or the sidebar appears, the region gets narrower in one step. At each of those widths (`--breakpoint-md` with `--nav-rail`, `--breakpoint-lg` with `--nav-sidebar`) the region must still be at least `--breakpoint-sm` plus `--grid-margin-min`. `--breakpoint-sm` is where tables, forms and settings rows stack (`37.5em`). Without that room, they flip to stacked rows and back while the window is dragged past the change, or while the sidebar animates. A team that changes `--nav-rail`, `--nav-sidebar` or a breakpoint keeps this true. `scripts/grid.test.mjs` checks it with `shellHeadroom()` in `scripts/grid-logic.mjs`.
+
 ## Content max `[DS-GRID-003]`
 
 Content stops growing at `--grid-content-max` and centers. A page whose template says `"frame": "fill"` is dense (dashboard, data grid, report, split view). It opts out and fills the region.
@@ -90,11 +98,11 @@ Make the region a size container. Then the collection and the components inside 
 }
 
 /* cap per region class, from the page template. A query cannot read a token,
-   so these repeat --breakpoint-sm, -md and -lg. */
+   so these repeat --breakpoint-sm, -md and -lg (600, 768 and 1024) in em (DS-CSS-007). */
 .collection { --cap: 1; }
-@container (width >= 600px)  { .collection { --cap: 2; } }
-@container (width >= 768px)  { .collection { --cap: 3; } }
-@container (width >= 1024px) { .collection { --cap: 4; } }
+@container (width >= 37.5em) { .collection { --cap: 2; } }
+@container (width >= 48em)   { .collection { --cap: 3; } }
+@container (width >= 64em)   { .collection { --cap: 4; } }
 ```
 
 - The fit needs no query. `auto-fill` with `minmax` gives `floor((inner + gutter) / (itemMin + gutter))` columns, and `min(100%, ...)` keeps one tile from overflowing a region narrower than `itemMin`.

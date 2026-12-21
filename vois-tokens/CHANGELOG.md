@@ -4,6 +4,28 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.58.0] - 2026-12-21
+
+### Added
+Responsive rules, written for Vois after a read of a published responsive-strategy skill. None of its runtime, numbers or recipes were taken.
+- `DS-RESPONSIVE-014`: the viewport tag never blocks zoom (`maximum-scale`, `user-scalable=no`, the Next.js `maximumScale` and `userScalable`). New detector, code only.
+- `DS-RESPONSIVE-015`: `env(safe-area-inset-*)` needs `viewport-fit=cover`, and `viewport-fit=cover` needs safe-area padding on fixed bars and edge-to-edge screens.
+- `DS-RESPONSIVE-016`: something hidden until hover is hidden only behind `(hover: hover) and (pointer: fine)` and also shows on focus. Tailwind's hover gate does not cover the hidden resting state. New detector.
+- `DS-RESPONSIVE-017`: container query setup: style the children, give a container a width inside a shrink-to-fit parent, `container-type: size` only with a set height. New detector for a container queried by its own query and for a size container with no height.
+- `DS-RESPONSIVE-018`: every bar pinned to the bottom stays above the on-screen keyboard, and the bottom nav bar hides while typing. `DS-RESPONSIVE-011` stays as the questionnaire version.
+- `DS-TYPOGRAPHY-015`: fluid type zooms: a `rem` term in every fluid size, a maximum at most 2.5 times the minimum, control text never fluid. New detector.
+- `DS-GRID-011`: the bottom bar holds at most five labelled destinations, grows by the bottom safe area, and gives way to a drawer for more.
+- `DS-GRID-012`: at each shell change the region keeps at least `--breakpoint-sm` plus `--grid-margin-min`. `scripts/grid-logic.mjs` has `shellHeadroom()` and `scripts/grid.test.mjs` checks the default tokens.
+- `DS-LAYOUT-COMP-007`: supplied strings (URLs, emails, ids) wrap with `overflow-wrap: anywhere`; text tracks are `minmax(0, 1fr)`.
+
+### Changed
+- `DS-CSS-007` covers `@container` queries as well as `@media`, and its detector flags a px `@container` query.
+- `DS-RESPONSIVE-003`: container queries are written in `em`.
+- `DS-LAYOUT-001`: an app shell with a bottom bar or a sticky action bar is a `dvh` case.
+- `grid.md`: the collection example's container queries are in `em` (37.5em, 48em, 64em) instead of px.
+
+---
+
 ## [1.57.0] - 2026-12-20
 
 ### Changed

@@ -144,7 +144,9 @@
       "text": "Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover.",
       "support": "native",
       "evidence": "data-table.tsx: sticky right cell",
-      "rules": []
+      "rules": [
+        "DS-RESPONSIVE-016"
+      ]
     },
     {
       "id": "BHV-DATA-TABLE-007",
@@ -496,7 +498,9 @@
       "text": "Do not hide row actions until hover.",
       "support": "native",
       "evidence": "data-table.tsx: actions are always rendered",
-      "rules": []
+      "rules": [
+        "DS-RESPONSIVE-016"
+      ]
     },
     {
       "id": "BHV-DATA-TABLE-037",

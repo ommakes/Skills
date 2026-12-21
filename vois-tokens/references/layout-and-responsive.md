@@ -8,7 +8,7 @@ Stop using `vh`. It breaks on mobile because browser chrome changes the availabl
 |------|--------------|---------|
 | `svh` | Small viewport height — assumes maximum browser chrome visible | Hero sections, desktop modals, anything that must fit on first load |
 | `lvh` | Large viewport height — assumes minimum browser chrome | Full-screen backgrounds, decorative elements that can extend under chrome |
-| `dvh` | Dynamic viewport height — updates as chrome appears/disappears | Interfaces that should resize as mobile keyboard or nav appears: a chat, a bottom sheet, a full-screen form (`references/overlays.md`) |
+| `dvh` | Dynamic viewport height — updates as chrome appears/disappears | Interfaces that should resize as mobile keyboard or nav appears: an app shell with a bottom bar or a sticky action bar, a chat, a checkout, a bottom sheet, a full-screen form (`references/overlays.md`) |
 
 ```css
 /* Hero that fits even with address bar showing */
@@ -21,7 +21,18 @@ Stop using `vh`. It breaks on mobile because browser chrome changes the availabl
 .chat-container { height: 100dvh; }
 ```
 
-Default to `svh` for anything that needs to fit on screen. Only reach for `dvh` when you specifically need the layout to respond to browser chrome changes.
+Default to `svh` for anything that needs to fit on screen. Only reach for `dvh` when you specifically need the layout to respond to browser chrome changes. An app shell with a bottom bar is one of those: in `100svh` or `100lvh` the bar starts under the browser's own toolbar on a phone.
+
+## Zoom and the Viewport Tag
+
+People must always be able to zoom. The viewport tag is `width=device-width, initial-scale=1` and never sets `maximum-scale`, `minimum-scale` or `user-scalable=no` (in the Next.js `viewport` export: no `maximumScale`, `minimumScale` or `userScalable: false`). To stop iOS zooming in when a field takes focus, keep the field's text at 16px or more on a touch screen. Never make the page unzoomable for it. `[DS-RESPONSIVE-014]`
+
+`env(safe-area-inset-*)` is 0 unless the viewport tag has `viewport-fit=cover`. So a page that pads any edge with a safe-area inset (`[DS-GRID-005]`, `[DS-RESPONSIVE-010]`, `[DS-GRID-011]`) adds `viewport-fit=cover`, and a page that adds `viewport-fit=cover` pads every fixed bar and every edge-to-edge screen with `max(<the token padding>, env(safe-area-inset-*))`. Backgrounds reach the edge. Content and controls stay inside the insets. `[DS-RESPONSIVE-015]`
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+```
+
 
 ## Performance on Long Pages
 
@@ -40,9 +51,12 @@ Don't apply this to sections visible on initial load.
 
 - **Mobile-first.** The unprefixed/base style is the mobile baseline; breakpoint-scoped styles layer on as progressive enhancements — Tailwind's `md:`/`lg:` prefixes, or a `stylex.defineConsts()` breakpoint used as a conditional key in `stylex.create()` (see `[DS-STYLEX-006]`). `[DS-RESPONSIVE-001]`
 - Test at the start of each grid class, `narrow` (360px), `sm` (600px), `md` (768px) and `lg` (1024px), before considering a component done. These are the values of `--width-viewport-min` and the breakpoint tokens in `references/grid.md`. `[DS-RESPONSIVE-002]`
-- Use **container queries** for component-level responsiveness. Use **breakpoints** for layout-level responsiveness. `[DS-RESPONSIVE-003]`
+- Use **container queries** for component-level responsiveness. Use **breakpoints** for layout-level responsiveness. Write both in `em`, as `[DS-CSS-007]` says: `@container (width < 37.5em)`, not `600px`. `[DS-RESPONSIVE-003]`
 - Touch targets, font sizes, and contrast ratios must meet minimums at every breakpoint. `[DS-RESPONSIVE-004]`
 - Don't build desktop-first and assume it'll work on mobile. It won't. `[DS-RESPONSIVE-005]`
+- **Hover is an extra, never the only way.** Something hidden until hover (row actions, a card's overlay, a "More" button) is hidden only on a device with a mouse: inside `@media (hover: hover) and (pointer: fine)` (Tailwind: `[@media(hover:hover)_and_(pointer:fine)]:opacity-0`, or `pointer-fine:opacity-0` from Tailwind 4.1). Everywhere else it is visible at rest. It also shows on keyboard focus (`:focus-within`, `group-focus-within:`). Tailwind v4 gates `hover:` and `group-hover:` to hover devices, but not the hidden state the element rests in, so `opacity-0 group-hover:opacity-100` stays hidden on a phone. Menus open on click and tap; with a mouse, hover may open them sooner. Width never tells you the input: an iPad Pro is wide and has a finger. `[DS-RESPONSIVE-016]`
+- **Set up a container query in three steps.** (1) The query styles the container's children, never the container itself: put `container-type: inline-size` (Tailwind `@container`) on a wrapper and the styles on what is inside it. (2) Inline-size containment means the container's width can no longer come from its content, so a container inside a shrink-to-fit parent (an auto-width flex item, an `inline-block`, an `auto` grid track, an absolutely positioned box) collapses to zero. Give it a width: `inline-size: 100%`, or `flex: 1; min-width: 0`. (3) Use `container-type: size` only on a box whose height is set, because it contains the height too and collapses it otherwise. `[DS-RESPONSIVE-017]`
+- **The keyboard is part of the viewport, on every screen.** Any bar pinned to the bottom (a checkout's Pay bar, a chat composer, a form's action bar, a questionnaire's bar) stays above the on-screen keyboard: put it inside the scrolling container, or, if it must be `position: fixed`, track `window.visualViewport` into a `--kb` variable and set `bottom: var(--kb)`. `interactive-widget=resizes-content` works only in Chromium, so never rely on it alone. The bottom nav bar hides while the keyboard is open. The focused field scrolls into view above the bar, with its label and error. `references/questionnaire-ui.md` (`[DS-RESPONSIVE-011]`) has the questionnaire version. `[DS-RESPONSIVE-018]`
 
 ### Judgment Under Constraint
 
@@ -73,6 +87,7 @@ everything down proportionally until it fits) is usually the wrong one:
 - No `padding-bottom`/`margin-top` used to space siblings — use `gap` on the parent. `[DS-LAYOUT-COMP-001]`
 - No wrapper divs that serve no layout purpose. `[DS-LAYOUT-COMP-002]`
 - `min-width: 0` on flex children containing text or overflow-prone content. `[DS-LAYOUT-COMP-003]`
+- Text that people or data supply (URLs, email addresses, file names, ids, hashes) gets `overflow-wrap: anywhere`, so one long string cannot push the layout wider than the screen. A grid track that holds text is `minmax(0, 1fr)`, not `1fr`, for the same reason. `[DS-LAYOUT-COMP-007]`
 - Images with set dimensions need `object-fit`. `[DS-LAYOUT-COMP-006]`
 - Use `aspect-ratio` instead of the padding-top percentage hack. `[DS-LAYOUT-COMP-005]`
 
