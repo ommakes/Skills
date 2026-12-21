@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.69.0] - 2026-12-21
+
+### Added
+- **SharedElement card** (`behaviors/shared-element.json`) for the registry's new `vois-shared-element`: one element in two states that keeps its identity while its position, size, corner radius and content change. Step 1 of the persistent-element plan.
+- A route for it in JOB-OVERLAY-INTERACTION (the same element in two states or views), a line in `motion-morphs.md` section 2 naming the item, and a `component-names.json` entry.
+
 ## [1.68.1] - 2026-12-21
 
 ### Changed
