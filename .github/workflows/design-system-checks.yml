@@ -228,6 +228,10 @@ jobs:
         run: npm run drawer:test
       - name: Segmented control slide in a real browser
         run: npm run segmented-control:test
+      - name: Motion tokens type-check against the pinned Motion
+        run: npm run motion-tokens:test
+      - name: TextMorph, NumberRoll, AmountField and the Send screen in a real browser
+        run: npm run motion-components:test
       - name: Carousel keys, end buttons and reduced motion in a real browser
         run: npm run carousel:test
       - name: Resizable drag, keys and focus ring in a real browser

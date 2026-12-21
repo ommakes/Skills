@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { detectFile } from "../../vois-tokens/scripts/detect.mjs";
 import { rulesForFile } from "../../vois-tokens/scripts/registry.mjs";
 import { applyPending, buildFiles, buildShape, readPending } from "./build-tokens.mjs";
+import { buildMotionLogic } from "./build-motion-logic.mjs";
 
 export const REGISTRY_NAME = "vois";
 // Item types this registry may use. Others fail until someone adds them here on purpose.
@@ -68,6 +69,8 @@ export const MAPPINGS = {
 // The generated token files. They hold values on purpose, so the mapping-only CSS rule does not apply.
 export const TOKENS_FILE = "vois/tokens/vois-tokens.css";
 export const MOTION_FILE = "vois/tokens/motion-tokens.css";
+export const MOTION_TS_FILE = "vois/tokens/motion-tokens.ts";
+export const MOTION_LOGIC_FILE = "vois/motion/motion-logic.ts";
 export const SHAPE_FILE = "vois/tokens/shape-tokens.css";
 
 // ---- Paths ---------------------------------------------------------------------------
@@ -405,13 +408,14 @@ export function checkRegistry(registryDir) {
   if (md) { const t = token005Table(md); problems.push(...t.problems, ...tableProblems(t.table)); }
   let generated = null;
   let generatedMotion = null;
+  let generatedMotionTs = null;
   let generatedShape = null;
   let pending = null;
   const src = (f) => JSON.parse(readFileSync(join(registryDir, "source", f), "utf8"));
   try {
     pending = readPending(readFileSync(join(registryDir, "source/figma-pending.json"), "utf8"));
     const exportJson = src("figma-export.json");
-    ({ tokens: generated, motion: generatedMotion } = buildFiles(exportJson, src("brand-default.json"), { pending }));
+    ({ tokens: generated, motion: generatedMotion, motionTs: generatedMotionTs } = buildFiles(exportJson, src("brand-default.json"), { pending }));
     try { generatedShape = buildShape(src("shape.json"), applyPending(exportJson.tokens, exportJson.brandSlots, pending)); } catch (e) { problems.push(`shape build: ${e.message}`); }
   } catch (e) { problems.push(`token build: ${e.message}`); }
   let names = null;
@@ -431,6 +435,7 @@ export function checkRegistry(registryDir) {
     else problems.push(...pendingLogProblems(pending, todo));
   }
   problems.push(...dependencyProblems(registryDir, reg.items));
+  problems.push(...motionDependencyProblems(registryDir, reg.items, readOrNull("package.json") ?? ""));
   problems.push(...versionProblems(readOrNull("package.json") ?? "", readOrNull("CHANGELOG.md")));
   const seen = new Set();
   for (const { file } of accepted) {
@@ -438,8 +443,12 @@ export function checkRegistry(registryDir) {
     const full = join(registryDir, file.path);
     if (rulesForFile(full).length === 0) { problems.push(`${file.path}: the vois-tokens detector does not read this file type`); continue; }
     const text = readFileSync(full, "utf8");
-    if (file.path === TOKENS_FILE || file.path === MOTION_FILE || file.path === SHAPE_FILE) {
-      const want = file.path === TOKENS_FILE ? generated : file.path === MOTION_FILE ? generatedMotion : generatedShape;
+    if (file.path === MOTION_LOGIC_FILE) {
+      let md = null;
+      try { md = readFileSync(join(repo, "vois-components/references/motion-logic.md"), "utf8"); } catch { problems.push("vois-components/references/motion-logic.md: missing"); }
+      if (md !== null && text !== buildMotionLogic(md)) problems.push(`${file.path}: not what build-motion-logic.mjs writes from motion-logic.md; run node registry/scripts/build-motion-logic.mjs`);
+    } else if (file.path === TOKENS_FILE || file.path === MOTION_FILE || file.path === MOTION_TS_FILE || file.path === SHAPE_FILE) {
+      const want = { [TOKENS_FILE]: generated, [MOTION_FILE]: generatedMotion, [MOTION_TS_FILE]: generatedMotionTs, [SHAPE_FILE]: generatedShape }[file.path];
       if (want !== null && text !== want) problems.push(`${file.path}: not what build-tokens.mjs writes; run node registry/scripts/build-tokens.mjs`);
     } else if (/\.css$/i.test(file.path)) for (const p of cssProblems(text, { seen })) problems.push(`${file.path}: ${p}`);
     else if (names !== null) for (const p of tokenRefProblems(text, names)) problems.push(`${file.path}:${p}`);
@@ -487,6 +496,43 @@ export function dependencyProblems(registryDir, items) {
     const have = item.registryDependencies ?? [];
     const same = Array.isArray(have) && have.length === want.size && new Set(have).size === want.size && have.every((d) => want.has(d));
     if (!same) problems.push(`${item.name}: registryDependencies must be ${JSON.stringify(sortDependencies(want))}`);
+  }
+  return problems;
+}
+
+// Motion (motion.dev) is for new items only: the components that ship today stay on CSS transitions, so
+// adding Motion never changes them. An item may import Motion only when MOTION_ITEMS names it, and it then
+// lists the exact version the registry builds and type-checks with ("motion@15.0.3"), so a consumer gets
+// the same Motion the harness ran. framer-motion is Motion's old name: import from "motion" instead.
+export const MOTION_ITEMS = new Set(["vois-text-morph", "vois-number-roll", "vois-amount-field"]);
+const MOTION_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`]((?:framer-motion|motion)(?:\/[^"'`]*)?)["'`]/g;
+export function motionDependencyProblems(registryDir, items, packageJsonText) {
+  const problems = [];
+  let pinned = null;
+  try { pinned = JSON.parse(packageJsonText)?.devDependencies?.motion ?? null; } catch { /* reported below */ }
+  if (typeof pinned !== "string" || !/^\d+\.\d+\.\d+$/.test(pinned)) {
+    problems.push(`package.json: devDependencies.motion must be an exact version like 15.0.3, got ${JSON.stringify(pinned)}`);
+    pinned = null;
+  }
+  const list = Array.isArray(items) ? items.filter((i) => i && typeof i.name === "string") : [];
+  for (const item of list) {
+    const imports = new Set();
+    for (const f of Array.isArray(item.files) ? item.files : []) {
+      if (typeof f?.path !== "string" || !/\.(tsx?|jsx?)$/.test(f.path) || kindAt(registryDir, f.path) !== "file") continue;
+      const code = readFileSync(join(registryDir, f.path), "utf8").replace(/^\s*\/\/.*$/gm, "");
+      for (const [, spec] of code.matchAll(MOTION_IMPORT)) {
+        if (spec.startsWith("framer-motion")) problems.push(`${item.name}: ${f.path} imports ${spec}; import from "motion" instead`);
+        imports.add(spec);
+      }
+    }
+    const deps = Array.isArray(item.dependencies) ? item.dependencies : [];
+    const listed = deps.filter((d) => typeof d === "string" && /^(?:motion|framer-motion)(?:@|$)/.test(d));
+    if (imports.size === 0) {
+      if (listed.length) problems.push(`${item.name}: lists ${listed.join(", ")} but imports no Motion`);
+      continue;
+    }
+    if (!MOTION_ITEMS.has(item.name)) problems.push(`${item.name}: imports Motion, but only new items listed in MOTION_ITEMS may; the existing components stay on CSS transitions`);
+    if (pinned !== null && !(listed.length === 1 && listed[0] === `motion@${pinned}`)) problems.push(`${item.name}: imports Motion, so dependencies must list "motion@${pinned}" (and no other Motion entry)`);
   }
   return problems;
 }

@@ -41,7 +41,7 @@ Use when a label changes and keeps some of its text: Save to Saved, Review order
 - Easing: `--motion-ease-standard`.
 - Distance: `--motion-distance-short`. Nothing else.
 
-**Web note.** Stay graphemes need one element each, keyed by their index in the new text. Motion's `layout` does the travel. Without a library, measure each before and after and animate the difference (FLIP).
+**Web note.** Stay graphemes need one element each, keyed by their index in the new text. Motion's `layout` does the travel. Without a library, measure each before and after and animate the difference (FLIP). The registry's `vois-text-morph` is this section built with Motion (card `behaviors/text-morph.json`); items 7 and 8 are not in it yet.
 
 **Reduced motion:** crossfade the whole label in place, old text out and new text in, in one grid cell so the button keeps its size. No letter travels or rises.
 
@@ -82,6 +82,8 @@ Use when a value updates from live data: a usage meter, a running count, a balan
 
 **Tokens:** roll duration `--motion-duration-fast`, easing `--motion-ease-standard`.
 
+The registry's `vois-number-roll` builds this case (card `behaviors/number-roll.json`).
+
 ### Typed input
 
 Use when the user types a number into a field: an amount, a quantity, a PIN length. Each keypress is the user's own action and should show what it did.
@@ -96,6 +98,8 @@ Use when the user types a number into a field: an amount, a quantity, a PIN leng
 6. A secondary figure under the main one (a converted amount) updates with the ticker, because it is data derived from the input.
 7. An invalid value (over a balance) changes the helper line and eases the action to its disabled look (see `motion-context.md`). The digits' motion never replaces the message, and the message is never a joke.
 8. Accessible output: use a real input, or `role="spinbutton"` with `aria-valuenow`. The visual digit layer is `aria-hidden`. A polite live region announces the value after the user pauses, not each digit. Never hide the keypad behind the animation.
+
+The registry's `vois-amount-field` builds this case for money, on a real `inputmode="decimal"` input (card `behaviors/amount-field.json`).
 
 ### Scrub (a chart or slider the finger drags)
 

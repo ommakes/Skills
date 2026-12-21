@@ -39,6 +39,10 @@
       ]
     },
     {
+      "id": "amount-field",
+      "path": "/amount-field"
+    },
+    {
       "id": "avatar",
       "path": "/avatar"
     },
@@ -289,6 +293,10 @@
       ]
     },
     {
+      "id": "number-roll",
+      "path": "/number-roll"
+    },
+    {
       "id": "page-grid",
       "path": "/page-grid"
     },
@@ -389,6 +397,10 @@
       "path": "/select-placeholder"
     },
     {
+      "id": "send-flow",
+      "path": "/send-flow"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },
@@ -423,6 +435,10 @@
     {
       "id": "swatch-picker",
       "path": "/swatch-picker"
+    },
+    {
+      "id": "text-morph",
+      "path": "/text-morph"
     },
     {
       "id": "tabs",

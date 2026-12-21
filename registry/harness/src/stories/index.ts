@@ -11,6 +11,7 @@ import { alertDialog, command, commandSeparator, dialog, drawer, dropdownMenu, h
 import { calendar, menubar, navigationMenu, pagination } from "./navigation"
 import { toast } from "./feedback"
 import { pageGrid, panel, panelLayout, resizable } from "./layout"
+import { amountField, numberRoll, sendFlow, textMorph } from "./motion"
 import { accordion, buttonGroup, card, cardDisabled, collapsible, inputGroup, scrollArea } from "./containers"
 
 /** Page id (the path) -> story. The id is also the surface id in vois-render.json, so keep it lowercase with dashes. */
@@ -18,6 +19,7 @@ export const STORIES: Record<string, Story> = {
   accordion,
   "data-table": dataTable,
   "alert-dialog": alertDialog,
+  "amount-field": amountField,
   avatar,
   "avatar-upload": avatarUpload,
   badge,
@@ -48,6 +50,7 @@ export const STORIES: Record<string, Story> = {
   "input-otp": inputOtp,
   menubar,
   "navigation-menu": navigationMenu,
+  "number-roll": numberRoll,
   "page-grid": pageGrid,
   pagination,
   panel,
@@ -61,6 +64,7 @@ export const STORIES: Record<string, Story> = {
   "segmented-control": segmentedControl,
   select,
   "select-placeholder": selectPlaceholder,
+  "send-flow": sendFlow,
   slider,
   progress,
   separator,
@@ -70,6 +74,7 @@ export const STORIES: Record<string, Story> = {
   "step-slider": stepSlider,
   switch: switchStory,
   "swatch-picker": swatchPicker,
+  "text-morph": textMorph,
   tabs,
   textarea,
   toast,

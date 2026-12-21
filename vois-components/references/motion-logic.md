@@ -1,6 +1,6 @@
 # Motion Logic
 
-The specs in `motion-morphs.md` are enough to build from. This file holds the small pieces that are easy to get subtly wrong, as plain TypeScript with no dependencies. `scripts/motion-logic.test.mjs` runs every code block here and checks each "Check your port" line. Copy and adapt it. No timing value appears in this code. Values come from the motion tokens in `vois-tokens/references/animation.md`.
+The specs in `motion-morphs.md` are enough to build from. This file holds the small pieces that are easy to get subtly wrong, as plain TypeScript with no dependencies. `scripts/motion-logic.test.mjs` runs every code block here and checks each "Check your port" line. Copy and adapt it, or install the registry's `vois-motion-logic` item, which is these blocks in one file, generated from this doc. No timing value appears in this code. Values come from the motion tokens in `vois-tokens/references/animation.md`.
 
 ## 1. Reading tokens
 

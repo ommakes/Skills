@@ -1,0 +1,143 @@
+{
+  "id": "number-roll",
+  "name": "NumberRoll",
+  "purpose": "Show a number that updates from live data, such as a balance or a running count, so the person sees which digits changed without the whole figure flickering.",
+  "notFor": [
+    {
+      "use": "AmountField",
+      "when": "The person types the number. Typed digits are keyed by the order they were typed, not by place."
+    },
+    {
+      "use": "Plain text",
+      "when": "The number updates many times a second for long stretches, such as a stopwatch. Rolling never finishes."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/number-roll/number-roll.tsx, registry/vois/motion/motion-logic.ts (keyedNumberChars, withinRateLimit), registry/vois/tokens/motion-tokens.ts and registry/scripts/number-roll.test.mjs",
+    "note": "Written with the component on the checked date, from motion-morphs.md and the helpers in motion-logic.md, which the component imports from the registry's vois-motion-logic (generated from that doc). Type-checked in strict mode and rendered in jsdom (keys, ignored keypresses, the status text); the browser test in registry/scripts/number-roll.test.mjs covers the motion and was not run here, because this environment has no Chromium. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "NumberRoll",
+      "required": true,
+      "note": "An inline-flex span with tabular figures. value is a number; locale and format go to Intl.NumberFormat."
+    },
+    {
+      "part": "place",
+      "required": true,
+      "note": "aria-hidden. One masked span per character, keyed by its place from the decimal point."
+    },
+    {
+      "part": "status",
+      "required": false,
+      "note": "A visually hidden polite status with the settled value, when live is on (the default). With live off, a plain visually hidden copy."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-NUMBER-ROLL-001",
+      "group": "state",
+      "text": "Only digits whose place changed roll. Places that kept their digit do not move.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: each place is keyed by keyedNumberChars; the inner character is keyed by its digit",
+      "rules": [
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-002",
+      "group": "state",
+      "text": "A changed digit rolls inside its mask over --motion-duration-fast with --motion-ease-standard: up when the value grew, down when it shrank.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: inner span y from dir*100% to 0, exit to -dir*100%; dir from the previous value",
+      "rules": [
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-003",
+      "group": "state",
+      "text": "A place that appears (999 to 1,000) fades in, and the places around it glide to make room.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: outer place fades, layout=\"position\"",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-004",
+      "group": "state",
+      "text": "More than two updates in a second swap the digits at once.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: withinRateLimit with MAX_ROLLS_PER_SECOND 2 sets the duration to 0",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-005",
+      "group": "state",
+      "text": "Under reduced motion a changed digit crossfades in place over --motion-duration-fast. Nothing rolls or glides.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: useReducedMotion swaps y for opacity and turns layout off",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-006",
+      "group": "state",
+      "text": "The first value shows without motion.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: AnimatePresence initial={false}",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-007",
+      "group": "state",
+      "text": "Separators, the decimal point and the currency symbol come from the locale and never roll.",
+      "support": "native",
+      "evidence": "registry/vois/motion/motion-logic.ts: keyedNumberChars uses formatToParts; non-digit parts keep fixed keys",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-008",
+      "group": "accessibility",
+      "text": "With live on, a polite status announces the value once, after updates pause for a second. Each digit is never announced.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: role=status, updated by a timer after ANNOUNCE_AFTER_MS",
+      "rules": [
+        "DS-A11Y-028"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-009",
+      "group": "accessibility",
+      "text": "With live off, the value is still in the page for screen readers, but changes are not announced.",
+      "support": "native",
+      "evidence": "registry/vois/number-roll/number-roll.tsx: a sr-only span holds the formatted value",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-NUMBER-ROLL-010",
+      "group": "mistake",
+      "text": "Do not leave live on for a figure that follows something the person types, such as a converted amount. Two announcements compete.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-011",
+      "group": "mistake",
+      "text": "Do not use NumberRoll for a number the person types. Every digit would roll on every keypress. Use AmountField.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-ROLL-012",
+      "group": "mistake",
+      "text": "Do not round in the format options to hide churn. Rate limiting already stops the roll on fast updates.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "text-morph",
+  "name": "TextMorph",
+  "purpose": "Change a short label or title in place so the letters it keeps move to their new place, such as Save to Saved or Review order to Submit order, and the change reads as one edit.",
+  "notFor": [
+    {
+      "use": "Status button (motion-morphs.md section 8)",
+      "when": "A button shows working and done. A label, a spinner and a check are unrelated, so they crossfade in one grid cell."
+    },
+    {
+      "use": "NumberRoll",
+      "when": "Only a number changes. Digits roll by place; letters do not."
+    },
+    {
+      "use": "Plain text",
+      "when": "The text changes often or without the person's action, such as a live feed. Motion there is noise."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/text-morph/text-morph.tsx, registry/vois/motion/motion-logic.ts (alignLabels), registry/vois/tokens/motion-tokens.ts and registry/scripts/text-morph.test.mjs",
+    "note": "Written with the component on the checked date, from motion-morphs.md and the helpers in motion-logic.md, which the component imports from the registry's vois-motion-logic (generated from that doc). Type-checked in strict mode and rendered in jsdom (keys, ignored keypresses, the status text); the browser test in registry/scripts/text-morph.test.mjs covers the motion and was not run here, because this environment has no Chromium. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "TextMorph",
+      "required": true,
+      "note": "An inline-grid span. Its children is the text, a string."
+    },
+    {
+      "part": "layer",
+      "required": true,
+      "note": "aria-hidden. One per text while a crossfade runs, stacked in one grid cell so the box keeps the larger size."
+    },
+    {
+      "part": "glyph",
+      "required": true,
+      "note": "One span per grapheme cluster, keyed so a shared letter keeps its element and travels."
+    },
+    {
+      "part": "visually hidden text",
+      "required": true,
+      "note": "The final text, for screen readers."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-TEXT-MORPH-001",
+      "group": "state",
+      "text": "Letters both texts share travel to their new place while the others leave and enter, all in one --motion-duration-base with --motion-ease-standard.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: glyphs keep their id for alignLabels stays, layout=\"position\", one transition for travel, enter and leave",
+      "rules": [
+        "DS-MOTION-003",
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-002",
+      "group": "state",
+      "text": "A leaving letter fades out and rises by --motion-distance-short; an entering letter fades in from the same distance below.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: exit y -motionDistance.short, initial y motionDistance.short",
+      "rules": [
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-003",
+      "group": "state",
+      "text": "When the texts share too little (fewer than half the shorter text's letters, or no two shared letters side by side), or either is over 48 graphemes, the whole text crossfades instead.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: nextShown opens a new layer when alignLabels returns morphs false",
+      "rules": [
+        "DS-MOTION-003"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-004",
+      "group": "state",
+      "text": "Under reduced motion every change crossfades in place over --motion-duration-fast. No letter travels or rises.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: useReducedMotion forces a new layer, layout off and rise 0",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-005",
+      "group": "state",
+      "text": "A new text during a morph wins: it is aligned against the text on screen, and letters already leaving finish leaving.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: nextShown runs against the shown state on every change; AnimatePresence keeps leaving glyphs",
+      "rules": [
+        "DS-MOTION-006"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-006",
+      "group": "state",
+      "text": "The first text shows without motion.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: AnimatePresence initial={false} on the layer and the glyphs",
+      "rules": []
+    },
+    {
+      "id": "BHV-TEXT-MORPH-007",
+      "group": "accessibility",
+      "text": "Screen readers get the final text once, from a visually hidden copy. The moving letters are aria-hidden, so a half-changed word is never read.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: the glyph layer is aria-hidden and a sr-only span holds children",
+      "rules": []
+    },
+    {
+      "id": "BHV-TEXT-MORPH-008",
+      "group": "state",
+      "text": "Emoji and combining marks stay whole: the split is by grapheme cluster.",
+      "support": "native",
+      "evidence": "registry/vois/motion/motion-logic.ts: alignLabels splits with Intl.Segmenter",
+      "rules": []
+    },
+    {
+      "id": "BHV-TEXT-MORPH-009",
+      "group": "state",
+      "text": "A number inside the label rolls by digit (Add 1 Wallet to Add 2 Wallets).",
+      "support": "differs",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: the whole label goes through alignLabels, digits included",
+      "note": "Until it is built, keep numbers out of a morphing label, or put the number in its own NumberRoll beside the TextMorph (motion-morphs.md section 1 item 7).",
+      "rules": []
+    },
+    {
+      "id": "BHV-TEXT-MORPH-010",
+      "group": "state",
+      "text": "A title over about six words crossfades.",
+      "support": "differs",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: only alignLabels decides, and its cap is 48 graphemes, not a word count",
+      "note": "Keep a morphing title to about six words. For longer text, change it with a key so it remounts, or use plain text.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-TEXT-MORPH-011",
+      "group": "mistake",
+      "text": "Do not morph a label to unrelated words to show progress (Continue to Done). Use a status button or a plain swap.",
+      "support": "supply",
+      "rules": [
+        "DS-MOTION-003"
+      ]
+    },
+    {
+      "id": "BHV-TEXT-MORPH-012",
+      "group": "mistake",
+      "text": "Do not put a TextMorph on text that updates by itself several times a second. The letters never settle.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-TEXT-MORPH-013",
+      "group": "mistake",
+      "text": "Do not pass anything but a string as children. The split needs text.",
+      "support": "native",
+      "evidence": "registry/vois/text-morph/text-morph.tsx: children is typed string",
+      "rules": []
+    }
+  ]
+}

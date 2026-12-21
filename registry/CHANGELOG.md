@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## [0.50.0] - 2026-12-21
+
+Phase 1 of the send-flow prototype: the first registry items that animate with Motion (vois-components 1.66.0). Nothing that shipped before changes.
+
+- **New `vois-text-morph`:** a one-line label whose shared letters travel to their new place while the others fade and rise by `--motion-distance-short`, in one `--motion-duration-base` (motion-morphs.md section 1). It crossfades when the labels share too little or are over 48 graphemes, and always under reduced motion. Screen readers get the final text once.
+- **New `vois-number-roll`:** a live number where only the changed digits roll, keyed by place, over `--motion-duration-fast`. A new place fades in and the rest glide. Above two updates a second the digits swap at once. Reduced motion crossfades. A polite status announces the settled value; `live={false}` for a figure that follows typing.
+- **New `vois-amount-field`:** a large typed money amount on a real `inputmode="decimal"` input. Each typed digit rises into place inside its mask, a deleted one drops out, separators glide, and the figure scales to fit its width, never below `minScale` (0.5). `max` sets `aria-invalid` and `data-invalid`, with no shake. Ignores letters, a second point and digits past the currency's decimals.
+- **New `vois-motion-logic`:** the helpers from `motion-logic.md` (`alignLabels`, `keyedNumberChars`, `keyedTypedChars`, `fitScale` and the rest) as `lib/motion-logic.ts`, written from the doc by `scripts/build-motion-logic.mjs`. `check-registry` fails when the file is stale.
+- `MOTION_ITEMS` now lists the three new components, each depending on `motion@15.0.3`.
+- Harness pages `text-morph`, `number-roll`, `amount-field` and `send-flow` (a Send screen: recipient, amount, converted line, helper line, Continue).
+- New `npm run motion-components:test` (14 browser tests): the letters that stay, the crossfade, reduced motion and a second press for TextMorph; the digits that roll, a new place, reduced motion and fast updates for NumberRoll; typed digits, separators, ignored keys, fit to width, max and reduced motion for AmountField; and the Send screen end to end. It skips where Chromium is not installed.
+
+## [0.49.0] - 2026-12-21
+
+Groundwork for components that animate with Motion (motion.dev). Nothing that ships today changes how it moves (vois-tokens 1.58.1).
+
+- **New item `vois-motion-tokens`:** `lib/motion-tokens.ts` with `motionDuration` (seconds), `motionDistance` (px), `motionEase` (cubic-bezier points) and `motionSpring.standard` (bounce 0 at the base duration). `build-tokens.mjs` writes it in the same run as `motion-tokens.css`, from the same values, and `--check` fails if it is stale. It does not import Motion.
+- **Motion is pinned and fenced.** `motion` 15.0.3 is an exact dev dependency, for the harness and the type check. `check-registry` fails when an item imports Motion and is not listed in `MOTION_ITEMS` (empty today), when a listed item does not depend on `motion@15.0.3`, and on any `framer-motion` import. The existing components stay on CSS transitions.
+- New `npm run motion-tokens:test`: every token goes through Motion's own `Transition` type in strict TypeScript. `build-tokens.test.mjs` checks that every value in the TS file equals the CSS file, and `check-registry.test.mjs` covers the Motion fence.
+
 ## [0.48.0] - 2026-12-21
 
 Two places where a component disagreed with the motion specs, settled toward the Family motion the specs come from (vois-components 1.65.0).

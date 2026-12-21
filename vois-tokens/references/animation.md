@@ -14,7 +14,7 @@ Timing and easing come from motion tokens. Component code never holds a literal 
 - **CSS:** `transition-duration: var(--motion-duration-fast);`
 - **Tailwind:** `duration-[var(--motion-duration-fast)]`
 - **StyleX:** `transitionDuration: "var(--motion-duration-fast)"`
-- **Motion (JS):** import durations and easings from `motion-tokens.ts`.
+- **Motion (JS):** import durations and easings from `motion-tokens.ts`. The registry's `vois-motion-tokens` item ships it as `lib/motion-tokens.ts`, written from the same values as `motion-tokens.css`.
 - **The token file is the only place literal values may be defined.** A file named `motion-tokens.css`, `.scss`, `.ts`, or `.js` (or `_motion-tokens.scss`) may define `--motion-*` values and duration or easing objects. Usage in that file, such as a `transition` declaration, is still checked, and a file with a `transition={{...}}` JSX prop is treated as a component. `tokens.css` or `my-motion-tokens.ts` are checked like any other file.
 - **Named keywords are allowed.** `ease-out` and `linear` follow the Easing Rules table below. The detector checks numbers and `cubic-bezier(...)` only.
 
@@ -37,7 +37,7 @@ Starting points, to tune side by side in your own product. Token files are the o
 }
 ```
 
-The TypeScript side of the same tokens, for Motion. Keep the values identical to the CSS file. This is a token file, so the literal numbers may live here (`[DS-MOTION-001]`).
+The TypeScript side of the same tokens, for Motion. Keep the values identical to the CSS file. This is a token file, so the literal numbers may live here (`[DS-MOTION-001]`). The registry's `vois-motion-tokens` item ships this file, generated from the same values as its `motion-tokens.css`, so the two cannot drift; the generated file also exports the `MotionBezier` type.
 
 ```ts
 // motion-tokens.ts (seconds, to match Motion's API)

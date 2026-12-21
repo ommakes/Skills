@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.66.0] - 2026-12-21
+
+### Added
+- Behavior cards for three new registry components that animate with Motion: `text-morph` (TextMorph, 13 lines), `number-roll` (NumberRoll, 12 lines) and `amount-field` (AmountField, 17 lines). The motion was written to the specs but not yet run in a browser; each card says so.
+- Job routes: AmountField under JOB-ACCEPT-TEXT (a money amount that is the screen's main job), NumberRoll under JOB-DISPLAY-DATA (one live number being watched) and TextMorph under JOB-TRIGGER-ACTION (a label that keeps part of its text). Three rows in the SKILL.md table and three entries in `component-names.json`.
+- `motion-morphs.md` sections 1 and 3 and `motion-logic.md` point to the registry items that build them, including `vois-motion-logic`, which is generated from `motion-logic.md`.
+
+### Not covered yet
+- TextMorph does not roll a number inside a label (section 1 item 7) or cap a title by word count (item 8). Both rows are `differs` on the card with what to do meanwhile.
+
 ## [1.65.0] - 2026-12-21
 
 ### Changed

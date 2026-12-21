@@ -8,3 +8,4 @@ registry/.vois/
 registry/.typecheck-tmp-*/
 registry/.icon-button-test-*/
 vois-tokens/eslint-plugin/node_modules/
+registry/.motion-types-*/
