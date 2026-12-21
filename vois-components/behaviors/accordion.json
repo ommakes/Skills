@@ -5,9 +5,9 @@
   "notFor": [],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-23",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/accordion and collapsible",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix source on the checked date."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-accordion 1.3.1, @radix-ui/react-collapsible 1.2.1 and @radix-ui/react-presence 1.1.11 (dist/index.mjs and index.d.ts), and registry/vois/accordion/accordion.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was first checked against radix-ui/primitives@eb3a2b7 on 2026-11-23, then rechecked against the Radix and Vois source named here on 2026-12-21. Not run in a browser."
   },
   "anatomy": [
     {
@@ -42,7 +42,7 @@
       "group": "interaction",
       "text": "Pressing a heading opens its panel. Pressing the same heading again closes it.",
       "support": "differs",
-      "evidence": "accordion.tsx: in single mode onItemClose clears the value only when collapsible is true",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: in single mode onItemClose clears the value only when collapsible is true; multiple mode always closes",
       "note": "Pass collapsible with type=single. Without it, the open item cannot be closed by pressing it again.",
       "rules": []
     },
@@ -51,8 +51,8 @@
       "group": "interaction",
       "text": "By default only one section stays open at a time, so opening a new section closes the one that was open.",
       "support": "differs",
-      "evidence": "accordion.tsx: type is single or multiple and has no default",
-      "note": "Radix has no default. Always pass type. Use single for one section at a time.",
+      "evidence": "@radix-ui/react-accordion dist/index.d.ts: type is required, single or multiple; dist/index.mjs: any type other than multiple renders the single version; accordion.tsx passes type through with no default",
+      "note": "Radix has no default in its types. Always pass type. Use single for one section at a time. Left out in plain JavaScript, it acts as single.",
       "rules": []
     },
     {
@@ -60,7 +60,7 @@
       "group": "interaction",
       "text": "Several sections can stay open at once, and each one closes on its own.",
       "support": "native",
-      "evidence": "accordion.tsx: AccordionImplMultiple, selected by type=multiple",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: AccordionImplMultiple, chosen by type=multiple, adds and removes each value on its own",
       "rules": []
     },
     {
@@ -68,7 +68,7 @@
       "group": "interaction",
       "text": "A section can be set so its panel stays open until another heading is chosen instead.",
       "support": "native",
-      "evidence": "accordion.tsx: with collapsible false the open item stays open until another replaces it",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: collapsible defaults to false, so onItemClose does nothing and the open item stays open until another replaces it",
       "note": "This is the default for type=single.",
       "rules": []
     },
@@ -77,7 +77,7 @@
       "group": "interaction",
       "text": "Opening or closing a panel animates its height. A panel that starts open appears at once without animation.",
       "support": "native",
-      "evidence": "collapsible.tsx: sets --radix-collapsible-content-height and skips the animation on first mount; accordion.tsx re-exposes it as --radix-accordion-content-height",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: Content measures itself into --radix-collapsible-content-height and turns animation off until the first frame when it starts open; @radix-ui/react-accordion dist/index.mjs: passes it on as --radix-accordion-content-height",
       "note": "You still write the keyframes. vois-accordion does (vois-accordion-down and vois-accordion-up). Under reduced motion it does not animate the height: the height changes at once and the content fades in and out, opacity only.",
       "rules": []
     },
@@ -93,8 +93,9 @@
       "id": "BHV-ACCORDION-007",
       "group": "interaction",
       "text": "A section nested inside another section's panel works on its own, without closing the outer section.",
-      "support": "unchecked",
-      "note": "Each Accordion is its own root, so this is likely. Arrow keys from a nested trigger were not checked.",
+      "support": "native",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: each Accordion has its own value and trigger collection; the root's key handler acts only on a trigger in its own collection and calls preventDefault, so an outer accordion skips a key the nested one handled",
+      "note": "Read from the code, not run in a browser.",
       "rules": []
     },
     {
@@ -102,7 +103,7 @@
       "group": "interaction",
       "text": "Searching within a page can open a closed panel that contains a match, without animation. A link to something inside a closed panel opens that panel and moves to the linked content.",
       "support": "supply",
-      "note": "Radix does not use hidden=until-found. Open the panel yourself from a hash or a find handler.",
+      "note": "Radix does not use hidden=until-found, and a closed panel renders no children, so Find has nothing to match. Open the panel yourself from a hash or a find handler.",
       "rules": []
     },
     {
@@ -118,7 +119,7 @@
       "group": "keyboard",
       "text": "Tab moves between the section headings.",
       "support": "native",
-      "evidence": "collapsible.tsx: the trigger is a button",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: Trigger is a button with type=button",
       "rules": []
     },
     {
@@ -126,7 +127,7 @@
       "group": "keyboard",
       "text": "Enter or Space opens and closes the focused section's panel.",
       "support": "native",
-      "evidence": "collapsible.tsx: the trigger is a button and onClick toggles open",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: Trigger is a button and onClick calls onOpenToggle",
       "rules": []
     },
     {
@@ -134,7 +135,7 @@
       "group": "keyboard",
       "text": "Arrow keys, Home and End do nothing here, because screen-reader heading navigation already reaches each heading.",
       "support": "differs",
-      "evidence": "accordion.tsx: ACCORDION_KEYS handles Home, End and the four arrows by moving focus between enabled triggers",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: the root's key handler takes Home, End and the arrows of its orientation (Up and Down by default) and moves focus between enabled triggers, wrapping at the ends",
       "note": "Radix adds the WAI-ARIA accordion keys. They do no harm, so keeping them is fine. Remove them only if your spec says so.",
       "rules": []
     },
@@ -143,7 +144,7 @@
       "group": "focus",
       "text": "A disabled heading stays in the tab order so people can still find it, but pressing it leaves its panel closed.",
       "support": "differs",
-      "evidence": "collapsible.tsx: the trigger sets the disabled attribute on the button; accordion.tsx: the key handler skips disabled triggers",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: Trigger sets the disabled attribute on the button; @radix-ui/react-accordion dist/index.mjs: the key handler skips disabled triggers",
       "note": "A disabled heading leaves the tab order. Decide if that is acceptable. If not, use aria-disabled and block the press yourself.",
       "rules": []
     },
@@ -152,7 +153,7 @@
       "group": "focus",
       "text": "Disabling the whole set disables every section in it. A disabled fieldset around it disables it too.",
       "support": "native",
-      "evidence": "accordion.tsx: an item is disabled when the accordion or the item is disabled; a disabled fieldset disables the button elements inside it",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: an item is disabled when the accordion or the item is disabled; a disabled fieldset disables the button elements inside it",
       "rules": []
     },
     {
@@ -160,7 +161,7 @@
       "group": "state",
       "text": "A change to which sections are open can be refused, for example after a confirmation is cancelled. Refusing one part of a change cancels the whole change.",
       "support": "differs",
-      "evidence": "accordion.tsx: value and onValueChange through useControllableState; the event has no cancel",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: value and onValueChange go through useControllableState; the callback gets only the new value and has no cancel",
       "note": "Use a controlled value and do not update it. There is no cancel call on the event.",
       "rules": []
     },
@@ -168,9 +169,9 @@
       "id": "BHV-ACCORDION-016",
       "group": "state",
       "text": "A closed panel normally disappears from the page, but it can be kept hidden in place so local state inside it, such as a draft message, is preserved.",
-      "support": "native",
-      "evidence": "collapsible.tsx: Presence present={forceMount || open}",
-      "note": "The prop is forceMount on AccordionContent.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: with forceMount, Presence keeps the content present, so it drops the hidden attribute and keeps rendering the children while closed",
+      "note": "The prop is forceMount on AccordionContent. It keeps the panel and its state, but the closed panel stays visible: hide it yourself while data-state is closed. vois-accordion does not, so a forceMount panel stays on screen after it closes.",
       "rules": []
     },
     {
@@ -186,7 +187,7 @@
       "group": "accessibility",
       "text": "Each panel is a region labelled by its heading, so screen readers can list open panels as landmarks.",
       "support": "native",
-      "evidence": "accordion.tsx: Content sets role=region and aria-labelledby to the trigger id",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: Content sets role=region and aria-labelledby to the trigger id",
       "rules": []
     },
     {
@@ -194,7 +195,7 @@
       "group": "accessibility",
       "text": "A heading that cannot close its panel because the panel must stay open reports itself as disabled to assistive technology.",
       "support": "native",
-      "evidence": "accordion.tsx: Trigger sets aria-disabled when the item is open and collapsible is false",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: Trigger sets aria-disabled when the item is open and collapsible is false",
       "rules": []
     },
     {
@@ -202,7 +203,7 @@
       "group": "accessibility",
       "text": "The heading level fits the surrounding document.",
       "support": "differs",
-      "evidence": "accordion.tsx: Header renders an h3",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: Header renders an h3; accordion.tsx: AccordionTrigger wraps the trigger in Header and takes no level",
       "note": "Radix always renders h3 unless you use asChild. vois-accordion wraps the trigger in the header and gives no way to change the level yet.",
       "rules": []
     }

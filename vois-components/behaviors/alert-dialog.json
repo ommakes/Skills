@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-23",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/alert-dialog, dialog and dismissable-layer",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix source on the checked date. The inventory words Action and Cancel as Close parts with a value; Radix has AlertDialogAction and AlertDialogCancel instead."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-alert-dialog 1.2.1, react-dialog 1.3.1, react-dismissable-layer 1.2.1, react-focus-scope 1.3.1 and react-presence 1.1.11 (dist/index.mjs and index.d.ts), and registry/vois/alert-dialog/alert-dialog.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked against radix-ui/primitives@eb3a2b7 on 2026-11-23, and rechecked against the versions above and the Vois source on 2026-12-21. Not run in a browser. The inventory words Action and Cancel as Close parts with a value; Radix has AlertDialogAction and AlertDialogCancel instead."
   },
   "anatomy": [
     {
@@ -71,8 +71,8 @@
       "group": "interaction",
       "text": "Clicking outside the dialog leaves it open. Only an answer or Escape closes it.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: onPointerDownOutside and onInteractOutside call preventDefault",
-      "note": "The Vois item keeps this. Do not turn it off.",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: Content replaces onPointerDownOutside and onInteractOutside with handlers that call preventDefault",
+      "note": "Radix drops any onPointerDownOutside or onInteractOutside you pass (index.d.ts omits both), so this cannot be turned off. vois-alert-dialog's scrim does nothing on press.",
       "rules": [
         "DS-A11Y-022"
       ]
@@ -82,7 +82,7 @@
       "group": "interaction",
       "text": "Escape closes the dialog and returns focus to the control that opened it.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: Escape goes to the Dialog's DismissableLayer; the Dialog's modal onCloseAutoFocus focuses the trigger",
+      "evidence": "@radix-ui/react-dismissable-layer dist/index.mjs: the topmost layer hears Escape on the document and calls onDismiss; @radix-ui/react-dialog dist/index.mjs: modal onCloseAutoFocus focuses the trigger",
       "note": "Focus goes back to the trigger. If the trigger is gone, see the focus line below.",
       "rules": [
         "DS-A11Y-021",
@@ -94,11 +94,12 @@
       "group": "interaction",
       "text": "A dialog opened inside another dialog joins a stack. Escape closes only the topmost one and returns focus to its trigger.",
       "support": "native",
-      "evidence": "dismissable-layer.tsx: isHighestLayer decides which layer handles Escape",
-      "note": "Only the Escape part is checked. Radix does not mark the dialog underneath as having a nested dialog open. Put a data attribute on it yourself if you style for that.",
+      "evidence": "@radix-ui/react-dismissable-layer dist/index.mjs: only the layer where isHighestLayer is true listens for Escape, and a lower layer ignores presses outside while a higher modal layer is open; @radix-ui/react-dialog dist/index.mjs: each dialog's modal onCloseAutoFocus focuses its own trigger",
+      "note": "Radix does not mark the dialog underneath as having a nested dialog open. Put a data attribute on it yourself if you style for that. The Vois rule says never nest modals: a confirmation from inside a dialog replaces its content.",
       "rules": [
         "DS-A11Y-021",
-        "DS-A11Y-022"
+        "DS-A11Y-022",
+        "DS-MODAL-006"
       ]
     },
     {
@@ -146,8 +147,8 @@
       "group": "focus",
       "text": "Tab stays inside the dialog while it is open, and the rest of the page cannot be reached.",
       "support": "differs",
-      "evidence": "dialog.tsx: modal sets trapFocus, calls hideOthers and wraps the content in RemoveScroll; alert-dialog.tsx forces modal true",
-      "note": "The page behind is hidden from assistive tech with aria-hidden. Radix does not use the inert attribute.",
+      "evidence": "@radix-ui/react-dialog dist/index.mjs: modal content sets trapFocus and calls hideOthers, and the Overlay wraps the page in RemoveScroll; @radix-ui/react-alert-dialog dist/index.mjs: Root forces modal true; alert-dialog.tsx: AlertDialogContent always draws the Overlay",
+      "note": "The page behind is hidden from assistive tech with aria-hidden. Radix does not use the inert attribute. Scroll locks only while an Overlay is drawn, which vois-alert-dialog always does.",
       "rules": []
     },
     {
@@ -155,7 +156,7 @@
       "group": "focus",
       "text": "Opening the dialog focuses its first answer, so the least destructive answer should come first.",
       "support": "differs",
-      "evidence": "alert-dialog.tsx: onOpenAutoFocus calls preventDefault, then focuses cancelRef (the AlertDialogCancel part)",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: onOpenAutoFocus calls preventDefault, then focuses cancelRef (the AlertDialogCancel part)",
       "note": "Radix focuses Cancel, not the first answer in the footer. Use AlertDialogCancel for the safe answer, and put it first so the tab order starts with it too. If there is no AlertDialogCancel, Radix moves focus nowhere: it stays on the control that opened the dialog, outside it. If you pass your own onOpenAutoFocus and call preventDefault, Radix skips the Cancel focus.",
       "rules": [
         "DS-A11Y-020"
@@ -184,7 +185,7 @@
       "group": "state",
       "text": "The dialog slides up and fades in as it opens, and slides down and fades out before it disappears.",
       "support": "differs",
-      "evidence": "alert-dialog.tsx: vois-alert-dialog keyframes through a style tag; Presence keeps the content mounted for the exit",
+      "evidence": "alert-dialog.tsx: vois-alert-dialog keyframes through a style tag; @radix-ui/react-presence dist/index.mjs: the content stays mounted until the exit animation ends",
       "note": "The Vois item slides on phones and fades and scales the centered card on larger screens. Under reduced motion neither moves: the card and the scrim only fade in place, in on --motion-duration-fast and out on --motion-duration-instant.",
       "rules": []
     },
@@ -193,7 +194,7 @@
       "group": "state",
       "text": "While an answer's work is running, its button stays focusable and is marked busy and disabled, and the other answers are marked disabled.",
       "support": "supply",
-      "note": "Set aria-busy and aria-disabled on the Action, and disabled on Cancel, from your own pending state. vois-button has a loading prop you can use for the Action.",
+      "note": "vois-alert-dialog's AlertDialogAction takes no loading prop. Put a plain Vois Button with loading in its place: it sets aria-busy and aria-disabled and stays focusable (button.tsx). Set disabled on Cancel from your own pending state.",
       "rules": []
     },
     {
@@ -209,7 +210,7 @@
       "group": "state",
       "text": "A trigger can be disabled.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: AlertDialogTrigger is a button and takes disabled",
+      "evidence": "@radix-ui/react-dialog dist/index.mjs: Trigger is a button with type button and passes disabled through; AlertDialogTrigger renders it",
       "rules": []
     },
     {
@@ -225,8 +226,8 @@
       "group": "accessibility",
       "text": "The dialog uses the alert-dialog role. Screen readers announce its title and description.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: Content sets role=alertdialog; dialog.tsx sets aria-labelledby and aria-describedby when the parts exist",
-      "note": "This Radix version does not warn when the Description is missing, so check for it yourself. Always include one.",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: Content sets role=alertdialog; @radix-ui/react-dialog dist/index.mjs: aria-labelledby and aria-describedby are set only while a Title or Description is mounted",
+      "note": "This Radix version does not warn when the Title or Description is missing, so check for them yourself. Always include both.",
       "rules": [
         "DS-A11Y-019"
       ]
@@ -236,7 +237,7 @@
       "group": "accessibility",
       "text": "It is always modal and never closes on an outside press.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: Root passes modal true and omits the modal prop; outside events are prevented",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: Root passes modal true after your props, and index.d.ts omits modal from AlertDialogProps; outside events are prevented",
       "note": "Below the medium breakpoint it presents as a bottom sheet (BHV-ALERT-DIALOG-022), and it stays modal there too.",
       "rules": []
     },
@@ -261,7 +262,7 @@
       "group": "mistake",
       "text": "Do not put the destructive answer first. Opening focuses Cancel, so make the safe answer an AlertDialogCancel.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: cancelRef is set only by AlertDialogCancel",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: cancelRef is set only by AlertDialogCancel",
       "rules": [
         "DS-A11Y-020"
       ]
@@ -271,7 +272,7 @@
       "group": "mistake",
       "text": "Do not expect an outside press to close it. It is always modal and never closes on an outside press.",
       "support": "native",
-      "evidence": "alert-dialog.tsx: onPointerDownOutside and onInteractOutside call preventDefault",
+      "evidence": "@radix-ui/react-alert-dialog dist/index.mjs: Content replaces onPointerDownOutside and onInteractOutside with handlers that call preventDefault",
       "rules": [
         "DS-A11Y-022"
       ]

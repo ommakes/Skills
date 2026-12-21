@@ -10,7 +10,7 @@ A bar that shows how far a task has come, or an indeterminate state while the pr
 - Spinner: The wait is short and has no measurable end.
 - Stepper: The steps gate a flow and the person moves between them.
 
-**Basis:** radix-ui, checked 2026-11-24. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source and the vois-components rules.
+**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked against radix-ui/primitives@eb3a2b7 on 2026-11-24 and rechecked against the Radix and Vois source at these versions on 2026-12-21. Not run in a browser. The Notion page lists no common mistakes; the three here come from the source and the vois-components rules.
 
 **Support tags**
 
@@ -42,7 +42,7 @@ A bar that shows how far a task has come, or an indeterminate state while the pr
 - **BHV-PROGRESS-004** `differs` The range defaults to 0 through 100. A custom range fills the track by position. There is no min prop, so a range that starts above 0 must be mapped to 0 through max by you.
 - **BHV-PROGRESS-005** `differs` The fill width follows the value. Radix draws no width. vois-progress moves the fill with translateX from the value (progress.tsx). Set it yourself only on a bar you build.
 - **BHV-PROGRESS-006** `supply` The displayed value can be formatted with units, decimal places or custom text, in the locale's digits. Radix only formats the announced text, through getValueLabel (default whole percent). Format the visible value yourself, for example with Intl.NumberFormat.
-- **BHV-PROGRESS-007** `supply` In right to left content the track fills from the right. Radix has no direction logic. Use a logical property or flip the fill with the document direction.
+- **BHV-PROGRESS-007** `supply` In right to left content the track fills from the right. Radix has no direction logic, and vois-progress always fills from the left with translateX. Use a logical property or flip the fill with the document direction.
 
 ## Accessibility
 
@@ -55,5 +55,5 @@ A bar that shows how far a task has come, or an indeterminate state while the pr
 ## Common mistakes
 
 - **BHV-PROGRESS-014** `supply` Do not leave the bar without a name. Nothing warns you.
-- **BHV-PROGRESS-015** `differs` Do not pass a value above the maximum and expect a full bar. Radix reads it as indeterminate and logs an error. Clamp first.
+- **BHV-PROGRESS-015** `differs` Do not pass a value above the maximum and expect a full bar. Radix reads it as indeterminate and logs an error. Clamp first. vois-progress clamps for you.
 - **BHV-PROGRESS-016** `supply` Do not use it for a reading such as storage used. Use a meter.

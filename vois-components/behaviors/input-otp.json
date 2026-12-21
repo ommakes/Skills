@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "input-otp",
-    "checkedAt": "2026-11-24",
-    "source": "guilhermerodz/input-otp@3daad8f, packages/input-otp/src",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page gives no alternative component and lists one mistake; the others come from the source and the vois-fields paste rule."
+    "checkedAt": "2026-12-21",
+    "source": "input-otp 1.5.0 at the version registry/package-lock.json pins (dist/index.mjs, dist/index.d.ts), and registry/vois/input-otp/input-otp.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked against guilhermerodz/input-otp@3daad8f on 2026-11-24 and rechecked against the library and Vois source at these versions on 2026-12-21. Not run in a browser; registry/scripts/input-otp.test.mjs covers typing, paste, read-only and the looks in Chromium. The Notion page gives no alternative component and lists one mistake; the others come from the source and the vois-fields paste rule."
   },
   "anatomy": [
     {
@@ -46,15 +46,16 @@
       "group": "interaction",
       "text": "Typing a character fills the next empty slot. When the code is full, typing replaces the selected slot.",
       "support": "native",
-      "evidence": "input.tsx: _changeListener slices the value to maxLength; the caret sits at the last filled slot when full",
+      "evidence": "input-otp dist/index.mjs: the change handler cuts the value to maxLength; the selectionchange listener turns the caret into a one-slot selection, and on a full code selects the last slot",
       "rules": []
     },
     {
       "id": "BHV-INPUT-OTP-002",
       "group": "interaction",
       "text": "Clicking a slot lets you edit that character.",
-      "support": "native",
-      "evidence": "input.tsx: focus and select handlers place the selection on the clicked index",
+      "support": "differs",
+      "evidence": "input-otp dist/index.mjs: onFocus selects from the end of the value, and the input's transparent text is squeezed to the left (letter-spacing -.5em), so a click lands at the end; registry/scripts/input-otp.test.mjs: a click on a full read-only code marks the last slot",
+      "note": "A click goes to the next empty slot, or the last slot of a full code, not the slot under the pointer. Use the arrow keys to reach another slot.",
       "rules": []
     },
     {
@@ -62,7 +63,7 @@
       "group": "interaction",
       "text": "Pasting a whole code fills every slot at once and strips separators such as spaces and hyphens.",
       "support": "differs",
-      "evidence": "input.tsx: the library paste handler runs only with pasteTransformer (or on iOS) and inserts at the caret; vois-input-otp sets pasteTransformer to strip spaces and dashes and selects the field when the paste fills it",
+      "evidence": "input-otp dist/index.mjs: the paste handler runs only with pasteTransformer (or on iOS), inserts at the caret and drops a paste that fails the pattern; registry/vois/input-otp/input-otp.tsx: pasteTransformer strips spaces and dashes, and a paste at least maxLength long selects the whole value first; registry/scripts/input-otp.test.mjs checks both",
       "note": "Without the transformer a pasted '123-456' is rejected whole by the pattern. A whole code replaces what is there, a short paste is inserted at the caret, and a long one is cut to the length.",
       "rules": [
         "DS-A11Y-006"
@@ -73,7 +74,7 @@
       "group": "interaction",
       "text": "Autofill from a browser or password manager can fill the whole code at once.",
       "support": "native",
-      "evidence": "input.tsx: autoComplete defaults to one-time-code and the change listener takes any value that passes the pattern",
+      "evidence": "input-otp dist/index.mjs: autoComplete defaults to one-time-code, and the change handler takes any value that passes the pattern, cut to maxLength",
       "rules": [
         "DS-A11Y-006"
       ]
@@ -83,7 +84,7 @@
       "group": "interaction",
       "text": "Characters that do not match the pattern are rejected. Touch devices get a keyboard that suits the pattern.",
       "support": "differs",
-      "evidence": "input.tsx: a value that fails the regexp is dropped (empty is allowed); inputMode defaults to numeric and the pattern attribute comes from the regexp source",
+      "evidence": "input-otp dist/index.mjs: a non-empty value that fails the pattern is dropped; inputMode defaults to numeric and the pattern attribute is the regexp source",
       "note": "A letters pattern still opens the numeric keyboard unless you set inputMode. Pass the pattern and inputMode together.",
       "rules": []
     },
@@ -91,8 +92,9 @@
       "id": "BHV-INPUT-OTP-006",
       "group": "interaction",
       "text": "Undo and redo work with the usual shortcuts.",
-      "support": "native",
-      "evidence": "input.tsx: one real input, so the browser keeps the undo stack",
+      "support": "differs",
+      "evidence": "input-otp dist/index.mjs: typing edits the one real input; the paste handler writes input.value itself",
+      "note": "Typing can be undone. vois-input-otp always sets pasteTransformer, so the library writes every paste through input.value, and browsers usually leave such a write off the undo stack. Not checked in a browser.",
       "rules": []
     },
     {
@@ -108,7 +110,7 @@
       "group": "keyboard",
       "text": "Arrow keys, Home and End move the selection between slots.",
       "support": "native",
-      "evidence": "input.tsx: the browser moves the caret in the one input and the selection handler maps it to a slot",
+      "evidence": "input-otp dist/index.mjs: the browser moves the caret in the one input, and the selectionchange listener turns it into the slot on that side",
       "rules": []
     },
     {
@@ -116,7 +118,8 @@
       "group": "keyboard",
       "text": "Backspace deletes the selected character.",
       "support": "native",
-      "evidence": "input.tsx: a native input edit goes through _changeListener",
+      "evidence": "input-otp dist/index.mjs: Backspace is a native edit of the one input, which runs the change handler",
+      "note": "The code is one string, so the characters after a deleted one move left.",
       "rules": []
     },
     {
@@ -124,7 +127,7 @@
       "group": "focus",
       "text": "The slots are a visual display only. The group adds no tab stops beyond the one input.",
       "support": "native",
-      "evidence": "input.tsx: one input inside a pointer events none wrapper; the slots are plain divs",
+      "evidence": "input-otp dist/index.mjs: one input over a container with pointer events none; registry/vois/input-otp/input-otp.tsx: each slot is a plain div with no tabIndex",
       "rules": []
     },
     {
@@ -132,7 +135,7 @@
       "group": "focus",
       "text": "The active slot is marked only while the field is focused. An empty active slot shows a blinking caret.",
       "support": "differs",
-      "evidence": "input.tsx: hasFakeCaret is true only for an active empty slot; the blink is not drawn by the library",
+      "evidence": "input-otp dist/index.mjs: isActive needs focus, and hasFakeCaret is true only for an active empty slot; the library draws no caret",
       "note": "vois-input-otp draws the caret with a step keyframe that stops under reduced motion.",
       "rules": [
         "DS-ANIMATION-004"
@@ -152,10 +155,10 @@
     {
       "id": "BHV-INPUT-OTP-013",
       "group": "state",
-      "text": "The code length is set by maxLength and defaults to the number of slots you render.",
+      "text": "The code length is set by maxLength, which is required. Render one slot per character.",
       "support": "native",
-      "evidence": "input.tsx: maxLength is required and sets the input's maxLength",
-      "note": "Render one slot per character. A mismatch leaves empty slots that can never fill.",
+      "evidence": "input-otp dist/index.d.ts: maxLength is required; dist/index.mjs: it sets the input's maxLength and the number of slots in the context",
+      "note": "The library does not count the slots you render. An extra slot never fills, and with too few some characters never show.",
       "rules": []
     },
     {
@@ -163,7 +166,7 @@
       "group": "state",
       "text": "The completion event fires when the code becomes full by typing, pasting, autofill or an outside write. It does not fire again when a full code is replaced by another full code.",
       "support": "differs",
-      "evidence": "input.tsx: onComplete fires only on the change from shorter than maxLength to exactly maxLength",
+      "evidence": "input-otp dist/index.mjs: onComplete fires only when the value goes from shorter than maxLength to exactly maxLength",
       "note": "The inventory says changing a full code fires it again. It does not. Select all and paste a new code and no event fires; handle the change event if you need it.",
       "rules": []
     },
@@ -172,7 +175,7 @@
       "group": "state",
       "text": "A partial code fails length validation. A required field blocks an empty submit. A form reset restores the default value.",
       "support": "supply",
-      "note": "The library sets no minLength. Validate the length yourself and show the error through the field.",
+      "note": "The library sets no minLength, so a partial code passes the browser's check. required passes through to the one input and blocks an empty submit. Validate the length yourself and show the error through the field.",
       "rules": []
     },
     {
@@ -200,16 +203,16 @@
       "group": "state",
       "text": "Disabled blocks focus, changes and submission. Read-only keeps the field focusable and in the form data but blocks changes.",
       "support": "differs",
-      "evidence": "input.tsx: disabled passes to the input, which then cannot take focus; readOnly is not handled by the library",
-      "note": "vois-input-otp blocks typing and paste in read-only itself and draws a flat look with no edge.",
+      "evidence": "input-otp dist/index.mjs: disabled and readOnly pass through to the input, so disabled blocks focus and readOnly blocks typing, but the library's own paste handler still writes a paste; registry/vois/input-otp/input-otp.tsx: onPasteCapture stops paste when read-only or disabled",
+      "note": "vois-input-otp stops paste in read-only and draws a flat look with no edge. registry/scripts/input-otp.test.mjs checks both states.",
       "rules": []
     },
     {
       "id": "BHV-INPUT-OTP-018",
       "group": "accessibility",
       "text": "A screen reader meets one input that holds the whole code. The slots, groups and separators are hidden from it.",
-      "support": "native",
-      "evidence": "input.tsx: one real input; the slot divs carry no role and the separator is aria-hidden in vois-input-otp",
+      "support": "supply",
+      "note": "Neither the library nor vois-input-otp hides the slots; only the separator is aria-hidden. Each slot shows its character as plain text, so a screen reader in browse mode can read the code twice. Set aria-hidden on the slots. Not checked with a screen reader.",
       "rules": []
     },
     {
@@ -236,8 +239,9 @@
       "id": "BHV-INPUT-OTP-021",
       "group": "mistake",
       "text": "Do not leave a slot without relative positioning. Keep position relative on each slot so its caret stays inside it.",
-      "support": "supply",
-      "note": "vois-input-otp already does this.",
+      "support": "differs",
+      "evidence": "registry/vois/input-otp/input-otp.tsx: slotBase starts with relative, and the fake caret is absolute inset-0 inside the slot",
+      "note": "The library leaves slot styles to you. vois-input-otp already does this.",
       "rules": []
     },
     {
@@ -245,7 +249,7 @@
       "group": "mistake",
       "text": "Do not reject a pasted code because it has a space or a dash. Clean the value after it arrives.",
       "support": "differs",
-      "evidence": "input.tsx: the regexp rejects the whole paste unless a pasteTransformer runs first",
+      "evidence": "input-otp dist/index.mjs: without pasteTransformer (off iOS) the paste goes in natively, and the change handler drops the whole value when it fails the pattern",
       "note": "This is the vois-fields paste rule (FIELD-PASTE).",
       "rules": []
     },
@@ -261,7 +265,7 @@
       "group": "mistake",
       "text": "Do not rely on the completion event to submit a code that was replaced by another full code.",
       "support": "differs",
-      "evidence": "input.tsx: onComplete fires only on the change to full",
+      "evidence": "input-otp dist/index.mjs: onComplete fires only on the change to full",
       "note": "Handle the change event when a replaced full code must submit again.",
       "rules": []
     }

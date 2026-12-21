@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-23",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/toggle-group, toggle and roving-focus",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix source on the checked date. The Notion Toggle page also covers a single Toggle. Those lines are left out, because there is no vois-toggle item yet."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-toggle-group 1.2.1, @radix-ui/react-toggle 1.2.1, @radix-ui/react-roving-focus 1.2.1 and @radix-ui/react-direction 1.2.0 (dist/index.mjs and index.d.ts), and registry/vois/toggle-group/toggle-group.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was first checked against radix-ui/primitives@eb3a2b7 on 2026-11-23, then rechecked against the Radix and Vois source named here on 2026-12-21. Not run in a browser. The Notion Toggle page also covers a single Toggle. Those lines are left out, because there is no vois-toggle item yet."
   },
   "anatomy": [
     {
@@ -41,7 +41,7 @@
       "group": "interaction",
       "text": "Pressing a toggle switches it between pressed and unpressed. Its label stays the same in both states.",
       "support": "native",
-      "evidence": "toggle.tsx: onClick sets pressed to the opposite and aria-pressed follows it",
+      "evidence": "@radix-ui/react-toggle dist/index.mjs: onClick sets pressed to the opposite unless disabled, and aria-pressed follows it",
       "note": "Keeping the label fixed is up to the author.",
       "rules": []
     },
@@ -50,7 +50,7 @@
       "group": "interaction",
       "text": "Pressing it never submits a form.",
       "support": "native",
-      "evidence": "toggle.tsx: the button has type=button",
+      "evidence": "@radix-ui/react-toggle dist/index.mjs: the button has type=button",
       "rules": []
     },
     {
@@ -58,7 +58,7 @@
       "group": "interaction",
       "text": "In a group, pressing one toggle unpresses the others. Pressing the pressed one again clears the selection.",
       "support": "native",
-      "evidence": "toggle-group.tsx: type=single holds one string value; pressing the pressed item sends an empty value",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: type=single holds one string value; pressing the pressed item sets it to \"\"",
       "rules": []
     },
     {
@@ -74,7 +74,7 @@
       "group": "interaction",
       "text": "A group can allow several toggles to stay pressed at once.",
       "support": "native",
-      "evidence": "toggle-group.tsx: type=multiple holds an array of values",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: type=multiple holds an array of values",
       "rules": []
     },
     {
@@ -82,7 +82,7 @@
       "group": "interaction",
       "text": "In a group, the toggles' own pressed state does not apply, because the group owns which ones are pressed.",
       "support": "native",
-      "evidence": "toggle-group.tsx: ToggleGroupItemProps omits pressed and computes it from the group value",
+      "evidence": "@radix-ui/react-toggle-group dist/index.d.ts: ToggleGroupItemProps omits pressed; dist/index.mjs: the item works out pressed from the group value and passes it last",
       "rules": []
     },
     {
@@ -90,7 +90,7 @@
       "group": "interaction",
       "text": "A change can be cancelled from its callback, so the current state is kept.",
       "support": "differs",
-      "evidence": "toggle-group.tsx: value and onValueChange through useControllableState; the callback has no cancel",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: value and onValueChange go through useControllableState; the callback has no cancel",
       "note": "Use a controlled value and do not update it.",
       "rules": []
     },
@@ -99,7 +99,7 @@
       "group": "interaction",
       "text": "A controller can change a group's value from anywhere, such as from a keyboard shortcut.",
       "support": "native",
-      "evidence": "toggle-group.tsx: value is controllable",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: value is controllable",
       "note": "Radix has no shortcut part. Add the key handler yourself.",
       "rules": []
     },
@@ -108,16 +108,16 @@
       "group": "keyboard",
       "text": "Enter or Space presses or unpresses the focused toggle.",
       "support": "native",
-      "evidence": "toggle.tsx: the toggle is a button and onClick toggles it",
+      "evidence": "@radix-ui/react-toggle dist/index.mjs: the toggle is a button and onClick toggles it",
       "rules": []
     },
     {
       "id": "BHV-TOGGLE-GROUP-010",
       "group": "keyboard",
       "text": "In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed.",
-      "support": "native",
-      "evidence": "toggle-group.tsx: orientation is passed to RovingFocusGroup",
-      "note": "vois-toggle-group draws a horizontal group only. A vertical group needs its own edge and corner rules.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: orientation has no default and goes to RovingFocusGroup; @radix-ui/react-roving-focus dist/index.mjs: with no orientation all four arrows move focus; toggle-group.tsx sets none",
+      "note": "Pass orientation=\"horizontal\" so Up and Down do nothing, or vertical for a vertical group. vois-toggle-group draws a horizontal group only but does not set it, so Up and Down move focus there too. A vertical group needs its own edge and corner rules.",
       "rules": []
     },
     {
@@ -125,7 +125,7 @@
       "group": "keyboard",
       "text": "Home moves focus to the first toggle and End moves it to the last.",
       "support": "native",
-      "evidence": "roving-focus-group.tsx: MAP_KEY_TO_FOCUS_INTENT maps Home and PageUp to first, End and PageDown to last",
+      "evidence": "@radix-ui/react-roving-focus dist/index.mjs: MAP_KEY_TO_FOCUS_INTENT maps Home and PageUp to first, End and PageDown to last",
       "rules": []
     },
     {
@@ -133,24 +133,25 @@
       "group": "keyboard",
       "text": "Arrow keys wrap from the last toggle to the first by default, or can be set to stop at the ends.",
       "support": "native",
-      "evidence": "toggle-group.tsx: loop defaults to true and goes to RovingFocusGroup",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: loop defaults to true and goes to RovingFocusGroup",
       "rules": []
     },
     {
       "id": "BHV-TOGGLE-GROUP-013",
       "group": "keyboard",
       "text": "In right-to-left text, Left and Right swap.",
-      "support": "native",
-      "evidence": "toggle-group.tsx: dir goes to RovingFocusGroup through useDirection",
-      "note": "Pass dir for right-to-left pages. Whether the group reads the page's own direction is not checked.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-direction dist/index.mjs: useDirection returns the dir prop, then a Radix DirectionProvider, then ltr, and never reads the page; @radix-ui/react-toggle-group dist/index.mjs: passes it to RovingFocusGroup and writes it on the group div",
+      "note": "On a right-to-left page, pass dir=\"rtl\" or wrap the app in Radix's DirectionProvider. Without it Left and Right do not swap, and the group's dir=\"ltr\" also lays the toggles out left to right. vois-toggle-group sets no dir.",
       "rules": []
     },
     {
       "id": "BHV-TOGGLE-GROUP-014",
       "group": "focus",
       "text": "A group has one tab stop. It enters on the first enabled pressed toggle, or the first enabled toggle, and later returns to the toggle focused last.",
-      "support": "native",
-      "evidence": "toggle-group.tsx: items pass active={pressed} to the roving focus group; roving-focus-group.tsx keeps one tab stop",
+      "support": "differs",
+      "evidence": "@radix-ui/react-roving-focus dist/index.mjs: on entry it focuses the first enabled active item, then the one focused last, then the first; @radix-ui/react-toggle-group dist/index.mjs: items pass active={pressed}",
+      "note": "Tabbing in lands on the first pressed toggle whenever one is pressed, not on the one focused last. Shift+Tab from after the group does land on the one focused last. Decide if that is acceptable.",
       "rules": []
     },
     {
@@ -158,7 +159,7 @@
       "group": "state",
       "text": "A toggle can start pressed.",
       "support": "native",
-      "evidence": "toggle-group.tsx: defaultValue on the group",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: defaultValue on the group",
       "rules": []
     },
     {
@@ -166,7 +167,7 @@
       "group": "state",
       "text": "In a group, disabled toggles stay reachable with the arrow keys, are reported as disabled, and ignore presses.",
       "support": "differs",
-      "evidence": "toggle-group.tsx: the item passes focusable={!disabled}, so roving focus skips it",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: the item passes focusable={!disabled}, so roving focus skips it, and the button gets the disabled attribute",
       "note": "Arrow keys skip disabled toggles. This is the same as Tabs. Decide if that is acceptable. If not, build the focus rule yourself.",
       "rules": []
     },
@@ -183,7 +184,7 @@
       "group": "state",
       "text": "A disabled toggle can still start pressed, and a surrounding fieldset disables it too.",
       "support": "native",
-      "evidence": "toggle-group.tsx: pressed comes from the group value whether or not the item is disabled; a disabled fieldset disables the button elements inside it",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: pressed comes from the group value whether or not the item is disabled; a disabled fieldset disables the button elements inside it",
       "rules": []
     },
     {
@@ -199,7 +200,7 @@
       "group": "accessibility",
       "text": "A toggle is a native button that reports whether it is pressed, so screen readers announce the state while the label stays unchanged.",
       "support": "native",
-      "evidence": "toggle.tsx: aria-pressed on a button; toggle-group.tsx: only type=single replaces it with role=radio and aria-checked",
+      "evidence": "@radix-ui/react-toggle dist/index.mjs: aria-pressed on a button; @radix-ui/react-toggle-group dist/index.mjs: only type=single replaces it with role=radio and aria-checked",
       "note": "True for type=multiple. A type=single group announces radios, not toggles. See the group role line.",
       "rules": []
     },
@@ -218,8 +219,8 @@
       "group": "accessibility",
       "text": "A group has the group role rather than toolbar or radio group, so it can sit inside a toolbar, and its toggles remain buttons.",
       "support": "differs",
-      "evidence": "toggle-group.tsx: type=single renders role=radiogroup with role=radio items; type=multiple renders role=toolbar",
-      "note": "Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable.",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: type=single renders role=radiogroup with role=radio items; type=multiple renders role=toolbar; a role prop on the root replaces either",
+      "note": "Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable. In a multiple group you can pass role=\"group\" on the root; in a single group the items stay radios.",
       "rules": []
     }
   ],

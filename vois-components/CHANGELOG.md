@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.57.3] - 2026-12-21
+
+### Changed
+Twelve older behavior cards rechecked against the library versions Vois pins, not the git commits they were first checked against: accordion, alert-dialog, dialog, menubar, navigation-menu, popover, progress, separator, tabs, toast and toggle-group (radix-ui 1.8.1, from `radix-ui/primitives@eb3a2b7`), and input-otp (input-otp 1.5.0, from `guilhermerodz/input-otp@3daad8f`). Each basis names the package versions and the Vois file. Evidence now cites the installed `dist/index.mjs` or the Vois file. Read from code; nothing was run in a browser.
+- **Tag changes:** `BHV-ACCORDION-007` and `BHV-POPOVER-020` are `native` (were `unchecked`). `BHV-DIALOG-002`, `-005` and `BHV-TABS-019` are `differs` (were `unchecked`); `BHV-DIALOG-011` is `supply`. `BHV-DIALOG-003`, `BHV-MENUBAR-009`, `-012` and `BHV-NAVIGATION-MENU-003` are `native` (1.4.1 adds `activationMode="manual"`). `BHV-ACCORDION-016`, `BHV-TABS-007`, `BHV-DIALOG-012`, `-014`, `-017`, `BHV-NAVIGATION-MENU-007`, `BHV-TOGGLE-GROUP-010`, `-013`, `-014`, `BHV-INPUT-OTP-002` and `-006` are `differs`; `BHV-DIALOG-013` and `BHV-INPUT-OTP-018` are `supply`; `BHV-SEPARATOR-007` and `BHV-INPUT-OTP-021` are `differs` with Vois evidence.
+- **Text fixed:** `BHV-MENUBAR-005` (the arrow toward a submenu opens it), `BHV-NAVIGATION-MENU-019` (warns against margin on the content, not padding), `BHV-TOAST-009` (Tab goes newest first), `BHV-TOAST-017` (an empty altText renders nothing and logs an error; it does not throw), `BHV-INPUT-OTP-013` (maxLength is required and sets the length).
+- **Notes fixed:** among others, toast `duration` 0 on one toast falls back to the Provider's; the toast region stays in the page; Radix sets no default orientation or page direction on tabs and toggle group; the alert dialog's outside-press block can't be turned off; dialog scroll lock comes from the Overlay; no Title warning in this version.
+- `BHV-ALERT-DIALOG-003` also cites `DS-MODAL-006`, as `BHV-DIALOG-006` does.
+
+---
+
 ## [1.57.2] - 2026-12-20
 
 ### Changed

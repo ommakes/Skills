@@ -9,7 +9,7 @@ A horizontal or vertical line that divides groups of content a reader should tak
 - Card: The groups are better separated by their own surfaces.
 - Spacing: The groups only need air between them.
 
-**Basis:** radix-ui, checked 2026-11-24. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The inventory says the docs give no alternative component for this use; the notFor list comes from the Vois marketing rules.
+**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked against radix-ui/primitives@eb3a2b7 on 2026-11-24 and rechecked against the Radix and Vois source at these versions on 2026-12-21. Not run in a browser. The inventory says the docs give no alternative component for this use; the notFor list comes from the Vois marketing rules.
 
 **Support tags**
 
@@ -32,12 +32,12 @@ A horizontal or vertical line that divides groups of content a reader should tak
 ## State
 
 - **BHV-SEPARATOR-004** `native` The separator can run horizontally or vertically. A bad value falls back to horizontal.
-- **BHV-SEPARATOR-005** `supply` A vertical separator takes the height of its row and stretches to the tallest item. Radix draws no line. Give it the size from CSS: for a vertical one, self stretch in a flex row, or an explicit height.
-- **BHV-SEPARATOR-007** `supply` The line is drawn with a token color and a 1px thickness. Radix has no styles. vois-separator uses a 1px line in a border token.
+- **BHV-SEPARATOR-005** `supply` A vertical separator takes the height of its row and stretches to the tallest item. Radix draws no line. vois-separator gives a vertical one h-full, which fills only a parent with a set height. In a flex row without one, add self-stretch, or set a height.
+- **BHV-SEPARATOR-007** `differs` The line is drawn with a token color and a 1px thickness. Radix has no styles. vois-separator draws the line.
 
 ## Accessibility
 
-- **BHV-SEPARATOR-001** `native` A screen reader announces a separator between the groups it divides. Horizontal is the default for the role, so aria-orientation is left off.
+- **BHV-SEPARATOR-001** `native` A screen reader announces a separator between the groups it divides. Horizontal is the default for the role, so aria-orientation is left off. vois-separator is decorative by default, so pass decorative={false} to get this.
 - **BHV-SEPARATOR-002** `native` A line that adds no information can be marked decorative. It gets no role and no orientation for assistive technology and is skipped. Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line alone shows the division.
 - **BHV-SEPARATOR-003** `native` A decorative separator keeps its orientation for styling.
 
