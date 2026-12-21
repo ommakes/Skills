@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, buildFiles, buildShape, applyPending, pendingDuplicates, readPending, cssValue, hexToOklch, oklchToSrgb, parseHex, shadowCss, fnv1a, dockedShadowProblems, motionTs, motionTsValue } from "./build-tokens.mjs";
-import { transformSync } from "esbuild";
+import { stripTypeScriptTypes } from "node:module";
 
 const registryDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (p) => readFileSync(join(registryDir, p), "utf8");
@@ -652,8 +652,9 @@ test("glass tokens: tints, edges and highlights are white at an alpha, lighter i
   assert.deepEqual(["subtle", "standard", "strong"].map((tier) => t[`--glass-blur-${tier}`]), [8, 16, 24]);
 });
 
-// motion-tokens.ts is motion-tokens.css in Motion's units. Load the real TS file and compare every value.
-const loadTs = async (ts) => import("data:text/javascript;base64," + Buffer.from(transformSync(ts, { loader: "ts", format: "esm" }).code).toString("base64"));
+// motion-tokens.ts is motion-tokens.css in Motion's units. Load the real TS file and compare every value. CI runs this
+// before the registry's npm ci, so it strips the types with Node itself (22.13 or newer), not with a package.
+const loadTs = async (ts) => import("data:text/javascript;base64," + Buffer.from(stripTypeScriptTypes(ts, { mode: "strip" })).toString("base64"));
 test("motion-tokens.ts: every value equals motion-tokens.css, in seconds, px and bezier points", async () => {
   const css = read("vois/tokens/motion-tokens.css");
   const m = await loadTs(read("vois/tokens/motion-tokens.ts"));
