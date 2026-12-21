@@ -109,6 +109,7 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     el.style.clipPath = ""
     const to = el.offsetHeight
     const plan = instant.current ? { approach: "instant" as const } : trayPlan(from, to, { reduced })
+    el.dataset.debugMove = `${plan.approach} ${from} ${to} ${inputSource()} ${reduced}`
     const focusTitle = () => title.current?.focus({ preventScroll: true })
     if (plan.approach !== "clip") {
       lastHeight.current = to
