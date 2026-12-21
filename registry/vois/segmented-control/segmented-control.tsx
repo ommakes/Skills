@@ -28,6 +28,14 @@
 // Which state wins: disabled, then focus, then active, then inactive. Figma has no disabled active
 // state: a disabled chosen item drops the white indicator and keeps a 1px --border-state-disabled edge,
 // so the choice stays visible. The active rules are guarded with not-disabled.
+//
+// Motion (vois-components motion-morphs.md, Directional transition). When a pointer press moves the choice, the chosen
+// fill slides from the old item to the new one over --motion-duration-fast with --motion-ease-standard, the timing the
+// spec gives a segmented control. A choice made with the keyboard (Space or Enter) swaps at once (DS-ANIMATION-003), and
+// so does a value the app sets itself, because nobody pressed anything. Under reduced motion nothing slides: the fill
+// fades to the new item as before (DS-ANIMATION-004). The slide is a separate fill (data-slot segmented-control-thumb)
+// that moves with transform only; while it runs, the new item's own fill is hidden so there is one fill, not two. A
+// press during a slide starts the next slide from where the fill is (DS-MOTION-006). The labels never move.
 import * as React from "react"
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 
@@ -42,32 +50,173 @@ type SegmentedControlProps = Omit<
   onValueChange?: (value: string) => void
 }
 
-function SegmentedControl({ className, value: valueProp, defaultValue, onValueChange, ...props }: SegmentedControlProps) {
+type Box = { left: number; top: number; width: number; height: number }
+// start: the thumb sits on the old item with no transition. run: it moves to the new item. settle: it has arrived and
+// stays one more frame while the new item's own fill comes back with no fade, so there is never a frame with no fill.
+type Slide = { target: string; to: Box; dx: number; sx: number; phase: "start" | "run" | "settle" }
+
+// The longest a slide may last, read from the thumb's own transition (the motion token), so a transitionend that never
+// comes (a hidden tab, a removed node) cannot leave the chosen item without its fill.
+function transitionMs(el: Element): number {
+  const s = getComputedStyle(el)
+  const durations = s.transitionDuration.split(",").map((v) => parseFloat(v) * (v.trim().endsWith("ms") ? 1 : 1000))
+  const delays = s.transitionDelay.split(",").map((v) => parseFloat(v) * (v.trim().endsWith("ms") ? 1 : 1000))
+  return Math.max(0, ...durations.map((d, i) => (Number.isFinite(d) ? d : 0) + (Number.isFinite(delays[i]) ? delays[i] : 0)))
+}
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+// The box of an element relative to the root, from what is on screen now (a running slide's transform included).
+function boxIn(root: HTMLElement, el: Element): Box {
+  const r = root.getBoundingClientRect()
+  const b = el.getBoundingClientRect()
+  return { left: b.left - r.left - root.clientLeft, top: b.top - r.top - root.clientTop, width: b.width, height: b.height }
+}
+
+function SegmentedControl({
+  className,
+  children,
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  onPointerDown,
+  onKeyDown,
+  ref,
+  ...props
+}: SegmentedControlProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "")
   const controlled = valueProp !== undefined
   const value = controlled ? valueProp : uncontrolled
+  const rootRef = React.useRef<HTMLDivElement | null>(null)
+  // The control keeps its own ref to the root, and still hands the element to a ref the caller passes.
+  const setRoot = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      rootRef.current = el
+      if (typeof ref === "function") ref(el)
+      else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = el
+    },
+    [ref]
+  )
+  const thumbRef = React.useRef<HTMLSpanElement>(null)
+  // What caused the next change: a press from a pointer slides, a key does not (DS-ANIMATION-003). Read once per change.
+  const sourceRef = React.useRef<"pointer" | "keyboard" | null>(null)
+  const [slide, setSlide] = React.useState<Slide | null>(null)
+
+  const startSlide = React.useCallback((next: string) => {
+    const root = rootRef.current
+    const source = sourceRef.current
+    sourceRef.current = null
+    if (!root || source !== "pointer" || reducedMotion()) return setSlide(null)
+    const indicatorOf = (v: string) =>
+      Array.from(root.querySelectorAll<HTMLElement>("[data-slot=segmented-control-item]"))
+        .find((item) => item.dataset.value === v)
+        ?.querySelector("[data-slot=segmented-control-indicator]")
+    // Start from the fill on screen: the running slide if there is one, else the chosen item's own fill.
+    const fromEl =
+      (thumbRef.current && thumbRef.current.isConnected ? thumbRef.current : null) ??
+      root.querySelector("[data-slot=segmented-control-item][data-state=on] [data-slot=segmented-control-indicator]")
+    const toEl = indicatorOf(next)
+    if (!fromEl || !toEl) return setSlide(null)
+    const from = boxIn(root, fromEl)
+    const to = boxIn(root, toEl)
+    if (!to.width || !from.width) return setSlide(null)
+    setSlide({ target: next, to, dx: from.left - to.left, sx: from.width / to.width, phase: "start" })
+  }, [])
+
+  // Place the fill on the old item with no transition, make the browser take that as the start (the forced layout
+  // read), then let it run to the new one on the next frame.
+  React.useLayoutEffect(() => {
+    if (slide?.phase !== "start") return
+    void thumbRef.current?.getBoundingClientRect()
+    const frame = requestAnimationFrame(() => setSlide((s) => (s === slide ? { ...s, phase: "run" } : s)))
+    return () => cancelAnimationFrame(frame)
+  }, [slide])
+
+  // Once it runs, settle it after its own duration at the latest, in case transitionend never fires. A zero duration
+  // settles it at once.
+  React.useEffect(() => {
+    if (slide?.phase !== "run" || !thumbRef.current) return
+    const timer = window.setTimeout(() => setSlide((s) => (s === slide ? { ...s, phase: "settle" } : s)), transitionMs(thumbRef.current) * 2)
+    return () => window.clearTimeout(timer)
+  }, [slide])
+
+  // Settled: the new item's fill is back (with no fade), so the thumb can go on the next frame.
+  React.useEffect(() => {
+    if (slide?.phase !== "settle") return
+    const frame = requestAnimationFrame(() => setSlide((s) => (s === slide ? null : s)))
+    return () => cancelAnimationFrame(frame)
+  }, [slide])
+
   const handleValueChange = React.useCallback(
     (next: string) => {
       // Radix sends "" when the chosen item is pressed again. Ignore it: a segmented control always
       // keeps a choice once one is made.
       if (!next) return
+      startSlide(next)
       if (!controlled) setUncontrolled(next)
       onValueChange?.(next)
     },
-    [controlled, onValueChange]
+    [controlled, onValueChange, startSlide]
   )
+
+  // A value the app sets itself never slides. If the chosen value is not where the thumb is heading (the app set
+  // another one, or a controlled parent kept the old one), drop the slide so the fill is on the chosen item.
+  React.useEffect(() => {
+    if (slide && slide.target !== value) setSlide(null)
+  }, [slide, value])
+
   return (
     <ToggleGroupPrimitive.Root
+      ref={setRoot}
       data-slot="segmented-control"
+      data-slide={slide ? "" : undefined}
+      data-sliding={slide && slide.phase !== "settle" ? "" : undefined}
       type="single"
       value={value}
       onValueChange={handleValueChange}
+      onPointerDown={(event) => {
+        sourceRef.current = "pointer"
+        onPointerDown?.(event)
+      }}
+      onKeyDown={(event) => {
+        sourceRef.current = "keyboard"
+        onKeyDown?.(event)
+      }}
       className={cn(
-        "group/segments inline-flex h-[var(--size-32)] w-fit items-stretch rounded-[var(--shape-subtle)] bg-[color:var(--segment-inactive)]",
+        "group/segments relative isolate inline-flex h-[var(--size-32)] w-fit items-stretch rounded-[var(--shape-subtle)] bg-[color:var(--segment-inactive)]",
         className
       )}
       {...props}
-    />
+    >
+      {slide ? (
+        <span
+          ref={thumbRef}
+          aria-hidden="true"
+          data-slot="segmented-control-thumb"
+          className={cn(thumbClasses)}
+          style={{
+            left: slide.to.left,
+            top: slide.to.top,
+            width: slide.to.width,
+            height: slide.to.height,
+            transform: slide.phase === "start" ? `translateX(${slide.dx}px) scaleX(${slide.sx})` : "none",
+            transition: slide.phase === "run" ? undefined : "none",
+          }}
+          onTransitionEnd={(event) => {
+            if (event.target === event.currentTarget && event.propertyName === "transform")
+              setSlide((s) => (s && s.phase === "run" ? { ...s, phase: "settle" } : s))
+          }}
+          onTransitionCancel={(event) => {
+            // A new press restarts the thumb with no transition, which cancels the old run. That cancel belongs to the
+            // slide that was replaced, so only a cancel while the current slide runs ends it.
+            if (event.target === event.currentTarget && event.propertyName === "transform" && slide.phase === "run")
+              setSlide((s) => (s && s.phase === "run" ? { ...s, phase: "settle" } : s))
+          }}
+        />
+      ) : null}
+      {children}
+    </ToggleGroupPrimitive.Root>
   )
 }
 
@@ -91,11 +240,27 @@ const toggleGroupIndicatorClasses = [
   "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-enabled/segment:group-focus-visible/segment:shadow-[inset_0_0_0_2px_var(--segment-focus-ring),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-disabled/segment:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
+  // While the thumb slides it is the one fill on screen: the items' own fills hide, and through the settle frame they
+  // change without a fade, so the new fill is simply there when the thumb goes.
+  "group-data-[sliding]/segments:bg-transparent! group-data-[sliding]/segments:shadow-none! group-data-[slide]/segments:transition-none!",
+]
+
+// The fill that slides: the chosen look (fill, 1px edge, Base shadow) on its own layer under the labels. It moves with
+// transform only, origin at its left edge, over --motion-duration-fast. Nothing else animates on it.
+const thumbClasses = [
+  "pointer-events-none absolute z-[-1] origin-left rounded-[var(--radii-6)] bg-[color:var(--segment-active)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
+  "transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] will-change-transform motion-reduce:transition-none",
+  "forced-colors:hidden",
 ]
 
 function SegmentedControlItem({ className, children, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {
   return (
-    <ToggleGroupPrimitive.Item data-slot="segmented-control-item" className={cn(toggleGroupItemClasses, className)} {...props}>
+    <ToggleGroupPrimitive.Item
+      data-slot="segmented-control-item"
+      data-value={props.value}
+      className={cn(toggleGroupItemClasses, className)}
+      {...props}
+    >
       <span data-slot="segmented-control-indicator" className={cn(toggleGroupIndicatorClasses)}>
         {children}
       </span>

@@ -27,13 +27,13 @@ Switch between 2 to 5 short, mutually exclusive views or modes shown side by sid
 |---|---|---|
 | SegmentedControl (root) | yes | Holds the one value. Renders a radio group with one tab stop. Give it a name with aria-label or aria-labelledby. |
 | SegmentedControlItem | yes | One option. Give each a unique value and a short text label. An icon-only item needs an aria-label. |
-| SegmentedControlIndicator | no | Notion names it. Vois has no such part: each item draws its own chosen fill, and nothing slides. |
+| SegmentedControlIndicator | no | Notion names it. Vois has no such part to place: each item draws its own chosen fill, and a pointer press slides a separate fill (the thumb, data-slot segmented-control-thumb) from the old item to the new one. |
 
 ## Interaction
 
 - **BHV-SEGMENTED-CONTROL-001** `native` Choosing an item checks it and unchecks the others. One item is chosen at a time.
 - **BHV-SEGMENTED-CONTROL-002** `native` Once an item is chosen, pressing it again keeps it chosen. The control never goes back to no choice.
-- **BHV-SEGMENTED-CONTROL-003** `differs` The chosen look moves to the new item. Nothing slides, so there is no first-placement or direction state. Do not add a slide: a choice made with the keyboard would slide too. (DS-ANIMATION-003)
+- **BHV-SEGMENTED-CONTROL-003** `differs` The chosen look moves to the new item. The slide follows the input, as motion-morphs.md Directional transition asks: pointer presses slide, Space or Enter swaps at once, so a keyboard user never waits on it. A press during a slide starts from where the fill is. Nothing slides on first placement or when the app sets the value. (DS-ANIMATION-003, DS-ANIMATION-004, DS-MOTION-001, DS-MOTION-006)
 - **BHV-SEGMENTED-CONTROL-004** `native` Without a starting value, nothing is chosen. Pass defaultValue or value. A segmented control with no choice reads as broken.
 - **BHV-SEGMENTED-CONTROL-005** `native` A disabled item cannot be focused or chosen, and arrow keys skip it.
 - **BHV-SEGMENTED-CONTROL-006** `native` Disabling the whole control disables every item.

@@ -32,7 +32,9 @@
 //
 // Motion: Vaul drives the slide with its own CSS (0.5s and its own curve) and, after a drag, with inline styles. This
 // file takes both over with the motion tokens, since DS-MOTION-001 allows no literal duration or curve. The slide and
-// the scrim fade run on --motion-duration-slow (a drawer is a large surface, DS-MOTION-002) and --motion-ease-emphasized.
+// the scrim fade run on --motion-duration-base and --motion-ease-standard, the open, dismiss and settle timing the tray
+// spec gives (vois-components/references/motion-tray.md, Tray lifecycle). A shipped wallet's sheet travels in about 100
+// to 150ms, so the slow token, which DS-MOTION-002 allows for a large surface, is a ceiling and not the default here.
 // Vaul's rules are not in a layer, so they beat Tailwind unless the override is !important. Under reduced motion the
 // drawer does not slide: it and the scrim fade in (--motion-duration-fast) and out (--motion-duration-instant) in place, and a drag still follows the pointer (that is the input, not an animation).
 //
@@ -68,7 +70,7 @@ function DrawerClose(props: React.ComponentProps<typeof DrawerPrimitive.Close>) 
 // Vaul's stylesheet sets animation-duration, animation-timing-function and a transform transition, and its release
 // handler sets the same on the element inline. Each override is !important for that reason.
 const motionTokens =
-  "[animation-duration:var(--motion-duration-slow)]! [animation-timing-function:var(--motion-ease-emphasized)]! [transition-duration:var(--motion-duration-slow)]! [transition-timing-function:var(--motion-ease-emphasized)]!"
+  "[animation-duration:var(--motion-duration-base)]! [animation-timing-function:var(--motion-ease-standard)]! [transition-duration:var(--motion-duration-base)]! [transition-timing-function:var(--motion-ease-standard)]!"
 // Under reduced motion nothing slides (DS-ANIMATION-004): the drawer and the scrim fade in place, in on
 // --motion-duration-fast and out on --motion-duration-instant, with --motion-ease-standard. Vaul's scrim already fades
 // (its fadeIn and fadeOut), so it only takes the timing; the drawer swaps Vaul's slide for the fade below. The transform

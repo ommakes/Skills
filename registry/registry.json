@@ -493,7 +493,7 @@
       "name": "vois-segmented-control",
       "type": "registry:ui",
       "title": "Vois Segmented Control",
-      "description": "shadcn/ui's ToggleGroup parts (Radix, type single) on Vois tokens, from the Figma Segments set: a 32 tall --segment-inactive track with --shape-subtle ends, a 28 tall --segment-active indicator with a --border-default edge and --shadow-base, focus, disabled, arrow keys with one tab stop, and no way back to no selection once a choice is made.",
+      "description": "shadcn/ui's ToggleGroup parts (Radix, type single) on Vois tokens, from the Figma Segments set: a 32 tall --segment-inactive track with --shape-subtle ends, a 28 tall --segment-active indicator with a --border-default edge and --shadow-base, focus, disabled, arrow keys with one tab stop, and no way back to no selection once a choice is made. A pointer press slides the chosen fill on --motion-duration-fast; keyboard choices and reduced motion swap it in place.",
       "dependencies": [
         "radix-ui"
       ],
@@ -987,7 +987,7 @@
       "name": "vois-drawer",
       "type": "registry:ui",
       "title": "Vois Drawer",
-      "description": "shadcn/ui's Drawer (Vaul) on Vois tokens: a modal that slides in from the bottom, top, left or right and can be dragged away. --elevation-surface-raised with a 1px edge, the Large shadow that falls away from the docked edge, on --z-modal over a scrim. Bottom and top are at most 90dvh with a drag handle on the bottom; left and right use the --panel-overlay-sm, -md or -lg width and are full screen below md. A ghost icon close button is the alternative to dragging. Slide and scrim run on --motion-duration-slow (Vaul's own 0.5s is overridden) and stop under reduced motion. Install vois-button with it.",
+      "description": "shadcn/ui's Drawer (Vaul) on Vois tokens: a modal that slides in from the bottom, top, left or right and can be dragged away. --elevation-surface-raised with a 1px edge, the Large shadow that falls away from the docked edge, on --z-modal over a scrim. Bottom and top are at most 90dvh with a drag handle on the bottom; left and right use the --panel-overlay-sm, -md or -lg width and are full screen below md. A ghost icon close button is the alternative to dragging. Slide and scrim run on --motion-duration-base and --motion-ease-standard, the tray timing (Vaul's own 0.5s is overridden) and stop under reduced motion. Install vois-button with it.",
       "dependencies": [
         "vaul"
       ],
