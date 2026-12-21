@@ -23,7 +23,7 @@ Take a money amount the person types, large and centred, such as the amount to s
 
 | Part | Required | Note |
 |---|---|---|
-| AmountField | yes | A div that centres the figure and clips it. data-invalid when over max. |
+| AmountField | yes | A div that centres the figure and clips it. data-invalid when over max. Props: value and onValueChange (the typed string, digits and one point), or defaultValue; currency (ISO code, default USD) and locale; max; maxDigits (default 12); minScale (default 0.5). |
 | input | yes | A real text input with inputmode decimal, transparent, over the figure. It takes the props passed to AmountField (id, aria-label, aria-describedby, name). |
 | figure | yes | aria-hidden. The currency symbol and one masked span per character, scaled to fit. |
 | status | yes | A visually hidden polite status with the formatted amount after a pause. |

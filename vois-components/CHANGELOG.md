@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.68.1] - 2026-12-21
+
+### Changed
+- The root row of the AmountField, NumberRoll, Tray and Button cards now lists every prop, with defaults. In a blind run of the new send-flow design task (DT-07 in public Skills), all three agents reached the right items but had to guess the props, because no card listed them all.
+
 ## [1.68.0] - 2026-12-21
 
 ### Added

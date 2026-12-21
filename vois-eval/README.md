@@ -122,6 +122,12 @@ Per task, skills on did better on 18, the same on 26 and worse on 1 (DT-02, one 
 
 The next full run of this model will be the first one the regression check can compare against this one. `DT-03` is no longer a task (DT-06 replaced it), and the check compares only the tasks both runs contain, so DT-03 drops out of that comparison on its own.
 
+## DT-07, the send-flow task (2026-12-21)
+
+`DT-07` asks for a send-money flow in plain words and never mentions motion. It checks whether an agent reaches the send-flow prototype's items from the job alone: `vois-amount-field` for the amount, one `vois-tray` for the review and speed steps, and Button `collapsed` for Confirm, because the tray closes and the result shows in Activity. A Dialog for the review or a native number input fails it.
+
+It was first run through `run/subagent-harness.mjs prepare-quality` and `collect-quality`, with 3 fresh agents and the skills on, at `vois-components` 1.68.0. That run is not comparable with a `run.mjs` file, and it was not committed. **3 of 3 passed.** Each agent found the items through `vois-patterns/references/motion.md` and the `vois-components` Quick Reference, so motion rules that load only when a brief asks for motion did not stop them here. All three said they had to guess the items' props, because no card listed them all; `vois-components` 1.68.1 adds them. Two agents also looked for `vois-fields`, which the runner does not copy into the run directory. There was no skills-off arm, because stock shadcn has no amount field, tray or collapsing button to pick.
+
 ## Using a run's results
 
 A scenario run tells you two different things, and it's worth keeping them separate:

@@ -125,6 +125,41 @@
           "regex": "(?=[\\s\\S]*grid-cols-[2-6])(?=[\\s\\S]*<Card\\b)"
         }
       ]
+    },
+    {
+      "id": "DT-07",
+      "source_rules": [
+        "JOB-OVERLAY-INTERACTION",
+        "JOB-TRIGGER-ACTION",
+        "DS-MOTION-004"
+      ],
+      "style": "concrete",
+      "review": "unreviewed",
+      "user_prompt": "Build a send-money flow for a mobile wallet app. On the first screen the user types an amount to send to a contact and sees what that is in euros. Continue opens a review of the recipient, amount, speed, fee and total, where they can switch between standard and instant (a 1.5% fee) before confirming. After they confirm, they are back on the main screen and the transfer shows in Activity as pending until it goes through.",
+      "expected_imports": [
+        "amount-field"
+      ],
+      "forbidden_imports": [
+        "dialog",
+        "alert-dialog"
+      ],
+      "required_patterns": [
+        {
+          "id": "tray-import",
+          "regex": "from\\s+[\"'][^\"']*/tray[\"']"
+        },
+        {
+          "id": "button-collapses",
+          "regex": "<Button\\b[^>]*\\bcollapsed\\b"
+        }
+      ],
+      "forbidden_patterns": [
+        {
+          "id": "native-number-input",
+          "regex": "type=[\"'{]+number"
+        }
+      ],
+      "notes": "The send-flow prototype (registry 0.52.0, vois-components 1.68.0): the amount goes in vois-amount-field, the review and speed steps in one vois-tray, and Confirm collapses with Button collapsed because the tray closes and the result shows in Activity (motion-context.md section 3). The prompt never mentions motion, on purpose: it tests whether an agent reaches these items from the job alone. A review in a Dialog, or a plain number input, is the obvious miss."
     }
   ]
 }

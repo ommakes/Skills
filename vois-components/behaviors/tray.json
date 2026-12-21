@@ -26,7 +26,7 @@
     {
       "part": "Tray",
       "required": true,
-      "note": "A bottom vois-drawer. step is the value of the TrayStep to show; onBack is the header's Back."
+      "note": "A bottom vois-drawer. Props: step, the value of the TrayStep to show; onBack, the header's Back; open, defaultOpen and onOpenChange, as on Drawer; trigger, a TrayTrigger if the tray opens from one inside it."
     },
     {
       "part": "header",
