@@ -52,7 +52,7 @@ Turn one option on or off, or pick several options from a set.
 
 ## Accessibility
 
-- **BHV-CHECKBOX-012** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the box stays 24. The checkbox keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area. (DS-A11Y-001)
+- **BHV-CHECKBOX-012** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the box stays 24. Radix has no size rule. vois-checkbox sets it. A label tied to the checkbox adds area. (DS-A11Y-001)
 - **BHV-CHECKBOX-013** `native` The checkbox has the checkbox role, and a mixed one is announced as mixed.
 - **BHV-CHECKBOX-014** `supply` A visible label is tied to the checkbox, and a description is read with it. Use Field with orientation horizontal: the Checkbox in FieldControl, then FieldContent with FieldLabel and FieldDescription. (DS-A11Y-035, DS-A11Y-031)
 - **BHV-CHECKBOX-015** `supply` A group of checkboxes is named as a whole. Put the group in FieldSet with FieldLegend. (DS-A11Y-016)

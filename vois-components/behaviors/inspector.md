@@ -38,7 +38,7 @@ Edit the selected thing's properties in a pane: collapsible sections of label an
 - **BHV-INSPECTOR-002** `supply` Every edit applies at once. There is no Save button in the rows. Write each change through as it happens. If edits need confirming (publish, copy), put that one action in the PanelFooter.
 - **BHV-INSPECTOR-003** `native` Pressing an InspectorToggle turns it on until pressed again, and it never submits a form.
 - **BHV-INSPECTOR-004** `supply` Controls in the pane are the dense size, 32 tall. Use size="compact" on Select and Input, and the 32 StepSlider and SwatchPicker. InspectorToggle is 32 already. (DS-COMPONENT-007)
-- **BHV-INSPECTOR-005** `native` Each toggle and section title has a hit area of at least --hit-area-min. On a coarse pointer the toggle's hit area stays 44, not 48. (DS-A11Y-001)
+- **BHV-INSPECTOR-005** `native` Each toggle and section title has a hit area of at least --hit-area-min. (DS-A11Y-001)
 
 ## Keyboard
 

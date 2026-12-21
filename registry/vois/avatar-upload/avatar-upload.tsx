@@ -30,8 +30,7 @@
 //     button sits in the message line until the next pick, and calls onRestore with the removed src.
 //   - Swapping src keeps the old picture until the new one has loaded (no fallback flash), and the fallback waits
 //     `fallbackDelayMs` (300 by default) before it shows, so a cached picture never flashes the glyph (Avatar's
-//     BHV-AVATAR-003 and -005 gaps). Radix fetches the picture with new Image(), so it is never lazy; that is fine for
-//     one field (BHV-AVATAR-004 is about long lists).
+//     BHV-AVATAR-003 gap). The picture is not lazy: one field needs it at once (BHV-AVATAR-004 is about long lists).
 //   - The image inside the button has alt="", because the button's name is the action and the label.
 //
 // Serves vois-components JOB-REPRESENT-USER (the person sets their own picture or a workspace logo) and vois-fields
@@ -40,7 +39,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage, useSteadySrc } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -166,26 +165,6 @@ function fileMatchesAccept(file: Pick<File, "name" | "type">, accept: string): b
     if (t.endsWith("/*")) return type.startsWith(t.slice(0, -1))
     return type === t
   })
-}
-
-/** Keeps the last picture that loaded until a new src has loaded too, so swapping never flashes the fallback. */
-function useSteadySrc(src: string | undefined): string | undefined {
-  const [shown, setShown] = React.useState(src)
-  React.useEffect(() => {
-    if (!src) {
-      setShown(undefined)
-      return
-    }
-    let live = true
-    const img = new Image()
-    const settle = () => { if (live) setShown(src) }
-    img.onload = settle
-    // On error, hand the src to AvatarImage anyway, so Radix reports the error and the fallback stays.
-    img.onerror = settle
-    img.src = src
-    return () => { live = false }
-  }, [src])
-  return shown
 }
 
 type AvatarUploadProps = Omit<React.ComponentProps<"div">, "onError"> &
@@ -433,8 +412,9 @@ function AvatarUpload({
               cornerTop[shape],
               "pointer-events-auto z-[2] cursor-pointer bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]",
               "hover:text-[color:var(--text-negative)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
-              // The mark is small; its hit area is at least --hit-area-min, centred on it.
-              "after:absolute after:top-1/2 after:left-1/2 after:size-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+              // The mark is small; its hit area is --hit-area-min, and --hit-area-coarse on a coarse pointer, centred on it.
+              "after:absolute after:top-1/2 after:left-1/2 after:size-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+              "[@media(any-pointer:coarse)]:after:size-[var(--hit-area-coarse)]"
             )}
           >
             <XGlyph />
@@ -481,7 +461,8 @@ function AvatarUpload({
               className={cn(
                 "relative cursor-pointer text-[color:var(--text-accent)] underline underline-offset-2 [font-weight:var(--font-weight-medium)]",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
-                "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+                "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+                "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]"
               )}
             >
               {t.undo}

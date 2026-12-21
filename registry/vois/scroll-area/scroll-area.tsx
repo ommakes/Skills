@@ -9,7 +9,8 @@
 // type="always" to keep it on screen, which is better where the scrollbar is the only sign that there is more.
 //
 // The area is a region the keyboard can scroll: it takes focus when it has overflow and no focusable
-// children, and shows a 2px inset --border-state-focus ring on the viewport. The thumb and track are for the
+// children (the viewport gets tabIndex 0 then, which Safari needs), and shows a 2px inset --border-state-focus ring
+// on the viewport. The thumb and track are for the
 // pointer and touch. Keyboard and screen reader users scroll the viewport itself.
 //
 // Which state wins: dragging and hover (the same color), then resting.
@@ -18,10 +19,39 @@ import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [contenteditable=""], [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+
+// True while the viewport overflows and holds nothing the keyboard can reach. Chrome and Firefox make such a scroller
+// a tab stop by themselves and Safari does not, so the viewport takes tabIndex 0 itself then (BHV-SCROLL-AREA-012).
+function useNeedsTabStop(ref: React.RefObject<HTMLDivElement | null>) {
+  const [needs, setNeeds] = React.useState(false)
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const check = () => {
+      const overflows = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1
+      setNeeds(overflows && !el.querySelector(FOCUSABLE))
+    }
+    check()
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check)
+    ro?.observe(el)
+    if (el.firstElementChild) ro?.observe(el.firstElementChild)
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(check)
+    mo?.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex", "disabled", "href", "contenteditable"] })
+    return () => { ro?.disconnect(); mo?.disconnect() }
+  }, [ref])
+  return needs
+}
+
 function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const tabStop = useNeedsTabStop(viewport)
   return (
     <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn("relative", className)} {...props}>
       <ScrollAreaPrimitive.Viewport
+        ref={viewport}
+        tabIndex={tabStop ? 0 : undefined}
         data-slot="scroll-area-viewport"
         className="size-full rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]"
       >

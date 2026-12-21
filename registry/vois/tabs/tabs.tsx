@@ -121,7 +121,9 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={cn(
-        "flex-1 [&[hidden]]:hidden rounded-[var(--radius-selectors)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
+        // A forceMount panel keeps its state while inactive, so it is hidden here; Radix drops the hidden attribute
+        // from it (BHV-TABS-007).
+        "flex-1 [&[hidden]]:hidden data-[state=inactive]:hidden rounded-[var(--radius-selectors)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
         "[[data-variant=attached]~&]:rounded-[var(--shape-rounded)] [[data-variant=attached]~&]:border [[data-variant=attached]~&]:border-solid [[data-variant=attached]~&]:border-[color:var(--attached-tab-edge)] [[data-variant=attached]~&]:bg-[color:var(--attached-tab-fill)] [[data-variant=attached]~&]:p-[var(--space-padding-medium)]",
         "[[data-variant=attached]:has(>[aria-selected=true]:first-child)~&]:rounded-ss-none [[data-variant=attached]:has(>[aria-selected=true]:last-child)~&]:rounded-se-none",
         className,

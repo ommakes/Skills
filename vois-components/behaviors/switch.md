@@ -53,7 +53,7 @@ Turn a setting on or off. The change takes effect at once.
 
 ## Accessibility
 
-- **BHV-SWITCH-014** `differs` The hit area is at least the minimum size, and larger on a touch screen. The default switch keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area. (DS-A11Y-001)
+- **BHV-SWITCH-014** `differs` The hit area is at least the minimum size, and larger on a touch screen. Radix has no size rule. vois-switch sets it. A label tied to the switch adds area. (DS-A11Y-001)
 - **BHV-SWITCH-015** `native` The switch has the switch role and reports whether it is on.
 
 ## Common mistakes

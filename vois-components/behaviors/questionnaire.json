@@ -128,18 +128,18 @@
       "id": "BHV-QUESTIONNAIRE-009",
       "group": "interaction",
       "text": "An NPS question shows no answer until the person picks one.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/question.tsx: the 0 to 10 range starts at 5 when there is no value",
-      "note": "The thumb sits on 5 before any answer, so an unanswered question looks answered and reads \"5 of 10\". Show no value until the first change, or use 11 buttons.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: with no value the Vois Slider hides its thumb and fill and reads \"Not answered\"; a press, an arrow key, Home or End gives the first answer",
+      "note": "The range rests at 5 while unanswered. A press at that spot answers 5, because a press on the current value fires no change event, so the answer comes from the pointer-up instead.",
       "rules": []
     },
     {
       "id": "BHV-QUESTIONNAIRE-010",
       "group": "interaction",
       "text": "A long text answer grows from its starting rows to its maximum, then scrolls inside.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/question.tsx: the textarea gets rows=rows_start and nothing else; rows_max is not used",
-      "note": "It does not grow. Use vois-textarea with [--textarea-min-lines] and [--textarea-max-lines] from the question.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: the textarea uses field-sizing: content between rows_start and rows_max lines, then scrolls inside",
+      "note": "Browsers without field-sizing keep rows_start and let the person drag the box taller.",
       "rules": [
         "DS-LAYOUT-FIELD-001"
       ]
@@ -182,9 +182,9 @@
       "id": "BHV-QUESTIONNAIRE-015",
       "group": "focus",
       "text": "The focused row shows the Vois focus ring.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/choice-group.tsx and likert-scale.tsx: rows use ring-2 ring-ring (a shadcn box-shadow ring)",
-      "note": "The ring is the shadcn theme's, not the 2px --border-state-focus outline. Restyle with Vois tokens if the page uses them.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/field-shell.tsx: focusRing and rowFocusRing draw the 2px --border-state-focus outline with a 2px gap, used by every row, field and item",
+      "note": "Only the focus ring moved to Vois tokens. The rows, fields and text still use shadcn theme classes.",
       "rules": [
         "DS-A11Y-018"
       ]
@@ -219,9 +219,8 @@
       "id": "BHV-QUESTIONNAIRE-019",
       "group": "state",
       "text": "Result bars grow in under 300ms, and crossfade instead of growing under reduced motion.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/poll-results.tsx: bars grow over --motion-duration-slow (400ms) behind motion-safe, and under reduced motion they appear at full width at once",
-      "note": "The grow is longer than DS-ANIMATION-001 allows, and under reduced motion the bars cut in instead of fading.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/poll-results.tsx: bars grow over --motion-duration-base (250ms) behind motion-safe; under reduced motion they sit at full width and fade in over --motion-duration-fast",
       "rules": [
         "DS-A11Y-028",
         "DS-ANIMATION-001",
@@ -252,9 +251,9 @@
       "id": "BHV-QUESTIONNAIRE-022",
       "group": "accessibility",
       "text": "A required question is marked required for screen readers.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/: no part sets aria-required or required",
-      "note": "Add aria-required to the fieldset or input of a required question.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/: text and long answers set aria-required; single choice and Likert set it on their radio group; field-shell.tsx gives a Likert fieldset the radiogroup role so it can carry it",
+      "note": "ARIA gives a checkbox group, a slider and a ranked list no way to say required, so for those the word Required in the legend, which is part of the group's name, says it.",
       "rules": [
         "DS-A11Y-024"
       ]
@@ -263,9 +262,8 @@
       "id": "BHV-QUESTIONNAIRE-023",
       "group": "accessibility",
       "text": "Helper text is read with the field.",
-      "support": "differs",
-      "evidence": "registry/vois/questionnaire/question.tsx: the open and long text helpers are not tied to the input; field-shell.tsx ties the helper only when given a helperId, which ChoiceGroup passes and the scales and ranking do not",
-      "note": "Pass aria-describedby to the input or fieldset for the helper.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/: field-shell.tsx ties its helper to the fieldset with aria-describedby unless the caller passes its own; question.tsx ties the open and long text helpers to their input; likert-battery.tsx ties its helper to the section",
       "rules": [
         "DS-A11Y-031"
       ]

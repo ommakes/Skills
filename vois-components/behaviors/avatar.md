@@ -33,8 +33,8 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 - **BHV-AVATAR-001** `native` The fallback shows until the photo loads, and the photo replaces it once loading finishes.
 - **BHV-AVATAR-002** `native` If the photo fails, or there is no src, the fallback stays.
 - **BHV-AVATAR-003** `native` The fallback can wait briefly before it appears, so initials do not flash when the photo loads quickly. Without delayMs the fallback shows at once. Set a delay of a few hundred milliseconds where photos are usually cached.
-- **BHV-AVATAR-004** `differs` Avatars further down a page load lazily. loading="lazy" on AvatarImage reaches only the img drawn after the photo has loaded, so every photo loads at once. In a long list, mount the AvatarImage only for rows near the viewport, or virtualize the list. (DS-A11Y-013)
-- **BHV-AVATAR-005** `differs` When the photo is swapped for another, the old one stays visible while the new one loads. Expect the fallback to flash between photos. Preload the new photo before you change src where the flash matters.
+- **BHV-AVATAR-004** `differs` Avatars further down a page load lazily. Radix alone fetches every photo at once. vois-avatar waits when you pass loading="lazy" on AvatarImage, and the fallback shows until then. Without IntersectionObserver it fetches at once. (DS-A11Y-013)
+- **BHV-AVATAR-005** `differs` When the photo is swapped for another, the old one stays visible while the new one loads. Radix alone flashes the fallback between photos. vois-avatar hands Radix the new src only once it is cached, and Radix reads a cached photo as loaded before the page paints, so no initials show in between.
 
 ## State
 

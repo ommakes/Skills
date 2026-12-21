@@ -15,6 +15,7 @@
 //   Close: a 36 by 36 ghost icon Button at the top right, 16 from the top and 12 from the right (48 on a coarse pointer). Its accessible name is the visually hidden
 //     "Close" text in the Button; Radix adds no name of its own, so keep that text, or give a custom DialogClose a label.
 //     It stays put when tall content scrolls: the content scrolls inside it, and the button sits outside the scroller.
+//   Scrolling: only the DialogBody scrolls, so the header and the footer stay in view (DS-MODAL-004).
 //   Footer: actions at the end, 16 apart, 16 padding on every side, and it wraps when the buttons do not fit.
 // Content goes between the header and the footer, in a DialogBody.
 // Motion: the scrim fades and the card fades and grows in --motion-duration-fast, and both fade out in
@@ -114,7 +115,10 @@ function DialogContent({
         <style href="vois-dialog-keyframes" precedence="default">
           {dialogKeyframes}
         </style>
-        <div data-slot="dialog-scroll" data-close={showCloseButton ? "true" : "false"} className="grid max-h-[calc(100dvh-var(--space-36))] gap-0 overflow-y-auto">
+        {/* A flex column: the header and footer keep their height and the DialogBody shrinks and scrolls, so the title and
+            the actions stay in view (DS-MODAL-004). Content that is not in a DialogBody can't shrink, so this area
+            scrolls as a whole then, as before. */}
+        <div data-slot="dialog-scroll" data-close={showCloseButton ? "true" : "false"} className="flex max-h-[calc(100dvh-var(--space-36))] flex-col overflow-y-auto">
           {children}
         </div>
         {showCloseButton ? (
@@ -141,7 +145,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         // 48 on the right keeps the title clear of the close button (12 + 36), and only when there is one. On a
         // coarse pointer the close is 48 (DS-ICON-003), so it is 60 (12 + 48).
-        "flex flex-col gap-[var(--space-v-between-text)] pt-[var(--space-padding-medium)] pr-[var(--space-padding-small)] pb-[var(--space-padding-x-small)] pl-[var(--space-padding-medium)] in-data-[close=true]:pr-[var(--space-48)] [@media(any-pointer:coarse)]:in-data-[close=true]:pr-[calc(var(--space-12)+var(--size-action-x-large))]",
+        "flex shrink-0 flex-col gap-[var(--space-v-between-text)] pt-[var(--space-padding-medium)] pr-[var(--space-padding-small)] pb-[var(--space-padding-x-small)] pl-[var(--space-padding-medium)] in-data-[close=true]:pr-[var(--space-48)] [@media(any-pointer:coarse)]:in-data-[close=true]:pr-[calc(var(--space-12)+var(--size-action-x-large))]",
         className
       )}
       {...props}
@@ -154,7 +158,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "px-[var(--space-padding-medium)] py-[var(--space-padding-small)] text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-regular)]",
+        "min-h-0 flex-1 overflow-y-auto px-[var(--space-padding-medium)] py-[var(--space-padding-small)] text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-regular)]",
         className
       )}
       {...props}
@@ -167,7 +171,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-wrap items-center justify-end gap-[var(--space-h-between-actions)] p-[var(--space-padding-medium)]",
+        "flex shrink-0 flex-wrap items-center justify-end gap-[var(--space-h-between-actions)] p-[var(--space-padding-medium)]",
         className
       )}
       {...props}

@@ -62,7 +62,7 @@ Switch between 2 to 5 short, mutually exclusive views or modes shown side by sid
 - **BHV-SEGMENTED-CONTROL-017** `native` The control is a radio group and each item is a radio that says whether it is checked.
 - **BHV-SEGMENTED-CONTROL-018** `supply` The control has a spoken name, from a visible heading or an aria-label. Pass aria-label or aria-labelledby on SegmentedControl.
 - **BHV-SEGMENTED-CONTROL-019** `supply` Each item has a text name. An icon-only item has an aria-label. (DS-A11Y-007)
-- **BHV-SEGMENTED-CONTROL-020** `differs` Each item's hit area is at least --hit-area-min tall, and --hit-area-coarse on a coarse pointer. On touch the items reach 44, not 48. Add the coarse-pointer minimum to the ::after layer, as vois-button does. (DS-A11Y-001)
+- **BHV-SEGMENTED-CONTROL-020** `differs` Each item's hit area is at least --hit-area-min tall, and --hit-area-coarse on a coarse pointer. Radix has no size rule. vois-segmented-control sets it. (DS-A11Y-001)
 
 ## Common mistakes
 

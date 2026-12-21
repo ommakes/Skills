@@ -170,8 +170,8 @@
       "group": "state",
       "text": "A closed panel normally disappears from the page, but it can be kept hidden in place so local state inside it, such as a draft message, is preserved.",
       "support": "differs",
-      "evidence": "@radix-ui/react-collapsible dist/index.mjs: with forceMount, Presence keeps the content present, so it drops the hidden attribute and keeps rendering the children while closed",
-      "note": "The prop is forceMount on AccordionContent. It keeps the panel and its state, but the closed panel stays visible: hide it yourself while data-state is closed. vois-accordion does not, so a forceMount panel stays on screen after it closes.",
+      "evidence": "@radix-ui/react-collapsible dist/index.mjs: with forceMount, Presence keeps the content present, so it drops the hidden attribute and keeps rendering the children while closed; registry/vois/accordion/accordion.tsx: a forceMount AccordionContent is display none while data-state is closed",
+      "note": "The prop is forceMount on AccordionContent. It keeps the panel and its state, and vois-accordion hides it while closed. It closes at once, with no exit animation.",
       "rules": []
     },
     {
@@ -203,8 +203,8 @@
       "group": "accessibility",
       "text": "The heading level fits the surrounding document.",
       "support": "differs",
-      "evidence": "@radix-ui/react-accordion dist/index.mjs: Header renders an h3; accordion.tsx: AccordionTrigger wraps the trigger in Header and takes no level",
-      "note": "Radix always renders h3 unless you use asChild. vois-accordion wraps the trigger in the header and gives no way to change the level yet.",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: Header renders an h3 unless asChild; registry/vois/accordion/accordion.tsx: AccordionTrigger takes level (2 to 6, default 3) and renders that heading through asChild",
+      "note": "Radix always renders h3. Pass level on AccordionTrigger to fit the page outline.",
       "rules": []
     }
   ],

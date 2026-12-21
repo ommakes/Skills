@@ -265,12 +265,19 @@ function Button({
     // Button itself.
     const childClick = children.props.onClick
     const childType = type ?? (children.type === "button" && children.props.type === undefined ? "button" : undefined)
+    // A disabled link can't be followed and leaves the tab order (BHV-BUTTON-008). A plain <a> loses its href, so a
+    // middle-click and "Open in new tab" do nothing too. A router link component keeps its href (it may need one), so
+    // its middle-click is stopped here; drop its href yourself if "Open in new tab" from the context menu matters.
+    const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
+    const disabledLink = disabled
+      ? { tabIndex: -1, onAuxClick: stop, ...(children.type === "a" ? { href: undefined } : {}) }
+      : {}
     return (
       <>
         <Slot.Root {...props} {...(childType ? { type: childType } : {})} {...shared}>
           {React.cloneElement(
             children,
-            { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)) },
+            { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)), ...disabledLink },
             <>{content(children.props.children)}{spinner}</>
           )}
         </Slot.Root>

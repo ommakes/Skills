@@ -13,6 +13,8 @@
 //   not joined yet. Put a short glyph or "+" in it as the child.
 // The fallback shows while the image loads and stays if it fails (Radix Avatar), so always pass
 // initials or the generic variant. AvatarImage needs an alt; use alt="" when a name sits next to it.
+// AvatarImage with loading="lazy" waits to fetch until the avatar is near the viewport (Radix alone fetches every
+// photo at once). Changing src keeps the old photo until the new one has loaded, so the initials don't flash.
 //
 // Serves vois-components JOB-REPRESENT-USER: a profile photo with an initials fallback. A rounded-full
 // div with an img or two letters, written by hand, is the lookalike this replaces.
@@ -49,8 +51,66 @@ function Avatar({
   return <AvatarPrimitive.Root data-slot="avatar" data-size={size} className={cn(avatarVariants({ size }), className)} {...props} />
 }
 
-function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
-  return <AvatarPrimitive.Image data-slot="avatar-image" className={cn("aspect-square size-full object-cover", className)} {...props} />
+/**
+ * Keeps the last photo until a new src has loaded too, so swapping photos never flashes the fallback
+ * (BHV-AVATAR-005). Radix reads a cached photo as loaded at once, before the page paints, so the swap shows no
+ * frame of initials. A src that fails is handed on too, so Radix reports the error and the fallback shows.
+ */
+function useSteadySrc(src: string | undefined): string | undefined {
+  const [shown, setShown] = React.useState(src)
+  React.useEffect(() => {
+    if (!src) {
+      setShown(undefined)
+      return
+    }
+    let live = true
+    const img = new Image()
+    const settle = () => { if (live) setShown(src) }
+    img.onload = settle
+    img.onerror = settle
+    img.src = src
+    return () => { live = false }
+  }, [src])
+  return shown
+}
+
+/**
+ * With loading="lazy", true once the avatar is within 200px of the viewport (BHV-AVATAR-004). Radix fetches the
+ * photo with new Image(), which has no loading attribute, so the photo's fetch waits here instead. Without
+ * IntersectionObserver it is true at once.
+ */
+function useNearViewport(lazy: boolean): [React.RefCallback<HTMLElement>, boolean] {
+  const [near, setNear] = React.useState(!lazy)
+  const [node, setNode] = React.useState<HTMLElement | null>(null)
+  React.useEffect(() => {
+    if (!lazy) return setNear(true)
+    if (near || !node) return
+    if (typeof IntersectionObserver === "undefined") return setNear(true)
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setNear(true)
+    }, { rootMargin: "200px" })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [lazy, near, node])
+  return [setNode, near]
+}
+
+function AvatarImage({ className, src, loading, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+  const [sentinel, near] = useNearViewport(loading === "lazy")
+  const shown = useSteadySrc(near ? src : undefined)
+  // Until it is near, a hidden mark over the avatar is watched, and the fallback shows (status idle, not error).
+  if (!near) return <span ref={sentinel} aria-hidden="true" data-slot="avatar-image-pending" className="pointer-events-none absolute inset-0" />
+  // Near, but the first photo is still being fetched: Radix gets it once it has loaded, so it reports no error first.
+  if (src && shown === undefined) return null
+  return (
+    <AvatarPrimitive.Image
+      data-slot="avatar-image"
+      className={cn("aspect-square size-full object-cover", className)}
+      src={shown}
+      loading={loading}
+      {...props}
+    />
+  )
 }
 
 const avatarFallbackVariants = cva(
@@ -92,4 +152,4 @@ function AvatarFallback({
   )
 }
 
-export { Avatar, AvatarImage, AvatarFallback, avatarVariants, avatarFallbackVariants }
+export { Avatar, AvatarImage, AvatarFallback, avatarVariants, avatarFallbackVariants, useSteadySrc }

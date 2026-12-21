@@ -58,7 +58,7 @@ Set a number along a scale by dragging a thumb or using the keyboard. StepSlider
 
 - **BHV-SLIDER-015** `supply` The slider is named by its label. Pass aria-label, aria-labelledby, or an id that FieldLabel or InspectorLabel points at. (DS-A11Y-006)
 - **BHV-SLIDER-016** `native` The value is announced in words where the number alone is unclear, such as a percent or a step's name. Without getValueText a Slider announces the bare number.
-- **BHV-SLIDER-017** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the track stays thin. The slider keeps a 44 tall target on a touch screen, under the 48 that DS-A11Y-001 asks for. (DS-A11Y-001)
+- **BHV-SLIDER-017** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the track stays thin. A native range has no size rule. vois-slider sets it. (DS-A11Y-001)
 
 ## Common mistakes
 

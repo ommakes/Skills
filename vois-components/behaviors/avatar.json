@@ -70,8 +70,8 @@
       "group": "interaction",
       "text": "Avatars further down a page load lazily.",
       "support": "differs",
-      "evidence": "@radix-ui/react-avatar dist/index.mjs: useImageLoadingStatus fetches the photo with new window.Image(), which gets src, crossOrigin and referrerPolicy but no loading attribute",
-      "note": "loading=\"lazy\" on AvatarImage reaches only the img drawn after the photo has loaded, so every photo loads at once. In a long list, mount the AvatarImage only for rows near the viewport, or virtualize the list.",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: useImageLoadingStatus fetches the photo with new window.Image(), which has no loading attribute; registry/vois/avatar/avatar.tsx: with loading=\"lazy\", AvatarImage mounts the Radix image only once the avatar is within 200px of the viewport (IntersectionObserver)",
+      "note": "Radix alone fetches every photo at once. vois-avatar waits when you pass loading=\"lazy\" on AvatarImage, and the fallback shows until then. Without IntersectionObserver it fetches at once.",
       "rules": [
         "DS-A11Y-013"
       ]
@@ -81,8 +81,8 @@
       "group": "interaction",
       "text": "When the photo is swapped for another, the old one stays visible while the new one loads.",
       "support": "differs",
-      "evidence": "@radix-ui/react-avatar dist/index.mjs: a new src runs the effect cleanup, which sets the status to idle, so the img unmounts and the fallback shows until the new photo loads",
-      "note": "Expect the fallback to flash between photos. Preload the new photo before you change src where the flash matters.",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: a new src runs the effect cleanup, which sets the status to idle, so the img unmounts and the fallback shows until the new photo loads; registry/vois/avatar/avatar.tsx: AvatarImage preloads a new src and keeps the old one until it has loaded or failed",
+      "note": "Radix alone flashes the fallback between photos. vois-avatar hands Radix the new src only once it is cached, and Radix reads a cached photo as loaded before the page paints, so no initials show in between.",
       "rules": []
     },
     {

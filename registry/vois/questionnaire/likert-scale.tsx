@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { FieldShell } from "./field-shell";
+import { FieldShell, rowFocusRing } from "./field-shell";
 
 export interface LikertScaleProps {
   name: string;
@@ -10,15 +10,17 @@ export interface LikertScaleProps {
   labels: string[]; // every point labeled (5 or 7)
   value: number | null;
   onChange: (n: number) => void;
+  /** Marks the scale required for screen readers (aria-required on its radio group). */
+  required?: boolean;
   className?: string;
 }
 
 /** 5 points: row at sm and up, column below. 7 points: always a column. Every point has text. */
-export function LikertScale({ name, legend, helper, requirementLabel, labels, value, onChange, className }: LikertScaleProps) {
+export function LikertScale({ name, legend, helper, requirementLabel, labels, value, onChange, required, className }: LikertScaleProps) {
   const uid = React.useId();
   const horizontal = labels.length === 5;
   return (
-    <FieldShell legend={legend} requirementLabel={requirementLabel} helper={helper} className={className}>
+    <FieldShell legend={legend} requirementLabel={requirementLabel} helper={helper} radio required={required} className={className}>
       <div className={cn("flex flex-col gap-2", horizontal && "sm:flex-row")}>
         {labels.map((label, i) => {
           const n = i + 1;
@@ -36,7 +38,7 @@ export function LikertScale({ name, legend, helper, requirementLabel, labels, va
                 "sm:min-h-12",
                 horizontal && "sm:flex-col sm:justify-center sm:gap-2 sm:text-center sm:text-sm",
                 "transition-colors hover:bg-muted",
-                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                rowFocusRing,
                 "data-[checked]:border-primary data-[checked]:bg-muted"
               )}
             >

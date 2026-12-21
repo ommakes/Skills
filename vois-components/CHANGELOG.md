@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.63.0] - 2026-12-21
+
+### Changed
+- **Cards follow the components that now match them** (registry 0.46.0). 30 rows that said a component fell short now say what it does:
+  - Vois-built cards, flipped to `native`: `BHV-BADGE-003` (48 on touch) and `-004` (a disabled link can't be followed), `BHV-BUTTON-008` (the same for a Button link), `BHV-PAGE-GRID-010` (larger text drops columns) and `-014` (`role="list"`), `BHV-SPINNER-014` (aria-label is read; the mistake is now passing both), and `BHV-QUESTIONNAIRE-009` (NPS shows no answer until one is picked), `-010` (a long answer grows), `-015` (the Vois focus ring), `-019` (bars grow in 250ms and fade under reduced motion), `-022` (required said to screen readers) and `-023` (helpers tied to their field).
+  - Library cards, where the Vois item now fills the gap: the row stays `differs` (or moves from `supply` to `differs`), with the Vois file as evidence, as this skill's tags say. `BHV-AVATAR-004` (lazy fetch with `loading="lazy"`) and `-005` (no fallback flash on a swap), `BHV-TOGGLE-GROUP-010` (horizontal by default), `BHV-INPUT-OTP-018` (slots hidden from screen readers), `BHV-ACCORDION-016` and `BHV-TABS-007` (a forceMount panel is hidden while closed), `BHV-ACCORDION-020` (a `level` prop), `BHV-PROGRESS-007` (fills from the right on a right-to-left page), `BHV-SCROLL-AREA-012` (the viewport is a tab stop in Safari too), and the touch hit areas `BHV-CHECKBOX-012`, `BHV-RADIO-GROUP-016`, `BHV-SWITCH-014`, `BHV-SLIDER-017` and `BHV-SEGMENTED-CONTROL-020`.
+  - Notes only: `BHV-INSPECTOR-005` and `BHV-AVATAR-UPLOAD-032` (48 on touch), and `BHV-DIALOG-009` and `-020` (only the DialogBody scrolls, so the header and footer stay in view).
+- The `.md` cards are rebuilt.
+
+---
+
 ## [1.62.0] - 2026-12-21
 
 ### Added

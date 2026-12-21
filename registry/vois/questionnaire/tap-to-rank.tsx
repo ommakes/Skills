@@ -30,7 +30,7 @@ export interface TapToRankProps {
 
 const btn =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-input bg-background px-3 text-sm text-foreground " +
-  "transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground";
+  "transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)] aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground";
 
 interface RowProps {
   id: string; label: string; index: number; total: number; ranked: boolean;

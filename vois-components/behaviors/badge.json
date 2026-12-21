@@ -57,9 +57,8 @@
       "id": "BHV-BADGE-003",
       "group": "interaction",
       "text": "A Badge that is a link or a button has a hit area of at least --hit-area-min, and --hit-area-coarse on a coarse pointer.",
-      "support": "differs",
-      "evidence": "registry/vois/badge/badge.tsx: the [a&] and [button&] ::after layer sets min-h and min-w to --hit-area-min only, with no any-pointer: coarse step",
-      "note": "On touch the hit area stays 44, not 48. Add the coarse step to the ::after layer, or give the link more room around it.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: the [a&] and [button&] ::after layer is at least --hit-area-min, and --hit-area-coarse under any-pointer: coarse",
       "rules": [
         "DS-A11Y-001"
       ]
@@ -68,9 +67,9 @@
       "id": "BHV-BADGE-004",
       "group": "interaction",
       "text": "A disabled Badge link cannot be followed.",
-      "support": "differs",
-      "evidence": "registry/vois/badge/badge.tsx: aria-disabled only sets pointer-events none and the disabled colors; the link keeps its href and its tab stop",
-      "note": "Pointer clicks stop, but Tab and Enter still follow the link. Remove href (and stop the click) when the link is disabled, or render a span.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: with asChild and aria-disabled, the child gets tabIndex -1 and its press, Enter and middle-click are stopped; a plain <a> also loses its href",
+      "note": "A router link component keeps its href, because it may need one, so Open in new tab from the context menu still works on it. Leave the router link out while the badge is disabled if that matters.",
       "rules": []
     },
     {

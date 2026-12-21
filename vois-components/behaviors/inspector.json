@@ -99,8 +99,7 @@
       "group": "interaction",
       "text": "Each toggle and section title has a hit area of at least --hit-area-min.",
       "support": "native",
-      "evidence": "registry/vois/inspector/inspector.tsx: the trigger row is at least --hit-area-min tall, and InspectorToggle has an ::after layer at least --hit-area-min each way",
-      "note": "On a coarse pointer the toggle's hit area stays 44, not 48.",
+      "evidence": "registry/vois/inspector/inspector.tsx: the trigger row is at least --hit-area-min tall, and InspectorToggle has an ::after layer at least --hit-area-min each way, and --hit-area-coarse under any-pointer: coarse",
       "rules": [
         "DS-A11Y-001"
       ]

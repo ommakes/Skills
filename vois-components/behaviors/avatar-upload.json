@@ -337,9 +337,9 @@
     {
       "id": "BHV-AVATAR-UPLOAD-032",
       "group": "accessibility",
-      "text": "The corner X and Undo have a hit area of at least the minimum, though they look smaller.",
+      "text": "The corner X and Undo have a hit area of at least the minimum, and larger on a touch screen, though they look smaller.",
       "support": "native",
-      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: an after pseudo-element of --hit-area-min centred on each",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: an after pseudo-element of --hit-area-min centred on each, and --hit-area-coarse under any-pointer: coarse",
       "rules": [
         "DS-A11Y-001"
       ]

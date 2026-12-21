@@ -15,8 +15,9 @@ export const PollResults = React.forwardRef<HTMLHeadingElement, PollResultsProps
 ) {
   const r = pollResultRows(input);
   // The live region mounts empty and is filled after mount, so a screen reader announces it. The bars start
-  // at zero and grow on the next frame (a transition does not run on the first render). With reduced motion
-  // the transition is off, so they appear at full width.
+  // at zero and grow on the next frame (a transition does not run on the first render), over
+  // --motion-duration-base (250ms, inside DS-ANIMATION-001). With reduced motion nothing grows: the bars sit at
+  // full width and fade in over --motion-duration-fast (DS-A11Y-028, DS-ANIMATION-004).
   const [announced, setAnnounced] = React.useState(false);
   const [barsOn, setBarsOn] = React.useState(false);
   React.useEffect(() => {
@@ -32,7 +33,7 @@ export const PollResults = React.forwardRef<HTMLHeadingElement, PollResultsProps
 
   return (
     <section data-slot="poll-results" className={cn("flex flex-col gap-3", className)}>
-      <h3 ref={ref} tabIndex={-1} className="text-base font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <h3 ref={ref} tabIndex={-1} className="text-base font-medium text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]">
         {copy.resultsHeading}
       </h3>
       <p role="status" className="text-sm text-muted-foreground">{announced ? summary : ""}</p>
@@ -52,9 +53,12 @@ export const PollResults = React.forwardRef<HTMLHeadingElement, PollResultsProps
             {r.showNumbers && row.percent !== null ? (
               <span
                 aria-hidden="true"
-                style={{ transform: `scaleX(${barsOn ? row.percent / 100 : 0})` }}
+                data-on={barsOn || undefined}
+                style={{ "--bar": row.percent / 100 } as React.CSSProperties}
                 className={cn(
-                  "absolute inset-0 origin-left bg-muted motion-safe:transition-transform motion-safe:duration-[var(--motion-duration-slow)] motion-safe:ease-[var(--motion-ease-standard)]",
+                  "absolute inset-0 origin-left scale-x-[var(--bar)] bg-muted ease-[var(--motion-ease-standard)]",
+                  "motion-safe:transition-transform motion-safe:duration-[var(--motion-duration-base)] motion-safe:not-data-[on]:scale-x-0",
+                  "motion-reduce:transition-opacity motion-reduce:duration-[var(--motion-duration-fast)] motion-reduce:not-data-[on]:opacity-0",
                   row.isCorrect && "bg-[color:var(--bg-positive)]"
                 )}
               />

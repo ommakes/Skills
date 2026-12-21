@@ -211,8 +211,9 @@
       "id": "BHV-INPUT-OTP-018",
       "group": "accessibility",
       "text": "A screen reader meets one input that holds the whole code. The slots, groups and separators are hidden from it.",
-      "support": "supply",
-      "note": "Neither the library nor vois-input-otp hides the slots; only the separator is aria-hidden. Each slot shows its character as plain text, so a screen reader in browse mode can read the code twice. Set aria-hidden on the slots. Not checked with a screen reader.",
+      "support": "differs",
+      "evidence": "registry/vois/input-otp/input-otp.tsx: every InputOTPSlot and the separator have aria-hidden=\"true\"",
+      "note": "The library hides nothing. vois-input-otp hides the slots and the separator, so the code is read only from the input. Not checked with a screen reader.",
       "rules": []
     },
     {

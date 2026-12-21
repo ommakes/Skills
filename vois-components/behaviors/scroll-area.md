@@ -46,7 +46,7 @@ Give a block of content its own scrolling region with a thin, themed scrollbar, 
 ## Keyboard
 
 - **BHV-SCROLL-AREA-011** `native` Once focus is in the area, the arrow keys, Page Up, Page Down, Home, End and Space scroll it.
-- **BHV-SCROLL-AREA-012** `differs` An area that scrolls but holds nothing focusable is a tab stop of its own. Chrome and Firefox make such a scroller focusable by themselves; Safari does not. There is no prop that puts tabIndex on the viewport, so in Safari a keyboard cannot scroll an area with no link or field in it.
+- **BHV-SCROLL-AREA-012** `differs` An area that scrolls but holds nothing focusable is a tab stop of its own. Chrome and Firefox make such a scroller focusable by themselves; Safari does not. vois-scroll-area makes the viewport the tab stop itself. Not checked in Safari.
 
 ## Focus
 

@@ -211,8 +211,8 @@
       "group": "accessibility",
       "text": "Each item's hit area is at least --hit-area-min tall, and --hit-area-coarse on a coarse pointer.",
       "support": "differs",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: an ::after layer sets min-height to --hit-area-min, with no coarse-pointer step",
-      "note": "On touch the items reach 44, not 48. Add the coarse-pointer minimum to the ::after layer, as vois-button does.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: the ::after layer is at least --hit-area-min tall, and --hit-area-coarse under any-pointer: coarse",
+      "note": "Radix has no size rule. vois-segmented-control sets it.",
       "rules": [
         "DS-A11Y-001"
       ]

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { copy as defaultCopy, type Copy } from "@/lib/questionnaire/copy";
 import { LikertScale } from "./likert-scale";
+import { focusRing } from "./field-shell";
 
 export interface LikertBatteryProps {
   name: string;
@@ -13,12 +14,14 @@ export interface LikertBatteryProps {
   value: (number | null)[]; // one per statement
   onChange: (next: (number | null)[]) => void;
   copy?: Copy;
+  /** Every statement must be answered: each statement's scale is marked required for screen readers. */
+  required?: boolean;
   className?: string;
 }
 
 /** One statement open at a time. Answering moves on to the next unanswered one. */
 export function LikertBattery({
-  name, legend, helper, requirementLabel, statements, labels, value, onChange, copy = defaultCopy, className,
+  name, legend, helper, requirementLabel, statements, labels, value, onChange, copy = defaultCopy, required, className,
 }: LikertBatteryProps) {
   const uid = React.useId();
   const answers = statements.map((_, i) => value[i] ?? null);
@@ -45,12 +48,17 @@ export function LikertBattery({
   }
 
   return (
-    <section data-slot="likert-battery" aria-labelledby={`${uid}-legend`} className={cn("flex flex-col gap-3", className)}>
+    <section
+      data-slot="likert-battery"
+      aria-labelledby={`${uid}-legend`}
+      aria-describedby={helper ? `${uid}-helper` : undefined}
+      className={cn("flex flex-col gap-3", className)}
+    >
       <h3 id={`${uid}-legend`} className="text-base font-medium text-foreground">
         {legend}
         {requirementLabel ? <span className="ml-2 text-sm font-normal text-muted-foreground">{requirementLabel}</span> : null}
       </h3>
-      {helper ? <p className="text-sm text-muted-foreground">{helper}</p> : null}
+      {helper ? <p id={`${uid}-helper`} className="text-sm text-muted-foreground">{helper}</p> : null}
       <p className="text-sm text-muted-foreground">{copy.batteryProgress(done, statements.length)}</p>
       <ul className="flex flex-col gap-2">
         {statements.map((st, i) => {
@@ -66,7 +74,10 @@ export function LikertBattery({
                   aria-expanded={isOpen}
                   aria-controls={`${uid}-p-${i}`}
                   onClick={() => setOpen(isOpen ? -1 : i)}
-                  className="flex min-h-14 w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left text-base text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn(
+                    "flex min-h-14 w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left text-base text-foreground",
+                    focusRing
+                  )}
                 >
                   <span>{st}</span>
                   <span className={cn("shrink-0 text-sm", a === null ? "text-muted-foreground" : "text-foreground")}>
@@ -81,6 +92,7 @@ export function LikertBattery({
                   labels={labels}
                   value={a}
                   onChange={(n) => answer(i, n)}
+                  required={required}
                 />
               </div>
             </li>

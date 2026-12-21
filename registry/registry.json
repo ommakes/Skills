@@ -1192,7 +1192,8 @@
       "registryDependencies": [
         "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
-        "https://registry.voisdesign.com/r/vois-theme.json"
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-slider.json"
       ],
       "files": [
         {

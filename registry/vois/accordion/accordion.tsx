@@ -66,9 +66,17 @@ function CloseIcon(props: React.ComponentProps<"svg">) {
   )
 }
 
-function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+// The heading level fits the page outline (BHV-ACCORDION-020): `level` picks h2 to h6, and h3 is the default, as in Radix.
+function AccordionTrigger({
+  className,
+  children,
+  level = 3,
+  ...props
+}: React.ComponentProps<typeof AccordionPrimitive.Trigger> & { level?: 2 | 3 | 4 | 5 | 6 }) {
+  const Heading = (level >= 2 && level <= 6 ? `h${level}` : "h3") as "h3"
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header asChild className="flex">
+      <Heading>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
@@ -86,6 +94,7 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
           <CloseIcon className="absolute inset-0 hidden size-6 group-data-[state=open]/accordion-trigger:block" />
         </span>
       </AccordionPrimitive.Trigger>
+      </Heading>
     </AccordionPrimitive.Header>
   )
 }
@@ -95,6 +104,9 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
     <AccordionPrimitive.Content
       data-slot="accordion-content"
       className={cn(
+        // A forceMount panel keeps its state while closed, and Radix drops its hidden attribute, so it is hidden here
+        // (BHV-ACCORDION-016). It closes at once, with no exit animation.
+        props.forceMount && "data-[state=closed]:hidden",
         "overflow-hidden text-[color:var(--text-subtle)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-regular)]",
         // motion-safe: and motion-reduce: each guard one state's animation. Under reduced motion it fades in place, opacity only, so it never cuts (DS-ANIMATION-004).
         // The height changes at once there; Radix still waits for the fade before it hides the content.

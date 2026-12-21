@@ -9,7 +9,7 @@
 // --switch-disabled, knob --icon-state-disabled, no shadow. Focus is a 2px --border-state-focus ring
 // 2px outside the track, as in Figma. The knob slides in --motion-duration-fast. Under
 // reduced motion it moves at once (a toggle follows the press) and the track color still fades. The hit area
-// is at least --hit-area-min (DS-A11Y-001).
+// is at least --hit-area-min, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
 //
 // Use a Switch only for a setting that takes effect at once. In a form that is submitted later, use a
 // Checkbox (vois-components JOB-BINARY-PREFERENCE).
@@ -35,6 +35,8 @@ const switchVariants = cva(
     "group peer relative inline-flex shrink-0 items-center rounded-full p-[var(--switch-inset)]",
     "h-[var(--switch-h)] w-[var(--switch-w)] bg-[color:var(--switch-off)] shadow-[inset_0_0_0_1px_var(--border-transparent)]",
     "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+    // On a coarse pointer the hit area is --hit-area-coarse (48), as on the Button (DS-A11Y-001).
+    "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]",
     "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
     "data-[state=checked]:not-disabled:bg-[color:var(--switch-on)]",

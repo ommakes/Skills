@@ -47,7 +47,7 @@ Open a focused task over the page.
 ## Focus
 
 - **BHV-DIALOG-008** `differs` Where focus starts and where it goes after closing can each be chosen. The default returns to the trigger, or to the element focused before a dialog was opened from code. Pass onOpenAutoFocus and onCloseAutoFocus to choose. Radix always cancels the focus scope's return to the element focused before, so a dialog opened from code with no Trigger leaves focus on the page body unless you move it in onCloseAutoFocus. (DS-A11Y-021)
-- **BHV-DIALOG-009** `supply` Focusing the dialog itself makes reading start at the top. Keeping the header and actions outside the scrolling area keeps them in view while long content scrolls. Radix focuses the first tabbable element, not the dialog. vois-dialog scrolls the header, body and footer together in one area (dialog.tsx, data-slot dialog-scroll); only its close button stays put. (DS-MODAL-004)
+- **BHV-DIALOG-009** `supply` Focusing the dialog itself makes reading start at the top. Keeping the header and actions outside the scrolling area keeps them in view while long content scrolls. Radix focuses the first tabbable element, not the dialog: focus DialogContent in onOpenAutoFocus if reading must start at the top. vois-dialog keeps the header and footer in view: only DialogBody scrolls (dialog.tsx, data-slot dialog-scroll is a flex column). Content that is not in a DialogBody scrolls as a whole, header and footer included. (DS-MODAL-004)
 
 ## State
 
@@ -67,4 +67,4 @@ Open a focused task over the page.
 ## Common mistakes
 
 - **BHV-DIALOG-019** `supply` Do not apply the centered dialog's translation to a sheet presentation. The sheet manages its own position and movement.
-- **BHV-DIALOG-020** `supply` Do not put the header and actions inside the scrolling area. Keep them outside so they stay in view while long content scrolls. (DS-MODAL-004)
+- **BHV-DIALOG-020** `supply` Do not put the header and actions inside the scrolling area. Keep them outside so they stay in view while long content scrolls. Put the long content in a DialogBody. vois-dialog scrolls only the DialogBody, so its DialogHeader and DialogFooter stay put. (DS-MODAL-004)

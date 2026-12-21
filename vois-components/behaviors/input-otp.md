@@ -60,7 +60,7 @@ A field for a short one time code sent by text or email. Each character gets its
 
 ## Accessibility
 
-- **BHV-INPUT-OTP-018** `supply` A screen reader meets one input that holds the whole code. The slots, groups and separators are hidden from it. Neither the library nor vois-input-otp hides the slots; only the separator is aria-hidden. Each slot shows its character as plain text, so a screen reader in browse mode can read the code twice. Set aria-hidden on the slots. Not checked with a screen reader.
+- **BHV-INPUT-OTP-018** `differs` A screen reader meets one input that holds the whole code. The slots, groups and separators are hidden from it. The library hides nothing. vois-input-otp hides the slots and the separator, so the code is read only from the input. Not checked with a screen reader.
 - **BHV-INPUT-OTP-019** `supply` The field is named by its label and offers itself for one-time-code autofill. The library adds autocomplete one-time-code but no name. Pass aria-label or connect a visible label with id. (DS-A11Y-006)
 - **BHV-INPUT-OTP-020** `supply` The field reports an error to assistive technology. The library sets no aria-invalid or aria-describedby. Pass both.
 
