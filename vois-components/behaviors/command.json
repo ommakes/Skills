@@ -150,8 +150,8 @@
       "group": "keyboard",
       "text": "Up and Down move the highlight and wrap around at the ends, unless wrapping is turned off.",
       "support": "differs",
-      "evidence": "cmdk: loop is off by default, so the highlight stops at the first and last item",
-      "note": "Pass loop to Command to wrap.",
+      "evidence": "cmdk: loop is off by default, so the highlight stops at the first and last item; registry/vois/command/command.tsx: Command passes loop, true by default",
+      "note": "vois-command wraps, as the DropdownMenu and the Menubar's menus do. The Combobox is built on Command, so it wraps too. Pass loop={false} to stop at the ends.",
       "rules": []
     },
     {
@@ -175,8 +175,8 @@
       "group": "keyboard",
       "text": "Escape clears the search first, then goes back a page, and only then closes a palette.",
       "support": "differs",
-      "evidence": "cmdk has no Escape handler; in CommandDialog, Escape reaches the Dialog and closes it",
-      "note": "Escape closes the palette even with text in the search. Clear the search on the first Escape yourself if you want that.",
+      "evidence": "cmdk has no Escape handler, and Radix Dialog closes on the first Escape; registry/vois/command/command.tsx: CommandDialog's onEscapeKeyDown asks the CommandInput to clear the search and keeps the dialog open when there was text; a Command on the page clears on Escape in CommandInput's onKeyDown",
+      "note": "vois-command clears the search on the first Escape and closes the palette on the next. It has no pages, so there is no going back a page: build that yourself if you add pages. A Command in a Popover, as in the Combobox, closes on the first Escape. A controlled CommandInput clears through onValueChange(\"\"), so pass onValueChange with value.",
       "rules": []
     },
     {

@@ -56,6 +56,7 @@ Links that move between pages of a long list or table. It shows where the person
 
 - **BHV-PAGINATION-013** `native` The bar is a navigation landmark with a label. Previous and Next have labels that say where they go. If a page has two paginations, give each its own label.
 - **BHV-PAGINATION-014** `differs` The list keeps its list role, so screen readers announce the number of pages. The shadcn markup has no explicit role. vois-pagination adds it so the role does not depend on the CSS. (DS-A11Y-011)
+- **BHV-PAGINATION-018** `native` Each page number, Previous and Next has a hit area of at least the minimum size in both directions, and larger on a touch screen, while the 32 number stays 32. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. Keep the row gap at 12 or more (16 on touch) if you change it, or the areas overlap. (DS-A11Y-001)
 
 ## Common mistakes
 

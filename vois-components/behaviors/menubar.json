@@ -239,6 +239,17 @@
       "rules": []
     },
     {
+      "id": "BHV-MENUBAR-024",
+      "group": "accessibility",
+      "text": "The hit area of each top-level trigger is at least the minimum size, and larger on a touch screen, while the trigger stays the same size.",
+      "support": "differs",
+      "evidence": "registry/vois/menubar/menubar.tsx: MenubarTrigger has an ::after layer of --hit-area-min (44) tall, and --hit-area-coarse (48) under any-pointer: coarse",
+      "note": "Radix has no size rule. vois-menubar sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
       "id": "BHV-MENUBAR-022",
       "group": "interaction",
       "text": "A pointer that stops on a trigger inside the held area waits this long before that trigger responds.",

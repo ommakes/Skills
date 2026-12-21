@@ -46,7 +46,7 @@ Tuck away one block of secondary detail that most readers skip, such as advanced
 ## Focus
 
 - **BHV-COLLAPSIBLE-010** `supply` Closing while focus is inside the content moves focus back to the trigger. Radix removes the content and focus drops to the page. If a control inside can close it, focus the trigger in onOpenChange.
-- **BHV-COLLAPSIBLE-011** `differs` A disabled trigger stays in the tab order and says it is disabled. A disabled collapsible cannot be reached with Tab. Say why it is closed in text beside it if that matters.
+- **BHV-COLLAPSIBLE-011** `differs` A disabled trigger stays in the tab order and says it is disabled. A disabled collapsible cannot be reached with Tab. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why it is closed in text beside it if that matters.
 
 ## State
 

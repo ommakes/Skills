@@ -42,8 +42,8 @@
       "group": "interaction",
       "text": "Pressing a heading opens its panel. Pressing the same heading again closes it.",
       "support": "differs",
-      "evidence": "@radix-ui/react-accordion dist/index.mjs: in single mode onItemClose clears the value only when collapsible is true; multiple mode always closes",
-      "note": "Pass collapsible with type=single. Without it, the open item cannot be closed by pressing it again.",
+      "evidence": "@radix-ui/react-accordion dist/index.mjs: in single mode onItemClose clears the value only when collapsible is true; multiple mode always closes; registry/vois/accordion/accordion.tsx: Accordion sets collapsible to true in single mode unless the caller passes it",
+      "note": "vois-accordion is collapsible by default. Pass collapsible={false} to keep one item always open.",
       "rules": []
     },
     {
@@ -51,8 +51,8 @@
       "group": "interaction",
       "text": "By default only one section stays open at a time, so opening a new section closes the one that was open.",
       "support": "differs",
-      "evidence": "@radix-ui/react-accordion dist/index.d.ts: type is required, single or multiple; dist/index.mjs: any type other than multiple renders the single version; accordion.tsx passes type through with no default",
-      "note": "Radix has no default in its types. Always pass type. Use single for one section at a time. Left out in plain JavaScript, it acts as single.",
+      "evidence": "@radix-ui/react-accordion dist/index.d.ts: type is required, single or multiple; registry/vois/accordion/accordion.tsx: type is optional and defaults to single",
+      "note": "vois-accordion defaults to type=\"single\", so type can be left out. Pass type=\"multiple\" to let several sections stay open.",
       "rules": []
     },
     {
@@ -145,7 +145,7 @@
       "text": "A disabled heading stays in the tab order so people can still find it, but pressing it leaves its panel closed.",
       "support": "differs",
       "evidence": "@radix-ui/react-collapsible dist/index.mjs: Trigger sets the disabled attribute on the button; @radix-ui/react-accordion dist/index.mjs: the key handler skips disabled triggers",
-      "note": "A disabled heading leaves the tab order. Decide if that is acceptable. If not, use aria-disabled and block the press yourself.",
+      "note": "A disabled heading leaves the tab order. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why the section is unavailable in text beside it. To keep one heading findable anyway, use aria-disabled and block the press yourself.",
       "rules": []
     },
     {

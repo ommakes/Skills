@@ -36,8 +36,8 @@ Group content about one thing. A clickable card makes the whole card the target 
 - **BHV-CARD-002** `native` Controls in CardAction work on their own and do not follow the card's link. Any other control in the card needs relative z-10 too.
 - **BHV-CARD-003** `native` A middle-click or Command-click on a link card opens it in a new tab.
 - **BHV-CARD-004** `differs` Text in a clickable card can be selected. Dragging over the text drags the link instead of selecting. Accept it, or put copyable text above the layer with relative z-10.
-- **BHV-CARD-005** `differs` Hovering a card that has a CardLink shows its hover look. Set interactive on every card that has a CardLink.
-- **BHV-CARD-006** `differs` A card that looks clickable can be reached and used with the keyboard. interactive without a CardLink looks clickable but has no link, no button and no keyboard access. Always add a CardLink.
+- **BHV-CARD-005** `native` Hovering a card that has a CardLink shows its hover look. Put one CardLink in the card. Nothing else is needed for the hover look.
+- **BHV-CARD-006** `native` A card that looks clickable can be reached and used with the keyboard. A card without a CardLink looks static. The old interactive prop is ignored, so it can no longer make a card look clickable with nothing to click. Remove it from your code.
 
 ## Focus
 

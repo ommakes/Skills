@@ -60,6 +60,7 @@ The main site navigation, with panels that open from the top bar. Each item is a
 - **BHV-NAVIGATION-MENU-015** `native` The menu is a navigation landmark with a label. The default label is Main. Change it when the page has more than one navigation.
 - **BHV-NAVIGATION-MENU-016** `supply` An icon-only link has an accessible name. Radix gives no warning for an icon-only link. Add aria-label yourself.
 - **BHV-NAVIGATION-MENU-017** `supply` Right to left languages swap the arrows, and chevrons and arrows flip. dir is passed down, but icons do not flip by themselves.
+- **BHV-NAVIGATION-MENU-021** `differs` The hit area of each top-level trigger is at least the minimum size, and larger on a touch screen, while the trigger stays 40 tall. Radix has no size rule. vois-navigation-menu sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. (DS-A11Y-001)
 
 ## Common mistakes
 

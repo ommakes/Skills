@@ -195,6 +195,17 @@
       "rules": [
         "DS-A11Y-034"
       ]
+    },
+    {
+      "id": "BHV-TOAST-019",
+      "group": "accessibility",
+      "text": "The close button and the action have a hit area of at least the minimum size, and larger on a touch screen, while the 16 close icon stays 16.",
+      "support": "differs",
+      "evidence": "registry/vois/toast/toast.tsx: ToastClose has a centered ::after square of --hit-area-min (44), --hit-area-coarse (48) under any-pointer: coarse; ToastAction has an ::after layer of the same heights",
+      "note": "Radix has no size rule. vois-toast sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
     }
   ],
   "mistakes": [

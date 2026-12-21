@@ -168,7 +168,7 @@
       "text": "In a group, disabled toggles stay reachable with the arrow keys, are reported as disabled, and ignore presses.",
       "support": "differs",
       "evidence": "@radix-ui/react-toggle-group dist/index.mjs: the item passes focusable={!disabled}, so roving focus skips it, and the button gets the disabled attribute",
-      "note": "Arrow keys skip disabled toggles. This is the same as Tabs. Decide if that is acceptable. If not, build the focus rule yourself.",
+      "note": "Arrow keys skip disabled toggles. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why a toggle is unavailable in text the person can reach.",
       "rules": []
     },
     {
@@ -222,6 +222,17 @@
       "evidence": "@radix-ui/react-toggle-group dist/index.mjs: type=single renders role=radiogroup with role=radio items; type=multiple renders role=toolbar; a role prop on the root replaces either",
       "note": "Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable. In a multiple group you can pass role=\"group\" on the root; in a single group the items stay radios.",
       "rules": []
+    },
+    {
+      "id": "BHV-TOGGLE-GROUP-026",
+      "group": "accessibility",
+      "text": "Each toggle has a hit area at least the minimum size tall, and larger on a touch screen, while the toggle stays the same size.",
+      "support": "differs",
+      "evidence": "registry/vois/toggle-group/toggle-group.tsx: ToggleGroupItem has an ::after layer of --hit-area-min (44) tall, and --hit-area-coarse (48) under any-pointer: coarse",
+      "note": "Radix has no size rule. vois-toggle-group sets it. The area grows in height only: the toggles touch, so a wider area would cover the neighbor. An icon-only toggle is 40 wide. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
     }
   ],
   "mistakes": [

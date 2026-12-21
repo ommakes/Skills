@@ -254,8 +254,10 @@ function MenubarTrigger({
         "hover:not-data-[disabled]:bg-[color:var(--bg-hover)] hover:not-data-[disabled]:text-[color:var(--text-state-hover)]",
         "data-[state=open]:bg-[color:var(--bg-hover)] data-[state=open]:text-[color:var(--text-state-hover)]",
         "data-[disabled]:pointer-events-none data-[disabled]:text-[color:var(--text-state-disabled)]",
-        // A taller pointer target without a taller trigger.
+        // A taller pointer target without a taller trigger: --hit-area-min, and --hit-area-coarse (48) on a coarse pointer,
+        // as on the Button (DS-A11Y-001).
         "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+        "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
         className,
       )}
       {...props}
@@ -290,6 +292,9 @@ function MenubarContent({
   alignOffset = 0,
   sideOffset = 8,
   collisionPadding = 8,
+  // Arrow keys wrap from the last item to the first and back, as in the DropdownMenu and the Command. Radix stops at
+  // the ends of a menu unless loop is set (the Root's own loop covers the triggers only). Pass loop={false} to stop.
+  loop = true,
   children,
   onKeyDown,
   onInteractOutside,
@@ -301,6 +306,7 @@ function MenubarContent({
     <MenubarPrimitive.Portal>
       <MenubarPrimitive.Content
         data-slot="menubar-content"
+        loop={loop}
         // A menu that is closing stays mounted until its exit animation ends, and it still listens for presses and focus
         // outside itself. When the pointer or an arrow key moves to the next menu, that menu is "outside" the closing
         // one. Radix then dismisses the closing menu, which closes the whole bar, the new menu too. Once another menu
@@ -448,10 +454,11 @@ function MenubarSubTrigger({ className, inset, children, ...props }: React.Compo
   )
 }
 
-function MenubarSubContent({ className, collisionPadding = 8, children, ...props }: React.ComponentProps<typeof MenubarPrimitive.SubContent>) {
+function MenubarSubContent({ className, collisionPadding = 8, loop = true, children, ...props }: React.ComponentProps<typeof MenubarPrimitive.SubContent>) {
   return (
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
+      loop={loop}
       collisionPadding={collisionPadding}
       className={cn(surface, "origin-(--radix-menubar-content-transform-origin)", className)}
       {...props}

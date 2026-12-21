@@ -35,6 +35,10 @@
 // lets it respond at once, and a pointer that stops inside it lets it respond after 50 ms. There is no fixed window.
 // Radix's own 300 ms shape stays on. The release focuses the item itself, so that shape does not delay it. Mouse only.
 //
+// Arrow keys wrap from the last item to the first and back, in the menu and in every submenu (BHV-DROPDOWN-MENU-014).
+// Radix stops at the ends unless loop is set, so loop defaults to true here, as in the Menubar's menus and the Command.
+// Pass loop={false} to stop at the ends. Checkbox and radio items keep the menu open (see keepOpen below).
+//
 // Escape inside a submenu closes only that submenu and puts focus on its trigger. Radix closes the whole menu. A second
 // Escape closes the menu, even one pressed while the submenu is still fading. DropdownMenuSub is controlled inside for
 // this, and still takes open, defaultOpen and onOpenChange as before.
@@ -189,6 +193,7 @@ function DropdownMenuContent({
   className,
   sideOffset = 4,
   collisionPadding = 8,
+  loop = true,
   material = "solid",
   children,
   onPointerMove,
@@ -201,6 +206,7 @@ function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         data-material={material}
+        loop={loop}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
@@ -255,13 +261,34 @@ function DropdownMenuItem({
   )
 }
 
+// Checkbox and radio items keep the menu open when chosen, so several settings can be changed in one visit
+// (BHV-DROPDOWN-MENU-003). Radix closes the menu on every item unless onSelect calls preventDefault, so this does that
+// after the caller's onSelect. Pass closeOnSelect to close the menu as a plain item does. A caller's own
+// preventDefault still keeps it open. Radix toggles the value either way.
+function keepOpen<E extends Event>(closeOnSelect: boolean, onSelect: ((event: E) => void) | undefined) {
+  return (event: E) => {
+    onSelect?.(event)
+    if (!closeOnSelect) event.preventDefault()
+  }
+}
+
 // Checked items show their mark at the start, in a 20 box, so labels line up with plain items that have an icon.
-function DropdownMenuCheckboxItem({ className, children, checked, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+function DropdownMenuCheckboxItem({
+  className,
+  children,
+  checked,
+  closeOnSelect = false,
+  onSelect,
+  onPointerMove,
+  onPointerLeave,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & { closeOnSelect?: boolean }) {
   const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
   return (
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       checked={checked}
+      onSelect={keepOpen(closeOnSelect, onSelect)}
       className={cn(
         itemBase,
         "min-h-[var(--size-40)]",
@@ -285,11 +312,20 @@ function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuP
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
 }
 
-function DropdownMenuRadioItem({ className, children, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+function DropdownMenuRadioItem({
+  className,
+  children,
+  closeOnSelect = false,
+  onSelect,
+  onPointerMove,
+  onPointerLeave,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & { closeOnSelect?: boolean }) {
   const hold = useHold<HTMLDivElement>(onPointerMove, onPointerLeave)
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
+      onSelect={keepOpen(closeOnSelect, onSelect)}
       className={cn(
         itemBase,
         "min-h-[var(--size-40)]",
@@ -401,7 +437,7 @@ function DropdownMenuSubTrigger({ className, inset, children, ref, onPointerMove
   )
 }
 
-function DropdownMenuSubContent({ className, collisionPadding = 8, material = "solid", children, ref, onEscapeKeyDown, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent> & { material?: Material }) {
+function DropdownMenuSubContent({ className, collisionPadding = 8, loop = true, material = "solid", children, ref, onEscapeKeyDown, onPointerMove, onPointerLeave, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent> & { material?: Material }) {
   const level = useLevel()
   const sub = React.useContext(SubContext)
   const setContent = React.useCallback(
@@ -415,6 +451,7 @@ function DropdownMenuSubContent({ className, collisionPadding = 8, material = "s
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       data-material={material}
+      loop={loop}
       collisionPadding={collisionPadding}
       className={cn(surface, fill(material), "origin-(--radix-dropdown-menu-content-transform-origin)", className)}
       {...props}

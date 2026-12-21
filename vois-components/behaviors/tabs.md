@@ -28,7 +28,7 @@ Switch between related panels that share the same space, with one tab selected a
 
 - **BHV-TABS-001** `native` Choosing a tab shows the panel with the same value.
 - **BHV-TABS-002** `differs` The first enabled tab is selected when no starting tab is given. Radix selects nothing. Always pass defaultValue or value. This also matters on server-rendered pages.
-- **BHV-TABS-003** `differs` A disabled tab cannot be selected. Arrow keys can still focus it, so people can find it. Radix skips disabled tabs with arrow keys. Decide if that is acceptable. If not, build the focus rule yourself.
+- **BHV-TABS-003** `differs` A disabled tab cannot be selected. Arrow keys can still focus it, so people can find it. Radix skips disabled tabs with arrow keys. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why a tab is unavailable in text the person can reach, or leave it out.
 - **BHV-TABS-004** `native` In manual activation mode, arrow keys move focus only. Enter or Space selects the focused tab. Use it when a panel is slow to open, such as a view that fetches data.
 - **BHV-TABS-005** `native` Arrow keys wrap around at either end by default. Turning wrapping off makes focus stop at the ends.
 - **BHV-TABS-006** `supply` The indicator measures the selected tab and follows it. It measures again when a tab or the list changes size. It does not animate on its first placement. Radix has no indicator part.

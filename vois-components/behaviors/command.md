@@ -48,10 +48,10 @@ Search a list of commands and run one, from the keyboard or the pointer. Inside 
 
 ## Keyboard
 
-- **BHV-COMMAND-010** `differs` Up and Down move the highlight and wrap around at the ends, unless wrapping is turned off. Pass loop to Command to wrap.
+- **BHV-COMMAND-010** `differs` Up and Down move the highlight and wrap around at the ends, unless wrapping is turned off. vois-command wraps, as the DropdownMenu and the Menubar's menus do. The Combobox is built on Command, so it wraps too. Pass loop={false} to stop at the ends.
 - **BHV-COMMAND-011** `native` Home and End move to the first and last command, and Enter runs the highlighted one.
 - **BHV-COMMAND-012** `native` Control with N, J, P or K also moves the highlight, and Alt with an arrow jumps between groups.
-- **BHV-COMMAND-013** `differs` Escape clears the search first, then goes back a page, and only then closes a palette. Escape closes the palette even with text in the search. Clear the search on the first Escape yourself if you want that.
+- **BHV-COMMAND-013** `differs` Escape clears the search first, then goes back a page, and only then closes a palette. vois-command clears the search on the first Escape and closes the palette on the next. It has no pages, so there is no going back a page: build that yourself if you add pages. A Command in a Popover, as in the Combobox, closes on the first Escape. A controlled CommandInput clears through onValueChange(""), so pass onValueChange with value.
 - **BHV-COMMAND-014** `native` Keys pressed while an input method is composing text are left alone.
 
 ## Focus

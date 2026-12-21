@@ -141,7 +141,9 @@ function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastP
         "relative mt-[var(--space-4)] inline-flex shrink-0 cursor-pointer items-center justify-center self-start rounded-[var(--shape-subtle)] border border-current px-[var(--space-padding-x-small)] py-[var(--space-4)] text-[inherit]",
         "[font:inherit] hover:bg-[color:var(--bg-hover)]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
+        // --hit-area-min tall to the pointer, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
         "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+        "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
         className,
       )}
       {...props}
@@ -157,7 +159,9 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
       className={cn(
         "relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[var(--shape-subtle)] text-[inherit]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
+        // The 16 X takes a --hit-area-min square to the pointer, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
         "after:absolute after:top-1/2 after:left-1/2 after:size-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+        "[@media(any-pointer:coarse)]:after:size-[var(--hit-area-coarse)]",
         className,
       )}
       {...props}

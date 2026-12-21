@@ -209,6 +209,17 @@
       "support": "supply",
       "note": "dir is passed down, but icons do not flip by themselves.",
       "rules": []
+    },
+    {
+      "id": "BHV-NAVIGATION-MENU-021",
+      "group": "accessibility",
+      "text": "The hit area of each top-level trigger is at least the minimum size, and larger on a touch screen, while the trigger stays 40 tall.",
+      "support": "differs",
+      "evidence": "registry/vois/navigation-menu/navigation-menu.tsx: navigationMenuTriggerStyle has an ::after layer of --hit-area-min (44) tall, and --hit-area-coarse (48) under any-pointer: coarse",
+      "note": "Radix has no size rule. vois-navigation-menu sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
     }
   ],
   "mistakes": [

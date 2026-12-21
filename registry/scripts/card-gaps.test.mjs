@@ -1,9 +1,13 @@
-// Renders the registry items whose behavior cards found a gap (vois-components 1.63.0, registry 0.46.0) on the server
+// Renders the registry items whose behavior cards found a gap (vois-components 1.63.0 and 1.64.0, registry 0.46.0 and 0.47.0) on the server
 // and checks the first render of each fix: the Badge and Button disabled links, the touch hit areas, the Page grid list
 // role and text-size floor, the Spinner's aria-label, the Toggle group's orientation, the InputOTP slots, the
 // Accordion heading level and forceMount panels, the Tabs forceMount panel, the Progress fill side, the Avatar's lazy
 // fetch, and the Questionnaire's NPS, long answer, required and helper wiring. Effects and timers do not run in a server
 // render, so the Avatar swap, the ScrollArea tab stop and the poll bars' timing are checked by reading the code.
+// Registry 0.47.0 adds the last five touch targets (Menubar, Pagination, Navigation menu, Toast, Toggle group) and the
+// seven design calls from PR 210: menus and Command wrap, checkbox and radio menu items stay open, the first Escape in
+// a CommandDialog clears the search, Accordion is single and collapsible by default, and a Card is clickable-looking
+// only with a CardLink. Key handling and menus need a browser, so those are checked by reading the code.
 // Run: node registry/scripts/card-gaps.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -35,6 +39,8 @@ async function load() {
           'export { Progress } from "@/components/ui/progress";',
           'export { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";',
           'export { Question } from "@/components/ui/questionnaire/question";',
+          'export { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext } from "@/components/ui/pagination";',
+          'export { Card, CardLink } from "@/components/ui/card";',
           'export { renderToStaticMarkup } from "react-dom/server";',
           'export { createElement as h } from "react";',
         ].join("\n"),
@@ -103,6 +109,11 @@ test("touch hit areas reach --hit-area-coarse (DS-A11Y-001)", () => {
     "vois/segmented-control/segmented-control.tsx",
     "vois/inspector/inspector.tsx",
     "vois/avatar-upload/avatar-upload.tsx",
+    "vois/menubar/menubar.tsx",
+    "vois/pagination/pagination.tsx",
+    "vois/navigation-menu/navigation-menu.tsx",
+    "vois/toast/toast.tsx",
+    "vois/toggle-group/toggle-group.tsx",
   ]) {
     const src = read(file);
     const mins = (src.match(/var\(--hit-area-min\)/g) ?? []).length;
@@ -251,4 +262,88 @@ test("poll bars grow inside DS-ANIMATION-001 and fade under reduced motion (BHV-
   assert.doesNotMatch(src, /motion-duration-slow/);
   assert.match(src, /motion-safe:duration-\[var\(--motion-duration-base\)\]/);
   assert.match(src, /motion-reduce:transition-opacity motion-reduce:duration-\[var\(--motion-duration-fast\)\] motion-reduce:not-data-\[on\]:opacity-0/);
+});
+
+test("pagination items reach 44 in both directions, 48 on touch, and the gap keeps them apart (BHV-PAGINATION-018)", () => {
+  const s = html(h(m.Pagination, null, h(m.PaginationContent, null,
+    h(m.PaginationItem, null, h(m.PaginationLink, { href: "?p=1", isActive: true }, "1")),
+    h(m.PaginationItem, null, h(m.PaginationNext, { href: "?p=2" })))));
+  const link = firstTag(s, "a");
+  for (const cls of ["after:min-w-[var(--hit-area-min)]", "after:min-h-[var(--hit-area-min)]", "[@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]", "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]", "after:left-1/2", "after:-translate-x-1/2"]) {
+    assert.ok(link.includes(cls), `the page link lacks ${cls}`);
+  }
+  assert.match(link, /size-\[var\(--size-32\)\]/, "the number stays 32");
+  const ul = firstTag(s, "ul");
+  assert.match(ul, /gap-\[var\(--space-12\)\]/);
+  assert.ok(ul.includes("[@media(any-pointer:coarse)]:gap-[var(--space-16)]"), "the gap grows to 16 on touch, so 48 areas do not overlap");
+  // 32 + 12 = 44 and 32 + 16 = 48: each area meets its neighbour's exactly.
+  const tokens = read("vois/tokens/vois-tokens.css");
+  const px = (name) => Number(new RegExp(`--${name}:\\s*(\\d+)px`).exec(tokens)?.[1]);
+  assert.equal(px("size-32") + px("space-12"), px("hit-area-min"));
+  assert.equal(px("size-32") + px("space-16"), px("hit-area-coarse"));
+});
+
+test("the toast close X takes a 48 square on touch, and the action 48 tall (BHV-TOAST-019)", () => {
+  const src = read("vois/toast/toast.tsx");
+  assert.ok(src.includes('"[@media(any-pointer:coarse)]:after:size-[var(--hit-area-coarse)]"'));
+  assert.ok(src.includes('"[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]"'));
+});
+
+test("Accordion is single and collapsible unless told otherwise (BHV-ACCORDION-001, -002)", () => {
+  const trigger = (props) => firstTag(html(h(m.Accordion, { defaultValue: "a", ...props }, h(m.AccordionItem, { value: "a" }, h(m.AccordionTrigger, null, "A"), h(m.AccordionContent, null, "x")))), "button");
+  // Radix marks the open trigger aria-disabled when it cannot be closed by pressing it.
+  const def = trigger({});
+  assert.match(def, /aria-expanded="true"/, "with no type the accordion acts as single and opens defaultValue");
+  assert.doesNotMatch(def, /aria-disabled/, "the open heading can be pressed to close it");
+  assert.match(trigger({ collapsible: false }), /aria-disabled="true"/, "collapsible={false} keeps one item open");
+  const multi = html(h(m.Accordion, { type: "multiple", defaultValue: ["a", "b"] },
+    h(m.AccordionItem, { value: "a" }, h(m.AccordionTrigger, null, "A"), h(m.AccordionContent, null, "x")),
+    h(m.AccordionItem, { value: "b" }, h(m.AccordionTrigger, null, "B"), h(m.AccordionContent, null, "y"))));
+  assert.equal((multi.match(/aria-expanded="true"/g) ?? []).length, 2, "type=multiple still opens several");
+});
+
+test("a Card looks clickable only with a CardLink, and interactive is ignored (BHV-CARD-005, -006)", () => {
+  const hover = "has-[[data-slot=card-link]]:not-data-[disabled]:hover:bg-[color:var(--elevation-surface-small)]";
+  const linked = firstTag(html(h(m.Card, null, h(m.CardLink, { href: "/a" }, "A"))), "div");
+  assert.ok(linked.includes(hover), "the hover look keys off the CardLink");
+  const old = firstTag(html(h(m.Card, { interactive: true }, "No link")), "div");
+  assert.doesNotMatch(old, /data-interactive|interactive=/, "interactive never reaches the div");
+  assert.doesNotMatch(old, /cursor-pointer/, "the card itself never gets a pointer cursor");
+  assert.doesNotMatch(read("vois/card/card.tsx"), /data-\[interactive\]/, "no class still reads data-interactive");
+});
+
+test("menus and Command wrap by default, with loop={false} to stop (BHV-DROPDOWN-MENU-014, BHV-COMMAND-010)", () => {
+  const dd = read("vois/dropdown-menu/dropdown-menu.tsx");
+  assert.match(dd, /function DropdownMenuContent\(\{(?:(?!\}: React)[\s\S])*\n  loop = true,/);
+  assert.match(dd, /function DropdownMenuSubContent\(\{[^}]*\bloop = true,/);
+  assert.equal((dd.match(/^\s*loop=\{loop\}$/gm) ?? []).length, 2, "both dropdown contents pass loop");
+  const mb = read("vois/menubar/menubar.tsx");
+  assert.match(mb, /function MenubarContent\(\{(?:(?!\}: React)[\s\S])*\n  loop = true,/);
+  assert.match(mb, /function MenubarSubContent\(\{[^}]*\bloop = true,/);
+  assert.equal((mb.match(/^\s*loop=\{loop\}$/gm) ?? []).length, 2, "both menubar contents pass loop");
+  const cmd = read("vois/command/command.tsx");
+  assert.match(cmd, /function Command\(\{ className, loop = true, \.\.\.props \}/);
+  assert.match(cmd, /^\s*loop=\{loop\}$/m);
+});
+
+test("dropdown checkbox and radio items stay open unless closeOnSelect is set (BHV-DROPDOWN-MENU-003)", () => {
+  const dd = read("vois/dropdown-menu/dropdown-menu.tsx");
+  const keep = /function keepOpen<E extends Event>\(closeOnSelect: boolean, onSelect: \(\(event: E\) => void\) \| undefined\) \{\s*return \(event: E\) => \{\s*onSelect\?\.\(event\)\s*if \(!closeOnSelect\) event\.preventDefault\(\)/;
+  assert.match(dd, keep, "the caller's onSelect runs first, then the close is prevented");
+  for (const part of ["DropdownMenuCheckboxItem", "DropdownMenuRadioItem"]) {
+    const body = new RegExp(`function ${part}\\(\\{[^}]*closeOnSelect = false,[^}]*onSelect,[\\s\\S]*?onSelect=\\{keepOpen\\(closeOnSelect, onSelect\\)\\}`);
+    assert.match(dd, body, `${part} keeps the menu open by default`);
+  }
+  const plainItem = /function DropdownMenuItem\([\s\S]*?\n}\n/.exec(dd)?.[0] ?? "";
+  assert.ok(plainItem.includes("DropdownMenuPrimitive.Item"), "found DropdownMenuItem");
+  assert.doesNotMatch(plainItem, /keepOpen|preventDefault/, "a plain item still closes the menu");
+});
+
+test("the first Escape in a CommandDialog clears the search (BHV-COMMAND-013)", () => {
+  const cmd = read("vois/command/command.tsx");
+  assert.match(cmd, /onEscapeKeyDown=\{\(event\) => \{\s*if \(event\.isComposing\) return\s*if \(clearSearch\.current\?\.\(\)\) event\.preventDefault\(\)/);
+  assert.match(cmd, /<EscapeContext\.Provider value=\{clearSearch\}>\s*<Command label/);
+  assert.match(cmd, /const clear = \(\) => \{\s*if \(search === ""\) return false\s*setSearch\(""\)\s*return true/, "clear reports whether there was text");
+  assert.match(cmd, /value=\{search\}\s*onValueChange=\{setSearch\}/, "the input always hands cmdk the search it can clear");
+  assert.match(cmd, /if \(event\.key !== "Escape" \|\| event\.defaultPrevented \|\| event\.nativeEvent\.isComposing \|\| slot\) return/, "outside a dialog the input clears on its own Escape, after any layer");
 });

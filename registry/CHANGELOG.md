@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## [0.47.0] - 2026-12-21
+
+The last touch targets, and the seven design calls PR 210 left open, each set to its suggested default (vois-components 1.64.0).
+
+- **Touch targets reach 48 on five more items.** Menubar and NavigationMenu triggers, ToggleGroup items, and the Toast's action and close X get `--hit-area-coarse` under `any-pointer: coarse` (DS-A11Y-001). Pagination numbers, Previous and Next now take a 44 square to the pointer (the numbers were 32 wide), 48 on a coarse pointer, and the row gap grows from 12 to 16 there so neighboring areas meet and don't overlap. Nothing visible changes size. ToggleGroup items grow in height only, because they touch.
+- **DropdownMenu:** checkbox and radio items keep the menu open when chosen. Pass `closeOnSelect` to close it. Plain items still close it. Arrow keys wrap in the menu and in submenus (`loop` defaults to true).
+- **Menubar:** arrow keys wrap inside each menu and submenu (`loop` defaults to true on `MenubarContent` and `MenubarSubContent`). Its checkbox and radio items still close the menu.
+- **Command:** Up and Down wrap (`loop` defaults to true), so the Combobox list wraps too. In a `CommandDialog` the first Escape clears the search when it holds text, and the next closes the palette. A `Command` on the page clears on Escape too; in a Popover the first Escape still closes. `CommandInput` keeps its own search when no `value` is passed; a controlled one clears through `onValueChange("")`.
+- **Accordion:** `type` defaults to `"single"` and `collapsible` to true, so pressing the open heading closes it. `collapsible={false}` keeps one item open. `type="multiple"` is unchanged.
+- **Card:** a card with a `CardLink` inside shows the hover and pressed looks by itself. `interactive` is ignored and marked deprecated, so it can no longer make a card look clickable with nothing to click. The harness stories drop it.
+- **Kept as they are, on purpose:** disabled items leave the tab order in Accordion, Collapsible, Tabs, ToggleGroup and DropdownMenu, as Radix does, so they all match. The Spinner's default spoken text stays "Loading". Only their card notes change.
+- `npm run card-gaps:test` gains 7 tests (26 in all). The menu, Escape and wrap fixes need a browser, so those tests read the code; the Accordion, Card and Pagination ones render on the server.
+
 ## [0.46.0] - 2026-12-21
 
 Components now do what their behavior cards say, where the cards found a gap in Vois code (vois-components 1.63.0).

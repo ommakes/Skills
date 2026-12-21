@@ -44,7 +44,7 @@ Show that a short action is running and its result will appear in place, such as
 ## Accessibility
 
 - **BHV-SPINNER-008** `native` A Spinner that stands alone tells screen readers what is loading, in a polite live region. (DS-A11Y-037)
-- **BHV-SPINNER-009** `differs` The spoken text names what is loading, such as "Loading orders". The default says only "Loading". Pass label with what is loading whenever the page has more than one thing that could be. (DS-A11Y-037)
+- **BHV-SPINNER-009** `differs` The spoken text names what is loading, such as "Loading orders". The default says only "Loading", on purpose: a spinner cannot know what is loading. Pass label with what is loading whenever the page has more than one thing that could be. (DS-A11Y-037)
 - **BHV-SPINNER-010** `native` The loading message is announced when the spinner appears. With delay={0} the status mounts already filled, which not every screen reader announces. Where that announcement must be heard, keep one role status element mounted and change its text, or set aria-busy on the region that is loading. (DS-A11Y-037)
 - **BHV-SPINNER-011** `native` The arc itself is hidden from screen readers, so only the text is read.
 - **BHV-SPINNER-012** `native` With aria-hidden set, the Spinner renders the bare svg and no status, for a place where something else already announces the wait.
