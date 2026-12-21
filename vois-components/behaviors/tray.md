@@ -24,7 +24,7 @@ Walk the person through a short sequence of steps from the bottom of the screen,
 
 | Part | Required | Note |
 |---|---|---|
-| Tray | yes | A bottom vois-drawer. step is the value of the TrayStep to show; onBack is the header's Back. |
+| Tray | yes | A bottom vois-drawer. Props: step, the value of the TrayStep to show; onBack, the header's Back; open, defaultOpen and onOpenChange, as on Drawer; trigger, a TrayTrigger if the tray opens from one inside it. |
 | header | yes | One icon button (Close on the first step, Back after) and the title, a TextMorph. The title is the dialog's title and takes focus after each swap. |
 | TrayStep | yes | One step: value, title, optional description, and its content. |
 | TrayFooter | no | The step's actions, stacked, the primary last in the markup and on top. |

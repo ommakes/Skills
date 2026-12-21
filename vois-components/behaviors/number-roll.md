@@ -23,7 +23,7 @@ Show a number that updates from live data, such as a balance or a running count,
 
 | Part | Required | Note |
 |---|---|---|
-| NumberRoll | yes | An inline-flex span with tabular figures. value is a number; locale and format go to Intl.NumberFormat. |
+| NumberRoll | yes | An inline-flex span with tabular figures. Props: value, a number; locale and format, which go to Intl.NumberFormat; live (default true), a polite status that announces the settled value, set false for a figure that follows typing. |
 | place | yes | aria-hidden. One masked span per character, keyed by its place from the decimal point. |
 | status | no | A visually hidden polite status with the settled value, when live is on (the default). With live off, a plain visually hidden copy. |
 

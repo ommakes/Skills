@@ -22,7 +22,7 @@
     {
       "part": "NumberRoll",
       "required": true,
-      "note": "An inline-flex span with tabular figures. value is a number; locale and format go to Intl.NumberFormat."
+      "note": "An inline-flex span with tabular figures. Props: value, a number; locale and format, which go to Intl.NumberFormat; live (default true), a polite status that announces the settled value, set false for a figure that follows typing."
     },
     {
       "part": "place",

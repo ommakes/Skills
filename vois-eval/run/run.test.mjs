@@ -15,6 +15,8 @@ import { compareLatestPerModel, mostCommon, validateRun } from "../check-results
 
 const REPO = fileURLToPath(new URL("../../", import.meta.url));
 const task = (extra = {}) => ({ id: "T-1", user_prompt: "Build a thing.", expected_imports: ["alert-dialog"], ...extra });
+// Every default task under both conditions, one sample each: the size of a full run in the tests below.
+const FULL_SAMPLES = loadTasks().length * 2;
 const GOOD = `import { AlertDialog } from "@/components/ui/alert-dialog";\nexport default function A() { return <AlertDialog />; }`;
 
 // ---------- tasks ----------
@@ -1278,7 +1280,7 @@ test("a run with any errored sample is saved as partial, says how to retry, and 
       invoke: async () => (++calls === 7 ? LIMIT : GOODRESULT), log: (m) => logs.push(m), git: () => GIT, resultsDir: dir, now: () => new Date("2026-10-26T10:00:00Z") });
     assert.equal(res.run.full, false, "every default task and both conditions, but one sample errored");
     assert.match(res.out, /-partial\.json$/);
-    assert.ok(logs.some((l) => /1 of 90 sample\(s\) ended in an error.*--resume --retry-errors/s.test(l)));
+    assert.ok(logs.some((l) => new RegExp(`1 of ${FULL_SAMPLES} sample\\(s\\) ended in an error.*--resume --retry-errors`, "s").test(l)));
     assert.deepEqual(validateRun(res.run), []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -1293,7 +1295,7 @@ test("--resume --retry-errors runs only the errored samples again, rewrites the 
     assert.equal(first.run.results.filter((r) => r.error).length, 3);
     assert.equal(first.run.full, false);
     const before = loadProgress(join(dir, "p.jsonl")).rows.length;
-    assert.equal(before, 90);
+    assert.equal(before, FULL_SAMPLES);
 
     const again = { n: 0 };
     const logs = [];
@@ -1305,7 +1307,7 @@ test("--resume --retry-errors runs only the errored samples again, rewrites the 
     assert.equal(second.run.created_at, "2026-10-26T10:00:00.000Z", "the run keeps its start time");
     assert.deepEqual(validateRun(second.run), []);
     const { rows } = loadProgress(join(dir, "p.jsonl"));
-    assert.equal(rows.length, 90);
+    assert.equal(rows.length, FULL_SAMPLES);
     assert.equal(rows.filter((r) => r.error).length, 0, "the errored lines were replaced, not duplicated");
     assert.equal(existsSync(join(dir, "p.jsonl.tmp")), false, "no temporary file left behind");
   } finally { rmSync(dir, { recursive: true, force: true }); }

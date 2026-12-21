@@ -24,7 +24,7 @@ Run an action. It shows when the action is working, and it can stay reachable wh
 
 | Part | Required | Note |
 |---|---|---|
-| Button | yes | A native button, or its only child with asChild. |
+| Button | yes | A native button, or its only child with asChild. Props beyond the native ones: variant, size, static, leadingIcon, trailingIcon, loading and loadingLabel, and collapsed with collapsedLabel for a committing action whose surface closes next. |
 | Label | yes | The visible text. It is the button's name. Icon-only sizes have none, so they need aria-label. |
 | leadingIcon and trailingIcon | no | Icons beside the label. Sized by the Button and hidden from screen readers. |
 | Spinner | no | Shows over the content once loading has lasted 400ms, and stays at least 500ms. The width does not change. |

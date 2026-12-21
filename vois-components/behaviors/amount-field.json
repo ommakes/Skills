@@ -22,7 +22,7 @@
     {
       "part": "AmountField",
       "required": true,
-      "note": "A div that centres the figure and clips it. data-invalid when over max."
+      "note": "A div that centres the figure and clips it. data-invalid when over max. Props: value and onValueChange (the typed string, digits and one point), or defaultValue; currency (ISO code, default USD) and locale; max; maxDigits (default 12); minScale (default 0.5)."
     },
     {
       "part": "input",
