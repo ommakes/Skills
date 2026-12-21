@@ -1,0 +1,156 @@
+{
+  "id": "shared-element",
+  "name": "SharedElement",
+  "purpose": "Keep one element's identity while it moves between two states, so its position, size, corner radius and content change as one move: a row that becomes a detail header, a button that becomes a panel.",
+  "notFor": [
+    {
+      "use": "Handoff",
+      "when": "A small pending indicator, such as a spinner, goes on to where a result will show after its surface closes."
+    },
+    {
+      "use": "TextMorph or IconMorph",
+      "when": "Only a label or an icon changes, in the same place."
+    },
+    {
+      "use": "A crossfade",
+      "when": "The two states hold different content that only shares a shape (motion.md, Shared element row)."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/shared-element/shared-element.tsx, registry/vois/tokens/motion-tokens.ts, registry/harness/src/stories/motion.tsx (the shared-element page) and registry/scripts/motion-components.test.mjs",
+    "note": "Written with the component on the checked date, from motion-morphs.md section 2 and motion-context.md section 1. Built on Motion's layoutId. Type-checked in strict mode. The browser tests in registry/scripts/motion-components.test.mjs cover the motion and were not run here, because this environment has no Chromium. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "SharedElement",
+      "required": true,
+      "note": "The element. Props: id (the identity both copies share), travel (small: --motion-duration-base, the default; large: --motion-duration-slow, for cards, sheets and headers), radius (a radius token such as radii-16, or full; give it on both copies) and onArrive. Any div prop."
+    },
+    {
+      "part": "SharedElementContent",
+      "required": false,
+      "note": "The inside. It keeps text and icons from stretching while the box changes size. Props: state, a key for the content; when it changes, the old content fades out as the new fades in."
+    },
+    {
+      "part": "SharedElementGroup",
+      "required": false,
+      "note": "A scope for ids, so the same id in another part of the page does not collide. Props: id."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SHARED-ELEMENT-001",
+      "group": "state",
+      "text": "When one copy leaves and the other arrives in the same update, the element travels from the old box to the new one, position and size together, with transform only.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: motion.div with layoutId; the registry sees the other copy on screen and the arrival travels",
+      "rules": [
+        "DS-MOTION-003"
+      ]
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-002",
+      "group": "state",
+      "text": "travel small runs over --motion-duration-base and travel large over --motion-duration-slow, both with --motion-ease-standard.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: transition.layout reads motionDuration and motionEase",
+      "rules": [
+        "DS-MOTION-001",
+        "DS-MOTION-002"
+      ]
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-003",
+      "group": "state",
+      "text": "The corner radius follows the move when both copies give a radius token.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: radius is read from the page as pixels and set inline, which Motion animates",
+      "note": "A radius from a class or a var() does not follow: Motion cannot read it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-004",
+      "group": "state",
+      "text": "A change during the move wins and continues from where the element is on screen.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: Motion layout animation starts from the projected box",
+      "rules": [
+        "DS-MOTION-006"
+      ]
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-005",
+      "group": "state",
+      "text": "With no other copy to travel from, the element fades in at its place over --motion-duration-fast. On the page's first render it appears with no motion.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: arrival is travel, fade or appear, decided when the copy first renders",
+      "rules": []
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-006",
+      "group": "state",
+      "text": "Under reduced motion nothing travels or scales. The new copy fades in at its place over --motion-duration-fast.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: useReducedMotion drops the layoutId and fades",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-007",
+      "group": "state",
+      "text": "Text and icons inside SharedElementContent keep their shape while the box changes size, and content that differs between the states crossfades.",
+      "support": "native",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: SharedElementContent has layout position, so Motion corrects its scale, and AnimatePresence crossfades on state",
+      "rules": []
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-008",
+      "group": "state",
+      "text": "A copy that leaves with no copy arriving leaves at once.",
+      "support": "differs",
+      "evidence": "registry/vois/shared-element/shared-element.tsx: no exit animation of its own",
+      "note": "Wrap it in AnimatePresence with an exit fade over --motion-duration-fast when it can leave with nowhere to go.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-009",
+      "group": "accessibility",
+      "text": "Moving the element does not move focus. Move focus to the new state's heading after the change, and back to the element that opened it on Back.",
+      "support": "supply",
+      "note": "The shared-element page shows both.",
+      "rules": [
+        "DS-A11Y-038"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SHARED-ELEMENT-010",
+      "group": "mistake",
+      "text": "Do not render both copies at once. Render one, and swap them in one update. A warning in the console names an id with two copies on screen.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-011",
+      "group": "mistake",
+      "text": "Do not move more than one shared element at a time, except a pair that reads as one, such as an amount and its unit.",
+      "support": "supply",
+      "rules": [
+        "DS-MOTION-011"
+      ]
+    },
+    {
+      "id": "BHV-SHARED-ELEMENT-012",
+      "group": "mistake",
+      "text": "Do not use travel large for a small element. The slow token is for cards, sheets and headers.",
+      "support": "supply",
+      "rules": [
+        "DS-MOTION-002"
+      ]
+    }
+  ]
+}

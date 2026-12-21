@@ -409,6 +409,10 @@
       "path": "/button-collapse"
     },
     {
+      "id": "shared-element",
+      "path": "/shared-element"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },

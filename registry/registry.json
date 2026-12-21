@@ -1403,6 +1403,28 @@
       ]
     },
     {
+      "name": "vois-shared-element",
+      "type": "registry:ui",
+      "title": "Vois SharedElement",
+      "description": "One element in two places, such as a row that becomes a detail header or a button that becomes a panel: SharedElement, SharedElementContent and SharedElementGroup. Render one copy at a time with the same id; it travels from the old box to the new one with Motion's layout animation (position, size and a radius token together) over --motion-duration-base, or --motion-duration-slow with travel=\"large\". A change mid-move continues from where it is. With nothing to travel from, or under reduced motion, it fades in place. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "vois/shared-element/shared-element.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/shared-element.tsx"
+        }
+      ]
+    },
+    {
       "name": "vois-tray",
       "type": "registry:ui",
       "title": "Vois Tray",

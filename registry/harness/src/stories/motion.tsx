@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { IconMorph } from "@/components/ui/icon-morph"
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control"
+import { SharedElement, SharedElementContent, SharedElementGroup } from "@/components/ui/shared-element"
 import { Tray, TrayFooter, TrayStep } from "@/components/ui/tray"
 import { NumberRoll } from "@/components/ui/number-roll"
 import { TextMorph } from "@/components/ui/text-morph"
@@ -140,6 +141,81 @@ export const buttonCollapse: Story = {
       <CollapseDemo />
     </Row>
   ),
+}
+
+// vois-shared-element (motion-morphs.md section 2): a contact row becomes the header of its detail. The same element
+// changes position, size, corner radius and content, and Back carries it home. One copy in every frame.
+const CONTACTS = [
+  { id: "alex", name: "Alex Rivera", initials: "AR", note: "Sent $42.00 on Friday" },
+  { id: "sam", name: "Sam Okafor", initials: "SO", note: "Requested $18.50 yesterday" },
+  { id: "priya", name: "Priya Nair", initials: "PN", note: "Paid you $120.00 last week" },
+] as const
+
+function SharedElementDemo({ id }: { id: (name: string) => string }) {
+  const [open, setOpen] = React.useState<string | null>(null)
+  const heading = React.useRef<HTMLHeadingElement | null>(null)
+  const rows = React.useRef<Record<string, HTMLButtonElement | null>>({})
+  const back = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (open) heading.current?.focus()
+    else if (back.current) { rows.current[back.current]?.focus(); back.current = null }
+  }, [open])
+  const contact = CONTACTS.find((c) => c.id === open)
+  return (
+    <SharedElementGroup id={id("contacts")}>
+      <div data-testid="shared-demo" className="flex w-full max-w-[390px] flex-col gap-3">
+        {contact ? (
+          <div className="flex flex-col gap-4">
+            <Button variant="secondary" className="self-start" onClick={() => { back.current = contact.id; setOpen(null) }}>Back</Button>
+            <SharedElement
+              id={`contact-${contact.id}`}
+              travel="large"
+              radius="radii-24"
+              data-testid="shared-header"
+              className="flex flex-col items-start gap-3 bg-[color:var(--bg-subtle)] p-[var(--space-padding-large)]"
+            >
+              <SharedElementContent state="open" className="w-full">
+                <div className="flex flex-col gap-3">
+                  <Avatar size="lg"><AvatarFallback>{contact.initials}</AvatarFallback></Avatar>
+                  <h2 ref={heading} tabIndex={-1} className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)] outline-none">{contact.name}</h2>
+                  <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">{contact.note}</p>
+                </div>
+              </SharedElementContent>
+            </SharedElement>
+            <p data-testid="shared-detail-rows" className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Three payments this month.</p>
+          </div>
+        ) : (
+          <ul aria-label="Contacts" className="flex flex-col gap-2">
+            {CONTACTS.map((c) => (
+              <li key={c.id}>
+                <SharedElement id={`contact-${c.id}`} radius="radii-12" data-testid={`shared-row-${c.id}`} className="bg-[color:var(--bg-subtle)]">
+                  <button
+                    ref={(el) => { rows.current[c.id] = el }}
+                    type="button"
+                    className="flex w-full items-center gap-3 p-[var(--space-padding-small)] text-left outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-state-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]"
+                    onClick={() => setOpen(c.id)}
+                  >
+                    <SharedElementContent state="row">
+                      <span className="flex items-center gap-3">
+                        <Avatar size="sm"><AvatarFallback>{c.initials}</AvatarFallback></Avatar>
+                        <span className="[font-weight:var(--font-weight-medium)]">{c.name}</span>
+                      </span>
+                    </SharedElementContent>
+                  </button>
+                </SharedElement>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SharedElementGroup>
+  )
+}
+
+export const sharedElementStory: Story = {
+  title: "Shared element",
+  items: ["vois-shared-element", "vois-button"],
+  render: ({ id }) => <SharedElementDemo id={id} />,
 }
 
 // The indicator hand-off (motion-context.md sections 1 and 3): the collapsed button's spinner travels from where the

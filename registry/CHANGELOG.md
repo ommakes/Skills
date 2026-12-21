@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.53.0] - 2026-12-21
+
+Step 1 of the persistent-element plan (vois-components 1.69.0). Nothing that shipped before changes.
+
+- **New `vois-shared-element`:** one element in two places (`SharedElement`, `SharedElementContent`, `SharedElementGroup`). Render one copy at a time with the same `id`; when one leaves and the other arrives in the same update, it travels from the old box to the new one with Motion's layout animation, position and size together, over `--motion-duration-base`, or `--motion-duration-slow` with `travel="large"`. A `radius` token on both copies makes the corners follow. A change mid-move continues from where it is. With nothing to travel from it fades in place, except on the page's first render. Reduced motion fades in place over `--motion-duration-fast`. `SharedElementContent` keeps text from stretching and crossfades content that differs between the states. A console warning names an id with two copies on screen.
+- `MOTION_ITEMS` adds it. New `shared-element` page: a contact row opens into its detail header and Back carries it home, with focus on the name and back on the row.
+- `npm run motion-components:test` grows to 35 browser tests: open, Back, Back during the opening move, the keyboard, and reduced motion.
+
 ## [0.52.0] - 2026-12-21
 
 Phase 3 of the send-flow prototype: Confirm (vois-components 1.68.0). Nothing that shipped before changes.

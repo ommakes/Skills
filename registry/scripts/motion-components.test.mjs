@@ -615,3 +615,77 @@ test("Confirm: under reduced motion nothing travels; the indicator fades in at A
   assert.equal((await activity(page)).status, "Sent");
   await page.close();
 });
+
+// ---- vois-shared-element: a contact row becomes its detail header --------------------------
+
+const sharedFrames = (page, name, frames = 60) => sample(page, `
+  const demo = document.querySelector("[data-testid=shared-demo]");
+  const copies = demo.querySelectorAll("[data-slot=shared-element]");
+  const header = demo.querySelector("[data-testid=shared-header]");
+  const row = demo.querySelector("[data-testid=shared-row-${name}]");
+  const el = header || row;
+  const t = el ? getComputedStyle(el).transform : "none";
+  return {
+    header: !!header, row: !!row,
+    moved: t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)",
+    opacity: el ? Number(getComputedStyle(el).opacity) : null,
+    // copies of this one contact on screen: the header and the row never both exist
+    both: !!header && !!row,
+    rows: copies.length,
+  };
+`, frames);
+
+test("SharedElement: a row opens into the detail header as one element that moves and resizes, then focus is on the name", { skip }, async () => {
+  const page = await open("shared-element");
+  await page.getByRole("button", { name: "Alex Rivera" }).first().click();
+  const frames = await sharedFrames(page, "alex");
+  assert.ok(frames.every((f) => !f.both), "one copy in every frame");
+  assert.ok(frames.some((f) => f.header && f.moved), "the header travels from the row's place");
+  assert.ok(frames.every((f) => f.opacity === null || f.opacity === 1), "it travels, it does not fade");
+  const end = frames[frames.length - 1];
+  assert.equal(end.moved, false, "it settles in place");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Alex Rivera");
+  await page.close();
+});
+
+test("SharedElement: Back carries the header home to its row and returns focus to the row", { skip }, async () => {
+  const page = await open("shared-element");
+  await page.getByRole("button", { name: "Sam Okafor" }).first().click();
+  await settle(page, 700);
+  await page.getByRole("button", { name: "Back" }).first().click();
+  const frames = await sharedFrames(page, "sam");
+  assert.ok(frames.every((f) => !f.both), "one copy in every frame");
+  assert.ok(frames.some((f) => f.row && f.moved), "the row travels back from the header's place");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "SOSam Okafor");
+  await page.close();
+});
+
+test("SharedElement: Back during the opening move wins and the row settles home with no stuck frame", { skip }, async () => {
+  const page = await open("shared-element");
+  await page.getByRole("button", { name: "Priya Nair" }).first().click();
+  await page.waitForTimeout(80);
+  await page.getByRole("button", { name: "Back" }).first().click();
+  await settle(page, 900);
+  const end = (await sharedFrames(page, "priya", 2))[1];
+  assert.deepEqual({ row: end.row, header: end.header, moved: end.moved, opacity: end.opacity }, { row: true, header: false, moved: false, opacity: 1 });
+  await page.close();
+});
+
+test("SharedElement: from the keyboard it opens the same way", { skip }, async () => {
+  const page = await open("shared-element");
+  await page.getByRole("button", { name: "Alex Rivera" }).first().focus();
+  await page.keyboard.press("Enter");
+  await settle(page, 700);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Alex Rivera");
+  assert.equal(await page.locator("[data-testid=shared-header]").count(), 1);
+  await page.close();
+});
+
+test("SharedElement: under reduced motion nothing travels; the header fades in at its place", { skip }, async () => {
+  const page = await open("shared-element", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Alex Rivera" }).first().click();
+  const frames = await sharedFrames(page, "alex", 30);
+  for (const f of frames) assert.equal(f.moved, false, "no travel or scale");
+  assert.ok(frames.some((f) => f.header && f.opacity < 1), "it fades in");
+  await page.close();
+});

@@ -64,6 +64,8 @@ Use when the same element exists in two states: an avatar moving from a list row
 
 **Reduced motion:** crossfade in place over `--motion-duration-fast`, no travel.
 
+The registry's `vois-shared-element` builds this section (`SharedElement`, `SharedElementContent`, `SharedElementGroup`; card `behaviors/shared-element.json`). Give both copies the same `id` and a `radius` token so the corners follow.
+
 ## 3. Number ticker and typed input
 
 Two cases. They look alike and behave differently.
