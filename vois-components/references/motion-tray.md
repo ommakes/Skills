@@ -31,6 +31,8 @@ The test did not separate the approaches on missed frames. The order above comes
 
 Verify the chosen approach on a real iPhone and a mid-range Android before shipping. WebKit and Firefox were not benchmarked.
 
+The registry's `vois-tray` builds this section on `vois-drawer` with the clip-path approach (card `behaviors/tray.json`). It does not build the lifecycle's expand to full screen or button relocation yet.
+
 **Tokens:** swap and resize `--motion-duration-base`, easing `--motion-ease-standard`. A tray that covers most of the screen may use `--motion-duration-slow` while it enters (`DS-MOTION-002`).
 
 **Reduced motion:** resize at once and crossfade the content over `--motion-duration-fast`. The resize is the one change that does not fade: a fading edge reads worse than a clean one, and the content fade carries the change.

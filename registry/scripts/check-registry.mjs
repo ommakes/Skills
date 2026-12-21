@@ -504,7 +504,7 @@ export function dependencyProblems(registryDir, items) {
 // adding Motion never changes them. An item may import Motion only when MOTION_ITEMS names it, and it then
 // lists the exact version the registry builds and type-checks with ("motion@15.0.3"), so a consumer gets
 // the same Motion the harness ran. framer-motion is Motion's old name: import from "motion" instead.
-export const MOTION_ITEMS = new Set(["vois-text-morph", "vois-number-roll", "vois-amount-field"]);
+export const MOTION_ITEMS = new Set(["vois-text-morph", "vois-number-roll", "vois-amount-field", "vois-icon-morph", "vois-tray"]);
 const MOTION_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`]((?:framer-motion|motion)(?:\/[^"'`]*)?)["'`]/g;
 export function motionDependencyProblems(registryDir, items, packageJsonText) {
   const problems = [];

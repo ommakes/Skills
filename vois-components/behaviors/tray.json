@@ -1,0 +1,187 @@
+{
+  "id": "tray",
+  "name": "Tray",
+  "purpose": "Walk the person through a short sequence of steps from the bottom of the screen, such as review then choose speed then confirm, while the screen they came from stays visible behind it.",
+  "notFor": [
+    {
+      "use": "Drawer",
+      "when": "There is one step. A Tray with one step is a Drawer."
+    },
+    {
+      "use": "A full page",
+      "when": "The content is long, needs its own URL, or the person will stay in it."
+    },
+    {
+      "use": "Stepper",
+      "when": "The steps are a long form the person fills in and returns to."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/tray/tray.tsx, registry/vois/drawer/drawer.tsx, registry/vois/icon-morph/icon-morph.tsx, registry/vois/text-morph/text-morph.tsx, registry/vois/motion/motion-logic.ts (trayPlan, inputSource) and registry/scripts/motion-components.test.mjs",
+    "note": "Written with the component on the checked date, from motion-tray.md section 1 and the helpers in motion-logic.md (vois-motion-logic). Type-checked in strict mode and rendered in jsdom (the step swap, Close turning to Back, the title, focus on the title after the swap, Back); the browser tests in registry/scripts/motion-components.test.mjs cover the motion and were not run here, because this environment has no Chromium. Not run on a phone or with a screen reader. The height move uses the clip-path approach, the first in motion-tray.md's order; the tray benchmark ran on desktop Chromium only."
+  },
+  "anatomy": [
+    {
+      "part": "Tray",
+      "required": true,
+      "note": "A bottom vois-drawer. step is the value of the TrayStep to show; onBack is the header's Back."
+    },
+    {
+      "part": "header",
+      "required": true,
+      "note": "One icon button (Close on the first step, Back after) and the title, a TextMorph. The title is the dialog's title and takes focus after each swap."
+    },
+    {
+      "part": "TrayStep",
+      "required": true,
+      "note": "One step: value, title, optional description, and its content."
+    },
+    {
+      "part": "TrayFooter",
+      "required": false,
+      "note": "The step's actions, stacked, the primary last in the markup and on top."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-TRAY-001",
+      "group": "state",
+      "text": "One sheet stays open while steps swap inside it. It never unmounts between steps.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: one DrawerContent; only the step frame inside is keyed by step",
+      "rules": [
+        "DS-MOTION-004"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-002",
+      "group": "state",
+      "text": "The height follows the new step: the bottom edge stays put and the top edge moves with an inset() clip over --motion-duration-base with --motion-ease-standard.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: trayPlan clip plan; the sheet holds the larger height while the clip moves, then lets go",
+      "rules": [
+        "DS-MOTION-001",
+        "DS-MOTION-004"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-003",
+      "group": "state",
+      "text": "The old step fades out while the new one fades in, in the same token. The old one leaves the flow, so the sheet measures only the new one.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: AnimatePresence popLayout around the step frame",
+      "rules": [
+        "DS-MOTION-003"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-004",
+      "group": "interaction",
+      "text": "The header button is Close on the first step and closes the tray, and Back on later steps and calls onBack. Its icon turns between the two.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: aria-label and IconMorph close or back by step index",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-005",
+      "group": "state",
+      "text": "The title changes with the step, keeping the letters the two titles share.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: TextMorph in the DrawerTitle",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-006",
+      "group": "state",
+      "text": "A new step during a swap wins: the next move starts from the height on screen.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: a running clip is read and stopped, and the next plan starts from the visible height",
+      "rules": [
+        "DS-MOTION-006"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-007",
+      "group": "focus",
+      "text": "Focus moves to the title after a swap ends, never during it.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: the title has tabIndex -1 and takes focus when the clip ends or the fade time passes",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-008",
+      "group": "keyboard",
+      "text": "A step change made with the keyboard swaps at once, with no resize or fade.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: inputSource() keyboard makes the plan instant",
+      "rules": [
+        "DS-ANIMATION-003"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-009",
+      "group": "state",
+      "text": "Under reduced motion the height changes at once and the steps crossfade over --motion-duration-fast.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: trayPlan returns instant when reduced; the fade uses the fast token",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-010",
+      "group": "focus",
+      "text": "It is a dialog: focus moves in when it opens, Escape and a tap on the backdrop close it, and focus returns to what opened it.",
+      "support": "native",
+      "evidence": "registry/vois/drawer/drawer.tsx: Vaul on Radix Dialog with autoFocus on",
+      "rules": [
+        "DS-MODAL-001"
+      ]
+    },
+    {
+      "id": "BHV-TRAY-011",
+      "group": "state",
+      "text": "The shadow over the sheet's top edge is clipped while the height moves.",
+      "support": "differs",
+      "evidence": "registry/vois/tray/tray.tsx: the clip is on DrawerContent, which carries the shadow",
+      "note": "The catch motion-tray.md names for the clip approach. It lasts one base duration. To keep the shadow, move it to a wrapper outside the clipped sheet.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-012",
+      "group": "state",
+      "text": "The tray expands into a full screen when the flow grows, and the opening button hands over into the tray.",
+      "support": "differs",
+      "evidence": "registry/vois/tray/tray.tsx: neither is built",
+      "note": "Not in this phase (motion-tray.md, Tray lifecycle items 3 and 4). Open a full page instead for a long flow.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-TRAY-013",
+      "group": "mistake",
+      "text": "Do not make two adjacent steps the same height. The change does not read. Change the content.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-014",
+      "group": "mistake",
+      "text": "Do not put more than one job in a step: one piece of content or one primary action.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-015",
+      "group": "mistake",
+      "text": "Do not open a second drawer or dialog from a step. Add a step instead.",
+      "support": "supply",
+      "rules": [
+        "DS-MODAL-006"
+      ]
+    }
+  ]
+}

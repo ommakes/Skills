@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [0.51.0] - 2026-12-21
+
+Phase 2 of the send-flow prototype: the step tray (vois-components 1.67.0). Nothing that shipped before changes.
+
+- **New `vois-tray`:** a bottom vois-drawer used as a sequence of steps (`Tray`, `TrayStep`, `TrayFooter`, `TrayTrigger`). One sheet stays open while the steps swap (`DS-MOTION-004`). Its height follows each step with the clip-path approach from motion-tray.md: the bottom edge stays, the top edge moves with an `inset()` clip over `--motion-duration-base`, and the old step fades out while the new one fades in. The header is one icon button, Close on the first step and Back after, and a TextMorph title. A new step during a swap starts from the height on screen. Focus moves to the title after the swap. A keyboard change swaps at once, and reduced motion resizes at once and crossfades over `--motion-duration-fast`. The shadow over the top edge is clipped while the height moves, the catch the spec names.
+- **New `vois-icon-morph`:** one icon whose job changes in place. Close to back and menu to close turn one icon from 90 degrees over `--motion-duration-fast`; any other pair crossfades with the DS-SURFACE-014 values on `motionSpring.standard`; reduced motion fades. Built-in close, back and menu icons, and `icons` to add more.
+- `MOTION_ITEMS` adds both. The Send screen's Continue opens the tray: Review (to, amount, speed, fee, total), then Choose speed with the segmented control, and Back.
+- `npm run motion-components:test` grows to 24 browser tests: the turn, the crossfade and reduced motion for IconMorph; the open state, the clip move and its release, Close to Back, focus on the title, Back, a keyboard change, reduced motion, Back during a swap and Close for the Tray.
+
 ## [0.50.0] - 2026-12-21
 
 Phase 1 of the send-flow prototype: the first registry items that animate with Motion (vois-components 1.66.0). Nothing that shipped before changes.

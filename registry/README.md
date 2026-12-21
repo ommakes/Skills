@@ -9,6 +9,7 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-motion-tokens`: the motion tokens for Motion and other JavaScript, as `lib/motion-tokens.ts`.
 - `vois-motion-logic`: the helpers from `vois-components/references/motion-logic.md`, as `lib/motion-logic.ts`, generated from the doc.
 - `vois-text-morph`, `vois-number-roll` and `vois-amount-field`: a label whose shared letters travel, a live number whose changed digits roll, and a typed money amount whose digits rise into place. They animate with Motion. The harness's `send-flow` page puts the amount field and the number roll on one Send screen.
+- `vois-icon-morph` and `vois-tray`: an icon that turns or crossfades when its job changes, and a bottom Drawer used as steps whose height follows each step and whose header turns from Close to Back. On the Send screen, Continue opens the tray (Review, then Choose speed).
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
@@ -191,7 +192,7 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 Motion is for new items only. The components that ship today keep their CSS transitions, so adding Motion changes none of them.
 
 - **Pinned.** `package.json` has `motion` as an exact dev dependency (15.0.3), so the harness and the type check run against one version.
-- **Only listed items may import it.** `check-registry` fails when an item imports `motion` (or `framer-motion`) and is not in `MOTION_ITEMS` in `scripts/check-registry.mjs`. Today the list is `vois-text-morph`, `vois-number-roll` and `vois-amount-field`. An item on it must list `"motion@15.0.3"` in its `dependencies`, the same version as the dev dependency.
+- **Only listed items may import it.** `check-registry` fails when an item imports `motion` (or `framer-motion`) and is not in `MOTION_ITEMS` in `scripts/check-registry.mjs`. Today the list is `vois-text-morph`, `vois-number-roll`, `vois-amount-field`, `vois-icon-morph` and `vois-tray`. An item on it must list `"motion@15.0.3"` in its `dependencies`, the same version as the dev dependency.
 - **What it costs.** Measured with esbuild, minified, React left out: the `motion` component from `motion/react` adds about 54 KB gzipped to a page; `animate` from `motion/mini` adds about 3.3 KB. Pick the smallest import that does the job.
 
 ### `vois-glass`

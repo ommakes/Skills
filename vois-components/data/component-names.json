@@ -109,6 +109,8 @@
       { "id": "TextMorph", "shadcn": null, "registry": "vois-text-morph", "card": "text-morph", "note": "A label whose shared letters travel to their new place (motion-morphs.md section 1). Animates with Motion. Added in registry 0.50.0." },
       { "id": "NumberRoll", "shadcn": null, "registry": "vois-number-roll", "card": "number-roll", "note": "A live number where only the changed digits roll (motion-morphs.md section 3, live data). Animates with Motion. Added in registry 0.50.0." },
       { "id": "AmountField", "shadcn": null, "registry": "vois-amount-field", "card": "amount-field", "note": "A large typed money amount, each digit rising into place (motion-morphs.md section 3, typed input). Animates with Motion. Added in registry 0.50.0." },
+      { "id": "IconMorph", "shadcn": null, "registry": "vois-icon-morph", "card": "icon-morph", "note": "One icon whose job changes in place; declared pairs turn, others crossfade (motion-morphs.md section 4). Animates with Motion. Added in registry 0.51.0." },
+      { "id": "Tray", "shadcn": null, "registry": "vois-tray", "card": "tray", "note": "A bottom Drawer used as steps: one sheet, height follows each step, Close turns to Back (motion-tray.md). Animates with Motion. Added in registry 0.51.0." },
       { "id": "List", "shadcn": null },
       { "id": "Form", "shadcn": "form" },
       { "id": "Panel", "shadcn": null, "registry": "vois-panel", "card": "panel" },

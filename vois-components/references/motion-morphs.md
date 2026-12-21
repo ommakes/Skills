@@ -121,6 +121,8 @@ Use when one icon's job changes in place: menu to close, play to pause, chevron 
 
 **Tokens:** duration `--motion-duration-fast`, easing `--motion-ease-standard`.
 
+The registry's `vois-icon-morph` builds this section with Motion (card `behaviors/icon-morph.json`).
+
 **Reduced motion:** crossfade the two icons in place, opacity only. No rotation, no scale, no blur.
 
 ## 5. Directional transition
