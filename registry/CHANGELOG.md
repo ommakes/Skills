@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.51.1] - 2026-12-21
+
+- **Fixed `vois-tray`:** a step change made with the pointer now moves the top edge with the `inset()` clip. Before, the sheet read its new height as the starting one, so the plan saw no change and the sheet jumped. Caught by the browser test for the clip move.
+
 ## [0.51.0] - 2026-12-21
 
 Phase 2 of the send-flow prototype: the step tray (vois-components 1.67.0). Nothing that shipped before changes.

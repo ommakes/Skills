@@ -79,13 +79,14 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     instant.current = reduced || inputSource() === "keyboard"
   }
 
-  // Keep the settled height of the sheet, so the next swap knows where it starts.
+  // Keep the settled height of the sheet, so the next swap knows where it starts. On the render that changes the step,
+  // the sheet already shows the new step here, so leave the old height alone: the swap below reads it.
   React.useLayoutEffect(() => {
     const el = sheet.current
     if (!el || typeof ResizeObserver === "undefined") return
     const ro = new ResizeObserver(() => { if (!running.current) lastHeight.current = el.offsetHeight })
     ro.observe(el)
-    lastHeight.current = el.offsetHeight
+    if (!running.current && shown.current === current?.props.value) lastHeight.current = el.offsetHeight
     return () => ro.disconnect()
   })
 
