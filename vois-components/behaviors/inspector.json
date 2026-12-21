@@ -1,0 +1,227 @@
+{
+  "id": "inspector",
+  "name": "Inspector",
+  "purpose": "Edit the selected thing's properties in a pane: collapsible sections of label and control rows, where every edit applies at once.",
+  "notFor": [
+    {
+      "use": "A form with a Save button",
+      "when": "Edits must be reviewed and saved together."
+    },
+    {
+      "use": "Dialog",
+      "when": "The settings are edited once and then closed."
+    },
+    {
+      "use": "Accordion",
+      "when": "The sections are content to read, not controls."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-collapsible 1.2.1 and @radix-ui/react-toggle 1.2.1 (dist/index.mjs), and registry/vois/inspector/inspector.tsx, with registry/vois/collapsible/collapsible.tsx",
+    "note": "Inspector is outside the Notion UI SDK inventory. Behaviors come from vois-components JOB-SECONDARY-CONTENT, the item's own design notes and the DS rules, checked against the Radix and Vois source on the checked date. Section rows build on the Collapsible card. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "InspectorSection",
+      "required": true,
+      "note": "One section, a Collapsible, open by default."
+    },
+    {
+      "part": "InspectorSectionTrigger",
+      "required": true,
+      "note": "A heading (h3 by default) around a full-width button with the section title and a chevron."
+    },
+    {
+      "part": "InspectorSectionContent",
+      "required": true,
+      "note": "The rows of the section."
+    },
+    {
+      "part": "InspectorRow",
+      "required": true,
+      "note": "A label and a control on one line (label one part, control two). stacked puts the label above."
+    },
+    {
+      "part": "InspectorLabel",
+      "required": true,
+      "note": "A <label>. Point htmlFor at the control, or give it an id for aria-labelledby."
+    },
+    {
+      "part": "InspectorControlGroup",
+      "required": false,
+      "note": "Two or more controls that edit one property, such as a fill and its opacity."
+    },
+    {
+      "part": "InspectorToggle",
+      "required": false,
+      "note": "A 32 square icon toggle that stays pressed, such as \"edit each side\"."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-INSPECTOR-001",
+      "group": "interaction",
+      "text": "Pressing a section's title opens or closes it. Sections start open.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: InspectorSection is a Collapsible with defaultOpen true",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-002",
+      "group": "interaction",
+      "text": "Every edit applies at once. There is no Save button in the rows.",
+      "support": "supply",
+      "note": "Write each change through as it happens. If edits need confirming (publish, copy), put that one action in the PanelFooter.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-003",
+      "group": "interaction",
+      "text": "Pressing an InspectorToggle turns it on until pressed again, and it never submits a form.",
+      "support": "native",
+      "evidence": "react-toggle: a native button with type=button that flips aria-pressed on click",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-004",
+      "group": "interaction",
+      "text": "Controls in the pane are the dense size, 32 tall.",
+      "support": "supply",
+      "note": "Use size=\"compact\" on Select and Input, and the 32 StepSlider and SwatchPicker. InspectorToggle is 32 already.",
+      "rules": [
+        "DS-COMPONENT-007"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-005",
+      "group": "interaction",
+      "text": "Each toggle and section title has a hit area of at least --hit-area-min.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: the trigger row is at least --hit-area-min tall, and InspectorToggle has an ::after layer at least --hit-area-min each way",
+      "note": "On a coarse pointer the toggle's hit area stays 44, not 48.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-006",
+      "group": "keyboard",
+      "text": "Tab moves through section titles and controls in order. Enter or Space opens or closes a section and presses a toggle.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: the section trigger and InspectorToggle are native buttons",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-007",
+      "group": "focus",
+      "text": "Focus rings at the edge of a row are not cut off by the section's clip.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: InspectorSectionContent's clip box reaches 8px past the rows on each side",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-008",
+      "group": "focus",
+      "text": "A section title shows its ring inside the row; a toggle shows the field ring outside its edge.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: the trigger's outline has a negative offset, and InspectorToggle uses --focus-ring-offset",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-009",
+      "group": "state",
+      "text": "A toggle that is on has a pressed fill. A disabled toggle that is on keeps a 1px edge, so the setting stays visible.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: data-state=on sets --bg-pressed when enabled, and an inset --border-state-disabled edge when disabled",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-010",
+      "group": "state",
+      "text": "The chevron turns when a section closes, and under reduced motion it turns at once.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: the chevron rotates -90 degrees when closed, with motion-reduce:transition-none",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-011",
+      "group": "state",
+      "text": "Every control in the pane starts on the same line.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: InspectorRow is a two-column grid, label 1fr and control 2fr",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-012",
+      "group": "state",
+      "text": "A closed section drops what is inside it.",
+      "support": "differs",
+      "evidence": "react-collapsible: closed content renders no children",
+      "note": "Values must live in the selected item's state, not in the controls. That is true of an inspector anyway.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-013",
+      "group": "accessibility",
+      "text": "Each section title is a heading, so a screen reader can jump between sections.",
+      "support": "native",
+      "evidence": "registry/vois/inspector/inspector.tsx: InspectorSectionTrigger wraps the button in an h3, or the level you pass",
+      "note": "Pick level so it sits under the PanelTitle (h2).",
+      "rules": [
+        "DS-A11Y-015"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-014",
+      "group": "accessibility",
+      "text": "Each control is named by its row's label.",
+      "support": "supply",
+      "note": "Point InspectorLabel's htmlFor at the control's id. For a control that is not labelable, give the label an id and the control aria-labelledby.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-INSPECTOR-015",
+      "group": "accessibility",
+      "text": "A control group is named for the property it edits.",
+      "support": "supply",
+      "note": "InspectorControlGroup is role=group with no name. Point its aria-labelledby at the row's label.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-016",
+      "group": "accessibility",
+      "text": "An icon toggle has a name, and says what it shows when it reveals more rows.",
+      "support": "supply",
+      "note": "Pass aria-label. If it shows more rows (individual sides), also pass aria-expanded and aria-controls.",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-INSPECTOR-017",
+      "group": "mistake",
+      "text": "Do not put a Save button in each row.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-INSPECTOR-018",
+      "group": "mistake",
+      "text": "Do not use full-height 36 fields in the pane. Use the compact size.",
+      "support": "supply",
+      "rules": [
+        "DS-COMPONENT-007"
+      ]
+    }
+  ]
+}

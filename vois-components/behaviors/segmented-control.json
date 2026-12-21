@@ -1,0 +1,251 @@
+{
+  "id": "segmented-control",
+  "name": "Segmented control",
+  "purpose": "Switch between 2 to 5 short, mutually exclusive views or modes shown side by side, such as List and Board.",
+  "notFor": [
+    {
+      "use": "RadioGroup",
+      "when": "The choice is a form value that gets submitted."
+    },
+    {
+      "use": "Tabs",
+      "when": "Each option shows its own panel of content."
+    },
+    {
+      "use": "ToggleGroup",
+      "when": "Several options can be on at once, or the last one can be turned off."
+    },
+    {
+      "use": "ButtonGroup",
+      "when": "The items are actions, not a choice that stays chosen."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-toggle-group 1.2.1, @radix-ui/react-toggle 1.2.1 and @radix-ui/react-roving-focus 1.2.1 (dist/index.mjs), and registry/vois/segmented-control/segmented-control.tsx",
+    "note": "Behaviors come from the Segmented Control page of the Notion UI SDK inventory (2026-11-21), which describes a radio group with a sliding indicator. The Vois item is a Radix ToggleGroup fixed to one choice, so several rows are differs. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "SegmentedControl (root)",
+      "required": true,
+      "note": "Holds the one value. Renders a radio group with one tab stop. Give it a name with aria-label or aria-labelledby."
+    },
+    {
+      "part": "SegmentedControlItem",
+      "required": true,
+      "note": "One option. Give each a unique value and a short text label. An icon-only item needs an aria-label."
+    },
+    {
+      "part": "SegmentedControlIndicator",
+      "required": false,
+      "note": "Notion names it. Vois has no such part: each item draws its own chosen fill, and nothing slides."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SEGMENTED-CONTROL-001",
+      "group": "interaction",
+      "text": "Choosing an item checks it and unchecks the others. One item is chosen at a time.",
+      "support": "native",
+      "evidence": "toggle-group.tsx: type=single holds one string value; segmented-control.tsx always passes type=\"single\"",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-002",
+      "group": "interaction",
+      "text": "Once an item is chosen, pressing it again keeps it chosen. The control never goes back to no choice.",
+      "support": "native",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: handleValueChange ignores the empty value Radix sends when the chosen item is pressed again",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-003",
+      "group": "interaction",
+      "text": "The chosen look moves to the new item.",
+      "support": "differs",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: each item draws its own indicator, and its fill and edge fade in on the new item over --motion-duration-fast",
+      "note": "Nothing slides, so there is no first-placement or direction state. Do not add a slide: a choice made with the keyboard would slide too.",
+      "rules": [
+        "DS-ANIMATION-003"
+      ]
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-004",
+      "group": "interaction",
+      "text": "Without a starting value, nothing is chosen.",
+      "support": "native",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: the uncontrolled value starts as defaultValue or an empty string",
+      "note": "Pass defaultValue or value. A segmented control with no choice reads as broken.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-005",
+      "group": "interaction",
+      "text": "A disabled item cannot be focused or chosen, and arrow keys skip it.",
+      "support": "native",
+      "evidence": "toggle-group.tsx: a disabled item is not focusable in the roving group; toggle.tsx ignores clicks while disabled",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-006",
+      "group": "interaction",
+      "text": "Disabling the whole control disables every item.",
+      "support": "native",
+      "evidence": "toggle-group.tsx: disabled on the root reaches each item through context",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-007",
+      "group": "interaction",
+      "text": "The control takes part in a form under a name, and a required control blocks submit until a choice is made.",
+      "support": "supply",
+      "note": "There is no hidden input: the value lives in React only. Use RadioGroup for a form choice, or put the value in a hidden input yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-008",
+      "group": "keyboard",
+      "text": "The control is one tab stop.",
+      "support": "native",
+      "evidence": "roving-focus: only the current tab stop has tabIndex 0, the other items have -1",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-009",
+      "group": "keyboard",
+      "text": "Tab enters the control on the chosen item.",
+      "support": "differs",
+      "evidence": "roving-focus: the root sends focus to the active (chosen) item only until an item has been the tab stop; after that Tab returns to the item focused last",
+      "note": "Only the first time. After someone arrows to another item and leaves without choosing, Tab comes back to that item, not the chosen one. Screen readers still say which item is checked.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-010",
+      "group": "keyboard",
+      "text": "Arrow keys move focus to the next or previous item, skip disabled items and wrap at the ends. Left and right flip in right-to-left.",
+      "support": "native",
+      "evidence": "roving-focus: ArrowLeft and ArrowUp go back, ArrowRight and ArrowDown go on, loop is true in toggle-group, unfocusable items are filtered out, and getDirectionAwareKey flips left and right in RTL",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-011",
+      "group": "keyboard",
+      "text": "Arrow keys check the item they move to, as in a radio group.",
+      "support": "differs",
+      "evidence": "toggle-group.tsx: roving focus only moves focus; an item is chosen when it is pressed (toggle.tsx onClick)",
+      "note": "Here arrow keys only move focus, and Space or Enter chooses, though the items are announced as radios. Keep it: choosing on arrow would switch the view on every key press.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-012",
+      "group": "keyboard",
+      "text": "Home and Page Up move to the first item, End and Page Down to the last.",
+      "support": "native",
+      "evidence": "roving-focus: MAP_KEY_TO_FOCUS_INTENT maps Home and PageUp to first, End and PageDown to last",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-013",
+      "group": "keyboard",
+      "text": "Space chooses the focused item. Enter submits the form.",
+      "support": "differs",
+      "evidence": "toggle.tsx: each item is a button with type=button, so Enter presses it like Space and never submits",
+      "note": "Here Enter chooses the item, like Space. Give the form its own submit button.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-014",
+      "group": "focus",
+      "text": "The focused item shows a 2px ring. On the chosen item the ring becomes the indicator's edge.",
+      "support": "native",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: focus-visible draws a 2px --segment-focus-ring outline inside the cell, and on the chosen item a 2px inset edge on the indicator",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-015",
+      "group": "state",
+      "text": "A disabled item that is chosen keeps a 1px edge, so the choice stays visible.",
+      "support": "native",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: the indicator gets an inset 1px --border-state-disabled edge when the item is on and disabled",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-016",
+      "group": "state",
+      "text": "The control keeps its width when the choice moves.",
+      "support": "native",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: every item uses the chosen item's layout (2px inset and 12px label padding)",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-017",
+      "group": "accessibility",
+      "text": "The control is a radio group and each item is a radio that says whether it is checked.",
+      "support": "native",
+      "evidence": "toggle-group.tsx: type=single renders role=radiogroup, and each item role=radio with aria-checked and no aria-pressed",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-018",
+      "group": "accessibility",
+      "text": "The control has a spoken name, from a visible heading or an aria-label.",
+      "support": "supply",
+      "note": "Pass aria-label or aria-labelledby on SegmentedControl.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-019",
+      "group": "accessibility",
+      "text": "Each item has a text name. An icon-only item has an aria-label.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-020",
+      "group": "accessibility",
+      "text": "Each item's hit area is at least --hit-area-min tall, and --hit-area-coarse on a coarse pointer.",
+      "support": "differs",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: an ::after layer sets min-height to --hit-area-min, with no coarse-pointer step",
+      "note": "On touch the items reach 44, not 48. Add the coarse-pointer minimum to the ::after layer, as vois-button does.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SEGMENTED-CONTROL-021",
+      "group": "mistake",
+      "text": "Do not use it for a form choice that is submitted. Use RadioGroup.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-022",
+      "group": "mistake",
+      "text": "Do not use it to show panels of content. Use Tabs, which ties each item to its panel.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-023",
+      "group": "mistake",
+      "text": "Do not put more than 5 items or long labels in it. The labels do not wrap.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-024",
+      "group": "mistake",
+      "text": "Do not import ToggleGroup or ToggleGroupItem from this item. Those names belong to vois-toggle-group.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

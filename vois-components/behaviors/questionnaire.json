@@ -1,0 +1,351 @@
+{
+  "id": "questionnaire",
+  "name": "Questionnaire",
+  "purpose": "Ask survey, poll or quiz questions one question type at a time (choice, Likert scale, ranking, NPS, short and long text), and show poll results after the answer.",
+  "notFor": [
+    {
+      "use": "A form built from Field, RadioGroup and Checkbox",
+      "when": "The questions collect account or order data, not opinions or answers to a survey."
+    },
+    {
+      "use": "A research tool",
+      "when": "The task is a card sort or grouping (the engine sends it there)."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/questionnaire/ (question.tsx, choice-group.tsx, likert-scale.tsx, likert-battery.tsx, tap-to-rank.tsx, poll-results.tsx, field-shell.tsx, question-engine.js, copy.ts), with @dnd-kit/core and @dnd-kit/sortable for ranking",
+    "note": "Questionnaire is outside the Notion UI SDK inventory. Behaviors come from the vois-patterns questionnaire path (PATH-H), its question schema and copy guidance, and the DS questionnaire rules, checked against the Vois source on the checked date. The parts are styled with shadcn theme classes, not Vois tokens. Not run in a browser or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Question",
+      "required": true,
+      "note": "Takes one question object (vois-patterns question.schema.json) and renders the right part."
+    },
+    {
+      "part": "ChoiceGroup",
+      "required": false,
+      "note": "Single or multiple choice, as 56 tall rows."
+    },
+    {
+      "part": "LikertScale and LikertBattery",
+      "required": false,
+      "note": "A 5 or 7 point scale with every point labeled; a battery is several statements on one scale, one at a time."
+    },
+    {
+      "part": "TapToRank",
+      "required": false,
+      "note": "Ranking by press-and-hold drag, with Up and Down buttons."
+    },
+    {
+      "part": "PollResults",
+      "required": false,
+      "note": "The results after an answer: percents, the respondent's answer and the correct one."
+    },
+    {
+      "part": "FieldShell",
+      "required": false,
+      "note": "The fieldset and legend with the Required or Optional word and the helper text."
+    },
+    {
+      "part": "copy",
+      "required": false,
+      "note": "Every string the parts show. Pass your own to translate or reword."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-QUESTIONNAIRE-001",
+      "group": "interaction",
+      "text": "Question renders the part that fits the question's type.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: a switch on type picks ChoiceGroup, LikertScale, LikertBattery, TapToRank, the NPS range, or a text field",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-002",
+      "group": "interaction",
+      "text": "In a choice question, a press anywhere on a row checks it.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx: each row is a <label> tied to its native input",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-003",
+      "group": "interaction",
+      "text": "When the most choices are made, the other rows are blocked but stay focusable and say why.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx: blocked rows get aria-disabled and aria-describedby on the limit text, and a status says the maximum is reached",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-004",
+      "group": "interaction",
+      "text": "Choosing an exclusive option, such as \"None of these\", clears the others, and choosing another option clears it.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx: toggle keeps only the exclusive option, or drops exclusive options when another is added",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-005",
+      "group": "interaction",
+      "text": "A 5 point scale sits in a row from sm up and a 7 point scale is always a column, with every point labeled.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/likert-scale.tsx: horizontal only when labels has 5 items, at sm and up",
+      "rules": [
+        "DS-RESPONSIVE-012"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-006",
+      "group": "interaction",
+      "text": "A battery opens one statement at a time. Answering opens the next unanswered statement and says so.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/likert-battery.tsx: answer opens the next unanswered statement, moves focus to its header and fills a polite status",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-007",
+      "group": "interaction",
+      "text": "A ranking item moves by press and hold, or with its Up and Down buttons.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/tap-to-rank.tsx: the pointer sensor waits holdMs (200) before a drag; each row has Up and Down buttons",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-008",
+      "group": "interaction",
+      "text": "A ranking counts only once the person moves an item or keeps the order.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/tap-to-rank.tsx: value stays empty until a move or the Keep this order button",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-009",
+      "group": "interaction",
+      "text": "An NPS question shows no answer until the person picks one.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/question.tsx: the 0 to 10 range starts at 5 when there is no value",
+      "note": "The thumb sits on 5 before any answer, so an unanswered question looks answered and reads \"5 of 10\". Show no value until the first change, or use 11 buttons.",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-010",
+      "group": "interaction",
+      "text": "A long text answer grows from its starting rows to its maximum, then scrolls inside.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/question.tsx: the textarea gets rows=rows_start and nothing else; rows_max is not used",
+      "note": "It does not grow. Use vois-textarea with [--textarea-min-lines] and [--textarea-max-lines] from the question.",
+      "rules": [
+        "DS-LAYOUT-FIELD-001"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-011",
+      "group": "interaction",
+      "text": "A long text answer shows a character count when there is a limit.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: a count shows under the field when maxlength is set; soft_limit lets the text go past it",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-012",
+      "group": "keyboard",
+      "text": "In a ranking, Space picks an item up, the arrow keys move it, Space drops it and Escape puts it back, each said aloud.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/tap-to-rank.tsx: dnd-kit's KeyboardSensor with sortableKeyboardCoordinates, and announcements from copy",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-013",
+      "group": "keyboard",
+      "text": "Choice rows and Likert points are native radios and checkboxes, with the browser's keys.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx and likert-scale.tsx render native inputs",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-014",
+      "group": "focus",
+      "text": "When results appear, focus moves to the results heading.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: an effect focuses the PollResults heading once results show",
+      "rules": [
+        "DS-A11Y-028"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-015",
+      "group": "focus",
+      "text": "The focused row shows the Vois focus ring.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx and likert-scale.tsx: rows use ring-2 ring-ring (a shadcn box-shadow ring)",
+      "note": "The ring is the shadcn theme's, not the 2px --border-state-focus outline. Restyle with Vois tokens if the page uses them.",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-016",
+      "group": "state",
+      "text": "Under reduced motion, ranking rows step into place instead of gliding.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/tap-to-rank.tsx: useSortable gets transition null when prefers-reduced-motion matches",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-017",
+      "group": "state",
+      "text": "Results show only after the answer is submitted, in the option order.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question.tsx: results need answered, reveal and votes; question-engine.js pollResultRows keeps the option order",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-018",
+      "group": "state",
+      "text": "Under the minimum number of votes, results show no percents.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/question-engine.js: under minVotes (10 at least) percent and count are null and a line says there are too few votes",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-019",
+      "group": "state",
+      "text": "Result bars grow in under 300ms, and crossfade instead of growing under reduced motion.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/poll-results.tsx: bars grow over --motion-duration-slow (400ms) behind motion-safe, and under reduced motion they appear at full width at once",
+      "note": "The grow is longer than DS-ANIMATION-001 allows, and under reduced motion the bars cut in instead of fading.",
+      "rules": [
+        "DS-A11Y-028",
+        "DS-ANIMATION-001",
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-020",
+      "group": "accessibility",
+      "text": "Each question is a fieldset whose legend is the question, so it is read with each option.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/field-shell.tsx: a fieldset with a legend around every choice, scale and ranking group",
+      "rules": [
+        "DS-A11Y-016"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-021",
+      "group": "accessibility",
+      "text": "Each question says Required or Optional in words.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/field-shell.tsx and question.tsx: requirement_label shows next to the title",
+      "rules": [
+        "DS-A11Y-024"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-022",
+      "group": "accessibility",
+      "text": "A required question is marked required for screen readers.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/: no part sets aria-required or required",
+      "note": "Add aria-required to the fieldset or input of a required question.",
+      "rules": [
+        "DS-A11Y-024"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-023",
+      "group": "accessibility",
+      "text": "Helper text is read with the field.",
+      "support": "differs",
+      "evidence": "registry/vois/questionnaire/question.tsx: the open and long text helpers are not tied to the input; field-shell.tsx ties the helper only when given a helperId, which ChoiceGroup passes and the scales and ranking do not",
+      "note": "Pass aria-describedby to the input or fieldset for the helper.",
+      "rules": [
+        "DS-A11Y-031"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-024",
+      "group": "accessibility",
+      "text": "After a failed check the question shows a specific error, is marked invalid, and focus moves to the first error.",
+      "support": "supply",
+      "note": "The parts take no error prop. Render the error under the question, set aria-invalid and aria-describedby, and focus the first one.",
+      "rules": [
+        "DS-A11Y-024",
+        "DS-A11Y-031"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-025",
+      "group": "accessibility",
+      "text": "The results are announced once, in a short summary.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/poll-results.tsx: a status mounts empty and gets one summary after mount; bars are aria-hidden",
+      "rules": [
+        "DS-A11Y-028"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-026",
+      "group": "accessibility",
+      "text": "The correct answer is marked with a check and the word \"Correct\", never color alone.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/poll-results.tsx: the correct row shows a check icon and copy.correctAnswer",
+      "rules": [
+        "DS-A11Y-027"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-027",
+      "group": "accessibility",
+      "text": "Option rows and result rows are at least 56 tall.",
+      "support": "native",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx, likert-scale.tsx, tap-to-rank.tsx and poll-results.tsx: rows are min-h-14",
+      "rules": [
+        "DS-RESPONSIVE-013"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-028",
+      "group": "accessibility",
+      "text": "Moving to the next question fades it in, moves focus to its title, and a Reduce motion control is offered.",
+      "support": "supply",
+      "note": "The parts render one question. The page that steps through them does this.",
+      "rules": [
+        "DS-A11Y-025",
+        "DS-A11Y-026"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-QUESTIONNAIRE-029",
+      "group": "mistake",
+      "text": "Do not turn off the ranking's Up and Down buttons. They are the one-tap way to rank.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-030",
+      "group": "mistake",
+      "text": "Do not show results before the answer is submitted.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-QUESTIONNAIRE-031",
+      "group": "mistake",
+      "text": "Do not lay a battery out as a grid of statements and points.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

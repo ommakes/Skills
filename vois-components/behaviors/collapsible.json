@@ -1,0 +1,206 @@
+{
+  "id": "collapsible",
+  "name": "Collapsible",
+  "purpose": "Tuck away one block of secondary detail that most readers skip, such as advanced options or a tool call's arguments.",
+  "notFor": [
+    {
+      "use": "Accordion",
+      "when": "There is a set of panels, or one should close when another opens."
+    },
+    {
+      "use": "Tabs",
+      "when": "The panels are alternatives and one is always shown."
+    },
+    {
+      "use": "Popover",
+      "when": "The detail should float over the page instead of pushing content down."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at @radix-ui/react-collapsible 1.2.1 (dist/index.mjs), as registry/package-lock.json pins it, and registry/vois/collapsible/collapsible.tsx",
+    "note": "Behaviors come from the Collapsible page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix and Vois source on the checked date. Notion's CollapsiblePanel is CollapsibleContent here. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Collapsible (root)",
+      "required": true,
+      "note": "Holds open or closed. Takes open, defaultOpen, onOpenChange and disabled."
+    },
+    {
+      "part": "CollapsibleTrigger",
+      "required": true,
+      "note": "A button that opens and closes the content. Usually asChild around a Button or a row. Its text says what it opens."
+    },
+    {
+      "part": "CollapsibleContent",
+      "required": true,
+      "note": "The content. Do not give it your own id."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-COLLAPSIBLE-001",
+      "group": "interaction",
+      "text": "Pressing the trigger opens or closes the content.",
+      "support": "native",
+      "evidence": "react-collapsible: the trigger's onClick calls onOpenToggle",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-002",
+      "group": "interaction",
+      "text": "Opening and closing animate the content's height, measured from the content.",
+      "support": "native",
+      "evidence": "registry/vois/collapsible/collapsible.tsx: keyframes run from 0 to --radix-collapsible-content-height over --motion-duration-base with --motion-ease-standard",
+      "rules": [
+        "DS-ANIMATION-001"
+      ]
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-003",
+      "group": "interaction",
+      "text": "Content that is open on the first paint does not animate.",
+      "support": "native",
+      "evidence": "react-collapsible: isMountAnimationPreventedRef turns the animation off until the first frame has passed",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-004",
+      "group": "interaction",
+      "text": "Under reduced motion the height changes at once and the content fades in, and it fades out on --motion-duration-instant.",
+      "support": "native",
+      "evidence": "registry/vois/collapsible/collapsible.tsx: motion-reduce runs opacity-only keyframes, --motion-duration-fast in and --motion-duration-instant out",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-005",
+      "group": "interaction",
+      "text": "Closing waits for the close animation before the content is removed.",
+      "support": "native",
+      "evidence": "react-collapsible: CollapsibleContent sits in Presence, which keeps it mounted until its animation ends",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-006",
+      "group": "interaction",
+      "text": "The open state can be controlled, so a change can be refused or made from a button elsewhere.",
+      "support": "native",
+      "evidence": "react-collapsible: open and onOpenChange go through useControllableState",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-007",
+      "group": "interaction",
+      "text": "A callback reports when opening or closing has finished.",
+      "support": "supply",
+      "note": "Radix has no such callback. Listen for animationend on CollapsibleContent.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-008",
+      "group": "keyboard",
+      "text": "Enter or Space on the trigger opens or closes the content, and focus stays on the trigger.",
+      "support": "native",
+      "evidence": "react-collapsible: the trigger is a native button with type=button",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-009",
+      "group": "keyboard",
+      "text": "Tab moves from the trigger into the open content.",
+      "support": "supply",
+      "note": "Radix does not move focus. Tab order follows the DOM, so put CollapsibleContent right after the trigger.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-010",
+      "group": "focus",
+      "text": "Closing while focus is inside the content moves focus back to the trigger.",
+      "support": "supply",
+      "note": "Radix removes the content and focus drops to the page. If a control inside can close it, focus the trigger in onOpenChange.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-011",
+      "group": "focus",
+      "text": "A disabled trigger stays in the tab order and says it is disabled.",
+      "support": "differs",
+      "evidence": "react-collapsible: the trigger gets the native disabled attribute, which takes it out of the tab order",
+      "note": "A disabled collapsible cannot be reached with Tab. Say why it is closed in text beside it if that matters.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-012",
+      "group": "state",
+      "text": "Closed content is kept, so a field inside keeps what was typed.",
+      "support": "differs",
+      "evidence": "react-collapsible: CollapsibleContentImpl renders its children only while open, even with forceMount",
+      "note": "Closing removes what is inside. Keep field values in state above the Collapsible.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-013",
+      "group": "state",
+      "text": "Find in page and a link to something inside can open closed content.",
+      "support": "differs",
+      "evidence": "react-collapsible: closed content has the hidden attribute and no children, not hidden=\"until-found\"",
+      "note": "Find in page does not see closed content. Leave content open if people need to search it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-014",
+      "group": "state",
+      "text": "Disabling the root stops the trigger from opening or closing it.",
+      "support": "native",
+      "evidence": "react-collapsible: disabled on the root sets disabled on the trigger and data-disabled on the parts",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-015",
+      "group": "accessibility",
+      "text": "The trigger says whether the content is open, and points to it while it is open.",
+      "support": "native",
+      "evidence": "react-collapsible: the trigger sets aria-expanded, and aria-controls only while open",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-016",
+      "group": "accessibility",
+      "text": "The trigger's text says what it opens.",
+      "support": "supply",
+      "note": "\"Show advanced options\" or \"Tool call: search\", not \"More\".",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-017",
+      "group": "accessibility",
+      "text": "The chevron turns when the content opens.",
+      "support": "supply",
+      "note": "The item draws no chevron. If you add one, hide it from screen readers, and under reduced motion turn it at once (a disclosure chevron is one of the parts DS-ANIMATION-004 keeps instant).",
+      "rules": [
+        "DS-A11Y-008",
+        "DS-ANIMATION-004"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-COLLAPSIBLE-018",
+      "group": "mistake",
+      "text": "Do not pass your own id to CollapsibleContent. It replaces the id the trigger's aria-controls points to.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLLAPSIBLE-019",
+      "group": "mistake",
+      "text": "Do not stack several Collapsibles as a set of sections. Use an Accordion.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

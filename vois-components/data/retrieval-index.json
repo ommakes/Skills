@@ -3,10 +3,10 @@
   "counts": {
     "components": 89,
     "jobs": 24,
-    "cards": 34,
+    "cards": 48,
     "rules": 282,
-    "linkedRules": 102,
-    "globalRules": 180,
+    "linkedRules": 118,
+    "globalRules": 164,
     "pathNodes": 249,
     "fieldRules": 37
   },
@@ -1349,11 +1349,36 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-button-group",
-      "card": null,
+      "card": {
+        "id": "button-group",
+        "rows": 13,
+        "support": {
+          "native": 8,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-TRIGGER-ACTION"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-COMPONENT-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ICON-005",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-SHAPE-008",
           "via": [
@@ -1612,9 +1637,47 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-choice-card",
-      "card": null,
+      "card": {
+        "id": "choice-card",
+        "rows": 15,
+        "support": {
+          "native": 12,
+          "supply": 3
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-035",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ELEVATION-003",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "Radio or checkbox cards with a label, a description and an optional body."
     },
@@ -1623,9 +1686,60 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-choice-list",
-      "card": null,
+      "card": {
+        "id": "choice-list",
+        "rows": 20,
+        "support": {
+          "differs": 1,
+          "native": 16,
+          "supply": 3
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-024",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-035",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "Full-width radio or checkbox rows with a label and an optional description."
     },
@@ -1634,9 +1748,36 @@
       "from": "names",
       "status": "have",
       "registry": "vois-collapsible",
-      "card": null,
+      "card": {
+        "id": "collapsible",
+        "rows": 19,
+        "support": {
+          "differs": 3,
+          "native": 9,
+          "supply": 7
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -2429,7 +2570,14 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-icon-button",
-      "card": null,
+      "card": {
+        "id": "icon-button",
+        "rows": 15,
+        "support": {
+          "native": 12,
+          "supply": 3
+        }
+      },
       "jobs": [
         "JOB-TRIGGER-ACTION"
       ],
@@ -2437,19 +2585,63 @@
         {
           "rule": "DS-A11Y-001",
           "via": [
+            "card",
             "lookalike"
           ]
         },
         {
           "rule": "DS-A11Y-007",
           "via": [
+            "card",
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-029",
+          "via": [
+            "card"
           ]
         },
         {
           "rule": "DS-COMPONENT-001",
           "via": [
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-COMPONENT-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ICON-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ICON-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ICON-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ICON-007",
+          "via": [
+            "card"
           ]
         }
       ],
@@ -2554,9 +2746,60 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-input-group",
-      "card": null,
+      "card": {
+        "id": "input-group",
+        "rows": 18,
+        "support": {
+          "differs": 2,
+          "native": 11,
+          "supply": 5
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-008",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-COMPONENT-007",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "An Input with icons, text, a prefix or a button inside the same box."
     },
@@ -2650,9 +2893,60 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-inspector",
-      "card": null,
+      "card": {
+        "id": "inspector",
+        "rows": 18,
+        "support": {
+          "differs": 1,
+          "native": 10,
+          "supply": 7
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-015",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-COMPONENT-007",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "The inside of a properties pane: collapsible sections of label and control rows. Put it in a Panel."
     },
@@ -2858,15 +3152,60 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-panel",
-      "card": null,
+      "card": {
+        "id": "panel",
+        "rows": 14,
+        "support": {
+          "differs": 2,
+          "native": 5,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-CONTAIN-CONTENT",
         "JOB-SECONDARY-CONTENT"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-015",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-PANEL-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-PANEL-008",
           "via": [
+            "card",
             "mentions"
           ]
         }
@@ -2959,11 +3298,104 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-questionnaire",
-      "card": null,
+      "card": {
+        "id": "questionnaire",
+        "rows": 31,
+        "support": {
+          "differs": 6,
+          "native": 20,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-SHOW-POLL-RESULTS"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-023",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-024",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-025",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-026",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-027",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-028",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-LAYOUT-FIELD-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-012",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-013",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -3290,11 +3722,26 @@
       "from": "names",
       "status": "have",
       "registry": "vois-scroll-area",
-      "card": null,
+      "card": {
+        "id": "scroll-area",
+        "rows": 18,
+        "support": {
+          "differs": 3,
+          "native": 10,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-CONTAIN-CONTENT"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -3302,13 +3749,46 @@
       "from": "names",
       "status": "have",
       "registry": "vois-segmented-control",
-      "card": null,
+      "card": {
+        "id": "segmented-control",
+        "rows": 24,
+        "support": {
+          "differs": 5,
+          "native": 12,
+          "supply": 7
+        }
+      },
       "jobs": [
         "JOB-CHOOSE-FROM-LIST",
         "JOB-SWITCH-VIEWS",
         "JOB-TRIGGER-ACTION"
       ],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-007",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-003",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": [],
       "note": "Built on shadcn's ToggleGroup, fixed to one choice. Exports SegmentedControl and SegmentedControlItem only. ToggleGroup is vois-toggle-group's name."
     },
@@ -3599,9 +4079,35 @@
       "from": "names",
       "status": "have",
       "registry": "vois-specialized-inputs",
-      "card": null,
+      "card": {
+        "id": "specialized-inputs",
+        "rows": 14,
+        "support": {
+          "native": 6,
+          "supply": 8
+        }
+      },
       "jobs": [],
-      "rules": [],
+      "rules": [
+        {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-009",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-031",
+          "via": [
+            "card"
+          ]
+        }
+      ],
       "lookalikes": []
     },
     {
@@ -3642,14 +4148,46 @@
       "from": "outsideInventory",
       "status": null,
       "registry": "vois-stepper",
-      "card": null,
+      "card": {
+        "id": "stepper",
+        "rows": 18,
+        "support": {
+          "native": 12,
+          "supply": 6
+        }
+      },
       "jobs": [
         "JOB-MULTISTEP-GUIDE"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-011",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-COLOR-003",
           "via": [
+            "card",
             "lookalike"
           ]
         },
@@ -3657,6 +4195,12 @@
           "rule": "DS-COMPONENT-001",
           "via": [
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-007",
+          "via": [
+            "card"
           ]
         }
       ],
@@ -3988,15 +4532,53 @@
       "from": "names",
       "status": "have",
       "registry": "vois-textarea",
-      "card": null,
+      "card": {
+        "id": "textarea",
+        "rows": 17,
+        "support": {
+          "native": 12,
+          "supply": 5
+        }
+      },
       "jobs": [
         "JOB-ACCEPT-TEXT"
       ],
       "rules": [
         {
+          "rule": "DS-A11Y-006",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-031",
           "via": [
-            "authored"
+            "authored",
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-LAYOUT-FIELD-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-LAYOUT-FIELD-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-LAYOUT-FIELD-004",
+          "via": [
+            "card"
           ]
         }
       ],
@@ -4322,6 +4904,12 @@
       "verification": "judgment",
       "rule": "Use `<ul>` or `<ol>` for lists of items. Don't use a stack of `<div>` siblings when the content is semantically a list."
     },
+    "DS-A11Y-015": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Don't use heading elements (`<h1>`–`<h6>`) just to get a certain font size. Use them for document structure. Style with CSS."
+    },
     "DS-A11Y-016": {
       "category": "DS-A11Y",
       "severity": "required",
@@ -4369,6 +4957,36 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "Anything the user can do by dragging can also be done with a single tap or the arrow keys (WCAG 2.2 criterion 2.5.7, Dragging Movements)."
+    },
+    "DS-A11Y-024": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Mark every question \"Required\" or \"Optional\" in words, not with an asterisk alone. Set `aria-required` on required questions. After a failed check set `aria-invalid`, put a specific error under the question, and move focus to the first error."
+    },
+    "DS-A11Y-025": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "In a one-question-per-screen flow, moving to another question moves focus to the new question title and announces it. This holds for Next and for Back."
+    },
+    "DS-A11Y-026": {
+      "category": "DS-A11Y",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "In a questionnaire, honour `prefers-reduced-motion` and also offer a visible Reduce motion control. The control starts from the device setting (off unless the person turned on Reduce Motion there) and never starts on by itself. Between questions use no slide or scale. Fade the old question out and the new one in over `--motion-duration-fast`, so the change never cuts (DS-ANIMATION-004)."
+    },
+    "DS-A11Y-027": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "A poll or quiz result never relies on colour alone. The correct option carries a check icon and the words 'Correct answer'. The respondent's own pick carries the words 'Your answer'. Each row reads as text: label, percent, and count when shown. Bars are decorative (aria-hidden) and the bar fill has 3:1 contrast against its track."
+    },
+    "DS-A11Y-028": {
+      "category": "DS-A11Y",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "When results appear, announce one short summary in a polite live region and move focus to the results heading. Do not announce every bar or every live update. Bars that animate stay inside `DS-ANIMATION-001` and crossfade instead of growing under reduced motion (DS-A11Y-026, DS-ANIMATION-004)."
     },
     "DS-A11Y-029": {
       "category": "DS-A11Y",
@@ -4423,6 +5041,12 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "A Spinner or Skeleton that stands for loading has a text name (\"Loading orders\") in a polite live region, or `aria-busy=\"true\"` on the region that is loading. A spinner with no text next to it is not decoration."
+    },
+    "DS-ANIMATION-001": {
+      "category": "DS-ANIMATION",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "UI animations: under `300ms` as a default."
     },
     "DS-ANIMATION-003": {
       "category": "DS-ANIMATION",
@@ -4514,6 +5138,12 @@
       "verification": "judgment",
       "rule": "Use the five elevation tiers from Figma, `--shadow-base` to `--shadow-xlarge`, and match each element to the tier in `data/elevation-map.json`. Card, Choice Card and the segmented indicator rest at Base. Card hover, resting Choice Card hover, Switch knob and Hover Card are Small. Menus and select lists are Medium and pair with the dropdown z-index. Dialog and Tooltip are Large and pair with the overlay or modal z-index. XLarge is only for a dragged item or a full-screen surface. Layers run in role order (page, dropdown, overlay, modal), so don't put a heavier shadow on a lower layer than on the one above it. The exception is a popup opened from a dialog (menu, select, hover card, tooltip): it stacks above the modal and keeps its own lighter tier."
     },
+    "DS-ELEVATION-003": {
+      "category": "DS-ELEVATION",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "Move an element by at most one tier when its state changes, using the map in `data/elevation-map.json`: hover goes up one tier at most and never down, pressed goes down one tier or to flat, a dragged item goes to a high tier, a disabled element is flat or unchanged. Focus never changes elevation. The focus ring is the focus indicator (`DS-A11Y-018`)."
+    },
     "DS-ELEVATION-005": {
       "category": "DS-ELEVATION",
       "severity": "recommended",
@@ -4544,6 +5174,12 @@
       "verification": "judgment",
       "rule": "Icon-button sizes follow the Button heights: `icon-sm` 28 with a 16 glyph, `icon` 36 with a 20 glyph (the default), `icon-lg` 48 with a 24 glyph. On a coarse pointer (`@media (any-pointer: coarse)`, not the screen width) they step up to 36/20, 48/24 and 56/28. The target is at least 44 (48 on a coarse pointer) through invisible expansion (DS-A11Y-001). Never smaller than `icon-sm`, except a button inside a field and a chip's remove control (DS-ICON-006). One icon-button size and one glyph size per row."
     },
+    "DS-ICON-004": {
+      "category": "DS-ICON",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Targets of neighboring icon buttons can touch but never overlap. The gap between two visuals is at least the larger of 8px and the target minus the visual: 16 between `icon-sm` buttons and 8 between `icon` or `icon-lg` buttons on a fine pointer, 12 between `icon-sm` buttons on a coarse pointer. If a row cannot fit the gap, move actions into a menu."
+    },
     "DS-ICON-005": {
       "category": "DS-ICON",
       "severity": "required",
@@ -4555,6 +5191,30 @@
       "severity": "recommended",
       "verification": "judgment",
       "rule": "Place icon buttons by role: app bar `icon` with at most 4 actions plus a \"More actions\" menu; dense desktop toolbar `icon-sm`; table row `icon-sm` with at most 3 visible; close a dialog, sheet or panel with `icon` in the top end corner, `aria-label=\"Close\"`; a button inside a field is an InputGroupButton `icon-sm` (28) or `icon-xs` (24), never taller than the field, with a 44 target (48 on a coarse pointer); bottom nav on touch `icon-lg` with a label, navigation only; a primary on-screen action `icon-lg`, with emphasis from the variant. Actions under an AI chat message are `icon-sm` with no background, at most 4 in the row; there is no 20px or 24px icon button. A chip's remove control may be smaller only inside a chip under 28px tall, when its target reaches 24px with spacing (WCAG 2.5.8), and never as the only way to do a destructive action."
+    },
+    "DS-ICON-007": {
+      "category": "DS-ICON",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "Icon buttons come in styles by background: no background (`variant=\"ghost\"`, the default, for toolbars, app bars, table rows and actions under a chat message) Soft (`variant=\"soft\"`, a light gray resting fill `--action-icon-soft-resting`, for a button that must read as a button at rest on a plain surface) and Glass (`variant=\"glass\"`, the glass subtle tier, only over an image, video or map, DS-GLASS-001). Soft's hover and pressed fills are one step above the ghost's. One style per row. Sizes, gaps and tap areas are the same for every style."
+    },
+    "DS-LAYOUT-FIELD-001": {
+      "category": "DS-LAYOUT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Text areas that grow with their content use field-sizing: content (Tailwind v4: field-sizing-content). No JavaScript autosizing: no scrollHeight measuring, ResizeObserver, or autosize libraries."
+    },
+    "DS-LAYOUT-FIELD-003": {
+      "category": "DS-LAYOUT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Set min-block-size and max-block-size from the line-count tokens using the lh unit plus the field's block padding. Do not rely on the rows attribute for the minimum, because browsers ignore rows under field-sizing: content. Scroll inside the field with overflow-y: auto at the maximum."
+    },
+    "DS-LAYOUT-FIELD-004": {
+      "category": "DS-LAYOUT",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Wrap field-sizing styles in @supports (field-sizing: content). Keep the rows attribute and resize: vertical as the fallback for browsers without support."
     },
     "DS-LAYOUT-WIDTH-001": {
       "category": "DS-LAYOUT",
@@ -4670,6 +5330,12 @@
       "verification": "detector",
       "rule": "Panel and pane widths are token names. Never a raw number in code, in a template or in a design spec."
     },
+    "DS-RESPONSIVE-007": {
+      "category": "DS-RESPONSIVE",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "When content doesn't fit, prefer reflow, then collapse, then hide, in that order, before shrinking text or spacing to cram the same layout into less room. Shrinking is the last resort and never overrides the DS-RESPONSIVE-004 minimums."
+    },
     "DS-RESPONSIVE-008": {
       "category": "DS-RESPONSIVE",
       "severity": "recommended",
@@ -4687,6 +5353,18 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "A bottom sheet and a full-screen form pad their edges with env(safe-area-inset-bottom), env(safe-area-inset-left) and env(safe-area-inset-right)."
+    },
+    "DS-RESPONSIVE-012": {
+      "category": "DS-RESPONSIVE",
+      "severity": "recommended",
+      "verification": "judgment",
+      "rule": "Below 360px a 5-point Likert goes vertical if a point would be under 44px, rank keeps its drag handle and arrow buttons at 44px and the label wraps, and padding shrinks. Text stays 16px. There is no horizontal scroll at 320px."
+    },
+    "DS-RESPONSIVE-013": {
+      "category": "DS-RESPONSIVE",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Option rows inside a questionnaire (radio, checkbox, and poll result rows) are 56px minimum at every width. This is an accepted exception to the compact density spec. It applies inside PATH-H only. Dense agent tools keep their own row height."
     },
     "DS-SHAPE-008": {
       "category": "DS-SHAPE",

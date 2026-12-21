@@ -1,0 +1,160 @@
+{
+  "id": "button-group",
+  "name": "Button group",
+  "purpose": "Join a few related actions into one control, such as Previous and Next, or a split button with its menu.",
+  "notFor": [
+    {
+      "use": "SegmentedControl",
+      "when": "The buttons choose one view or mode that stays chosen."
+    },
+    {
+      "use": "ToggleGroup",
+      "when": "Each button turns a setting on or off."
+    },
+    {
+      "use": "A toolbar",
+      "when": "There are many controls in a row and arrow keys should move between them."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/button-group/button-group.tsx, with registry/vois/button/button.tsx",
+    "note": "Button group is outside the Notion UI SDK inventory, whose Toolbar page is a different control. Behaviors come from the item's own design notes and the DS rules, checked against the Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "ButtonGroup",
+      "required": true,
+      "note": "The row (or column). Holds Vois Buttons, outline or secondary. orientation is horizontal or vertical."
+    },
+    {
+      "part": "Button",
+      "required": true,
+      "note": "Each action. The group joins the edges and does not restyle the colors."
+    },
+    {
+      "part": "ButtonGroupText",
+      "required": false,
+      "note": "A label segment, such as a count or a unit, with the Button's edge."
+    },
+    {
+      "part": "ButtonGroupSeparator",
+      "required": false,
+      "note": "A 1px line between two parts of one control, such as a split button and its menu trigger."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-BUTTON-GROUP-001",
+      "group": "interaction",
+      "text": "Each button runs its own action.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: the group is a div that only styles its children",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-002",
+      "group": "keyboard",
+      "text": "Tab moves to each button in turn. Arrow keys do nothing.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: role=group with no key handling",
+      "note": "That is right for a few actions. For a long row of controls, use a toolbar with arrow keys.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-003",
+      "group": "focus",
+      "text": "The focused button sits above its neighbors, and its ring is drawn inside it so no neighbor covers it.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: a focus-visible child gets position relative and z-10, and a Button's outline offset becomes -2px",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-004",
+      "group": "state",
+      "text": "The buttons share edges: one line between neighbors, rounded corners only at the two ends.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: every child after the first moves back 1px and the corners that face each other are square",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-005",
+      "group": "state",
+      "text": "Hover, press, disabled and the colors come from each Button's variant.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: the group sets no color, background or state classes on its children",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-006",
+      "group": "state",
+      "text": "orientation=\"vertical\" stacks the buttons and joins the top and bottom edges.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: the vertical variant uses flex-col with the same 1px overlap and square inner corners",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-007",
+      "group": "accessibility",
+      "text": "The group has a spoken name.",
+      "support": "supply",
+      "note": "It is role=group with no name. Pass aria-label, or aria-labelledby pointing at the text that names it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-008",
+      "group": "accessibility",
+      "text": "A separator between parts is announced as a separator and is not a tab stop.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: ButtonGroupSeparator is a div with role=separator and aria-orientation",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-009",
+      "group": "accessibility",
+      "text": "ButtonGroupText is read in order, as plain text.",
+      "support": "native",
+      "evidence": "registry/vois/button-group/button-group.tsx: ButtonGroupText is a div with no role",
+      "note": "It is not tied to the buttons. If it names the group, point the group's aria-labelledby at it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-010",
+      "group": "accessibility",
+      "text": "Each icon-only button has a name.",
+      "support": "supply",
+      "note": "Use IconButton inside the group.",
+      "rules": [
+        "DS-ICON-005"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-BUTTON-GROUP-011",
+      "group": "mistake",
+      "text": "Do not use it to switch views or modes. Use SegmentedControl.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-012",
+      "group": "mistake",
+      "text": "Do not mix button sizes in one group. Every button and text segment has the same height.",
+      "support": "supply",
+      "rules": [
+        "DS-COMPONENT-007"
+      ]
+    },
+    {
+      "id": "BHV-BUTTON-GROUP-013",
+      "group": "mistake",
+      "text": "Do not put a child with no border in the group. The 1px overlap would cut into it.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

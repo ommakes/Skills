@@ -1,0 +1,176 @@
+{
+  "id": "panel",
+  "name": "Panel",
+  "purpose": "Show detail about the selected item in a pane that stays beside the main area while the item is selected, such as a properties pane.",
+  "notFor": [
+    {
+      "use": "Sheet or Dialog",
+      "when": "The pane opens for one task and closes when it is done."
+    },
+    {
+      "use": "Sidebar",
+      "when": "The pane holds app navigation."
+    },
+    {
+      "use": "PanelLayout",
+      "when": "You need the pane to push or float by window width. PanelLayout places a Panel for you."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/panel/panel.tsx",
+    "note": "Panel is outside the Notion UI SDK inventory. Behaviors come from vois-components JOB-SECONDARY-CONTENT, the DS-PANEL rules and the item's own design notes, checked against the Vois source on the checked date. Where it sits and when it floats is the Panel layout card. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Panel",
+      "required": true,
+      "note": "The pane, an <aside>. side is right or left; width is min, default or max."
+    },
+    {
+      "part": "PanelHeader, PanelTitle and PanelDescription",
+      "required": false,
+      "note": "The title block, with a line under it. PanelTitle is an h2."
+    },
+    {
+      "part": "PanelContent",
+      "required": true,
+      "note": "The body. Takes the free height and scrolls inside."
+    },
+    {
+      "part": "PanelFooter",
+      "required": false,
+      "note": "Actions, with a line above them, aligned to the end."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-PANEL-001",
+      "group": "interaction",
+      "text": "The pane keeps its width in a row and does not shrink when the main area needs room.",
+      "support": "native",
+      "evidence": "registry/vois/panel/panel.tsx: the panel is shrink-0 with a width token",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-002",
+      "group": "interaction",
+      "text": "The width is one of the push panel tokens: 280, 320 (the default) or 400.",
+      "support": "native",
+      "evidence": "registry/vois/panel/panel.tsx: width min, default and max use --panel-push-min, --panel-push-default and --panel-push-max",
+      "rules": [
+        "DS-PANEL-005",
+        "DS-PANEL-008"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-003",
+      "group": "interaction",
+      "text": "The body scrolls inside while the header and footer stay put.",
+      "support": "native",
+      "evidence": "registry/vois/panel/panel.tsx: the panel is a full-height flex column and PanelContent is flex-1 with overflow-y auto",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-004",
+      "group": "interaction",
+      "text": "It pushes the main area aside when there is room, floats over it when not, and fills the screen below md.",
+      "support": "supply",
+      "note": "Panel only draws the pane. Place it with PanelLayout, which does this (BHV-PANEL-LAYOUT-001 to 003).",
+      "rules": [
+        "DS-PANEL-001",
+        "DS-PANEL-002",
+        "DS-PANEL-003"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-005",
+      "group": "interaction",
+      "text": "Edits made in the pane apply at once. A single action that publishes or copies them goes in the footer.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-006",
+      "group": "keyboard",
+      "text": "A keyboard can scroll the body even when it holds no link or field.",
+      "support": "supply",
+      "note": "Pass tabIndex={0} to PanelContent when it has nothing focusable. It then shows a focus ring inside its edge.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-007",
+      "group": "focus",
+      "text": "The focused body shows a 2px ring inside its edge.",
+      "support": "native",
+      "evidence": "registry/vois/panel/panel.tsx: PanelContent draws a 2px --border-state-focus outline with a negative offset on focus-visible",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-008",
+      "group": "focus",
+      "text": "Opening the pane for a new selection leaves focus where it was.",
+      "support": "supply",
+      "note": "A pane beside the page is not a dialog. Do not move focus into it on open, unless the user opened it from a control and expects to edit.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-009",
+      "group": "state",
+      "text": "The edge faces the main area: on the left of a right pane, on the right of a left one.",
+      "support": "native",
+      "evidence": "registry/vois/panel/panel.tsx: side right draws border-l and side left draws border-r in --border-pretty",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-010",
+      "group": "accessibility",
+      "text": "The pane is a complementary landmark with a name.",
+      "support": "differs",
+      "evidence": "registry/vois/panel/panel.tsx: Panel renders an <aside> and sets no name",
+      "note": "Pass aria-labelledby pointing at the PanelTitle's id, or aria-label, so a screen reader can tell it from other landmarks.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-011",
+      "group": "accessibility",
+      "text": "The title is a heading at the right level for the page.",
+      "support": "differs",
+      "evidence": "registry/vois/panel/panel.tsx: PanelTitle is always an h2",
+      "note": "Render it as another level with your own heading if h2 does not fit the page outline.",
+      "rules": [
+        "DS-A11Y-015"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-PANEL-012",
+      "group": "mistake",
+      "text": "Do not set the width in pixels. Use the width prop or a panel token.",
+      "support": "supply",
+      "rules": [
+        "DS-PANEL-008"
+      ]
+    },
+    {
+      "id": "BHV-PANEL-013",
+      "group": "mistake",
+      "text": "Do not put app navigation in a Panel. Use a Sidebar.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-PANEL-014",
+      "group": "mistake",
+      "text": "Do not use a Panel for a task that ends, such as a form someone submits and leaves. Use a Sheet or Dialog.",
+      "support": "supply",
+      "rules": [
+        "DS-PANEL-001"
+      ]
+    }
+  ]
+}
