@@ -452,7 +452,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 `vois/segmented-control/segmented-control.tsx` is shadcn's ToggleGroup fixed to one choice (no `type` prop, always `single`), from the Figma Segments set. It exports `SegmentedControl` and `SegmentedControlItem`, the names `vois-components` uses. It no longer exports `ToggleGroup` or `ToggleGroupItem`: those names are `vois-toggle-group`'s.
 
-A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-pretty`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
+A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-pretty`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
 
 ### `vois-toggle-group`
 
@@ -664,7 +664,7 @@ It is display only. Name it with `aria-label` or `aria-labelledby`; nothing warn
 
 Every drawer needs a `DrawerTitle`, even a visually hidden one. Do not pass your own `id` to the title or description. `autoFocus` is on, so focus moves into the drawer when it opens and returns to the trigger when it closes. The close button is the way out that needs no dragging. Do not open a drawer from a dialog or another drawer (`DS-MODAL-006`); the nested drawer is not exported. A second step replaces the content of the same drawer.
 
-Bottom and top drawers are at most 90dvh. A bottom drawer shows a drag handle. Left and right drawers take a `size` of the `--panel-overlay-sm`, `-md` or `-lg` width and go full screen below `md`. The slide and the scrim run on `--motion-duration-slow`. Under reduced motion the drawer does not slide: it and the scrim fade in (`--motion-duration-fast`) and out (`--motion-duration-instant`) in place.
+Bottom and top drawers are at most 90dvh. A bottom drawer shows a drag handle. Left and right drawers take a `size` of the `--panel-overlay-sm`, `-md` or `-lg` width and go full screen below `md`. The slide and the scrim run on `--motion-duration-base` with `--motion-ease-standard`, the open and dismiss timing in `vois-components` `motion-tray.md`. Under reduced motion the drawer does not slide: it and the scrim fade in (`--motion-duration-fast`) and out (`--motion-duration-instant`) in place.
 
 ### `vois-carousel`
 

@@ -5,8 +5,8 @@
     "jobs": 24,
     "cards": 53,
     "rules": 291,
-    "linkedRules": 130,
-    "globalRules": 161,
+    "linkedRules": 131,
+    "globalRules": 160,
     "pathNodes": 249,
     "fieldRules": 37
   },
@@ -2513,7 +2513,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "Built on Vaul. Focus moves in on open (Vaul leaves it off). The close button is the alternative to dragging. Slide motion is on --motion-duration-slow."
+      "note": "Built on Vaul. Focus moves in on open (Vaul leaves it off). The close button is the alternative to dragging. Slide motion is on --motion-duration-base, the tray timing."
     },
     {
       "id": "DropdownMenu",
@@ -4041,6 +4041,24 @@
         },
         {
           "rule": "DS-ANIMATION-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-ANIMATION-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-MOTION-001",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-MOTION-006",
           "via": [
             "card"
           ]
@@ -5628,6 +5646,12 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "The slow duration token is for large elements only (drawers, sheets, modals entering). It can run up to 500ms. Any other UI animation stays under 300ms, whichever token it uses."
+    },
+    "DS-MOTION-006": {
+      "category": "DS-MOTION",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Springs are allowed when `bounce` is `0` and the duration comes from a motion token (`motionSpring` in `motion-tokens.ts`). A transition that is retargeted mid-flight continues from its current position and velocity, not from the start."
     },
     "DS-MOTION-007": {
       "category": "DS-MOTION",

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.48.0] - 2026-12-21
+
+Two places where a component disagreed with the motion specs, settled toward the Family motion the specs come from (vois-components 1.65.0).
+
+- **Drawer:** the slide, the scrim fade and the settle after a drag run on `--motion-duration-base` (250ms) with `--motion-ease-standard`, the open and dismiss timing in `vois-components` `motion-tray.md`. They ran on `--motion-duration-slow` (400ms) with `--motion-ease-emphasized`. `DS-MOTION-002` still allows the slow token for a large surface; it is a ceiling, not the default. Reduced motion is unchanged: no slide, a fade in on `--motion-duration-fast` and out on `--motion-duration-instant`. `npm run drawer:test` checks the new timing.
+- **SegmentedControl:** a pointer press slides the chosen fill from the old item to the new one over `--motion-duration-fast` with `--motion-ease-standard`, as `motion-morphs.md` (Directional transition) asks for a segmented control. The slide is a separate fill (`data-slot="segmented-control-thumb"`, hidden from assistive tech) that moves with transform only; the labels stay put. A keyboard choice (Space or Enter), a value the app sets and reduced motion swap the fill in place as before (`DS-ANIMATION-003`, `DS-ANIMATION-004`). A press during a slide starts the next one from where the fill is (`DS-MOTION-006`). Each item now carries `data-value`. A `ref` on `SegmentedControl` still reaches the root.
+- New `npm run segmented-control:test` (5 browser tests): the pointer slide and its tokens, no slide from the keyboard or under reduced motion, a press during a slide, and the new item always ending with its own fill. It skips where Chromium is not installed.
+
 ## [0.47.0] - 2026-12-21
 
 The last touch targets, and the seven design calls PR 210 left open, each set to its suggested default (vois-components 1.64.0).

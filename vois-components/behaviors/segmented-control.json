@@ -40,7 +40,7 @@
     {
       "part": "SegmentedControlIndicator",
       "required": false,
-      "note": "Notion names it. Vois has no such part: each item draws its own chosen fill, and nothing slides."
+      "note": "Notion names it. Vois has no such part to place: each item draws its own chosen fill, and a pointer press slides a separate fill (the thumb, data-slot segmented-control-thumb) from the old item to the new one."
     }
   ],
   "behaviors": [
@@ -65,10 +65,13 @@
       "group": "interaction",
       "text": "The chosen look moves to the new item.",
       "support": "differs",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: each item draws its own indicator, and its fill and edge fade in on the new item over --motion-duration-fast",
-      "note": "Nothing slides, so there is no first-placement or direction state. Do not add a slide: a choice made with the keyboard would slide too.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: a pointer press slides a thumb from the old fill to the new item with transform over --motion-duration-fast and --motion-ease-standard; a keyboard choice, a value the app sets, and reduced motion swap the fill in place (fade over --motion-duration-fast). registry/scripts/segmented-control.test.mjs checks each case in a browser",
+      "note": "The slide follows the input, as motion-morphs.md Directional transition asks: pointer presses slide, Space or Enter swaps at once, so a keyboard user never waits on it. A press during a slide starts from where the fill is. Nothing slides on first placement or when the app sets the value.",
       "rules": [
-        "DS-ANIMATION-003"
+        "DS-ANIMATION-003",
+        "DS-ANIMATION-004",
+        "DS-MOTION-001",
+        "DS-MOTION-006"
       ]
     },
     {

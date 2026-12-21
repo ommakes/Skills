@@ -95,13 +95,13 @@ test("a slow drag past a quarter of its height closes it, a slow short drag snap
   await page.close();
 });
 
-test("the slide and the scrim use the motion tokens, not Vaul's own 0.5s", { skip }, async () => {
+test("the slide and the scrim use the tray timing tokens (base and standard), not Vaul's own 0.5s", { skip }, async () => {
   const { page, content, show } = await open();
   const tokens = await page.evaluate(() => {
     const cs = getComputedStyle(document.documentElement);
-    return { slow: cs.getPropertyValue("--motion-duration-slow").trim(), ease: cs.getPropertyValue("--motion-ease-emphasized").trim() };
+    return { base: cs.getPropertyValue("--motion-duration-base").trim(), ease: cs.getPropertyValue("--motion-ease-standard").trim() };
   });
-  assert.equal(tokens.slow, "400ms");
+  assert.equal(tokens.base, "250ms");
   await page.getByRole("button", { name: "Open bottom" }).click();
   await content.waitFor();
   const read = () => page.evaluate(() => {
@@ -111,9 +111,9 @@ test("the slide and the scrim use the motion tokens, not Vaul's own 0.5s", { ski
   const got = await read();
   assert.equal(got.content.name, "slideFromBottom", "Vaul's slide still runs");
   for (const part of [got.content, got.overlay]) {
-    assert.equal(part.duration, "0.4s", "the animation lasts --motion-duration-slow");
-    assert.equal(part.transition, "0.4s", "and so does the transition a drag release uses");
-    assert.match(part.timing, /cubic-bezier\(0\.23, 1, 0\.32, 1\)/, "on --motion-ease-emphasized");
+    assert.equal(part.duration, "0.25s", "the animation lasts --motion-duration-base, as the tray spec asks");
+    assert.equal(part.transition, "0.25s", "and so does the transition a drag release uses");
+    assert.match(part.timing, /cubic-bezier\(0\.165, 0\.84, 0\.44, 1\)/, "on --motion-ease-standard");
   }
   await page.close();
 });

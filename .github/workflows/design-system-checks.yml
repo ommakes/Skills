@@ -226,6 +226,8 @@ jobs:
         run: npm run input-otp:test
       - name: Drawer focus, keys, drag and reduced motion in a real browser
         run: npm run drawer:test
+      - name: Segmented control slide in a real browser
+        run: npm run segmented-control:test
       - name: Carousel keys, end buttons and reduced motion in a real browser
         run: npm run carousel:test
       - name: Resizable drag, keys and focus ring in a real browser

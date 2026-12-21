@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.65.0] - 2026-12-21
+
+### Changed
+- **Two conflicts between the motion specs and the components, settled toward the Family motion the specs come from** (registry 0.48.0).
+  - **Drawer timing.** `BHV-DRAWER-012` now says the drawer slides on `--motion-duration-base` with `--motion-ease-standard`, the open and dismiss timing in `motion-tray.md` (Tray lifecycle). It was `--motion-duration-slow` with `--motion-ease-emphasized`, which the tray spec says a sheet does not need. `component-names.json` says the same.
+  - **Segmented control slide.** `BHV-SEGMENTED-CONTROL-003` no longer says "do not add a slide". It now matches `motion-morphs.md` (Directional transition), which already asked a segmented control to slide on a pointer press over `--motion-duration-fast` and swap at once from the keyboard. The anatomy note on the indicator says the same. The rules on the row add `DS-ANIMATION-004`, `DS-MOTION-001` and `DS-MOTION-006`.
+- `data/retrieval-index.json` rebuilt from the cards.
+
 ## [1.64.0] - 2026-12-21
 
 ### Changed
