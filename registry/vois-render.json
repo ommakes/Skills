@@ -405,6 +405,10 @@
       "path": "/send-flow"
     },
     {
+      "id": "button-collapse",
+      "path": "/button-collapse"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },

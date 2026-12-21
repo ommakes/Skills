@@ -15,7 +15,7 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
 - `vois-checkbox` and `vois-switch`: the Figma Checkbox and the Web and iOS Switch.
 - `vois-radio-group` and `vois-tabs`: the Figma Radio, and the Tab (pill) and Tab Nav (underline) sets.
-- `vois-button`: the first component, with icons and a loading state.
+- `vois-button`: the first component, with icons, a loading state and `collapsed`, which narrows it into a circle with a spinner for a committing action whose surface closes next. The harness's `button-collapse` page shows it, and on the Send screen the tray's Send button collapses and its spinner travels to the Activity tab.
 - `vois-icon-button`: an icon-only Button whose `label` is required, so the accessible name cannot be left out (`vois-tokens` `DS-A11Y-007`, `DS-ICON-005`). The label is also the tooltip, shown on hover and focus, never announced twice, and never opened while the button is disabled (`DS-A11Y-029`). Ghost and type `button` by default; sizes are the Button's icon sizes. Use it for every icon-only action. Button's own types stay loose, because shadcn's components name icon buttons with sr-only text that TypeScript cannot see.
 - `vois-textarea` and `vois-field`: the multi-line field that grows as you type, and the label, description, error and wiring around any control.
 - `vois-input-group`: an input with icons, a prefix, a clear or show-password button, or an inline button.

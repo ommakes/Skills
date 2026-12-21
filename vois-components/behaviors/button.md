@@ -50,12 +50,17 @@ Run an action. It shows when the action is working, and it can stay reachable wh
 - **BHV-BUTTON-009** `native` While the action runs the label stays the same. Only the look changes: after 400ms a spinner shows over the label.
 - **BHV-BUTTON-020** `native` A quick action never flashes a spinner. The button locks the moment loading starts, but shows the spinner only once loading has lasted 400ms, and a spinner that showed stays at least 500ms. The button stays locked while the spinner shows. So a button can stay locked up to 500ms after loading ends. Don't clear loading early to make it feel faster: the lock is what stops a double press. (DS-A11Y-037)
 - **BHV-BUTTON-010** `native` After about a second of waiting, screen readers hear a short loading message without focus moving. A quick action stays silent. Change the words with loadingLabel. Use words that say what is loading, such as "Saving order", when the button's own label does not. (DS-A11Y-037)
+- **BHV-BUTTON-021** `native` For a committing action whose surface closes next, collapsed narrows the button into a circle that holds a spinner, in one move. Only when the surface is replaced and the result shows somewhere else, such as confirming a payment (motion-context.md section 3). Anywhere else, use loading. (DS-MOTION-003)
+- **BHV-BUTTON-023** `native` Setting collapsed back to false returns the button at once, for a failure. It shows no success colour. Show the error yourself, near the button. The button only goes back to its label.
+- **BHV-BUTTON-024** `native` Under reduced motion a collapse does not narrow. The label and the spinner crossfade in place. The hand-off follows suit: nothing travels, and the indicator fades in where the result appears. (DS-ANIMATION-004)
+- **BHV-BUTTON-025** `differs` The spinner travelling on to where the result appears is not part of the Button. motion-context.md section 1, item 5. Build it in the screen for now: the flow's Handoff is the reference, and there is no registry item for it yet.
 
 ## Accessibility
 
 - **BHV-BUTTON-013** `native` The hit area is at least the minimum size, and larger on a touch screen, even when the button looks smaller. (DS-A11Y-001)
 - **BHV-BUTTON-014** `supply` The button has a clear text name. An icon-only button has an accessible name that says what it does. Vois Button does not require a name at the icon sizes. Use IconButton, which does. (DS-A11Y-007, DS-ICON-005)
 - **BHV-BUTTON-015** `native` Icons beside the label stay out of its spoken name. An icon passed as a child is not hidden. Pass it as leadingIcon or trailingIcon, or give it aria-hidden. (DS-A11Y-008)
+- **BHV-BUTTON-022** `native` While collapsed it ignores presses, stays enabled and focusable, and its name becomes collapsedLabel, such as Confirming…. Without collapsedLabel the name stays the visible label. (DS-A11Y-029)
 
 ## Common mistakes
 

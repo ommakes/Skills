@@ -46,6 +46,8 @@ Use only when a committing action replaces its surface: confirming a transaction
 4. A failure returns the surface to its normal button at once. No success colour.
 5. If the surface will not be replaced, or the indicator has nowhere to go, do not collapse. Use the status button.
 
+The registry's `vois-button` builds the collapse with `collapsed` and `collapsedLabel`, in plain CSS so the Button still installs without Motion (card `behaviors/button.json`). The hand-off is not a registry item yet: the harness's `send-flow` page carries the spinner to its Activity tab, and that code is the reference.
+
 **Tokens:** `--motion-duration-fast` for the collapse, easing `--motion-ease-standard`. The hand-off uses the shared element tokens (a spinner is small, so `--motion-duration-base`). Each of the two moves runs inside one token `[DS-MOTION-003]`.
 
 **Reduced motion:** the button crossfades to the indicator in place, with no narrowing. The hand-off does not travel: the indicator fades in at its destination.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.52.0] - 2026-12-21
+
+Phase 3 of the send-flow prototype: Confirm (vois-components 1.68.0). Nothing that shipped before changes.
+
+- **`vois-button` gains `collapsed` and `collapsedLabel`:** for a committing action whose surface closes next (motion-context.md section 3). The button locks at once, eases to its disabled look and narrows into a circle holding a Spinner over `--motion-duration-fast`, the label fading out in the same move. It stays enabled and focused, and its name becomes `collapsedLabel`. Setting it back to false returns the button at once. Reduced motion keeps the width and crossfades. Plain CSS on an inline width, so the Button still installs without Motion.
+- **The Send screen ends the flow:** the tray's Send button collapses, the tray closes, and the spinner travels to the Activity tab over `--motion-duration-base` as one indicator, then the status there morphs from Sending to Sent. Under reduced motion, or with the tab off screen, it fades in at the tab. The hand-off lives in the harness story, not the registry, for now. New `button-collapse` page.
+- `npm run motion-components:test` grows to 30 browser tests: the collapse with a pointer, a failure, the keyboard and reduced motion, and the hand-off with and without reduced motion.
+
 ## [0.51.1] - 2026-12-21
 
 - **Fixed `vois-tray`:** a step change made with the pointer now moves the top edge with the `inset()` clip. Before, the sheet mounts in the Drawer's portal after the Tray renders, so the Tray never recorded its opening height, read it as 0 and swapped at once. The Tray now watches the sheet from a callback ref. Caught by the browser test for the clip move, which now says what the sheet did when it fails.

@@ -490,3 +490,128 @@ test("Tray: Close on the first step closes it", { skip }, async () => {
   await page.waitForSelector("[data-slot=tray]", { state: "detached", timeout: 2000 });
   await page.close();
 });
+
+// ---- Button collapse ---------------------------------------------------------------------
+
+const collapseFrames = (page, frames = 30) => sample(page, `
+  const b = document.querySelector("[data-testid=collapse-confirm]");
+  const label = b.querySelector("[data-slot=button-label]");
+  return { w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), collapsed: b.dataset.collapsed === "true", spinner: !!b.querySelector("[data-slot=button-spinner]"), label: Number(getComputedStyle(label).opacity) };
+`, frames);
+
+const collapseState = (page) => page.evaluate(() => {
+  const b = document.querySelector("[data-testid=collapse-confirm]");
+  const r = b.getBoundingClientRect();
+  return {
+    w: Math.round(r.width), h: Math.round(r.height), name: b.getAttribute("aria-label"), busy: b.getAttribute("aria-busy"),
+    disabled: b.hasAttribute("disabled"), focused: document.activeElement === b,
+    spinner: !!b.querySelector("[data-slot=button-spinner]"), presses: document.querySelector("[data-testid=collapse-presses]").textContent,
+  };
+});
+
+test("Button collapse: a press narrows the button to a circle with a spinner, keeps focus and ignores more presses", { skip }, async () => {
+  const page = await open("button-collapse");
+  const before = await collapseState(page);
+  await page.locator("[data-testid=collapse-confirm]").click();
+  const frames = await collapseFrames(page);
+  assert.ok(frames.some((f) => f.w < before.w - 4 && f.w > before.h + 4), `the width narrows over frames (${before.w} to ${before.h}): ${JSON.stringify(frames.map((f) => f.w))}`);
+  assert.ok(frames.every((f) => f.spinner), "the spinner shows at once");
+  await settle(page, 400);
+  const after = await collapseState(page);
+  assert.ok(Math.abs(after.w - after.h) <= 1, `a circle at the end (${after.w} by ${after.h})`);
+  assert.equal(after.name, "Confirming…", "the name follows the state");
+  assert.equal(after.busy, "true");
+  assert.equal(after.disabled, false, "never disabled in the DOM");
+  assert.equal(after.focused, true, "focus stays on the button");
+  await page.keyboard.press("Enter");
+  await settle(page, 200);
+  assert.equal((await collapseState(page)).presses, "Presses: 1", "a press while collapsed is ignored");
+  await page.close();
+});
+
+test("Button collapse: a failure brings the button back at once", { skip }, async () => {
+  const page = await open("button-collapse");
+  const before = await collapseState(page);
+  await page.locator("[data-testid=collapse-confirm]").click();
+  await settle(page, 400);
+  await page.locator("[data-testid=collapse-fail]").click();
+  const first = (await collapseFrames(page, 1))[0];
+  assert.equal(first.w, before.w, "full width on the first frame, no easing back");
+  assert.equal(first.collapsed, false);
+  const after = await collapseState(page);
+  assert.equal(after.name, null, "the name is the label again");
+  assert.equal(after.spinner, false);
+  await page.close();
+});
+
+test("Button collapse: from the keyboard it ends the same, with focus kept", { skip }, async () => {
+  const page = await open("button-collapse");
+  await page.locator("[data-testid=collapse-confirm]").focus();
+  await page.keyboard.press("Enter");
+  await settle(page, 400);
+  const s = await collapseState(page);
+  assert.ok(Math.abs(s.w - s.h) <= 1, `a circle (${s.w} by ${s.h})`);
+  assert.equal(s.focused, true);
+  await page.close();
+});
+
+test("Button collapse: under reduced motion it does not narrow, the label and spinner crossfade in place", { skip }, async () => {
+  const page = await open("button-collapse", { reducedMotion: "reduce" });
+  const before = await collapseState(page);
+  await page.locator("[data-testid=collapse-confirm]").click();
+  const frames = await collapseFrames(page, 20);
+  for (const f of frames) assert.equal(f.w, before.w, "the width holds");
+  await settle(page, 400);
+  const end = (await collapseFrames(page, 1))[0];
+  assert.deepEqual({ spinner: end.spinner, label: end.label }, { spinner: true, label: 0 });
+  await page.close();
+});
+
+// ---- Confirm and the indicator hand-off ---------------------------------------------------
+
+const handoffFrames = (page, frames = 70) => sample(page, `
+  const visible = (el) => !!el && Number(getComputedStyle(el).opacity) > 0;
+  const confirm = document.querySelector("[data-slot=tray] [data-testid=send-confirm]");
+  const fly = document.querySelector("[data-testid=handoff-spinner]");
+  const dest = document.querySelector("[data-testid=activity-indicator]");
+  const t = fly ? getComputedStyle(fly).transform : "none";
+  return {
+    collapsed: confirm?.dataset.collapsed === "true",
+    flying: !!fly, moved: t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)",
+    landed: !!dest,
+    spinners: [confirm?.querySelector("[data-slot=button-spinner]"), fly, dest].filter(visible).length,
+  };
+`, frames);
+
+const activity = (page) => page.evaluate(() => ({
+  status: document.querySelector("[data-testid=activity-status] [data-slot=text-morph] .sr-only")?.textContent ?? null,
+  indicator: !!document.querySelector("[data-testid=activity-indicator]"),
+  tray: !!document.querySelector("[data-slot=tray]"),
+}));
+
+test("Confirm: the button collapses, the tray closes and the spinner travels to Activity as one indicator, then Sent", { skip }, async () => {
+  const { page, tray } = await openTray();
+  await tray.getByRole("button", { name: /^Send / }).click();
+  const frames = await handoffFrames(page);
+  assert.ok(frames[0].collapsed, "the button collapses first");
+  assert.ok(frames.some((f) => f.flying && f.moved), `the spinner travels: ${JSON.stringify(frames.filter((f, i) => i === 0 || JSON.stringify(f) !== JSON.stringify(frames[i - 1])))}`);
+  assert.ok(frames.some((f) => f.landed), "it lands on the Activity tab");
+  for (const f of frames) assert.ok(f.spinners <= 1, "one indicator at a time: it keeps one identity");
+  const sending = await activity(page);
+  assert.deepEqual(sending, { status: "Sending", indicator: true, tray: false });
+  await settle(page, 1500);
+  const done = await activity(page);
+  assert.deepEqual({ status: done.status, indicator: done.indicator }, { status: "Sent", indicator: false });
+  await page.close();
+});
+
+test("Confirm: under reduced motion nothing travels; the indicator fades in at Activity", { skip }, async () => {
+  const { page, tray } = await openTray({ reducedMotion: "reduce" });
+  await tray.getByRole("button", { name: /^Send / }).click();
+  const frames = await handoffFrames(page, 40);
+  for (const f of frames) assert.equal(f.flying, false, "no travel");
+  assert.ok(frames.some((f) => f.landed), "the indicator shows at Activity");
+  await settle(page, 1500);
+  assert.equal((await activity(page)).status, "Sent");
+  await page.close();
+});
