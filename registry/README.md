@@ -6,6 +6,9 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 
 - `vois-tokens`: default values for every Vois token, plus the motion tokens.
 - `vois-theme`: shadcn's variables pointed at those tokens.
+- `vois-motion-tokens`: the motion tokens for Motion and other JavaScript, as `lib/motion-tokens.ts`.
+- `vois-motion-logic`: the helpers from `vois-components/references/motion-logic.md`, as `lib/motion-logic.ts`, generated from the doc.
+- `vois-text-morph`, `vois-number-roll` and `vois-amount-field`: a label whose shared letters travel, a live number whose changed digits roll, and a typed money amount whose digits rise into place. They animate with Motion. The harness's `send-flow` page puts the amount field and the number roll on one Send screen.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
@@ -107,7 +110,7 @@ It is built from three files in `source/`:
 
 ```bash
 node registry/scripts/build-tokens.mjs --verify-export <checksum>   # the file is exactly what Figma exported
-node registry/scripts/build-tokens.mjs                              # writes vois/tokens/vois-tokens.css
+node registry/scripts/build-tokens.mjs                              # writes vois/tokens/vois-tokens.css and the motion and shape files
 ```
 
 **A product's own brand.** Write a brand file with the seventeen slots and build your own copy. It goes to stdout, and nothing in this repo changes. A brand file written for the earlier sixteen slots fails until you add `--action-primary-text`, the color of primary labels and icons. Pick one that meets 4.5:1 on each `--action-primary-*` fill.
@@ -174,6 +177,22 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 - **Durations** are written in ms. Every other number is px.
 - **Easing** comes from a Figma string variable, exported as `{ "css": "cubic-bezier(...)" }`. The generator accepts that form only on a `--motion-ease-*` token, and only for a `cubic-bezier` with four numbers.
 - **Values must match the skill.** The checker requires the values to equal the starter block in `vois-tokens/references/animation.md`. A change to one means a change to both.
+
+### Motion tokens for JavaScript (`vois-motion-tokens`)
+
+`vois/tokens/motion-tokens.ts` is written in the same run as `motion-tokens.css`, from the same values, and installs as `lib/motion-tokens.ts`. It holds `motionDuration` (seconds), `motionDistance` (px), `motionEase` (cubic-bezier points) and `motionSpring.standard` (bounce 0 at the base duration, `DS-MOTION-006`). An alias token resolves to the value it points at. `--check` fails if the file is stale, and `npm run motion-tokens:test` type-checks every token against Motion's own `Transition` type. The file is plain constants and does not import Motion.
+
+### Motion logic (`vois-motion-logic`)
+
+`vois/motion/motion-logic.ts` is every TypeScript block of `vois-components/references/motion-logic.md`, in order, written by `node registry/scripts/build-motion-logic.mjs`. The doc is the source and `vois-components/scripts/motion-logic.test.mjs` tests each helper there. `check-registry` fails when the file is not what the script writes. It installs a keydown and pointerdown listener when it loads, for `inputSource()`.
+
+### Motion (motion.dev)
+
+Motion is for new items only. The components that ship today keep their CSS transitions, so adding Motion changes none of them.
+
+- **Pinned.** `package.json` has `motion` as an exact dev dependency (15.0.3), so the harness and the type check run against one version.
+- **Only listed items may import it.** `check-registry` fails when an item imports `motion` (or `framer-motion`) and is not in `MOTION_ITEMS` in `scripts/check-registry.mjs`. Today the list is `vois-text-morph`, `vois-number-roll` and `vois-amount-field`. An item on it must list `"motion@15.0.3"` in its `dependencies`, the same version as the dev dependency.
+- **What it costs.** Measured with esbuild, minified, React left out: the `motion` component from `motion/react` adds about 54 KB gzipped to a page; `animate` from `motion/mini` adds about 3.3 KB. Pick the smallest import that does the job.
 
 ### `vois-glass`
 

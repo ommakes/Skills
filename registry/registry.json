@@ -48,6 +48,32 @@
       ]
     },
     {
+      "name": "vois-motion-tokens",
+      "type": "registry:lib",
+      "title": "Vois motion tokens (JS)",
+      "description": "The Vois motion tokens for Motion (motion.dev) and other JavaScript: motionDuration in seconds, motionDistance in px, motionEase as cubic-bezier points and motionSpring.standard (bounce 0, base duration). Generated with motion-tokens.css from the same values, so the two cannot drift. Plain constants: it does not import Motion, and an app that animates only with CSS does not need it.",
+      "files": [
+        {
+          "path": "vois/tokens/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-tokens.ts"
+        }
+      ]
+    },
+    {
+      "name": "vois-motion-logic",
+      "type": "registry:lib",
+      "title": "Vois motion logic",
+      "description": "The small motion helpers the Vois motion specs rely on (token reading, label alignment, digit keys, typed-input keys, fit to width, input source, icon and direction plans, series morph, tray plan), generated from vois-components/references/motion-logic.md, where every helper is tested. Plain TypeScript with no dependency. It installs a keydown and pointerdown listener on load, for inputSource().",
+      "files": [
+        {
+          "path": "vois/motion/motion-logic.ts",
+          "type": "registry:lib",
+          "target": "lib/motion-logic.ts"
+        }
+      ]
+    },
+    {
       "name": "vois-glass",
       "type": "registry:lib",
       "title": "Vois glass",
@@ -1281,6 +1307,75 @@
           "path": "vois/data-table/data-table.tsx",
           "type": "registry:ui",
           "target": "components/ui/data-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-text-morph",
+      "type": "registry:ui",
+      "title": "Vois TextMorph",
+      "description": "A one-line label whose shared letters travel to their new place while the rest fade and rise by --motion-distance-short, in one --motion-duration-base (Save to Saved, Review order to Submit order). Crossfades when the texts share too little or under reduced motion. Screen readers get the final text once. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-motion-logic.json",
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json"
+      ],
+      "files": [
+        {
+          "path": "vois/text-morph/text-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/text-morph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-number-roll",
+      "type": "registry:ui",
+      "title": "Vois NumberRoll",
+      "description": "A live number where only the changed digits roll, keyed by place from the decimal, over --motion-duration-fast; new places fade in and the rest glide. Swaps at once above two updates a second, crossfades under reduced motion, and announces the settled value in a polite status. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-motion-logic.json",
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json"
+      ],
+      "files": [
+        {
+          "path": "vois/number-roll/number-roll.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/number-roll.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-amount-field",
+      "type": "registry:ui",
+      "title": "Vois AmountField",
+      "description": "A large typed money amount on a real inputmode=decimal input: each typed digit rises into place inside its mask, separators glide, the figure scales to fit its width (never below minScale), and max sets aria-invalid with no shake. Crossfades under reduced motion and announces the amount after a pause. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-motion-logic.json",
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json"
+      ],
+      "files": [
+        {
+          "path": "vois/amount-field/amount-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/amount-field.tsx"
         }
       ]
     }

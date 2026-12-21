@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.65.0
+version: 1.66.0
 ---
 
 # Vois Component Selection Skill
@@ -111,6 +111,9 @@ Do this before you write markup for any piece of UI.
 | Status or category label on an item | Badge | Button, colored text alone |
 | A person's photo or initials | Avatar (alt or hidden name in the fallback) | A round div with an img |
 | Setting your own picture or a workspace logo | AvatarUpload (registry `vois-avatar-upload`) | A round div with a hidden file input and a + badge |
+| A money amount that is the screen's main job | AmountField (registry `vois-amount-field`) | A plain Input with a big font size |
+| One number that updates from live data while watched | NumberRoll (registry `vois-number-roll`) | Animating the whole number on each update |
+| A label that changes in place and keeps part of its text | TextMorph (registry `vois-text-morph`) | Fading the whole label out, then in |
 | A typed email, phone, web address, ZIP or name | SpecializedInputs | Input with a guessed type |
 | An icon, prefix, unit or button inside an input's box | InputGroup | An icon placed over an Input |
 | Options that each need a line of explanation | ChoiceList (rows) or ChoiceCard (tiles) | RadioGroup, Select |

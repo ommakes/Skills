@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.58.1] - 2026-12-21
+
+### Changed
+- `references/animation.md`: the `motion-tokens.ts` for Motion now ships from the registry as `vois-motion-tokens` (`lib/motion-tokens.ts`), generated from the same values as `motion-tokens.css`. No rule changed.
+
+---
+
 ## [1.58.0] - 2026-12-21
 
 ### Added

@@ -2,6 +2,7 @@
 // Builds vois/tokens/vois-tokens.css from the Figma export and a brand file.
 //
 //   node registry/scripts/build-tokens.mjs                 write the CSS (vois-tokens.css, motion-tokens.css, shape-tokens.css)
+//                                                          and motion-tokens.ts, the motion tokens for JavaScript
 //   node registry/scripts/build-tokens.mjs --check         fail if the committed CSS is not what this writes
 //   node registry/scripts/build-tokens.mjs --brand <file>  use another brand file (a product's own theme;
 //                                                          the CSS goes to stdout, nothing is written)
@@ -26,6 +27,7 @@ const registryDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const SOURCE = join(registryDir, "source");
 const OUT = join(registryDir, "vois/tokens/vois-tokens.css");
 const MOTION_OUT = join(registryDir, "vois/tokens/motion-tokens.css");
+const MOTION_TS_OUT = join(registryDir, "vois/tokens/motion-tokens.ts");
 const SHAPE_OUT = join(registryDir, "vois/tokens/shape-tokens.css");
 
 // ---- Color ---------------------------------------------------------------------------
@@ -242,6 +244,7 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
   const light = [];
   const dark = [];
   const motion = [];
+  const motionValues = new Map();
   for (const k of [...names].sort()) {
     const [l, d] = modes(merged[k]);
     const lc = cssValue(l, names, k);
@@ -252,6 +255,7 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
       if (dc !== lc) throw new Error(`${k}: a motion token has one value for both modes`);
       if (lc.startsWith("var(") && !isMotion(lc.slice(4, -1))) throw new Error(`${k}: a motion token may only alias a motion token`);
       motion.push(`  ${k}: ${lc};`);
+      motionValues.set(k, lc);
       continue;
     }
     if (lc.startsWith("var(") && isMotion(lc.slice(4, -1))) throw new Error(`${k}: aliases a motion token; motion tokens live in motion-tokens.css`);
@@ -358,7 +362,91 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
     "}",
     "",
   ].join("\n");
-  return { tokens: tokensCss, motion: motionCss };
+  return { tokens: tokensCss, motion: motionCss, motionTs: motionTs(motionValues, pendingLine) };
+}
+
+// ---- Motion for JavaScript -----------------------------------------------------------------
+// motion-tokens.ts holds the same tokens as motion-tokens.css, in the units Motion takes: durations in
+// seconds, distances as px numbers, easing as the four cubic-bezier points. It is written from the same
+// values in the same run, so the two files cannot drift. An alias resolves to the value it points at,
+// since a JS object has nothing like var(). The spring is fixed: bounce 0 at the base duration
+// (vois-tokens DS-MOTION-006).
+const MOTION_GROUPS = { duration: "motionDuration", distance: "motionDistance", ease: "motionEase" };
+const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+const jsNumber = (n) => String(+n.toFixed(6));
+
+export function motionTsValue(name, css, values) {
+  let v = css;
+  for (let steps = 0; v.startsWith("var("); steps++) {
+    if (steps > values.size) throw new Error(`${name}: alias loop`);
+    const target = v.slice(4, -1);
+    if (!values.has(target)) throw new Error(`${name}: aliases ${target}, which is not a motion token`);
+    v = values.get(target);
+  }
+  const group = name.split("-")[3];
+  if (group === "duration") {
+    const m = /^(\d+(?:\.\d+)?)ms$/.exec(v);
+    if (!m) throw new Error(`${name}: a duration must be ms, got ${v}`);
+    return jsNumber(Number(m[1]) / 1000);
+  }
+  if (group === "distance") {
+    const m = /^(\d+(?:\.\d+)?)px$/.exec(v);
+    if (!m) throw new Error(`${name}: a distance must be px, got ${v}`);
+    return jsNumber(Number(m[1]));
+  }
+  if (group === "ease") {
+    const m = /^cubic-bezier\(([^)]*)\)$/.exec(v);
+    const points = m ? m[1].split(",").map((x) => Number(x.trim())) : [];
+    if (points.length !== 4 || points.some((x) => !Number.isFinite(x))) throw new Error(`${name}: an ease must be a cubic-bezier, got ${v}`);
+    return `[${points.map(jsNumber).join(", ")}]`;
+  }
+  throw new Error(`${name}: motion-tokens.ts knows --motion-duration-*, --motion-distance-* and --motion-ease-*, not this group`);
+}
+
+export function motionTs(values, pendingLine = []) {
+  const groups = { duration: [], distance: [], ease: [] };
+  for (const [k, css] of [...values].sort(([a], [b]) => a.localeCompare(b))) {
+    const group = k.split("-")[3];
+    const key = camel(k.split("-").slice(4).join("-"));
+    if (!Object.hasOwn(groups, group) || !key) throw new Error(`${k}: motion-tokens.ts knows --motion-duration-*, --motion-distance-* and --motion-ease-*, not this name`);
+    groups[group].push(`  ${key}: ${motionTsValue(k, css, values)},`);
+  }
+  const easeKeys = [...values.keys()].filter((k) => k.split("-")[3] === "ease").sort().map((k) => camel(k.split("-").slice(4).join("-")));
+  const easeType = easeKeys.length ? `{ ${easeKeys.map((k) => `${k}: MotionBezier`).join("; ")} }` : "Record<string, never>";
+  return [
+    "/*",
+    "  GENERATED by registry/scripts/build-tokens.mjs. Do not edit by hand.",
+    "  The Vois motion tokens for Motion (motion.dev) and other JavaScript, from the same values as motion-tokens.css:",
+    "  durations in seconds, distances in px, easing as cubic-bezier points.",
+    ...pendingLine,
+    "  The vois-tokens skill allows literal durations and curves only in a file named motion-tokens (DS-MOTION-001).",
+    "*/",
+    "",
+    `export const ${MOTION_GROUPS.duration} = {`,
+    ...groups.duration,
+    "} as const;",
+    "",
+    "// px, the same as the --motion-distance-* tokens.",
+    `export const ${MOTION_GROUPS.distance} = {`,
+    ...groups.distance,
+    "} as const;",
+    "",
+    "// Mutable tuples, so every version of Motion accepts them as `ease`.",
+    "export type MotionBezier = [number, number, number, number];",
+    `export const ${MOTION_GROUPS.ease}: ${easeType} = {`,
+    ...groups.ease,
+    "};",
+    "",
+    // The spring runs at the base duration, so it is written only when that token exists. The real build
+    // always has it: check-registry compares the tokens with the animation.md starter block.
+    ...(values.has("--motion-duration-base") ? [
+      "// The one spring: no bounce, at the base duration (DS-MOTION-006).",
+      "export const motionSpring = {",
+      `  standard: { type: "spring", bounce: 0, duration: ${MOTION_GROUPS.duration}.base },`,
+      "} as const;",
+      "",
+    ] : []),
+  ].join("\n");
 }
 
 // ---- Shape (vois-tokens DS-SHAPE-001) ------------------------------------------------------
@@ -471,18 +559,19 @@ function main(argv) {
   // Shape aliases resolve against the same tokens vois-tokens.css is built from, pending ones included.
   const shapeCss = buildShape(JSON.parse(readFileSync(join(SOURCE, "shape.json"), "utf8")), applyPending(exportJson.tokens, exportJson.brandSlots, pending));
   if (args.includes("--check")) {
-    for (const [out, css] of [[OUT, files.tokens], [MOTION_OUT, files.motion], [SHAPE_OUT, shapeCss]]) {
+    for (const [out, css] of [[OUT, files.tokens], [MOTION_OUT, files.motion], [MOTION_TS_OUT, files.motionTs], [SHAPE_OUT, shapeCss]]) {
       let current = "";
       try { current = readFileSync(out, "utf8"); } catch { /* missing counts as stale */ }
       if (current !== css) { console.error(`${out} is not what build-tokens.mjs writes. Run: node registry/scripts/build-tokens.mjs`); process.exit(1); }
     }
-    console.log("vois-tokens.css, motion-tokens.css and shape-tokens.css are up to date");
+    console.log("vois-tokens.css, motion-tokens.css, motion-tokens.ts and shape-tokens.css are up to date");
     return;
   }
   writeFileSync(OUT, files.tokens);
   writeFileSync(MOTION_OUT, files.motion);
+  writeFileSync(MOTION_TS_OUT, files.motionTs);
   writeFileSync(SHAPE_OUT, shapeCss);
-  console.log(`wrote ${OUT}, ${MOTION_OUT} and ${SHAPE_OUT}`);
+  console.log(`wrote ${OUT}, ${MOTION_OUT}, ${MOTION_TS_OUT} and ${SHAPE_OUT}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main(process.argv);

@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, buildFiles, buildShape, applyPending, pendingDuplicates, readPending, cssValue, hexToOklch, oklchToSrgb, parseHex, shadowCss, fnv1a, dockedShadowProblems } from "./build-tokens.mjs";
+import { build, buildFiles, buildShape, applyPending, pendingDuplicates, readPending, cssValue, hexToOklch, oklchToSrgb, parseHex, shadowCss, fnv1a, dockedShadowProblems, motionTs, motionTsValue } from "./build-tokens.mjs";
+import { transformSync } from "esbuild";
 
 const registryDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (p) => readFileSync(join(registryDir, p), "utf8");
@@ -21,6 +22,7 @@ test("the committed CSS is exactly what the generator writes", () => {
   const files = buildFiles(realExport, realBrand, { pending: realPending });
   assert.equal(files.tokens, read("vois/tokens/vois-tokens.css"));
   assert.equal(files.motion, read("vois/tokens/motion-tokens.css"));
+  assert.equal(files.motionTs, read("vois/tokens/motion-tokens.ts"));
 });
 
 test("every Figma color survives the trip to OKLCH and back within 1/255 per channel", () => {
@@ -648,4 +650,43 @@ test("glass tokens: tints, edges and highlights are white at an alpha, lighter i
   const tints = ["subtle", "standard", "strong"].map((tier) => t[`--glass-tint-${tier}`].map(whiteAlpha));
   for (const mode of [0, 1]) assert.ok(tints[0][mode] < tints[1][mode] && tints[1][mode] < tints[2][mode], "each tier's tint is more opaque than the one below");
   assert.deepEqual(["subtle", "standard", "strong"].map((tier) => t[`--glass-blur-${tier}`]), [8, 16, 24]);
+});
+
+// motion-tokens.ts is motion-tokens.css in Motion's units. Load the real TS file and compare every value.
+const loadTs = async (ts) => import("data:text/javascript;base64," + Buffer.from(transformSync(ts, { loader: "ts", format: "esm" }).code).toString("base64"));
+test("motion-tokens.ts: every value equals motion-tokens.css, in seconds, px and bezier points", async () => {
+  const css = read("vois/tokens/motion-tokens.css");
+  const m = await loadTs(read("vois/tokens/motion-tokens.ts"));
+  const decls = [...css.matchAll(/(--motion-[a-z0-9-]+):\s*([^;]+);/g)];
+  assert.ok(decls.length >= 10, "the CSS has the motion tokens");
+  const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  const seen = { motionDuration: 0, motionDistance: 0, motionEase: 0 };
+  for (const [, name, value] of decls) {
+    const [, , , group, ...rest] = name.split("-");
+    const key = camel(rest.join("-"));
+    if (group === "duration") { assert.equal(m.motionDuration[key] * 1000, parseFloat(value), name); seen.motionDuration++; }
+    else if (group === "distance") { assert.equal(m.motionDistance[key], parseFloat(value), name); seen.motionDistance++; }
+    else if (group === "ease") { assert.deepEqual(m.motionEase[key], /\(([^)]*)\)/.exec(value)[1].split(",").map(Number), name); seen.motionEase++; }
+    else assert.fail(`${name}: no group in motion-tokens.ts`);
+  }
+  for (const [obj, n] of Object.entries(seen)) assert.equal(Object.keys(m[obj]).length, n, `${obj} has nothing the CSS lacks`);
+  assert.deepEqual(m.motionSpring.standard, { type: "spring", bounce: 0, duration: m.motionDuration.base }, "the spring never bounces and runs at the base duration");
+});
+
+test("motion-tokens.ts: an alias resolves to its value, and an unknown name, a bad value or a missing base fails", () => {
+  const v = (o) => new Map(Object.entries(o));
+  const base = { "--motion-duration-base": "250ms" };
+  assert.equal(motionTsValue("--motion-duration-page", "var(--motion-duration-base)", v(base)), "0.25");
+  assert.equal(motionTsValue("--motion-ease-x", "cubic-bezier(.1, -1.2, .3, 1)", v(base)), "[0.1, -1.2, 0.3, 1]", "a negative y stays");
+  assert.match(motionTs(v({ ...base, "--motion-duration-page-fade": "var(--motion-duration-base)" })), /pageFade: 0\.25,/, "kebab names become camelCase");
+  assert.throws(() => motionTsValue("--motion-duration-x", "var(--blue-9)", v(base)), /not a motion token/);
+  assert.throws(() => motionTsValue("--motion-duration-x", "var(--motion-duration-y)", v({ "--motion-duration-y": "var(--motion-duration-x)", "--motion-duration-x": "var(--motion-duration-y)" })), /alias loop/);
+  assert.throws(() => motionTsValue("--motion-duration-x", "0.25s", v(base)), /must be ms/);
+  assert.throws(() => motionTsValue("--motion-distance-x", "1rem", v(base)), /must be px/);
+  assert.throws(() => motionTsValue("--motion-ease-x", "ease-out", v(base)), /must be a cubic-bezier/);
+  assert.throws(() => motionTsValue("--motion-ease-x", "cubic-bezier(.1, .2, .3)", v(base)), /must be a cubic-bezier/);
+  assert.throws(() => motionTs(v({ ...base, "--motion-delay-short": "50ms" })), /not this name/);
+  assert.throws(() => motionTs(v({ ...base, "--motion-duration": "50ms" })), /not this name/);
+  assert.doesNotMatch(motionTs(v({ "--motion-duration-fast": "150ms" })), /motionSpring/, "no base duration, no spring");
+  assert.match(motionTs(v(base)), /bounce: 0, duration: motionDuration\.base/);
 });

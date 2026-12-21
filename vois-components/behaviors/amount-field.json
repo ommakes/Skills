@@ -1,0 +1,193 @@
+{
+  "id": "amount-field",
+  "name": "AmountField",
+  "purpose": "Take a money amount the person types, large and centred, such as the amount to send or pay, and show each keypress as it lands.",
+  "notFor": [
+    {
+      "use": "Input with a currency prefix",
+      "when": "The amount is one field among many in a form. A big figure belongs on a screen whose job is the amount."
+    },
+    {
+      "use": "Slider",
+      "when": "The person picks from a range and the exact value matters less than the rough size."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/amount-field/amount-field.tsx, registry/vois/motion/motion-logic.ts (keyedTypedChars, fitScale), registry/vois/tokens/motion-tokens.ts and registry/scripts/amount-field.test.mjs",
+    "note": "Written with the component on the checked date, from motion-morphs.md and the helpers in motion-logic.md, which the component imports from the registry's vois-motion-logic (generated from that doc). Type-checked in strict mode and rendered in jsdom (keys, ignored keypresses, the status text); the browser test in registry/scripts/amount-field.test.mjs covers the motion and was not run here, because this environment has no Chromium. Not run on a phone or with a screen reader. Typing animates on purpose: motion-morphs.md section 3 treats each keypress as the person's own action, which DS-ANIMATION-003 does not cover (it is about moves made with keys, like arrowing between tabs)."
+  },
+  "anatomy": [
+    {
+      "part": "AmountField",
+      "required": true,
+      "note": "A div that centres the figure and clips it. data-invalid when over max."
+    },
+    {
+      "part": "input",
+      "required": true,
+      "note": "A real text input with inputmode decimal, transparent, over the figure. It takes the props passed to AmountField (id, aria-label, aria-describedby, name)."
+    },
+    {
+      "part": "figure",
+      "required": true,
+      "note": "aria-hidden. The currency symbol and one masked span per character, scaled to fit."
+    },
+    {
+      "part": "status",
+      "required": true,
+      "note": "A visually hidden polite status with the formatted amount after a pause."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-AMOUNT-FIELD-001",
+      "group": "interaction",
+      "text": "Typing opens the phone's number keyboard, because the input has inputmode decimal.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: inputMode=\"decimal\" on the input",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-002",
+      "group": "interaction",
+      "text": "Only digits and one decimal point are kept. The locale's decimal sign counts as the point. A letter, a second point, a digit past the currency's fraction digits or past maxDigits is ignored.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: cleanAmount returns null and the value stays",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-003",
+      "group": "interaction",
+      "text": "Typing always happens at the end of the figure, because the figure has no caret.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: onSelect moves the selection to the end",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-004",
+      "group": "state",
+      "text": "A typed digit rises into place from below inside its own mask over --motion-duration-fast with --motion-ease-standard. Digits already there do not roll.",
+      "support": "native",
+      "evidence": "registry/vois/motion/motion-logic.ts: keyedTypedChars keys digits by typing order; the field's Slot animates only the new key",
+      "rules": [
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-005",
+      "group": "state",
+      "text": "A deleted digit drops out of its mask. A digit replaced at the same place rolls (0 to 5 on the first keypress).",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: Slot drops on leave through usePresence; the inner character is keyed by its digit",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-006",
+      "group": "state",
+      "text": "Group separators and the decimal point are their own elements: a new one enters like a digit, one that exists glides as the digits around it move. The figure stays centred.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: separators keyed by group from the right; layout=\"position\" on each slot",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-007",
+      "group": "state",
+      "text": "The figure scales down as it grows so it stays inside the field, never below minScale (0.5 by default), and grows back as digits are deleted or the field widens.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: fitScale on the figure's own width and the field's width, rerun by a ResizeObserver",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-008",
+      "group": "state",
+      "text": "Empty, it shows a muted 0 in the secondary text color.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: keyedTypedChars(\"\") is 0; text-secondary while the value is empty",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-009",
+      "group": "state",
+      "text": "Over max, the input is aria-invalid and the field has data-invalid. It does not shake.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: invalid sets both; no shake",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-010",
+      "group": "state",
+      "text": "Under reduced motion a typed or deleted digit crossfades in place, and the figure re-centres and rescales at once.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: reduced swaps y for opacity, turns layout off and sets the scale duration to 0",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-011",
+      "group": "focus",
+      "text": "The focus ring shows on the field when it has keyboard focus.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: focus-visible outline on the input, which covers the field",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-012",
+      "group": "accessibility",
+      "text": "Screen readers read and edit a normal text field. A polite status announces the formatted amount after the person pauses, not each digit.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: role=status updated after ANNOUNCE_AFTER_MS",
+      "rules": [
+        "DS-A11Y-028"
+      ]
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-013",
+      "group": "state",
+      "text": "The currency symbol sits where the locale puts it, before or after the figure.",
+      "support": "native",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: currencyParts reads the position from formatToParts",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-014",
+      "group": "interaction",
+      "text": "A keypad drawn on screen instead of the phone's keyboard.",
+      "support": "differs",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: the input uses the system keyboard; there is no keypad part",
+      "note": "Use the phone keyboard. A drawn keypad is a later add from the send-flow plan; it would need its own keys to be buttons with names.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-AMOUNT-FIELD-015",
+      "group": "mistake",
+      "text": "Do not leave AmountField without a name. Give the input a visible label with htmlFor, or aria-label.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-016",
+      "group": "mistake",
+      "text": "Do not show the over-limit reason only through the field. Put it in the helper line and point aria-describedby at it.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-009"
+      ]
+    },
+    {
+      "id": "BHV-AMOUNT-FIELD-017",
+      "group": "mistake",
+      "text": "Do not shake the field while the person types over the limit.",
+      "support": "supply",
+      "rules": [
+        "DS-ANIMATION-010"
+      ]
+    }
+  ]
+}

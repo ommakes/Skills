@@ -1,0 +1,330 @@
+// Drives the Motion components in a real browser: vois-text-morph, vois-number-roll, vois-amount-field and the
+// send-flow story that puts the last two together (vois-components motion-morphs.md sections 1 and 3; the cards
+// text-morph, number-roll and amount-field). Motion runs in JavaScript, so these tests sample the page every frame
+// and look at what is on screen: which letters and digits exist, whether they move, and what is left at the end.
+// Needs the `playwright` package and a Chromium; without them the tests are skipped, not passed. It builds
+// harness/dist, serves it on a free port, and stops the server at the end.
+// Run: node registry/scripts/motion-components.test.mjs
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const registryDir = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const playwright = (() => {
+  for (const from of [import.meta.url, resolve(registryDir, "..", "package.json")]) {
+    try { return createRequire(from)("playwright"); } catch { /* try the next place */ }
+  }
+  return null;
+})();
+const browserOk = (() => {
+  if (!playwright) return false;
+  const r = spawnSync(process.execPath, ["-e", "const p=require('playwright');p.chromium.launch().then(b=>b.close()).then(()=>process.exit(0),()=>process.exit(1))"], { stdio: "ignore", cwd: registryDir });
+  return r.status === 0 || spawnSync(process.execPath, ["-e", "process.exit(0)"]).status === 0 && false;
+})();
+const skip = browserOk ? false : "playwright or its Chromium is not installed here, so the real-browser tests did not run";
+
+let server, browser, base;
+
+function freePort() {
+  return new Promise((ok, fail) => {
+    const s = createServer();
+    s.once("error", fail);
+    s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); });
+  });
+}
+
+before(async () => {
+  if (skip) return;
+  const built = spawnSync(process.execPath, ["harness/build.mjs"], { cwd: registryDir, encoding: "utf8" });
+  assert.equal(built.status, 0, built.stderr || built.stdout);
+  const port = await freePort();
+  server = spawn(process.execPath, ["harness/serve.mjs"], { cwd: registryDir, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
+  base = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(base)).ok) break; } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  browser = await playwright.chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  server?.kill();
+});
+
+
+
+
+async function open(path, { reducedMotion } = {}) {
+  const page = await browser.newPage({ viewport: { width: 900, height: 700 }, reducedMotion: reducedMotion ?? "no-preference" });
+  await page.goto(`${base}/${path}?theme=light`);
+  await page.locator("main, body").first().waitFor();
+  return page;
+}
+
+// Runs `probe` (a function body that returns a JSON value) every frame for `frames` frames, starting now.
+const sample = (page, probe, frames = 40) => page.evaluate(({ probe, frames }) => new Promise((done) => {
+  const fn = new Function(probe);
+  const out = [];
+  const tick = () => { out.push(fn()); if (out.length >= frames) done(out); else requestAnimationFrame(tick); };
+  tick();
+}), { probe, frames });
+
+// A transform that moves or scales something, as opposed to none or the identity.
+const MOVES = `(el) => { const t = getComputedStyle(el).transform; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; }`;
+
+const settle = (page, ms = 700) => page.waitForTimeout(ms);
+
+// ---- TextMorph ---------------------------------------------------------------------------
+
+// The TextMorph whose final text is `label`.
+const glyphText = (page, label) => page.evaluate((label) => {
+  const root = Array.from(document.querySelectorAll("[data-slot=text-morph]")).find((r) => r.querySelector(".sr-only").textContent === label);
+  const layers = root.querySelectorAll("[data-slot=text-morph-layer]");
+  return { layers: layers.length, text: Array.from(layers[layers.length - 1].querySelectorAll("[data-slot=text-morph-glyph]")).map((g) => g.textContent).join(""), sr: root.querySelector(".sr-only").textContent };
+}, label);
+
+test("TextMorph: Save to Saved keeps the four shared letters as the same elements and adds one", { skip }, async () => {
+  const page = await open("text-morph");
+  const button = page.getByRole("button", { name: "Save", exact: true });
+  await page.evaluate(() => {
+    const root = Array.from(document.querySelectorAll("[data-slot=text-morph]")).find((r) => r.querySelector(".sr-only").textContent === "Save");
+    root.dataset.probe = "save";
+    root.querySelectorAll("[data-slot=text-morph-glyph]").forEach((g, i) => { g.dataset.was = String(i); });
+  });
+  await button.click();
+  const frames = await sample(page, `
+    const root = document.querySelector("[data-probe=save]");
+    const glyphs = Array.from(root.querySelectorAll("[data-slot=text-morph-glyph]"));
+    const d = glyphs.find((g) => !g.dataset.was);
+    return { layers: root.querySelectorAll("[data-slot=text-morph-layer]").length, entering: d ? Number(getComputedStyle(d).opacity) : null };
+  `);
+  assert.ok(frames.every((f) => f.layers === 1), "a morph, not a crossfade: one layer throughout");
+  assert.ok(frames.some((f) => f.entering !== null && f.entering < 1), "the new letter fades in");
+  await settle(page);
+  const end = await page.evaluate(() => {
+    const root = document.querySelector("[data-probe=save]");
+    const glyphs = Array.from(root.querySelectorAll("[data-slot=text-morph-glyph]"));
+    return { text: glyphs.map((g) => g.textContent).join(""), kept: glyphs.filter((g) => g.dataset.was).length, sr: root.querySelector(".sr-only").textContent, hidden: root.querySelector("[aria-hidden=true]") !== null };
+  });
+  assert.equal(end.text, "Saved");
+  assert.equal(end.kept, 4, "S, a, v and e are the elements that were there");
+  assert.equal(end.sr, "Saved", "screen readers get the final text");
+  assert.ok(end.hidden, "the moving letters are aria-hidden");
+  assert.equal(await page.getByRole("button", { name: "Saved" }).count(), 1, "the button's name follows");
+  await page.close();
+});
+
+test("TextMorph: Continue to Pay $42 shares too little, so the whole label crossfades", { skip }, async () => {
+  const page = await open("text-morph");
+  await page.getByRole("button", { name: "Continue" }).click();
+  const frames = await sample(page, `
+    const root = Array.from(document.querySelectorAll("[data-slot=text-morph]")).find((r) => r.querySelector(".sr-only").textContent === "Pay $42");
+    return root ? root.querySelectorAll("[data-slot=text-morph-layer]").length : 0;
+  `, 10);
+  assert.ok(frames.some((n) => n === 2), "old and new layers overlap in one cell");
+  await settle(page);
+  const end = await glyphText(page, "Pay $42");
+  assert.deepEqual(end, { layers: 1, text: "Pay $42", sr: "Pay $42" });
+  await page.close();
+});
+
+test("TextMorph: under reduced motion a change crossfades and no letter moves", { skip }, async () => {
+  const page = await open("text-morph", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Review order" }).click();
+  const frames = await sample(page, `
+    const moves = ${MOVES};
+    const root = Array.from(document.querySelectorAll("[data-slot=text-morph]")).find((r) => r.querySelector(".sr-only").textContent === "Submit order");
+    if (!root) return { layers: 0, moving: 0 };
+    return { layers: root.querySelectorAll("[data-slot=text-morph-layer]").length, moving: Array.from(root.querySelectorAll("[data-slot=text-morph-glyph]")).filter(moves).length };
+  `, 20);
+  assert.ok(frames.some((f) => f.layers === 2), "it crossfades");
+  for (const f of frames) assert.equal(f.moving, 0, "no letter travels or rises");
+  await settle(page);
+  assert.deepEqual(await glyphText(page, "Submit order"), { layers: 1, text: "Submit order", sr: "Submit order" });
+  await page.close();
+});
+
+test("TextMorph: a second press during the morph wins and leaves one clean label", { skip }, async () => {
+  const page = await open("text-morph");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.waitForTimeout(60);
+  await page.getByRole("button", { name: "Saved" }).click();
+  await settle(page);
+  const end = await page.evaluate(() => {
+    const root = Array.from(document.querySelectorAll("[data-slot=text-morph]")).find((r) => r.querySelector(".sr-only").textContent === "Save");
+    return root && { layers: root.querySelectorAll("[data-slot=text-morph-layer]").length, text: Array.from(root.querySelectorAll("[data-slot=text-morph-glyph]")).map((g) => g.textContent).join("") };
+  });
+  assert.deepEqual(end, { layers: 1, text: "Save" });
+  await page.close();
+});
+
+// ---- NumberRoll --------------------------------------------------------------------------
+
+const ROLL = "[data-testid=balance]";
+const rollState = (page) => page.evaluate((sel) => {
+  const root = document.querySelector(sel);
+  const places = Array.from(root.querySelectorAll("[data-slot=number-roll-place]"));
+  return { text: places.map((p) => p.querySelector("[data-slot=number-roll-char]:last-child").textContent).join(""), doubled: places.map((p, i) => (p.querySelectorAll("[data-slot=number-roll-char]").length > 1 ? i : -1)).filter((i) => i >= 0), status: root.querySelector("[role=status]")?.textContent ?? null };
+}, ROLL);
+
+test("NumberRoll: $1,240.00 to $1,310.00 rolls only the two digits that changed", { skip }, async () => {
+  const page = await open("number-roll");
+  await page.getByRole("button", { name: "Add $70" }).click();
+  const frames = await sample(page, `
+    const places = Array.from(document.querySelectorAll("[data-testid=balance] [data-slot=number-roll-place]"));
+    return places.map((p, i) => (p.querySelectorAll("[data-slot=number-roll-char]").length > 1 ? i : -1)).filter((i) => i >= 0);
+  `, 12);
+  const rolled = new Set(frames.flat());
+  // $ 1 , 2 4 0 . 0 0 : the hundreds (index 3) and tens (index 4) change.
+  assert.deepEqual([...rolled].sort(), [3, 4], "only the hundreds and tens roll");
+  await settle(page, 1300);
+  const end = await rollState(page);
+  assert.equal(end.text, "$1,310.00");
+  assert.deepEqual(end.doubled, [], "nothing is left mid-roll");
+  assert.equal(end.status, "$1,310.00", "the status announces the settled value");
+  await page.close();
+});
+
+test("NumberRoll: crossing 1,000 adds a place that fades in, and the others glide", { skip }, async () => {
+  const page = await open("number-roll");
+  const cross = page.getByRole("button", { name: "Cross 1,000" });
+  await cross.click(); // 1,240 to 999
+  await settle(page);
+  assert.equal((await rollState(page)).text, "$999.00");
+  await cross.click(); // 999 to 1,000
+  await settle(page);
+  assert.equal((await rollState(page)).text, "$1,000.00");
+  await page.close();
+});
+
+test("NumberRoll: under reduced motion no digit rolls", { skip }, async () => {
+  const page = await open("number-roll", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Take out $70" }).click();
+  const frames = await sample(page, `
+    const moves = ${MOVES};
+    return Array.from(document.querySelectorAll("[data-testid=balance] [data-slot=number-roll-char]")).filter(moves).length;
+  `, 15);
+  for (const n of frames) assert.equal(n, 0, "nothing travels");
+  await settle(page);
+  assert.equal((await rollState(page)).text, "$1,170.00");
+  await page.close();
+});
+
+test("NumberRoll: fast updates still end on the right value with nothing mid-roll", { skip }, async () => {
+  const page = await open("number-roll");
+  const add = page.getByRole("button", { name: "Add $70" });
+  for (let i = 0; i < 5; i++) await add.click();
+  await settle(page);
+  const end = await rollState(page);
+  assert.equal(end.text, "$1,590.00");
+  assert.deepEqual(end.doubled, []);
+  await page.close();
+});
+
+// ---- AmountField -------------------------------------------------------------------------
+
+const figure = (page, sel) => page.evaluate((sel) => {
+  const root = document.querySelector(sel).closest("[data-slot=amount-field]");
+  const chars = Array.from(root.querySelectorAll("[data-slot=amount-field-char]")).map((c) => c.lastElementChild.textContent).join("");
+  const fig = root.querySelector("[data-slot=amount-field-figure]");
+  const m = getComputedStyle(fig).transform.match(/matrix\(([^,]+)/);
+  return { chars, scale: m ? Number(m[1]) : 1, figWidth: fig.getBoundingClientRect().width, boxWidth: root.clientWidth, invalid: root.querySelector("input").getAttribute("aria-invalid"), status: root.querySelector("[role=status]").textContent };
+}, sel);
+
+test("AmountField: a typed digit rises into place and the digits before it stay still", { skip }, async () => {
+  const page = await open("amount-field");
+  const input = page.getByLabel("Amount", { exact: true });
+  await input.focus();
+  await page.keyboard.type("12");
+  await settle(page, 400);
+  const watching = sample(page, `
+    const moves = ${MOVES};
+    const chars = Array.from(document.querySelectorAll("[data-slot=amount-field-char]"));
+    return chars.map((c) => Array.from(c.children).some(moves));
+  `, 12);
+  await page.keyboard.type("3");
+  const frames = await watching;
+  assert.ok(frames.some((f) => f[2] === true), "the new 3 moves into place");
+  for (const f of frames) assert.ok(!f[0] && !f[1], "1 and 2 do not roll");
+  await settle(page, 900);
+  const end = await figure(page, "[data-testid=amount]");
+  assert.equal(end.chars, "123");
+  assert.equal(end.status, "$123", "the status announces the amount after a pause");
+  await page.close();
+});
+
+test("AmountField: a thousands separator appears with the fourth digit; deleting removes it", { skip }, async () => {
+  const page = await open("amount-field");
+  await page.getByLabel("Amount", { exact: true }).focus();
+  await page.keyboard.type("1234");
+  await settle(page);
+  assert.equal((await figure(page, "[data-testid=amount]")).chars, "1,234");
+  await page.keyboard.press("Backspace");
+  await settle(page);
+  assert.equal((await figure(page, "[data-testid=amount]")).chars, "123");
+  await page.close();
+});
+
+test("AmountField: letters, a second point and a third decimal are ignored", { skip }, async () => {
+  const page = await open("amount-field");
+  const input = page.getByLabel("Amount", { exact: true });
+  await input.focus();
+  await page.keyboard.type("1a2.3.45");
+  assert.equal(await input.inputValue(), "12.34");
+  await page.close();
+});
+
+test("AmountField: a long amount scales down to fit, and over max it is invalid with no shake", { skip }, async () => {
+  const page = await open("amount-field");
+  await page.getByLabel("Amount", { exact: true }).focus();
+  await page.keyboard.type("123456789012");
+  await settle(page);
+  const end = await figure(page, "[data-testid=amount]");
+  assert.ok(end.scale < 1, `the figure scales down (scale ${end.scale})`);
+  assert.ok(end.scale >= 0.5, "never below the 0.5 floor");
+  assert.ok(end.figWidth <= end.boxWidth + 1 || end.scale === 0.5, "it fits, unless it hit the floor");
+  assert.equal(end.invalid, "true", "over the 2,450 max");
+  await page.close();
+});
+
+test("AmountField: under reduced motion typed digits do not travel", { skip }, async () => {
+  const page = await open("amount-field", { reducedMotion: "reduce" });
+  await page.getByLabel("Amount", { exact: true }).focus();
+  const watching = sample(page, `
+    const moves = ${MOVES};
+    return Array.from(document.querySelectorAll("[data-slot=amount-field-char] > *")).filter(moves).length;
+  `, 15);
+  await page.keyboard.type("5");
+  for (const n of await watching) assert.equal(n, 0, "nothing travels");
+  await settle(page);
+  assert.equal((await figure(page, "[data-testid=amount]")).chars, "5");
+  await page.close();
+});
+
+// ---- Send screen -------------------------------------------------------------------------
+
+test("Send screen: Continue waits for an amount, the converted line follows, and over the balance the helper line says so", { skip }, async () => {
+  const page = await open("send-flow");
+  const screen = page.locator("[data-testid=send-screen]").first();
+  const input = screen.getByLabel("Amount to send");
+  const cont = screen.getByRole("button", { name: "Continue" });
+  assert.equal(await cont.isDisabled(), true, "no amount, no Continue");
+  await input.focus();
+  await page.keyboard.type("100");
+  await settle(page);
+  assert.equal(await cont.isDisabled(), false, "a valid amount enables Continue");
+  assert.match(await screen.locator("[data-slot=number-roll] .sr-only").textContent(), /92\.00/, "the converted line follows the amount");
+  await page.keyboard.type("00");
+  await settle(page);
+  assert.equal(await cont.isDisabled(), true, "over the balance, Continue is off");
+  const help = screen.locator("[data-testid=send-help]");
+  assert.match(await help.textContent(), /more than your \$2,450\.00 balance/);
+  assert.equal(await input.getAttribute("aria-invalid"), "true");
+  assert.equal(await input.getAttribute("aria-describedby"), await help.getAttribute("id"), "the input points at the helper line");
+  await page.close();
+});

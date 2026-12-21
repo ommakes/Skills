@@ -6,7 +6,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, sy
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pathProblem, checkRegistryJson, cssProblems, mappingProblems, ruleSection, versionProblems, checkRegistry, kindAt, token005Table, tableProblems, definedTokens, tokenRefProblems, motionProblems, pendingLogProblems, starterBlock, MAPPINGS, SHADCN_VARS, TOKENS_FILE, dependencyProblems, REGISTRY_URL } from "./check-registry.mjs";
+import { pathProblem, checkRegistryJson, cssProblems, mappingProblems, ruleSection, versionProblems, checkRegistry, kindAt, token005Table, tableProblems, definedTokens, tokenRefProblems, motionProblems, pendingLogProblems, starterBlock, MAPPINGS, SHADCN_VARS, TOKENS_FILE, dependencyProblems, REGISTRY_URL, motionDependencyProblems, MOTION_ITEMS } from "./check-registry.mjs";
 import { PALETTE_HUES, isPaletteToken } from "../../vois-tokens/scripts/token-layer-checks.mjs";
 import { detectFile } from "../../vois-tokens/scripts/detect.mjs";
 
@@ -694,4 +694,50 @@ test("dependencies: a lib file that reads a token in a Tailwind class needs the 
       assert.deepEqual(dependencyProblems(dir, lib(STYLE)), [], line);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }
+});
+
+// Motion is for new items only, at the exact version the registry builds with.
+test("motion: the committed items pass the Motion fence, and the dev dependency is an exact version", () => {
+  const reg = JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8"));
+  const pkg = readFileSync(join(registryDir, "package.json"), "utf8");
+  assert.deepEqual(motionDependencyProblems(registryDir, reg.items, pkg), []);
+  assert.match(JSON.parse(pkg).devDependencies.motion, /^\d+\.\d+\.\d+$/);
+  for (const bad of ['{"devDependencies":{"motion":"^15.0.3"}}', '{"devDependencies":{}}', "not json"]) {
+    assert.equal(motionDependencyProblems(registryDir, [], bad).length, 1, bad);
+  }
+});
+
+test("motion: an import outside MOTION_ITEMS fails, a listed item needs the exact pin, and framer-motion fails", () => {
+  const pkg = '{"devDependencies":{"motion":"15.0.3"}}';
+  const lib = (name, deps) => ({ name, type: "registry:lib", files: [{ path: `vois/${name}.ts`, target: `lib/${name}.ts` }], ...(deps ? { dependencies: deps } : {}) });
+  const forms = ['import { motion } from "motion/react"', "import { animate } from 'motion'", 'const m = await import("motion/react")', 'export { motion } from "motion/react-m"', 'const m = require("motion")'];
+  for (const line of forms) {
+    const dir = depDir({ "vois/a.ts": line + "\n" });
+    try {
+      assert.deepEqual(motionDependencyProblems(dir, [lib("a", ["motion@15.0.3"])], pkg), ["a: imports Motion, but only new items listed in MOTION_ITEMS may; the existing components stay on CSS transitions"], line);
+      MOTION_ITEMS.add("a");
+      assert.deepEqual(motionDependencyProblems(dir, [lib("a", ["motion@15.0.3"])], pkg), [], line);
+      for (const deps of [undefined, ["motion"], ["motion@^15.0.3"], ["motion@15.0.2"], ["motion@15.0.3", "framer-motion"]]) {
+        assert.equal(motionDependencyProblems(dir, [lib("a", deps)], pkg).length, 1, `${line} ${JSON.stringify(deps)}`);
+      }
+    } finally { MOTION_ITEMS.delete("a"); rmSync(dir, { recursive: true, force: true }); }
+  }
+  const old = depDir({ "vois/a.ts": 'import { motion } from "framer-motion"\n' });
+  try {
+    MOTION_ITEMS.add("a");
+    assert.ok(motionDependencyProblems(old, [lib("a", ["motion@15.0.3"])], pkg).some((p) => /import from "motion" instead/.test(p)));
+  } finally { MOTION_ITEMS.delete("a"); rmSync(old, { recursive: true, force: true }); }
+  const none = depDir({ "vois/a.ts": '// import { motion } from "motion/react"\nexport const a = "motion"\n' });
+  try {
+    assert.deepEqual(motionDependencyProblems(none, [lib("a")], pkg), [], "a comment or a string is not an import");
+    assert.deepEqual(motionDependencyProblems(none, [lib("a", ["motion@15.0.3"])], pkg), ["a: lists motion@15.0.3 but imports no Motion"]);
+  } finally { rmSync(none, { recursive: true, force: true }); }
+});
+
+test("motion-logic.ts is the TypeScript of motion-logic.md, block for block", async () => {
+  const { buildMotionLogic } = await import("./build-motion-logic.mjs");
+  const md = readFileSync(join(registryDir, "../vois-components/references/motion-logic.md"), "utf8");
+  assert.equal(readFileSync(join(registryDir, "vois/motion/motion-logic.ts"), "utf8"), buildMotionLogic(md), "run node registry/scripts/build-motion-logic.mjs");
+  assert.notEqual(buildMotionLogic(md.replace("export function fitScale", "export function fitScaleX")), buildMotionLogic(md), "a doc change changes the file");
+  assert.throws(() => buildMotionLogic("no code here"), /no ```ts blocks/);
 });
