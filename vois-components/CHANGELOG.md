@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.59.0] - 2026-12-21
+
+### Added
+- **Every component with a behavior card is now the answer to some job.** Twelve had a card and a registry item but no job named them, so an agent that picks by job, as vois-router asks, never reached them. New or extended branches:
+  - `JOB-SECONDARY-CONTENT`: Resizable for panes the person resizes by dragging (with the `DS-SPLIT` rules), NavigationMenu for a site's top-bar links, and PanelLayout and Inspector in the persistent Panel branch.
+  - `JOB-EXPOSE-ACTIONS`: Menubar for a bar of command menus.
+  - `JOB-CONTAIN-CONTENT`: Collapsible, Carousel and Separator.
+  - `JOB-ACCEPT-TEXT`: InputGroup and SpecializedInputs by name. `JOB-CHOOSE-FROM-LIST` and `JOB-BINARY-PREFERENCE`: ChoiceList and ChoiceCard by name (they named only the registry items, which the index does not read as the components).
+- **SKILL.md Quick Reference:** a row for each of them.
+- `retrieval.mjs` fails when a component with a card is named by no job's decision tree, so this cannot come back. Before, `query.mjs --audit` listed it but nothing failed. The retrieval index is rebuilt.
+
+### Changed
+- `retrieval.test.mjs`: the single-placement example is now any component one job names; Accordion is named by two jobs since the Collapsible branch.
+
+---
+
 ## [1.58.0] - 2026-12-21
 
 ### Added

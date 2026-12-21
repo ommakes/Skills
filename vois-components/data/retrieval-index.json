@@ -920,7 +920,8 @@
         }
       },
       "jobs": [
-        "JOB-ANSWER-SCALE-OR-RANK"
+        "JOB-ANSWER-SCALE-OR-RANK",
+        "JOB-CONTAIN-CONTENT"
       ],
       "rules": [],
       "lookalikes": []
@@ -1497,7 +1498,9 @@
           "unchecked": 2
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-CONTAIN-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-007",
@@ -1645,7 +1648,10 @@
           "supply": 3
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-BINARY-PREFERENCE",
+        "JOB-CHOOSE-FROM-LIST"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-002",
@@ -1695,7 +1701,10 @@
           "supply": 3
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-BINARY-PREFERENCE",
+        "JOB-CHOOSE-FROM-LIST"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-002",
@@ -1757,7 +1766,9 @@
           "supply": 7
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-CONTAIN-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-008",
@@ -2755,7 +2766,9 @@
           "supply": 5
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-ACCEPT-TEXT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-001",
@@ -2902,7 +2915,9 @@
           "supply": 7
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-SECONDARY-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-001",
@@ -3035,7 +3050,10 @@
           "supply": 4
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-EXPOSE-ACTIONS",
+        "JOB-SECONDARY-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-021",
@@ -3078,7 +3096,10 @@
           "supply": 5
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-EXPOSE-ACTIONS",
+        "JOB-SECONDARY-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-036",
@@ -3128,6 +3149,7 @@
         }
       },
       "jobs": [
+        "JOB-CONTAIN-CONTENT",
         "JOB-DISPLAY-DATA"
       ],
       "rules": [
@@ -3227,7 +3249,9 @@
           "unchecked": 1
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-SECONDARY-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-021",
@@ -3414,6 +3438,7 @@
       },
       "jobs": [
         "JOB-ACCEPT-TEXT",
+        "JOB-CONTAIN-CONTENT",
         "JOB-CONTEXTUAL-INFO",
         "JOB-OVERLAY-INTERACTION",
         "JOB-VISUALIZE-DATA"
@@ -3609,7 +3634,9 @@
           "unchecked": 5
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-SECONDARY-CONTENT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-007",
@@ -3855,7 +3882,9 @@
           "supply": 4
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-CONTAIN-CONTENT"
+      ],
       "rules": [],
       "lookalikes": [],
       "note": "vois-patterns marketing rules say no dividers. The component still exists for lists and menus."
@@ -4087,7 +4116,9 @@
           "supply": 8
         }
       },
-      "jobs": [],
+      "jobs": [
+        "JOB-ACCEPT-TEXT"
+      ],
       "rules": [
         {
           "rule": "DS-A11Y-006",
@@ -4157,6 +4188,7 @@
         }
       },
       "jobs": [
+        "JOB-CONTAIN-CONTENT",
         "JOB-MULTISTEP-GUIDE"
       ],
       "rules": [
@@ -4508,6 +4540,8 @@
         }
       },
       "jobs": [
+        "JOB-CONTAIN-CONTENT",
+        "JOB-SECONDARY-CONTENT",
         "JOB-SWITCH-VIEWS",
         "JOB-VISUALIZE-DATA"
       ],
