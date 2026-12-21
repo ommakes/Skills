@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.70.0] - 2026-12-21
+
+### Added
+- **A tray that grows out of its button** (motion-tray.md, Tray lifecycle item 2, new): when a button on screen opens the tray, a floating action button above all, the sheet starts as that button's box, corners and fill and grows to its own box in one `--motion-duration-base` move; the button hides while the tray is open, and closing shrinks the tray back into it. The rule did not exist before. Step 2 of the persistent-element plan.
+- Tray card rows for the grow from a button (`origin`), its fallback to rising from the edge, and the expand to a full screen (`full` on a TrayStep), and a mistake row for an origin that moves. The old `differs` row now covers only button relocation, which is still not built.
+- Routes in JOB-OVERLAY-INTERACTION: the Tray route names `origin` and `full`, and a new one sends a floating action button that opens quick actions to a Tray with `origin`.
+
+### Changed
+- Tray lifecycle items after the new item 2 are renumbered (Context stays is 3, Tray or full screen 4, Button relocation 5, Dismiss 6).
+
 ## [1.69.0] - 2026-12-21
 
 ### Added

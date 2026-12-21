@@ -689,3 +689,105 @@ test("SharedElement: under reduced motion nothing travels; the header fades in a
   assert.ok(frames.some((f) => f.header && f.opacity < 1), "it fades in");
   await page.close();
 });
+
+// ---- vois-tray: growing out of its button, and expanding to a full screen ------------------
+
+const growFrames = (page, frames = 40) => sample(page, `
+  const sheet = document.querySelector("[data-slot=tray]");
+  const fab = document.querySelector("[data-testid=tray-grow-fab]");
+  const clip = sheet ? sheet.style.clipPath : "";
+  const m = /inset\\(([\\d.]+)px ([\\d.]+)(?:px)? ([\\d.]+)(?:px)? ([\\d.]+)(?:px)?/.exec(clip);
+  const frame = sheet?.querySelector("[data-slot=drawer-frame]");
+  const r = sheet?.getBoundingClientRect();
+  return {
+    open: !!sheet,
+    left: m ? Number(m[4]) : null, top: m ? Number(m[1]) : null,
+    contentOpacity: frame ? Number(getComputedStyle(frame).opacity) : null,
+    fabHidden: fab ? getComputedStyle(fab).visibility === "hidden" : null,
+    sheetTop: r ? Math.round(r.top) : null,
+    moved: sheet ? (() => { const t = getComputedStyle(sheet).transform; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; })() : false,
+  };
+`, frames);
+
+test("Tray grow: the floating button opens a tray that grows out of it, the button hidden and the content fading in", { skip }, async () => {
+  const page = await open("tray-grow");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  const frames = await growFrames(page);
+  const first = frames.find((f) => f.open);
+  assert.ok(first, "the tray opens");
+  assert.ok(first.left > 100, `it starts as the button at the right: clip left ${first.left}`);
+  assert.ok(first.contentOpacity < 0.5, "the content is not yet in");
+  assert.ok(frames.filter((f) => f.open).every((f) => f.fabHidden), "the button is hidden while the tray is open: one surface");
+  const lefts = frames.filter((f) => f.left !== null).map((f) => f.left);
+  for (let i = 1; i < lefts.length; i++) assert.ok(lefts[i] <= lefts[i - 1] + 0.5, "the clip only opens out");
+  const end = frames[frames.length - 1];
+  assert.deepEqual({ left: end.left, content: end.contentOpacity, moved: end.moved }, { left: null, content: 1, moved: false });
+  await page.close();
+});
+
+test("Tray grow: Close shrinks the tray back into the floating button, which shows again with focus", { skip }, async () => {
+  const page = await open("tray-grow");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  await page.locator("[data-slot=tray] [data-slot=tray-header-action]").click();
+  const frames = await growFrames(page, 30);
+  const lefts = frames.filter((f) => f.left !== null).map((f) => f.left);
+  assert.ok(lefts.length > 2 && lefts[lefts.length - 1] > lefts[0], `the clip closes in toward the button: ${lefts.join(",")}`);
+  await settle(page, 500);
+  const end = (await growFrames(page, 1))[0];
+  assert.deepEqual({ open: end.open, fabHidden: end.fabHidden }, { open: false, fabHidden: false });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Quick actions");
+  await page.close();
+});
+
+test("Tray grow: Escape shrinks it back too", { skip }, async () => {
+  const page = await open("tray-grow");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  await page.keyboard.press("Escape");
+  const frames = await growFrames(page, 20);
+  assert.ok(frames.some((f) => f.open && f.left !== null && f.left > 0), "it shrinks before it closes");
+  await settle(page, 500);
+  assert.equal((await growFrames(page, 1))[0].open, false);
+  await page.close();
+});
+
+test("Tray grow: a Continue button grows its tray the same way", { skip }, async () => {
+  const page = await open("tray-grow");
+  await page.getByRole("button", { name: "Continue" }).click();
+  const frames = await growFrames(page, 30);
+  const first = frames.find((f) => f.open);
+  assert.ok(first && first.top > 0, "it starts as the button's box");
+  await page.close();
+});
+
+test("Tray expand: a full step grows the tray to the whole screen with square corners, and Back brings it back", { skip }, async () => {
+  const page = await open("tray-grow");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  const before = (await growFrames(page, 1))[0].sheetTop;
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Add a note" }).click();
+  const frames = await growFrames(page, 50);
+  assert.ok(frames.some((f) => f.top !== null && f.top > 0), "the top edge travels with a clip");
+  await settle(page, 300);
+  const full = await page.evaluate(() => {
+    const sheet = document.querySelector("[data-slot=tray]");
+    const r = sheet.getBoundingClientRect();
+    return { top: Math.round(r.top), height: Math.round(r.height), vh: window.innerHeight, radius: getComputedStyle(sheet).borderTopLeftRadius, handle: getComputedStyle(sheet.querySelector("[data-slot=drawer-handle]")).display };
+  });
+  assert.deepEqual({ top: full.top, height: full.height, radius: full.radius, handle: full.handle }, { top: 0, height: full.vh, radius: "0px", handle: "none" });
+  await page.locator("[data-slot=tray] [data-slot=tray-header-action]").click();
+  await settle(page, 700);
+  const after = (await growFrames(page, 1))[0].sheetTop;
+  assert.ok(Math.abs(after - before) <= 2, `Back returns to the actions height: ${before} then ${after}`);
+  await page.close();
+});
+
+test("Tray grow: under reduced motion nothing grows; the tray fades in and the button stays", { skip }, async () => {
+  const page = await open("tray-grow", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  const frames = await growFrames(page, 20);
+  for (const f of frames) assert.equal(f.left, null, "no grow clip");
+  for (const f of frames) if (f.open) assert.equal(f.fabHidden, false, "the button stays");
+  await page.close();
+});

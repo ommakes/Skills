@@ -11,8 +11,9 @@ import { Tray, TrayFooter, TrayStep } from "@/components/ui/tray"
 import { NumberRoll } from "@/components/ui/number-roll"
 import { TextMorph } from "@/components/ui/text-morph"
 import { Spinner } from "@/components/ui/spinner"
+import { Textarea } from "@/components/ui/textarea"
 import { motionDuration, motionEase } from "@/lib/motion-tokens"
-import { Row, type Story } from "../frame"
+import { PlusIcon, Row, type Story } from "../frame"
 
 const PAIRS = [
   ["Save", "Saved"],
@@ -216,6 +217,72 @@ export const sharedElementStory: Story = {
   title: "Shared element",
   items: ["vois-shared-element", "vois-button"],
   render: ({ id }) => <SharedElementDemo id={id} />,
+}
+
+// vois-tray's lifecycle (motion-tray.md, Tray lifecycle items 2 and 4): a tray that grows out of the button that opens
+// it, a floating action button or a Continue button, and a step that expands the tray to a full screen.
+function TrayGrowDemo() {
+  const fab = React.useRef<HTMLButtonElement | null>(null)
+  const cont = React.useRef<HTMLButtonElement | null>(null)
+  const [actions, setActions] = React.useState(false)
+  const [actionStep, setActionStep] = React.useState("actions")
+  const [review, setReview] = React.useState(false)
+  const [note, setNote] = React.useState("")
+  return (
+    <div data-testid="tray-grow-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+      <div className="flex flex-col gap-2 p-[var(--space-padding-large)]">
+        <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Activity</h2>
+        <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Alex Rivera · $42.00 · Sent</p>
+        <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Sam Okafor · $18.50 · Requested</p>
+      </div>
+      <Button ref={cont} data-testid="tray-grow-continue" className="absolute bottom-[var(--space-24)] left-[var(--space-24)]" onClick={() => setReview(true)}>Continue</Button>
+      <Button
+        ref={fab}
+        size="circular"
+        data-testid="tray-grow-fab"
+        aria-label="Quick actions"
+        className="absolute right-[var(--space-24)] bottom-[var(--space-24)]"
+        onClick={() => { setActionStep("actions"); setActions(true) }}
+      >
+        <PlusIcon />
+      </Button>
+      <Tray open={actions} onOpenChange={setActions} origin={fab} step={actionStep} onBack={() => setActionStep("actions")}>
+        <TrayStep value="actions" title="Quick actions">
+          <div data-testid="tray-grow-actions" className="flex flex-col gap-2 px-[var(--space-padding-medium)] pb-[var(--space-padding-medium)]">
+            <Button variant="secondary" onClick={() => setActions(false)}>Send money</Button>
+            <Button variant="secondary" onClick={() => setActions(false)}>Request money</Button>
+            <Button variant="secondary" onClick={() => setActionStep("note")}>Add a note</Button>
+          </div>
+        </TrayStep>
+        <TrayStep value="note" title="Add a note" full>
+          <div data-testid="tray-grow-note" className="flex flex-1 flex-col gap-3 px-[var(--space-padding-medium)] pb-[var(--space-padding-medium)]">
+            <label htmlFor="tray-grow-note-text" className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Note for Alex Rivera</label>
+            <Textarea id="tray-grow-note-text" value={note} onChange={(e) => setNote(e.target.value)} rows={6} />
+          </div>
+          <TrayFooter>
+            <Button onClick={() => setActions(false)}>Save note</Button>
+          </TrayFooter>
+        </TrayStep>
+      </Tray>
+      <Tray open={review} onOpenChange={setReview} origin={cont} step="review">
+        <TrayStep value="review" title="Review">
+          <dl className="flex flex-col gap-3 px-[var(--space-padding-medium)] py-[var(--space-padding-small)]">
+            <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">To</dt><dd>Alex Rivera</dd></div>
+            <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">Amount</dt><dd>$42.00</dd></div>
+          </dl>
+          <TrayFooter>
+            <Button onClick={() => setReview(false)}>Send $42.00</Button>
+          </TrayFooter>
+        </TrayStep>
+      </Tray>
+    </div>
+  )
+}
+
+export const trayGrow: Story = {
+  title: "Tray grow and expand",
+  items: ["vois-tray", "vois-button", "vois-textarea"],
+  render: () => <TrayGrowDemo />,
 }
 
 // The indicator hand-off (motion-context.md sections 1 and 3): the collapsed button's spinner travels from where the

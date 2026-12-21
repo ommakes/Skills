@@ -413,6 +413,10 @@
       "path": "/shared-element"
     },
     {
+      "id": "tray-grow",
+      "path": "/tray-grow"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },

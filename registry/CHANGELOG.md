@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [0.54.0] - 2026-12-21
+
+Step 2 of the persistent-element plan (vois-components 1.70.0). Trays without the new props behave as before.
+
+- **`vois-tray` grows out of its button:** pass `origin` (a ref or the element), such as a floating action button. The sheet starts as the button's box, corners and fill and grows to its own box over `--motion-duration-base` with an `inset()` clip, the fill easing from the button's to the sheet's, while the step content fades in over the second half. The Drawer's slide is off for it. The button is hidden while the tray is open; closing it any way (Close, the backdrop, Escape) shrinks the sheet back into the button, then the tray closes and the button shows again with focus. If the button is off screen or outside the area the tray covers, the tray rises from the edge instead. Reduced motion fades in place and leaves the button alone.
+- **`vois-tray` expands to a full screen:** a `TrayStep` with `full` fills the screen (square corners, the top safe area, no handle, the step scrolls). Moving to or from it runs the same clip over `--motion-duration-slow`, the top corners flattening or rounding as it goes, and Back reverses it.
+- The Tray now always controls its Drawer, so it can hold it open while it shrinks. `open`, `defaultOpen`, `onOpenChange` and `trigger` work as before.
+- New `tray-grow` page: a floating action button opens Quick actions, whose Add a note step expands to a full screen, and a Continue button opens a Review tray.
+- `npm run motion-components:test` grows to 41 browser tests: the grow from the floating button, the shrink on Close and on Escape, the grow from Continue, the expand and Back, and reduced motion.
+
 ## [0.53.0] - 2026-12-21
 
 Step 1 of the persistent-element plan (vois-components 1.69.0). Nothing that shipped before changes.
