@@ -1,8 +1,18 @@
+"use client"
+
 // Vois Spinner: one open arc turning in a circle. Use it instead of a hand-rolled spinning icon
-// (vois-components LOOKALIKE-002). The Button's `loading` prop uses it.
+// (vois-components LOOKALIKE-002). The Button's `loading` prop uses it, waiting with useDelayedLoading.
 //
 // One turn takes --motion-duration-spin (vois-tokens DS-MOTION-001). Under reduced motion the arc stays
 // still (DS-ANIMATION-004). The color is currentColor; sizes use the size tokens.
+//
+// Short waits show nothing. The Spinner keeps its space but stays invisible for `delay` (SPINNER_DELAY, 400ms),
+// so an action that finishes sooner never flashes it. Standalone, its status region mounts empty and gets its
+// text when the arc appears, so screen readers hear it then. Pass delay={0} where something else already waited.
+// To also keep a spinner that did appear on screen for SPINNER_MIN_DURATION (500ms), so it never blinks off
+// a moment after it shows, drive it with useDelayedLoading(loading) and render <Spinner delay={0} /> while it
+// is true. These are wait thresholds, not animation timings, so they are numbers here, like the Button's
+// announcement delay.
 //
 // The arc's geometry is from "Arc" in loading-dev (https://loading.dev/spinners/arc):
 //   MIT License. Copyright (c) 2026 Jakub Krehel.
@@ -40,16 +50,76 @@ type SpinnerProps = Omit<React.ComponentProps<"svg">, "children"> &
   VariantProps<typeof spinnerVariants> & {
     /** Text for screen readers when the spinner stands alone. Ignored when aria-hidden is set. */
     label?: string
+    /** How long, in ms, the spinner waits before it shows. Defaults to SPINNER_DELAY. 0 shows it at once. */
+    delay?: number
   }
 
-function Spinner({ className, size, label = "Loading", ...props }: SpinnerProps) {
+/** A wait shorter than this shows no spinner. */
+const SPINNER_DELAY = 400
+/** A spinner that appeared stays at least this long. */
+const SPINNER_MIN_DURATION = 500
+
+// A number of ms that is not finite or is below 0 is read as the default, never as "wait forever".
+const ms = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback)
+
+// True once `delay` has passed since mount. With no wait it is true from the first render.
+function useShownAfter(delay: number) {
+  const [shown, setShown] = React.useState(delay === 0)
+  React.useEffect(() => {
+    if (delay === 0) {
+      setShown(true)
+      return
+    }
+    setShown(false)
+    const timer = window.setTimeout(() => setShown(true), delay)
+    return () => window.clearTimeout(timer)
+  }, [delay])
+  return shown
+}
+
+/**
+ * Whether to show a spinner for `loading`: false until loading has lasted `delay`, then true, and once true it
+ * stays true for at least `minDuration`, even if loading ends sooner. Render <Spinner delay={0} /> while it is true.
+ */
+function useDelayedLoading(
+  loading: boolean,
+  { delay = SPINNER_DELAY, minDuration = SPINNER_MIN_DURATION }: { delay?: number; minDuration?: number } = {}
+) {
+  const wait = ms(delay, SPINNER_DELAY)
+  const hold = ms(minDuration, SPINNER_MIN_DURATION)
+  const [show, setShow] = React.useState(false)
+  const shownAt = React.useRef(0)
+  React.useEffect(() => {
+    if (loading) {
+      if (show) return
+      const timer = window.setTimeout(() => {
+        shownAt.current = Date.now()
+        setShow(true)
+      }, wait)
+      return () => window.clearTimeout(timer)
+    }
+    if (!show) return
+    const left = hold - (Date.now() - shownAt.current)
+    if (left <= 0) {
+      setShow(false)
+      return
+    }
+    const timer = window.setTimeout(() => setShow(false), left)
+    return () => window.clearTimeout(timer)
+  }, [loading, show, wait, hold])
+  return show
+}
+
+function Spinner({ className, size, label = "Loading", delay, ...props }: SpinnerProps) {
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true"
+  const shown = useShownAfter(ms(delay, SPINNER_DELAY))
   const svg = (
     <svg
       data-slot="spinner"
+      data-shown={shown ? "true" : "false"}
       viewBox="0 0 24 24"
       fill="none"
-      className={cn(spinnerVariants({ size }), className)}
+      className={cn(spinnerVariants({ size }), !shown && "invisible", className)}
       {...props}
       aria-hidden="true"
     >
@@ -58,14 +128,15 @@ function Spinner({ className, size, label = "Loading", ...props }: SpinnerProps)
   )
   if (hidden) return svg
   // Standalone: a status region with real text, which screen readers read more reliably than a label on
-  // the svg. A region mounted already filled may still not be announced: for a guaranteed announcement,
-  // keep a role="status" element mounted and change its text.
+  // the svg. It mounts empty and gets its text when the arc shows, because a region mounted already filled
+  // may not be announced. With delay={0} there is no empty first render: keep a role="status" element mounted
+  // and change its text if that announcement must be heard.
   return (
     <span data-slot="spinner-status" role="status" className="inline-flex">
       {svg}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{shown ? label : ""}</span>
     </span>
   )
 }
 
-export { Spinner, spinnerVariants }
+export { Spinner, spinnerVariants, useDelayedLoading, SPINNER_DELAY, SPINNER_MIN_DURATION }

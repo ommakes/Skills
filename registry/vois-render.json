@@ -43,6 +43,10 @@
       "path": "/avatar"
     },
     {
+      "id": "avatar-upload",
+      "path": "/avatar-upload"
+    },
+    {
       "id": "badge",
       "path": "/badge"
     },

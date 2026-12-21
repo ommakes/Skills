@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.61.0] - 2026-12-21
+
+### Added
+- **Behavior card `avatar-upload`** for the new registry item `vois-avatar-upload` (registry 0.45.0): a field for setting, changing or removing your own picture or a workspace logo, from the Figma Upload Profile and Logo set. 39 rows, checked against the Vois source. It notes what the field fixes from Avatar's card (no fallback flash on a swap, the glyph waits before it shows) and what you still supply (the upload itself, drag and drop, cropping, a server-side type and size check).
+- `JOB-REPRESENT-USER`: a branch for "the person sets, changes or removes their own picture, or a workspace or team logo", answered by AvatarUpload. The retrieval index is rebuilt.
+- `component-names.json`: AvatarUpload, outside the Notion inventory, naming its card and registry item.
+- **SKILL.md:** the card list names the new card, and the Quick Reference has a row for AvatarUpload.
+
+---
+
+## [1.60.0] - 2026-12-21
+
+### Added
+- **Behavior cards for the last four registry components without one:** `spinner`, `avatar`, `badge` and `page-grid` (52 cards in all, 71 new rows). Every registry item now has a card. Avatar starts from its Notion UI SDK inventory page and is checked against the pinned Radix source (`@radix-ui/react-avatar` 1.3.1) and `vois-avatar`. Spinner, Badge and Page grid are outside the inventory and are written from the DS rules, `JOB-LOADING-STATE`, `JOB-LABEL-CONTENT` and `vois-tokens` `references/grid.md`, checked against the Vois source.
+- `component-names.json`: Avatar, Spinner, Badge and PageGrid name their cards.
+- `JOB-DISPLAY-DATA`: the cards-in-a-grid branch names PageGrid, so the new card is reachable by job (the `retrieval.mjs` check from 1.59.0). The retrieval index is rebuilt.
+- **SKILL.md:** the card list names the new cards, and the Quick Reference has rows for PageGrid, Badge and Avatar.
+- **Spinner waits before it shows** (registry 0.44.0). The card records the decision: no spinner for a wait under 400ms, and a spinner that did appear stays at least 500ms when driven by `useDelayedLoading` (`BHV-SPINNER-005`, `017`, `018`). The Button locks at once and shows its spinner on the same 400ms and 500ms (`BHV-BUTTON-020`, `BHV-ICON-BUTTON-004`, `BHV-BUTTON-003`, `009` and `BHV-SPINNER-007` updated).
+
+### Found by the cards (tagged `differs`, no component changed)
+- **Avatar:** `loading="lazy"` does nothing, because Radix fetches the photo with `new Image()`; a new `src` unmounts the photo and shows the fallback until it loads; the status callback gives no reason.
+- **Badge:** a badge link or button keeps a 44 hit area on a coarse pointer; a link with `aria-disabled` can still be followed from the keyboard.
+- **Spinner:** the default spoken text is only "Loading"; an `aria-label` passed to it is lost.
+- **Page grid:** the list has `list-style: none` and no `role="list"`; the `--item-min-*` tokens are px, so larger text does not drop the column count (`DS-GRID-008`); the class queries repeat the breakpoint numbers; outside a container the cap stays narrow.
+
+---
+
 ## [1.59.0] - 2026-12-21
 
 ### Added

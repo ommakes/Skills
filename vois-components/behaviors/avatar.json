@@ -1,0 +1,223 @@
+{
+  "id": "avatar",
+  "name": "Avatar",
+  "purpose": "Show a person's photo, with initials or a generic glyph while it loads or if it fails.",
+  "notFor": [
+    {
+      "use": "AvatarGroup",
+      "when": "Several people are shown and how many matters. Stack Avatars (the ring keeps them apart) and end with a +N count. There is no registry item yet."
+    },
+    {
+      "use": "Button or link around the Avatar",
+      "when": "Pressing the avatar opens a profile or a menu. The Avatar itself is not a control."
+    },
+    {
+      "use": "an img",
+      "when": "The picture is not a person or a group, such as a product photo or a logo."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the version registry/package-lock.json pins: @radix-ui/react-avatar 1.3.1 (dist/index.mjs), and registry/vois/avatar/avatar.tsx",
+    "note": "Behaviors come from the Avatar page of the Notion UI SDK inventory (2026-11-21). The support tags were checked against the Radix and Vois source at these versions on 2026-12-21. The sizes, ring and fallback variants come from the item's own design notes (the Figma Avatar set). Not run in a browser or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Avatar (root)",
+      "required": true,
+      "note": "A circle that holds the image's loading state for its parts. Radix renders a span with no role."
+    },
+    {
+      "part": "AvatarImage",
+      "required": true,
+      "note": "The photo. Radix renders the img only after the photo has loaded; before that it renders nothing."
+    },
+    {
+      "part": "AvatarFallback",
+      "required": true,
+      "note": "Initials, the generic person glyph or the invite fill, shown until the photo loads and kept if it fails."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-AVATAR-001",
+      "group": "interaction",
+      "text": "The fallback shows until the photo loads, and the photo replaces it once loading finishes.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: AvatarFallback renders while imageLoadingStatus is not loaded; AvatarImage renders the img only when it is loaded",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-002",
+      "group": "interaction",
+      "text": "If the photo fails, or there is no src, the fallback stays.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: an error event, a missing src, or a complete image with naturalWidth 0 sets the status to error",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-003",
+      "group": "interaction",
+      "text": "The fallback can wait briefly before it appears, so initials do not flash when the photo loads quickly.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: AvatarFallback delayMs holds it back with a timeout; registry/vois/avatar/avatar.tsx passes delayMs through",
+      "note": "Without delayMs the fallback shows at once. Set a delay of a few hundred milliseconds where photos are usually cached.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-004",
+      "group": "interaction",
+      "text": "Avatars further down a page load lazily.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: useImageLoadingStatus fetches the photo with new window.Image(), which gets src, crossOrigin and referrerPolicy but no loading attribute",
+      "note": "loading=\"lazy\" on AvatarImage reaches only the img drawn after the photo has loaded, so every photo loads at once. In a long list, mount the AvatarImage only for rows near the viewport, or virtualize the list.",
+      "rules": [
+        "DS-A11Y-013"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-005",
+      "group": "interaction",
+      "text": "When the photo is swapped for another, the old one stays visible while the new one loads.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: a new src runs the effect cleanup, which sets the status to idle, so the img unmounts and the fallback shows until the new photo loads",
+      "note": "Expect the fallback to flash between photos. Preload the new photo before you change src where the flash matters.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-006",
+      "group": "state",
+      "text": "Every part shares one loading state: idle, loading, loaded or error.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: the root holds imageLoadingStatus in context for AvatarImage and AvatarFallback",
+      "note": "Radix sets no data-state on any part, so you cannot style by state from CSS. Use onLoadingStatusChange.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-007",
+      "group": "state",
+      "text": "A change in loading status is reported with the new status and the reason it changed.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: onLoadingStatusChange is called with the status only",
+      "note": "There is no reason argument. Read the img error event yourself if you need why it failed.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-008",
+      "group": "state",
+      "text": "Five sizes from the avatar size tokens: 24, 28, 40 (the default), 56 and 72, with initials sized to match.",
+      "support": "native",
+      "evidence": "registry/vois/avatar/avatar.tsx: size xs to xl set --avatar-size from --size-avatar-x-small to --size-avatar-x-large and the matching font size, line height and weight",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-009",
+      "group": "state",
+      "text": "A 2px ring in --border-overlap sits outside the circle, so stacked avatars stay apart. It does not change the size.",
+      "support": "native",
+      "evidence": "registry/vois/avatar/avatar.tsx: rounded-[var(--shape-circle)] and shadow-[0_0_0_2px_var(--border-overlap)] on the root",
+      "rules": [
+        "DS-SHAPE-002"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-010",
+      "group": "state",
+      "text": "The fallback has three looks: initials (the default), a generic person glyph for no name and no photo, and an invite fill for someone invited who has not joined.",
+      "support": "native",
+      "evidence": "registry/vois/avatar/avatar.tsx: avatarFallbackVariants initials, generic (renders PersonGlyph when no children are passed) and invite",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-011",
+      "group": "state",
+      "text": "The initials are worked out from the person's name.",
+      "support": "supply",
+      "note": "AvatarFallback shows whatever children you pass and uppercases them with CSS. Pass one or two characters yourself, and handle names that are one word or not in Latin script.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-012",
+      "group": "accessibility",
+      "text": "A screen reader can read the person's name whether the photo or the fallback is showing.",
+      "support": "supply",
+      "note": "Radix gives the root no role and no name, and initials are read as letters. Give AvatarImage an alt with the name, and put the name in the fallback as visually hidden text. aria-label on the root span is not reliably read.",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-013",
+      "group": "accessibility",
+      "text": "The photo carries alternative text with the person's name.",
+      "support": "supply",
+      "note": "AvatarImage does not require alt. Always pass it.",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-014",
+      "group": "accessibility",
+      "text": "When the person's name is already written next to the avatar, the photo has empty alt text and the fallback is hidden from screen readers.",
+      "support": "supply",
+      "note": "Pass alt=\"\" and aria-hidden on AvatarFallback. The generic glyph is already hidden (PersonGlyph is aria-hidden), but initials are not.",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-015",
+      "group": "accessibility",
+      "text": "An invite avatar says the person is invited in text, not only with its color and edge.",
+      "support": "supply",
+      "note": "The invite variant is a fill and an inside edge only. Add visually hidden text such as \"Invited\", or say it next to the avatar.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-AVATAR-016",
+      "group": "mistake",
+      "text": "Do not attach an action to the avatar itself. Wrap it in a Button or a link with a name that stays readable while the photo loads.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-017",
+      "group": "mistake",
+      "text": "Do not expect the img element to exist before the photo has loaded. A ref, an onLoad handler or a CSS selector on it waits until then.",
+      "support": "differs",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: AvatarImage returns null until the status is loaded",
+      "note": "The inventory warns about the image's hidden styles. Radix 1.3.1 has none: it simply renders no img until then. Use onLoadingStatusChange.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-018",
+      "group": "mistake",
+      "text": "Do not leave the person's name out of the fallback.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-019",
+      "group": "mistake",
+      "text": "Do not render more than one AvatarImage in an Avatar.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: useImageCount warns in development when more than one AvatarImage is mounted in a root",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-020",
+      "group": "mistake",
+      "text": "Do not hand-build a round div with an img or two letters. It has no fallback, drifts in size and has no alt.",
+      "support": "supply",
+      "rules": [
+        "DS-COMPONENT-001"
+      ]
+    }
+  ]
+}

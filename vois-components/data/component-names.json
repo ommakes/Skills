@@ -13,7 +13,7 @@
     { "id": "Accordion", "card": "accordion", "inventory": "Accordion", "shadcn": "accordion", "registry": "vois-accordion", "status": "have" },
     { "id": "AlertDialog", "card": "alert-dialog", "inventory": "Alert Dialog", "shadcn": "alert-dialog", "registry": "vois-alert-dialog", "status": "have", "note": "Added in registry 0.27.0. JOB-CONFIRM-DESTRUCTIVE picks it." },
     { "id": "Autocomplete", "inventory": "Autocomplete", "shadcn": null, "registry": null, "status": "compose", "composedFrom": ["Combobox"], "note": "A Combobox where the typed text is the value." },
-    { "id": "Avatar", "inventory": "Avatar", "shadcn": "avatar", "registry": "vois-avatar", "status": "have" },
+    { "id": "Avatar", "card": "avatar", "inventory": "Avatar", "shadcn": "avatar", "registry": "vois-avatar", "status": "have" },
     { "id": "Button", "card": "button", "inventory": "Button", "shadcn": "button", "registry": "vois-button", "status": "have" },
     { "id": "Calendar", "card": "calendar", "inventory": "Calendar", "shadcn": "calendar", "registry": "vois-calendar", "status": "have", "note": "Added in registry 0.28.0." },
     { "id": "Carousel", "card": "carousel", "inventory": "Carousel", "shadcn": "carousel", "registry": "vois-carousel", "status": "have", "note": "Built on Embla. Arrow keys skip a text field. The end button is aria-disabled so it keeps focus. Pass aria-label on the root and on each slide." },
@@ -89,7 +89,7 @@
     }
   },
   "outsideInventory": {
-    "note": "Names the vois-components decision trees use that have a shadcn source and no registry item. They are not in the Notion inventory, so they get no behavior card yet. Listed so the gap is visible. Spinner, Stepper, Wizard, Badge, AvatarGroup, List, Form, Panel, RichTextEditor and Card were added because jobs in components-rules.json name them as answers, so `query.mjs <name>` can find them. Their `shadcn` and `registry` fields were checked on 2026-11-25 against shadcn-ui/ui at 055aa6b and `registry/registry.json`. A null `shadcn` means shadcn ships no file of that name (Stepper, Wizard, List, Panel, RichTextEditor, PollResults). AvatarGroup is null too, but shadcn does export it, from its `avatar` file, which is Avatar's name here. Some of these have a registry item, so the first sentence of this note does not describe them. IconButton, ButtonGroup, InputGroup, SwatchPicker, ChoiceList, ChoiceCard, PageGrid, PanelLayout and Inspector were added on 2026-11-27 because each is a registry:ui item with no component, which retrieval.mjs now reports. InputGroupButton and DataTable were added the same day because job trees recommend them by name; InputGroupButton has no registry item of its own. DataTable, Card, SwatchPicker and PanelLayout have behavior cards all the same, written from the DS rules and the Vois source, so the first sentence of this note does not hold for them either. On 2026-12-21 IconButton, ButtonGroup, InputGroup, ChoiceList, ChoiceCard, Inspector, Panel and Stepper got cards the same way, and PollResults names the questionnaire card, which covers the whole vois-questionnaire item.",
+    "note": "Names the vois-components decision trees use that have a shadcn source and no registry item. They are not in the Notion inventory, so they get no behavior card yet. Listed so the gap is visible. Spinner, Stepper, Wizard, Badge, AvatarGroup, List, Form, Panel, RichTextEditor and Card were added because jobs in components-rules.json name them as answers, so `query.mjs <name>` can find them. Their `shadcn` and `registry` fields were checked on 2026-11-25 against shadcn-ui/ui at 055aa6b and `registry/registry.json`. A null `shadcn` means shadcn ships no file of that name (Stepper, Wizard, List, Panel, RichTextEditor, PollResults). AvatarGroup is null too, but shadcn does export it, from its `avatar` file, which is Avatar's name here. Some of these have a registry item, so the first sentence of this note does not describe them. IconButton, ButtonGroup, InputGroup, SwatchPicker, ChoiceList, ChoiceCard, PageGrid, PanelLayout and Inspector were added on 2026-11-27 because each is a registry:ui item with no component, which retrieval.mjs now reports. InputGroupButton and DataTable were added the same day because job trees recommend them by name; InputGroupButton has no registry item of its own. DataTable, Card, SwatchPicker and PanelLayout have behavior cards all the same, written from the DS rules and the Vois source, so the first sentence of this note does not hold for them either. On 2026-12-21 IconButton, ButtonGroup, InputGroup, ChoiceList, ChoiceCard, Inspector, Panel and Stepper got cards the same way, and PollResults names the questionnaire card, which covers the whole vois-questionnaire item. Spinner, Badge and PageGrid got cards the same way later that day, from the DS rules and the Vois source (the Notion inventory has no page for them). AvatarUpload was added with its registry item and card the same day, from the Figma Upload Profile frame and the Vois source.",
     "names": [
       { "id": "Alert", "shadcn": "alert" },
       { "id": "Sheet", "shadcn": "sheet" },
@@ -100,11 +100,12 @@
       { "id": "Sidebar", "shadcn": "sidebar" },
       { "id": "EmptyState", "shadcn": "empty" },
       { "id": "PollResults", "shadcn": null, "registry": "vois-questionnaire", "card": "questionnaire" },
-      { "id": "Spinner", "shadcn": "spinner", "registry": "vois-spinner" },
+      { "id": "Spinner", "shadcn": "spinner", "registry": "vois-spinner", "card": "spinner" },
       { "id": "Stepper", "shadcn": null, "registry": "vois-stepper", "card": "stepper" },
       { "id": "Wizard", "shadcn": null },
-      { "id": "Badge", "shadcn": "badge", "registry": "vois-badge" },
+      { "id": "Badge", "shadcn": "badge", "registry": "vois-badge", "card": "badge" },
       { "id": "AvatarGroup", "shadcn": null },
+      { "id": "AvatarUpload", "shadcn": null, "registry": "vois-avatar-upload", "card": "avatar-upload", "note": "A field for setting your own picture or a workspace logo, from the Figma Upload Profile and Logo set. Built on Avatar and DropdownMenu. Added in registry 0.45.0." },
       { "id": "List", "shadcn": null },
       { "id": "Form", "shadcn": "form" },
       { "id": "Panel", "shadcn": null, "registry": "vois-panel", "card": "panel" },
@@ -117,7 +118,7 @@
       { "id": "SwatchPicker", "shadcn": null, "registry": "vois-swatch-picker", "card": "swatch-picker", "note": "Picks one color from a fixed set, with an optional None." },
       { "id": "ChoiceList", "shadcn": null, "registry": "vois-choice-list", "card": "choice-list", "note": "Full-width radio or checkbox rows with a label and an optional description." },
       { "id": "ChoiceCard", "shadcn": null, "registry": "vois-choice-card", "card": "choice-card", "note": "Radio or checkbox cards with a label, a description and an optional body." },
-      { "id": "PageGrid", "shadcn": null, "registry": "vois-page-grid", "note": "PageFrame and CollectionGrid: the page grid of vois-tokens references/grid.md." },
+      { "id": "PageGrid", "shadcn": null, "registry": "vois-page-grid", "card": "page-grid", "note": "PageFrame and CollectionGrid: the page grid of vois-tokens references/grid.md." },
       { "id": "PanelLayout", "shadcn": null, "registry": "vois-panel-layout", "card": "panel-layout", "note": "Places a Panel beside the main area by the DS-PANEL rules: push when it fits, a docked overlay when it does not." },
       { "id": "Inspector", "shadcn": null, "registry": "vois-inspector", "card": "inspector", "note": "The inside of a properties pane: collapsible sections of label and control rows. Put it in a Panel." },
       { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it." }

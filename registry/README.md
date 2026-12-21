@@ -22,6 +22,7 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-carousel`: a slide region with Previous and Next buttons (on `embla-carousel-react`).
 - `vois-resizable`: panels split by a handle that a pointer drags and the arrow keys move (on `react-resizable-panels`). Not `vois-panel-layout`.
 - `vois-avatar`, `vois-badge` and `vois-tooltip`: the Figma Avatar, Labels and Status Labels, and Tooltip.
+- `vois-avatar-upload`: the Figma Upload Profile and Logo set, a field for setting your own picture or a workspace logo.
 - `vois-segmented-control` and `vois-stepper`: the Figma Segments set, and a step indicator for a flow of 2 to 5 steps.
 - `vois-toggle-group`: the Figma Toggle Group Button set, joined outline buttons where one or more can be on (bold, italic, align).
 - `vois-choice-list` and `vois-choice-card`: full-width radio or checkbox rows, and radio or checkbox cards.
@@ -221,7 +222,7 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
   - The motion tokens time it.
   - `static` turns it off.
 - **Type:** `type` defaults to `button`, so a Button inside a form never submits it by accident. Pass `type="submit"` on the submit button. With `asChild` the child keeps its own type, and a native `<button>` child with none gets `button`.
-- **Loading:** `loading` shows the Spinner over the content, keeps the width and focus, and ignores presses. After about a second, a polite live region outside the button says `loadingLabel` ("Loading" by default), so screen readers hear it without focus moving, and a quicker action stays silent (`DS-A11Y-037`). The button's name stays the same.
+- **Loading:** `loading` ignores presses at once and keeps the width and focus. The Spinner shows over the content only once loading has lasted 400ms, and stays at least 500ms (the button stays locked while it shows), so a quick action never flashes. After about a second, a polite live region outside the button says `loadingLabel` ("Loading" by default), so screen readers hear it without focus moving, and a quicker action stays silent (`DS-A11Y-037`). The button's name stays the same.
 
 **Layout**, from the Figma Primary Button:
 
@@ -245,7 +246,7 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 - An icon passed as a child, shadcn style, still sits beside the text.
 - An icon-only Button stays `size="icon"`, with the icon as its child and an `aria-label`.
 
-**Loading.** `loading` shows the Vois spinner on top of the content.
+**Loading.** `loading` locks the button at once and, after 400ms, shows the Vois spinner on top of the content (`useDelayedLoading` from `vois-spinner`). A spinner that showed stays at least 500ms, and the button stays locked with it.
 - The label stays in place, transparent, so the width doesn't change and the accessible name stays.
 - It sets `aria-busy` and `aria-disabled`.
 - Clicks, Enter and form submits are cancelled, including an `asChild` child's own `onClick`, and the click doesn't bubble to parent handlers. A caller's `aria-disabled` gets the same treatment.
@@ -399,6 +400,38 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 | `xl` | `--size-avatar-x-large` (72) | 24/32 semibold |
 
 `--shape-circle`, with a 2px `--border-overlap` ring outside the box so stacked avatars stay apart. `AvatarFallback` takes `variant`: `initials` (`--avatar-initials` fill, `--text-secondary`, 4.5:1 or more), `generic` (`--avatar-generic` fill and a person glyph in `--icon-subtle`, 3:1 or more) and `invite` (`--avatar-invite` fill, Goldie-3 in light and a Goldie tint in dark, with a 1px `--avatar-invite-edge` inside edge, Goldie-10, 3:1 or more on the page). The fallback shows while the image loads and stays if it fails. `AvatarImage` needs `alt`. In Figma the Generic and Invited variants have a `Content` slot (code: the children of `AvatarFallback`). Not covered: groups, presence dots and pairs.
+
+### `vois-avatar-upload`
+
+`vois/avatar-upload/avatar-upload.tsx` is a field for setting your own picture or a workspace logo, from the Figma Upload Profile and Logo set. It uses `Avatar`, `AvatarImage` and `AvatarFallback` for the picture, `DropdownMenu` for the edit menu and `Spinner` while uploading.
+
+| `size` | Box | Corner mark |
+|---|---|---|
+| `sm` (default) | `--size-48` | `--size-16` |
+| `md` | `--size-64` | `--size-20` |
+| `lg` | 88 (`--size-48` + `--size-40`) | `--size-24` |
+
+`shape="profile"` is `--shape-circle` with the generic person glyph; `shape="workspace"` is a rounded square (`--radii-12` at `sm`, `--radii-16` above) with a building glyph. Both have a 1px `--border-default` inside edge. Empty shows a green plus (`--base-positive`, 2px `--border-overlap` ring); filled shows a white ellipsis (`--icon-auxiliary`, 1px `--border-default` edge, `--shadow-base`). Hover and press: `--bg-overlay-dark` over the picture. Focus: the Vois focus ring.
+
+```tsx
+<AvatarUpload
+  label="Profile picture"
+  description="PNG, JPG or WebP, up to 2 MB"
+  src={user.photoUrl}
+  uploading={saving}
+  error={uploadError}
+  onFileSelect={(file) => upload(file)}
+  onRemove={() => setPhoto(null)}
+  onRestore={(previous) => setPhoto(previous)}
+/>
+```
+
+- `onFileSelect` gets only a file that passed `accept` (default `image/png,image/jpeg,image/webp`) and `maxSize` (default 2 MB). A rejected file shows its reason under the label, is announced, and goes to `onFileReject`. Check the file on the server too.
+- `onRemove` adds Remove current picture to the edit menu. `removeAction="corner"` shows a top-right X instead, and the picture then opens the picker. `onRestore` adds Undo after a remove.
+- `status` (`positive`, `warning`, `critical`) takes the bottom-right corner in place of the action mark, in `--base-positive`, `--base-notice` or `--base-negative`, with a check, an exclamation mark or a bar. Pass `statusLabel`; without it the console reports an error. The status mark and the corner X are not in the Figma set yet.
+- The picture is a button named by a hidden verb and the `label` ("Upload Profile picture", "Edit Profile picture"); `hideLabel` hides the visible label only. The image inside has empty alt.
+- Words: `messages` replaces any of the hidden verbs, menu items, status messages and errors.
+- Not covered: drag and drop, cropping (the Figma Edit Image Modal), a percentage while uploading, more than one file.
 
 ### `vois-badge`
 
@@ -655,7 +688,8 @@ This is not `vois-panel-layout`. That item places one side panel by the `DS-PANE
 - **Timing.** One turn per `--motion-duration-spin` (800ms).
 - **Reduced motion.** `motion-reduce:` stops it, and the arc stays still.
 - **Color and size.** It uses `currentColor`. `size` is `sm` 16, `default` 20 or `lg` 24.
-- **Accessibility.** On its own it is wrapped in a `role="status"` span with screen-reader text (`label`, default "Loading"). A status region mounted already filled may not be announced, so for a guaranteed announcement keep one mounted and change its text. Inside a Button it is `aria-hidden`, and the Button carries `aria-busy`.
+- **Short waits show nothing.** It keeps its space but stays invisible for `delay` (default `SPINNER_DELAY`, 400ms), so an action that ends sooner never flashes it. `delay={0}` shows it at once. To keep a spinner that did appear on screen for at least `SPINNER_MIN_DURATION` (500ms), drive it with `useDelayedLoading(loading)` and render `<Spinner delay={0} />` while that is true. The Button does this for its `loading` prop.
+- **Accessibility.** On its own it is wrapped in a `role="status"` span with screen-reader text (`label`, default "Loading"). The status mounts empty and gets its text when the arc shows, because a region mounted already filled may not be announced. With `delay={0}` there is no empty first render, so for a guaranteed announcement keep one mounted and change its text. Inside a Button it is `aria-hidden`, and the Button carries `aria-busy`.
 - **Keyframes.** It uses Tailwind's built-in `spin` keyframes. If your theme resets `--animate-*`, keep `--animate-spin`, or the arc won't turn.
 
 Use it instead of a spinning icon (`LOOKALIKE-002`).
@@ -694,6 +728,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run syntax` (in `registry/`) | Yes (esbuild) | Parses every `.ts` and `.tsx` file under `vois/` and fails on a syntax error, with the file and line. It does not type-check. `shadcn build` copies a component without compiling it, and the other checks read it with regexes, so this is the check that catches a bracket lost in a merge |
 | `npm run syntax:test` (in `registry/`) | Yes (esbuild) | The syntax check's own tests |
 | `npm run typecheck` (in `registry/`) | Yes (TypeScript, React 19 types) | Compiles every `.ts` and `.tsx` file under `vois/` the way an app does: strict mode, `@/components/ui/*` and `@/lib/*` resolved to the registry files that install there (the harness's alias map), and shadcn's `cn` from `harness/src/lib/utils.ts`. A wrong prop, a missing export or a broken import between items fails here |
+| `npm run spinner:test` (in `registry/`) | Yes (esbuild) | A server render of the Spinner and a loading Button: the first render waits (invisible arc, empty status, a locked Button with no spinner yet), `delay={0}`, a bad delay and `aria-hidden`. The timers are not run. |
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run reduced-motion:test` (in `registry/`) | No for the source half; Playwright with Chromium for the browser half | `DS-ANIMATION-004` in every component. Source: a part that slides, grows or opens by height has a `motion-reduce:` fade for the same state; that fade changes opacity only, comes in on `--motion-duration-fast` and goes out on `--motion-duration-instant` with `forwards`; `motion-reduce:animate-none` only stops a loop; `motion-reduce:transition-none` only sits on a transition that moves something; no `0.01ms`. Browser: each overlay, the drawer, the accordion, the collapsible, the toast and the carousel fade in place with reduced motion emulated, and still move without it |

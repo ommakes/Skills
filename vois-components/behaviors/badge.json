@@ -1,0 +1,180 @@
+{
+  "id": "badge",
+  "name": "Badge",
+  "purpose": "A short label on a piece of content that gives its status or category, such as Draft, Paid or Design. It is read, not pressed.",
+  "notFor": [
+    {
+      "use": "Button",
+      "when": "Pressing it does something. A badge that runs an action reads as a label and hides the action."
+    },
+    {
+      "use": "Chip (a Badge with a separate dismiss Button)",
+      "when": "The person can apply and remove the label, or it is an active filter they can clear."
+    },
+    {
+      "use": "Alert or Toast",
+      "when": "The status is a message about the page or an action, not a label on one item."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/badge/badge.tsx, with radix-ui 1.8.1's Slot (@radix-ui/react-slot 1.5.0, the version registry/package-lock.json pins) for asChild",
+    "note": "Badge is outside the Notion UI SDK inventory, which has no Badge page. Behaviors come from JOB-LABEL-CONTENT, the DS-A11Y, DS-SHAPE and DS-COLOR rules and the item's own design notes (the Figma Labels and Status Labels sets), checked against the Vois source on the checked date. Contrast of each hue was not measured here. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Badge",
+      "required": true,
+      "note": "A span with the label text. With asChild it renders its child instead, such as a link."
+    },
+    {
+      "part": "icon",
+      "required": false,
+      "note": "An optional svg before or after the text, 12 (16 at lg) in the label's icon color."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-BADGE-001",
+      "group": "interaction",
+      "text": "A plain Badge is display only. It takes no clicks and no keyboard focus.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: renders a span with no handlers and no tabIndex unless asChild passes another element",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-002",
+      "group": "interaction",
+      "text": "A Badge that is a link or a button, through asChild, gets hover, pressed and focus states, with disabled winning over pressed and pressed over hover.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: [a&] and [button&] hover and active overlays, a focus-visible outline in --border-state-focus, and disabled classes written last",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-BADGE-003",
+      "group": "interaction",
+      "text": "A Badge that is a link or a button has a hit area of at least --hit-area-min, and --hit-area-coarse on a coarse pointer.",
+      "support": "differs",
+      "evidence": "registry/vois/badge/badge.tsx: the [a&] and [button&] ::after layer sets min-h and min-w to --hit-area-min only, with no any-pointer: coarse step",
+      "note": "On touch the hit area stays 44, not 48. Add the coarse step to the ::after layer, or give the link more room around it.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-BADGE-004",
+      "group": "interaction",
+      "text": "A disabled Badge link cannot be followed.",
+      "support": "differs",
+      "evidence": "registry/vois/badge/badge.tsx: aria-disabled only sets pointer-events none and the disabled colors; the link keeps its href and its tab stop",
+      "note": "Pointer clicks stop, but Tab and Enter still follow the link. Remove href (and stop the click) when the link is disabled, or render a span.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-005",
+      "group": "state",
+      "text": "It comes in three styles, solid, soft and outline, in the 16 label hues and the status colors info, positive, warning, negative, neutral, accent and aux.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: variant solid, soft and outline; color lists the 16 hues and seven status keys, each mapped to --label-* and status tokens",
+      "rules": [
+        "DS-COLOR-008"
+      ]
+    },
+    {
+      "id": "BHV-BADGE-006",
+      "group": "state",
+      "text": "The shadcn names still work: default is solid accent, secondary is soft gray, destructive is soft negative and outline is a gray edge, unless a color is given.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: resolveBadge maps default, secondary and destructive through shadcnVariants and gives outline gray",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-007",
+      "group": "state",
+      "text": "Two sizes: 20 tall with 12/16 medium text, and lg at 24 tall with 14/20 semibold text. The shape is a pill.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: size default is --size-20 with --font-size-tiny, lg is --size-24 with --font-size-xsmall; rounded-[var(--shape-pill)]",
+      "rules": [
+        "DS-SHAPE-002"
+      ]
+    },
+    {
+      "id": "BHV-BADGE-008",
+      "group": "state",
+      "text": "On a solid fill the text and icon take the on-solid color Figma picks for that hue, light or dark.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: each hue sets --badge-on-solid to --label-on-solid-text-on-dark, -on-light or -secondary",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-009",
+      "group": "state",
+      "text": "The label stays on one line at its full width. It does not wrap, shrink or truncate.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: whitespace-nowrap, w-fit and shrink-0",
+      "note": "A long label can push past a narrow cell. Keep labels to a word or two.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-010",
+      "group": "state",
+      "text": "A badge whose text changes while the page is open, such as Saving to Saved, tells screen readers about the change.",
+      "support": "supply",
+      "note": "Badge is a plain span with no live region. Put the changing badge inside a polite role status element, or announce the change elsewhere.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-011",
+      "group": "accessibility",
+      "text": "The meaning is in the words. The color only repeats it.",
+      "support": "supply",
+      "note": "Badge does not check its content. Always write the status as text; never ship a color-only dot or an empty badge.",
+      "rules": [
+        "DS-COLOR-008"
+      ]
+    },
+    {
+      "id": "BHV-BADGE-012",
+      "group": "accessibility",
+      "text": "An icon in the badge that repeats the text is hidden from screen readers.",
+      "support": "supply",
+      "note": "Badge styles a child svg but sets no aria-hidden on it. Set aria-hidden on decorative icons; an icon-only badge needs a text name.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-013",
+      "group": "accessibility",
+      "text": "A dismissible label (a chip) has its own remove Button with a name such as \"Remove Design\".",
+      "support": "supply",
+      "note": "Badge has no dismiss part. Place a Button with an aria-label next to the Badge text, never a button inside an asChild button.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-BADGE-014",
+      "group": "mistake",
+      "text": "Do not make a badge the only way to run an action. Use a Button.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-015",
+      "group": "mistake",
+      "text": "Do not put a sentence in a badge. It will not wrap.",
+      "support": "native",
+      "evidence": "registry/vois/badge/badge.tsx: whitespace-nowrap and shrink-0",
+      "rules": []
+    },
+    {
+      "id": "BHV-BADGE-016",
+      "group": "mistake",
+      "text": "Do not nest a dismiss button inside a Badge that is itself a link or a button. Two controls in one is not reachable or named properly.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

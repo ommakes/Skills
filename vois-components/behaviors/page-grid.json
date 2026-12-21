@@ -1,0 +1,216 @@
+{
+  "id": "page-grid",
+  "name": "Page grid",
+  "purpose": "Lay out a page region with the Vois margins and content width (PageFrame), and a set of equal cards, tiles or logos whose column count comes from the width of an item (CollectionGrid).",
+  "notFor": [
+    {
+      "use": "Table or DataTable",
+      "when": "The items have attributes people compare across rows."
+    },
+    {
+      "use": "List",
+      "when": "Items are rows read top to bottom, such as a feed or notifications."
+    },
+    {
+      "use": "PanelLayout",
+      "when": "A Panel sits beside the main area. PageFrame goes inside the main area."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/page-grid/page-frame.tsx and registry/vois/page-grid/collection-grid.tsx, with the grid tokens in registry/vois/tokens/vois-tokens.css",
+    "note": "Page grid is outside the Notion UI SDK inventory. Behaviors come from the DS-GRID rules and vois-tokens references/grid.md, checked against the Vois source on the checked date. The registry CHANGELOG (0.20.0) records a one-time Chromium 153 check of the column count, margins and safe-area padding against grid-logic.mjs; there is no committed browser test, and nothing was run in a browser for this card."
+  },
+  "anatomy": [
+    {
+      "part": "PageFrame",
+      "required": true,
+      "note": "The page region. A size container, so the margin and gutter tokens measure the region, not the window. fill drops the content max."
+    },
+    {
+      "part": "page frame content",
+      "required": true,
+      "note": "Drawn by PageFrame. Holds the content at --grid-content-max and pads each side."
+    },
+    {
+      "part": "CollectionGrid",
+      "required": false,
+      "note": "A ul of equal items. itemMin picks the item token; cap sets the most columns per grid class."
+    },
+    {
+      "part": "CollectionGridItem",
+      "required": false,
+      "note": "An li. It can shrink below its content's width (min-w-0)."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-PAGE-GRID-001",
+      "group": "state",
+      "text": "The margins and the gutter measure the width of the page region, not the window.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/page-frame.tsx: the root is @container (container-type inline-size); --grid-margin and --grid-gutter are written in 100cqi in vois-tokens.css",
+      "rules": [
+        "DS-GRID-006"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-002",
+      "group": "state",
+      "text": "Content stops at --grid-content-max and centers. A page that fills the region (dashboard, data grid, report, split view) opts out with fill.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/page-frame.tsx: mx-auto max-w-[var(--grid-content-max)] unless fill; data-frame says fill or content",
+      "rules": [
+        "DS-GRID-003"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-003",
+      "group": "state",
+      "text": "Each side's padding is the larger of --grid-margin and the safe-area inset on that side, on the start and end sides, so a right-to-left page swaps them.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/page-frame.tsx: ps and pe take max(var(--grid-margin), --safe-start or --safe-end), and rtl: swaps the left and right env() insets",
+      "rules": [
+        "DS-GRID-004",
+        "DS-GRID-005"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-004",
+      "group": "state",
+      "text": "The region starts after any side navigation, so its width is the window minus the navigation.",
+      "support": "supply",
+      "note": "PageFrame knows nothing about navigation. Place it where the page area starts, beside the rail or sidebar, not around it.",
+      "rules": [
+        "DS-GRID-002"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-005",
+      "group": "state",
+      "text": "The column count follows the collection formula: as many items of at least itemMin as fit, never more than the cap, never fewer than one.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: grid-template-columns repeat(auto-fill, minmax(max(min(100%, itemMin), one column of a full cap row), 1fr))",
+      "rules": [
+        "DS-GRID-007"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-006",
+      "group": "state",
+      "text": "The gap between items is --grid-gutter.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: gap-[var(--grid-gutter)]",
+      "rules": [
+        "DS-GRID-004"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-007",
+      "group": "state",
+      "text": "The cap is set per grid class of the region: narrow, sm, md and lg. A class left out takes the one before it, and a bad value is read as 1, the safe direction.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: resolveCap walks narrow, sm, md, lg, carries the previous value and reads a value that is not a whole number of 1 or more as 1",
+      "rules": [
+        "DS-GRID-001"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-008",
+      "group": "state",
+      "text": "The grid classes start at --breakpoint-sm, --breakpoint-md and --breakpoint-lg.",
+      "support": "differs",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: a container query cannot read a token, so the classes are @min-[600px], @min-[768px] and @min-[1024px]",
+      "note": "The numbers match the tokens today (600, 768, 1024). If the breakpoint tokens change, change these three as well.",
+      "rules": [
+        "DS-GRID-001"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-009",
+      "group": "state",
+      "text": "An unknown itemMin falls back to the card size.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: Object.hasOwn(ITEM_MIN, itemMin) or ITEM_MIN.card",
+      "note": "data-item-min still reports the value you passed, not the one used.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PAGE-GRID-010",
+      "group": "state",
+      "text": "Larger text raises itemMin, so fewer columns fit. Margins and gutters do not change.",
+      "support": "differs",
+      "evidence": "registry/vois/tokens/vois-tokens.css: --item-min-icon-tile, -logo, -card, -plan and -story are fixed px values (64, 96, 152, 216, 264)",
+      "note": "A larger browser text size does not change the count. Where items hold text, set --item-min yourself in rem on the CollectionGrid style.",
+      "rules": [
+        "DS-GRID-008"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-011",
+      "group": "state",
+      "text": "Items in a row line up in height.",
+      "support": "supply",
+      "note": "The grid stretches each li to the row, but a Card inside it keeps its own height. Give the item's child h-full.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PAGE-GRID-012",
+      "group": "state",
+      "text": "An empty collection shows an empty state, not a blank region.",
+      "support": "supply",
+      "note": "CollectionGrid renders an empty ul. Show an EmptyState instead when there are no items.",
+      "rules": []
+    },
+    {
+      "id": "BHV-PAGE-GRID-013",
+      "group": "focus",
+      "text": "Tab and reading order follow the order of the items in the code, left to right and top to bottom, at every width.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: auto-fill places items in source order and nothing reorders them",
+      "rules": []
+    },
+    {
+      "id": "BHV-PAGE-GRID-014",
+      "group": "accessibility",
+      "text": "Screen readers announce the collection as a list with a count of items.",
+      "support": "differs",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: a ul and li with list-none and no role attribute",
+      "note": "Safari with VoiceOver can drop list semantics from a list styled with list-style none. Pass role=\"list\" to CollectionGrid.",
+      "rules": [
+        "DS-A11Y-011"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-PAGE-GRID-015",
+      "group": "mistake",
+      "text": "Do not use CollectionGrid outside a PageFrame or an element with @container. Its cap stays at the narrow value at every width.",
+      "support": "differs",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: the cap classes are container queries, which match nothing without a container ancestor",
+      "note": "Put it inside a PageFrame, or add @container to its parent.",
+      "rules": [
+        "DS-GRID-006"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-016",
+      "group": "mistake",
+      "text": "Do not set a fixed column count with grid-cols-N or window breakpoints (md:grid-cols-3). The item width sets the count.",
+      "support": "supply",
+      "rules": [
+        "DS-GRID-006",
+        "DS-GRID-007"
+      ]
+    },
+    {
+      "id": "BHV-PAGE-GRID-017",
+      "group": "mistake",
+      "text": "Do not nest a PageFrame inside another. The margins add up.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

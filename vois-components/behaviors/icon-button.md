@@ -33,7 +33,7 @@ Run an action everyone knows from its icon, such as close, search, add, delete o
 - **BHV-ICON-BUTTON-001** `native` Pressing it runs the action. Inside a form it never submits the form.
 - **BHV-ICON-BUTTON-002** `native` It comes in four sizes, 28, 36 (the default) and 48, each one step up on a coarse pointer, and the circular 56. (DS-ICON-003, DS-COMPONENT-007)
 - **BHV-ICON-BUTTON-003** `native` The hit area is at least --hit-area-min, and --hit-area-coarse on a coarse pointer. (DS-A11Y-001)
-- **BHV-ICON-BUTTON-004** `native` While loading, a spinner replaces the icon and the name stays the same.
+- **BHV-ICON-BUTTON-004** `native` While loading, it ignores presses at once, and after 400ms a spinner replaces the icon. The name stays the same.
 
 ## Keyboard
 

@@ -3,7 +3,7 @@ import type { Story } from "../frame"
 import { button, buttonDestructive, iconButton } from "./button"
 import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
-import { avatar, badge, carousel, progress, separator, spinner, tooltip } from "./display"
+import { avatar, avatarUpload, badge, carousel, progress, separator, spinner, tooltip } from "./display"
 import { choiceCard, choiceCardDisabled, choiceList, combobox, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
 import { inspector, slider, stepSlider, swatchPicker } from "./controls"
 import { questionnaire, questionnaireNps } from "./questionnaire"
@@ -19,6 +19,7 @@ export const STORIES: Record<string, Story> = {
   "data-table": dataTable,
   "alert-dialog": alertDialog,
   avatar,
+  "avatar-upload": avatarUpload,
   badge,
   button,
   "button-destructive": buttonDestructive,

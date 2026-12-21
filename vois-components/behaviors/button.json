@@ -41,7 +41,7 @@
     {
       "part": "Spinner",
       "required": false,
-      "note": "Shows over the content while loading. The width does not change."
+      "note": "Shows over the content once loading has lasted 400ms, and stays at least 500ms. The width does not change."
     }
   ],
   "behaviors": [
@@ -67,7 +67,7 @@
       "group": "interaction",
       "text": "While the action runs, the button ignores further presses, keeps focus and keeps its width.",
       "support": "native",
-      "evidence": "registry/vois/button/button.tsx: loading sets aria-busy and aria-disabled, keeps the content in place at opacity 0, and the click handler stops the event",
+      "evidence": "registry/vois/button/button.tsx: loading sets aria-busy and aria-disabled on the first render, before the spinner shows, and the click handler stops the event; the content keeps its place, at opacity 0 once the spinner shows",
       "note": "Set loading yourself. The button does not know when the work is done.",
       "rules": []
     },
@@ -120,10 +120,21 @@
     {
       "id": "BHV-BUTTON-009",
       "group": "state",
-      "text": "While the action runs the label stays the same. Only the look changes, such as a spinner over the label.",
+      "text": "While the action runs the label stays the same. Only the look changes: after 400ms a spinner shows over the label.",
       "support": "native",
-      "evidence": "registry/vois/button/button.tsx: loading keeps the label in the button at opacity 0 and shows the Spinner over it, so the name does not change",
+      "evidence": "registry/vois/button/button.tsx: the label stays in the button; data-loading, which fades it to opacity 0 under the Spinner, is set only once useDelayedLoading turns true",
       "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-020",
+      "group": "state",
+      "text": "A quick action never flashes a spinner. The button locks the moment loading starts, but shows the spinner only once loading has lasted 400ms, and a spinner that showed stays at least 500ms. The button stays locked while the spinner shows.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: useDelayedLoading(loading) from vois-spinner drives the spinner and data-loading; aria-busy, aria-disabled and the click guard use loading or a shown spinner",
+      "note": "So a button can stay locked up to 500ms after loading ends. Don't clear loading early to make it feel faster: the lock is what stops a double press.",
+      "rules": [
+        "DS-A11Y-037"
+      ]
     },
     {
       "id": "BHV-BUTTON-010",

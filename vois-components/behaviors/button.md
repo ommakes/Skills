@@ -27,7 +27,7 @@ Run an action. It shows when the action is working, and it can stay reachable wh
 | Button | yes | A native button, or its only child with asChild. |
 | Label | yes | The visible text. It is the button's name. Icon-only sizes have none, so they need aria-label. |
 | leadingIcon and trailingIcon | no | Icons beside the label. Sized by the Button and hidden from screen readers. |
-| Spinner | no | Shows over the content while loading. The width does not change. |
+| Spinner | no | Shows over the content once loading has lasted 400ms, and stays at least 500ms. The width does not change. |
 
 ## Interaction
 
@@ -47,7 +47,8 @@ Run an action. It shows when the action is working, and it can stay reachable wh
 ## State
 
 - **BHV-BUTTON-005** `supply` If the action fails, the button can show the error or a retry label, and the next press clears the error and runs it again. Keep the error in your own state. Show the message beside the button rather than as a new label.
-- **BHV-BUTTON-009** `native` While the action runs the label stays the same. Only the look changes, such as a spinner over the label.
+- **BHV-BUTTON-009** `native` While the action runs the label stays the same. Only the look changes: after 400ms a spinner shows over the label.
+- **BHV-BUTTON-020** `native` A quick action never flashes a spinner. The button locks the moment loading starts, but shows the spinner only once loading has lasted 400ms, and a spinner that showed stays at least 500ms. The button stays locked while the spinner shows. So a button can stay locked up to 500ms after loading ends. Don't clear loading early to make it feel faster: the lock is what stops a double press. (DS-A11Y-037)
 - **BHV-BUTTON-010** `native` After about a second of waiting, screen readers hear a short loading message without focus moving. A quick action stays silent. Change the words with loadingLabel. Use words that say what is loading, such as "Saving order", when the button's own label does not. (DS-A11Y-037)
 
 ## Accessibility

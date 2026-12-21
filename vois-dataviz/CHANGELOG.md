@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.3.1] - 2026-12-21
+
+### Added
+- `review-checklist.json`: the vois-loop checklist gains an auto-checked item for dashed gridlines (`DV-CLARITY-002`). The `dashed-grid` detector already reported it, but no item named it, so the loop had nowhere to count the finding.
+
+---
+
 ## [1.3.0] - 2026-12-20
 
 ### Changed

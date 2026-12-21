@@ -15,9 +15,12 @@
 // holding centered text, with optional leading and trailing icons outside it. The label's inset is 4px at sm
 // (--space-padding-2x-small) and 8px at default and lg (--space-padding-x-small), so the icon side is 4 or 8px
 // tighter than the text side and the icon sits that far from the text (vois-tokens DS-SURFACE-004).
-// `loading` shows the Spinner over the content without changing the width. After about a second of loading, a polite
-// live region says `loadingLabel` ("Loading"), so a quick action stays silent and the button's own name never changes
-// (DS-A11Y-037). The region is portaled to <body>, outside the button, so it touches neither the name nor the layout.
+// `loading` locks the button at once (aria-busy and aria-disabled, presses ignored) but shows nothing for the first
+// SPINNER_DELAY (400ms), so a quick action never flashes. After that the Spinner shows over the content without changing
+// the width, and once shown it stays at least SPINNER_MIN_DURATION (500ms); the button stays locked while it shows, so
+// what you see and what you can press agree (useDelayedLoading from vois-spinner). After about a second of loading, a
+// polite live region says `loadingLabel` ("Loading"), so a quick action stays silent and the button's own name never
+// changes (DS-A11Y-037). The region is portaled to <body>, outside the button, so it touches neither the name nor the layout.
 // `type` defaults to "button", so a Button inside a form submits it only when given type="submit".
 // registry/FIGMA-TODO.md lists the choices still to check against Figma.
 import * as React from "react"
@@ -26,7 +29,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { Spinner } from "@/components/ui/spinner"
+import { Spinner, useDelayedLoading } from "@/components/ui/spinner"
 
 // glass.subtle from the vois-glass item (lib/glass.ts), copied here so the Button installs without it;
 // check-registry.test.mjs keeps the two equal.
@@ -188,7 +191,7 @@ type ButtonProps = React.ComponentProps<"button"> &
     leadingIcon?: React.ReactNode
     /** An icon after the label, such as a chevron. Sized by the Button; decorative (aria-hidden). */
     trailingIcon?: React.ReactNode
-    /** Shows the Spinner over the content, keeps the width, and ignores clicks (aria-busy, aria-disabled). */
+    /** Ignores clicks at once (aria-busy, aria-disabled). After 400ms shows the Spinner over the content, keeping the width. */
     loading?: boolean
     /** What screen readers hear after about a second of loading, in a polite live region. Defaults to "Loading". */
     loadingLabel?: string
@@ -210,9 +213,12 @@ function Button({
   ...props
 }: ButtonProps) {
   const iconOnly = ICON_ONLY.has(size ?? "default")
+  // The spinner waits SPINNER_DELAY before it shows and then stays SPINNER_MIN_DURATION. The lock does not wait.
+  const showSpinner = useDelayedLoading(loading)
+  const busy = loading || showSpinner
   // A loading or aria-disabled Button ignores activation. aria-disabled alone only blocks the pointer, so
   // a keyboard press, a form submit and an asChild child's own handler are stopped here too.
-  const inert = loading || props["aria-disabled"] === true || props["aria-disabled"] === "true"
+  const inert = busy || props["aria-disabled"] === true || props["aria-disabled"] === "true"
   const stop = (event: React.SyntheticEvent) => { event.preventDefault(); event.stopPropagation() }
 
   // Icon-only sizes hold just their icon. Every other size gets the label frame and the icon slots.
@@ -229,9 +235,9 @@ function Button({
       </>
     )
 
-  const spinner = loading ? (
+  const spinner = showSpinner ? (
     <span data-slot="button-spinner" className="absolute inset-0 grid place-items-center">
-      <Spinner aria-hidden="true" size={SPINNER_SIZE[size as keyof typeof SPINNER_SIZE] ?? "default"} />
+      <Spinner aria-hidden="true" delay={0} size={SPINNER_SIZE[size as keyof typeof SPINNER_SIZE] ?? "default"} />
     </span>
   ) : null
 
@@ -239,10 +245,11 @@ function Button({
     "data-slot": "button",
     "data-variant": variant,
     "data-size": size,
-    "data-loading": loading ? "true" : undefined,
-    "aria-busy": loading || undefined,
-    "aria-disabled": loading || props["aria-disabled"] || undefined,
-    className: cn(buttonVariants({ variant, size, press: !isStatic && !loading, className })),
+    // data-loading is the look (label hidden, spinner shown) and starts after the wait; the lock starts at once.
+    "data-loading": showSpinner ? "true" : undefined,
+    "aria-busy": busy || undefined,
+    "aria-disabled": busy || props["aria-disabled"] || undefined,
+    className: cn(buttonVariants({ variant, size, press: !isStatic && !busy, className })),
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       if (inert) return stop(event)
       onClick?.(event)

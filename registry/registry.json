@@ -81,7 +81,7 @@
       "name": "vois-spinner",
       "type": "registry:ui",
       "title": "Vois Spinner",
-      "description": "One open arc turning in a circle (the loading.dev arc, MIT), timed by --motion-duration-spin, still under reduced motion, currentColor, sizes 16/20/24. The Button's loading state uses it.",
+      "description": "One open arc turning in a circle (the loading.dev arc, MIT), timed by --motion-duration-spin, still under reduced motion, currentColor, sizes 16/20/24, hidden for the first 400ms of a wait (delay prop) and held for 500ms once shown (useDelayedLoading). The Button's loading state uses it.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -102,7 +102,7 @@
       "name": "vois-button",
       "type": "registry:ui",
       "title": "Vois Button",
-      "description": "shadcn/ui's Button on Vois tokens: the same variant and size names, heights 28/36/48 (36 is the web default, 48 the native default) and 56 circular, a centered label with 4px sides, leading and trailing icons, a loading state with the Vois spinner, the Vois focus ring and hit area, and a pointer-only press scale timed by the motion tokens. Install vois-spinner with it.",
+      "description": "shadcn/ui's Button on Vois tokens: the same variant and size names, heights 28/36/48 (36 is the web default, 48 the native default) and 56 circular, a centered label with 4px sides, leading and trailing icons, a loading state that locks at once and shows the Vois spinner after 400ms, the Vois focus ring and hit area, and a pointer-only press scale timed by the motion tokens. Install vois-spinner with it.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -356,6 +356,30 @@
           "path": "vois/avatar/avatar.tsx",
           "type": "registry:ui",
           "target": "components/ui/avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-avatar-upload",
+      "type": "registry:ui",
+      "title": "Vois Avatar Upload",
+      "description": "A field for setting a profile picture or workspace logo, from the Figma Upload Profile and Logo set: a circle or rounded square at 48/64/88 with a green + to upload, a ... menu (Upload picture, Remove current picture) once filled, hover and focus states, an optional positive/warning/critical status mark or corner X to remove, accept and size checks with announced errors, an uploading preview and Undo after remove.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-avatar.json",
+        "https://registry.voisdesign.com/r/vois-dropdown-menu.json",
+        "https://registry.voisdesign.com/r/vois-spinner.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/avatar-upload/avatar-upload.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/avatar-upload.tsx"
         }
       ]
     },

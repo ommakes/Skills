@@ -72,9 +72,9 @@
     {
       "id": "BHV-ICON-BUTTON-004",
       "group": "interaction",
-      "text": "While loading, a spinner replaces the icon and the name stays the same.",
+      "text": "While loading, it ignores presses at once, and after 400ms a spinner replaces the icon. The name stays the same.",
       "support": "native",
-      "evidence": "registry/vois/button/button.tsx: loading fades the button's children and shows the Spinner; after about a second a polite status says loadingLabel",
+      "evidence": "registry/vois/button/button.tsx: loading locks the button at once; once useDelayedLoading turns true it fades the children and shows the Spinner; after about a second a polite status says loadingLabel",
       "rules": []
     },
     {
