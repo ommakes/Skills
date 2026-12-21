@@ -1,0 +1,111 @@
+{
+  "id": "icon-morph",
+  "name": "IconMorph",
+  "purpose": "Change one icon in place when its job changes, such as close becoming back in a tray header or menu becoming close, so the person sees the same control taking on a new job.",
+  "notFor": [
+    {
+      "use": "A status button (motion-morphs.md section 8)",
+      "when": "A button shows working and done. A spinner and a check are not one icon turning."
+    },
+    {
+      "use": "Two separate buttons",
+      "when": "Both actions are on offer at the same time."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/icon-morph/icon-morph.tsx, registry/vois/motion/motion-logic.ts (planIconChange), registry/vois/tokens/motion-tokens.ts and registry/scripts/motion-components.test.mjs",
+    "note": "Written with the component on the checked date, from motion-morphs.md section 4 and DS-SURFACE-014 and the helpers in motion-logic.md (vois-motion-logic). Type-checked in strict mode and rendered in jsdom (which plan each change takes, one glyph for a turn and two for a crossfade); the browser tests in registry/scripts/motion-components.test.mjs cover the motion and were not run here, because this environment has no Chromium. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "IconMorph",
+      "required": true,
+      "note": "An aria-hidden span sized 1em, so it takes the font size of the button around it. icon names the icon; icons adds or replaces icons by name; morphs lists the pairs that turn."
+    },
+    {
+      "part": "glyph",
+      "required": true,
+      "note": "The icon itself. One during a turn, two while a crossfade runs."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-ICON-MORPH-001",
+      "group": "state",
+      "text": "A declared pair (close to back, menu to close) turns one icon from 90 degrees to rest over --motion-duration-fast with --motion-ease-standard. The reverse change turns from -90.",
+      "support": "native",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: useAnimate rotates the container [90, 0] or [-90, 0] when planIconChange says rotate",
+      "rules": [
+        "DS-MOTION-001"
+      ]
+    },
+    {
+      "id": "BHV-ICON-MORPH-002",
+      "group": "state",
+      "text": "Any other change crossfades with scale 0.25 to 1, opacity and a 4px blur, on motionSpring.standard.",
+      "support": "native",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: crossfade variant with those exact values",
+      "rules": [
+        "DS-SURFACE-014",
+        "DS-MOTION-006"
+      ]
+    },
+    {
+      "id": "BHV-ICON-MORPH-003",
+      "group": "state",
+      "text": "Under reduced motion every change is an opacity crossfade over --motion-duration-fast. Nothing turns, scales or blurs.",
+      "support": "native",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: planIconChange returns fade when reduced",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-ICON-MORPH-004",
+      "group": "state",
+      "text": "The first icon shows without motion.",
+      "support": "native",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: AnimatePresence initial={false}; no turn on mount",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-MORPH-005",
+      "group": "accessibility",
+      "text": "The icon is hidden from screen readers. The button around it carries the name.",
+      "support": "native",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: aria-hidden on the root",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-ICON-MORPH-006",
+      "group": "state",
+      "text": "A change during a turn continues from where the icon is.",
+      "support": "differs",
+      "evidence": "registry/vois/icon-morph/icon-morph.tsx: each turn starts again from 90 or -90 degrees",
+      "note": "Rare in practice, because the person presses once per change. Do not change the icon on a timer.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-ICON-MORPH-007",
+      "group": "mistake",
+      "text": "Do not leave the button's name the same when the icon changes. Change the name with it (Close to Back).",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-ICON-MORPH-008",
+      "group": "mistake",
+      "text": "Do not declare a pair whose shapes are unrelated. Let it crossfade.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

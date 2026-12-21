@@ -253,6 +253,17 @@
       "rules": [
         "DS-A11Y-023"
       ]
+    },
+    {
+      "id": "BHV-DRAWER-019",
+      "group": "mistake",
+      "text": "Do not swap steps by closing one drawer and opening another, or by remounting it. Use a Tray, which keeps one sheet and follows each step's height.",
+      "support": "supply",
+      "note": "The registry's vois-tray is a Drawer used as steps (motion-tray.md).",
+      "rules": [
+        "DS-MOTION-004",
+        "DS-MODAL-006"
+      ]
     }
   ]
 }

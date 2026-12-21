@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.67.0] - 2026-12-21
+
+### Added
+- Behavior cards for two new registry components that animate with Motion: `tray` (Tray, 15 lines) and `icon-morph` (IconMorph, 8 lines). Like phase 1, they were written to the specs and checked in jsdom; the browser tests run in public Skills CI.
+- Drawer card: `BHV-DRAWER-019`, swap steps with a Tray, not a second drawer.
+- Job routes: Tray under JOB-OVERLAY-INTERACTION (a short sequence of steps over the current screen) and IconMorph under JOB-TRIGGER-ACTION (an icon button whose action changes in place), last in each tree so existing paths keep their index. Two SKILL.md rows and two `component-names.json` entries.
+- `motion-morphs.md` section 4 and `motion-tray.md` section 1 point to the registry items.
+
+### Not covered yet
+- The tray's expand into a full screen and the button that hands over into it (motion-tray.md, Tray lifecycle items 3 and 4), and an icon turn that continues from mid-turn. Each is a `differs` row on its card.
+
 ## [1.66.0] - 2026-12-21
 
 ### Added

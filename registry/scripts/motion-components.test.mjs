@@ -328,3 +328,165 @@ test("Send screen: Continue waits for an amount, the converted line follows, and
   assert.equal(await input.getAttribute("aria-describedby"), await help.getAttribute("id"), "the input points at the helper line");
   await page.close();
 });
+
+// ---- IconMorph ---------------------------------------------------------------------------
+
+const iconFrames = (page, testid, frames = 20) => sample(page, `
+  const root = document.querySelector('[data-testid=${testid}] [data-slot=icon-morph]');
+  const t = getComputedStyle(root).transform;
+  return { glyphs: root.querySelectorAll("[data-slot=icon-morph-glyph]").length, turning: t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)", icon: root.dataset.icon };
+`, frames);
+
+test("IconMorph: close to back turns one icon, then rests", { skip }, async () => {
+  const page = await open("icon-morph");
+  const button = page.locator("[data-testid=toggle-close]");
+  await button.click();
+  const frames = await iconFrames(page, "toggle-close");
+  assert.ok(frames.some((f) => f.turning), "the icon turns");
+  for (const f of frames) assert.equal(f.glyphs, 1, "one icon throughout: it turns, it does not crossfade");
+  await settle(page, 400);
+  const end = (await iconFrames(page, "toggle-close", 1))[0];
+  assert.deepEqual(end, { glyphs: 1, turning: false, icon: "back" });
+  assert.equal(await button.getAttribute("aria-label"), "Back", "the button's name follows");
+  await page.close();
+});
+
+test("IconMorph: an undeclared pair crossfades, two icons for a moment, then one", { skip }, async () => {
+  const page = await open("icon-morph");
+  await page.locator("[data-testid=toggle-copy]").click();
+  const frames = await iconFrames(page, "toggle-copy");
+  assert.ok(frames.some((f) => f.glyphs === 2), "the old and new icons overlap");
+  for (const f of frames) assert.equal(f.turning, false, "nothing turns");
+  await settle(page);
+  assert.equal((await iconFrames(page, "toggle-copy", 1))[0].glyphs, 1);
+  await page.close();
+});
+
+test("IconMorph: under reduced motion nothing turns", { skip }, async () => {
+  const page = await open("icon-morph", { reducedMotion: "reduce" });
+  await page.locator("[data-testid=toggle-close]").click();
+  for (const f of await iconFrames(page, "toggle-close")) assert.equal(f.turning, false);
+  await settle(page, 400);
+  assert.equal((await iconFrames(page, "toggle-close", 1))[0].icon, "back");
+  await page.close();
+});
+
+// ---- Tray --------------------------------------------------------------------------------
+
+async function openTray(opts) {
+  const page = await open("send-flow", opts);
+  const screen = page.locator("[data-testid=send-screen]").first();
+  await screen.getByLabel("Amount to send").focus();
+  await page.keyboard.type("100");
+  await screen.getByRole("button", { name: "Continue" }).click();
+  const tray = page.locator("[data-slot=tray]");
+  await tray.waitFor();
+  await settle(page);
+  return { page, tray };
+}
+
+const trayState = (page) => page.evaluate(() => {
+  const tray = document.querySelector("[data-slot=tray]");
+  if (!tray) return null;
+  return {
+    step: tray.dataset.step,
+    frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length,
+    action: tray.querySelector("[data-slot=tray-header-action]").getAttribute("aria-label"),
+    title: tray.querySelector("[data-slot=drawer-title] .sr-only")?.textContent,
+    clip: tray.style.clipPath,
+    height: tray.style.height,
+    px: tray.getBoundingClientRect().height,
+    focus: document.activeElement?.getAttribute("data-slot") ?? null,
+  };
+});
+
+const trayFrames = (page, frames = 30) => sample(page, `
+  const tray = document.querySelector("[data-slot=tray]");
+  return { clip: tray.style.clipPath, height: tray.style.height, px: tray.offsetHeight, step: tray.dataset.step, frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length };
+`, frames);
+
+// What the sheet did, frame by frame, without repeats: for a failure message.
+const seen = (frames) => JSON.stringify(frames.filter((f, i) => i === 0 || JSON.stringify(f) !== JSON.stringify(frames[i - 1])));
+
+test("Tray: opens on Review with Close in the header", { skip }, async () => {
+  const { page } = await openTray();
+  const s = await trayState(page);
+  assert.equal(s.step, "review");
+  assert.equal(s.action, "Close");
+  assert.equal(s.title, "Review");
+  await page.close();
+});
+
+test("Tray: a pointer step change keeps one sheet, moves its top edge with a clip, and ends shorter with Back and focus on the title", { skip }, async () => {
+  const { page, tray } = await openTray();
+  const before = await trayState(page);
+  const sheet = await tray.elementHandle();
+  await tray.getByRole("button", { name: "Change speed" }).click();
+  const frames = await trayFrames(page);
+  assert.ok(frames.some((f) => f.clip.startsWith("inset(")), `the height moves with an inset() clip (from ${before.px}px: ${seen(frames)})`);
+  assert.ok(frames.some((f) => f.frames === 2), "the steps crossfade");
+  await settle(page);
+  const after = await trayState(page);
+  assert.equal(await sheet.evaluate((el) => el.isConnected), true, "the same sheet: it never unmounted");
+  assert.equal(after.step, "speed");
+  assert.equal(after.action, "Back", "Close turned into Back");
+  assert.equal(after.title, "Choose speed");
+  assert.equal(after.frames, 1);
+  assert.equal(after.clip, "", "the clip is let go");
+  assert.equal(after.height, "", "the held height is let go");
+  assert.ok(after.px < before.px - 8, `the Speed step is shorter (${before.px} to ${after.px})`);
+  assert.equal(after.focus, "drawer-title", "focus moves to the title after the swap");
+  await page.close();
+});
+
+test("Tray: Back returns to Review and the header to Close", { skip }, async () => {
+  const { page, tray } = await openTray();
+  await tray.getByRole("button", { name: "Change speed" }).click();
+  await settle(page);
+  await tray.getByRole("button", { name: "Back" }).click();
+  await settle(page);
+  const s = await trayState(page);
+  assert.equal(s.step, "review");
+  assert.equal(s.action, "Close");
+  await page.close();
+});
+
+test("Tray: a step change from the keyboard swaps at once", { skip }, async () => {
+  const { page, tray } = await openTray();
+  await tray.getByRole("button", { name: "Change speed" }).focus();
+  const watching = trayFrames(page, 20);
+  await page.keyboard.press("Enter");
+  for (const f of await watching) assert.equal(f.clip, "", "no clip move for a key press");
+  await settle(page);
+  assert.equal((await trayState(page)).step, "speed");
+  await page.close();
+});
+
+test("Tray: under reduced motion the height changes at once and the steps crossfade", { skip }, async () => {
+  const { page, tray } = await openTray({ reducedMotion: "reduce" });
+  await tray.getByRole("button", { name: "Change speed" }).click();
+  const frames = await trayFrames(page, 20);
+  for (const f of frames) assert.equal(f.clip, "", "no clip move");
+  assert.ok(frames.some((f) => f.frames === 2), "the steps crossfade");
+  await settle(page);
+  assert.equal((await trayState(page)).step, "speed");
+  await page.close();
+});
+
+test("Tray: Back during a swap wins and leaves the sheet settled on Review", { skip }, async () => {
+  const { page, tray } = await openTray();
+  await tray.getByRole("button", { name: "Change speed" }).click();
+  await page.waitForTimeout(60);
+  await tray.getByRole("button", { name: "Back" }).click();
+  await settle(page);
+  const s = await trayState(page);
+  assert.deepEqual({ step: s.step, frames: s.frames, clip: s.clip, height: s.height }, { step: "review", frames: 1, clip: "", height: "" });
+  await page.close();
+});
+
+test("Tray: Close on the first step closes it", { skip }, async () => {
+  const { page, tray } = await openTray();
+  await tray.getByRole("button", { name: "Close" }).click();
+  await page.waitForSelector("[data-slot=tray]", { state: "detached", timeout: 2000 });
+  await page.close();
+});

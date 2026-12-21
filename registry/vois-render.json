@@ -229,6 +229,10 @@
       "path": "/icon-button"
     },
     {
+      "id": "icon-morph",
+      "path": "/icon-morph"
+    },
+    {
       "id": "input",
       "path": "/input"
     },

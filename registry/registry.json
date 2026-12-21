@@ -1378,6 +1378,55 @@
           "target": "components/ui/amount-field.tsx"
         }
       ]
+    },
+    {
+      "name": "vois-icon-morph",
+      "type": "registry:ui",
+      "title": "Vois IconMorph",
+      "description": "One icon whose job changes in place. A declared pair (close to back, menu to close) turns one container from 90 degrees to rest over --motion-duration-fast; any other pair crossfades with the DS-SURFACE-014 values on motionSpring.standard; reduced motion fades. Decorative: name the button it sits in. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-motion-logic.json",
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "vois/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/icon-morph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-tray",
+      "type": "registry:ui",
+      "title": "Vois Tray",
+      "description": "A bottom Drawer used as a sequence of steps: one sheet that never unmounts, whose height follows each step with an inset() clip on --motion-duration-base, the steps crossfading and a header whose icon turns from close to back. Newest step wins, focus moves to the title after a swap, a keyboard change swaps at once, reduced motion resizes at once and fades. Animates with Motion.",
+      "dependencies": [
+        "motion@15.0.3"
+      ],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-drawer.json",
+        "https://registry.voisdesign.com/r/vois-icon-morph.json",
+        "https://registry.voisdesign.com/r/vois-motion-logic.json",
+        "https://registry.voisdesign.com/r/vois-motion-tokens.json",
+        "https://registry.voisdesign.com/r/vois-text-morph.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "vois/tray/tray.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/tray.tsx"
+        }
+      ]
     }
   ]
 }

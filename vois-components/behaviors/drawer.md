@@ -66,3 +66,4 @@ A modal panel that slides in from the bottom, top, left or right of the screen, 
 - **BHV-DRAWER-016** `supply` Do not use a drawer for navigation. A list of places to go is a menu or a page. (DS-MODAL-007)
 - **BHV-DRAWER-017** `supply` Do not leave out the title. Hide it with a visually hidden title if the design shows none. (DS-A11Y-019)
 - **BHV-DRAWER-018** `supply` Do not make dragging the only way to close it. (DS-A11Y-023)
+- **BHV-DRAWER-019** `supply` Do not swap steps by closing one drawer and opening another, or by remounting it. Use a Tray, which keeps one sheet and follows each step's height. The registry's vois-tray is a Drawer used as steps (motion-tray.md). (DS-MOTION-004, DS-MODAL-006)
