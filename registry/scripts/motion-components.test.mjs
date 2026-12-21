@@ -402,8 +402,11 @@ const trayState = (page) => page.evaluate(() => {
 
 const trayFrames = (page, frames = 30) => sample(page, `
   const tray = document.querySelector("[data-slot=tray]");
-  return { clip: tray.style.clipPath, frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length };
+  return { clip: tray.style.clipPath, height: tray.style.height, px: tray.offsetHeight, step: tray.dataset.step, frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length };
 `, frames);
+
+// What the sheet did, frame by frame, without repeats: for a failure message.
+const seen = (frames) => JSON.stringify(frames.filter((f, i) => i === 0 || JSON.stringify(f) !== JSON.stringify(frames[i - 1])));
 
 test("Tray: opens on Review with Close in the header", { skip }, async () => {
   const { page } = await openTray();
@@ -420,7 +423,7 @@ test("Tray: a pointer step change keeps one sheet, moves its top edge with a cli
   const sheet = await tray.elementHandle();
   await tray.getByRole("button", { name: "Change speed" }).click();
   const frames = await trayFrames(page);
-  assert.ok(frames.some((f) => f.clip.startsWith("inset(")), "the height moves with an inset() clip");
+  assert.ok(frames.some((f) => f.clip.startsWith("inset(")), `the height moves with an inset() clip (from ${before.px}px: ${seen(frames)})`);
   assert.ok(frames.some((f) => f.frames === 2), "the steps crossfade");
   await settle(page);
   const after = await trayState(page);
