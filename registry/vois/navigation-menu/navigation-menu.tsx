@@ -24,8 +24,8 @@
 //   - The panel's shadow is not drawn. It uses --shadow-large, the same as the Menubar's menu.
 //   - The Radix indicator (the little arrow under the active trigger) is not drawn in Figma and is not exported.
 //
-// Keyboard (Radix): Left and Right move between triggers, Enter, Space and Down open a panel, Tab goes into it and
-// through its links, Escape closes it and returns focus to its trigger. Up and Down move inside a panel's links
+// Keyboard (Radix): Left and Right move between triggers, Enter and Space open a panel, Down moves into a panel that
+// is already open (it does not open one), Tab goes into it and through its links, Escape closes it and returns focus to its trigger. Up and Down move inside a panel's links
 // when the list is vertical. A link's `active` prop sets aria-current="page".
 //
 // Use it for the main links of a site, where some entries open a panel of described links. For a row of

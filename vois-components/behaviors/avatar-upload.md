@@ -78,7 +78,7 @@ Let a person set, change or remove their own profile picture or a workspace logo
 - **BHV-AVATAR-UPLOAD-029** `native` Rejections, upload errors, Uploading and Picture removed are announced. (DS-A11Y-009)
 - **BHV-AVATAR-UPLOAD-030** `native` The status is not shown by color alone.
 - **BHV-AVATAR-UPLOAD-031** `native` The corner marks and placeholder glyphs are hidden from screen readers. (DS-A11Y-008)
-- **BHV-AVATAR-UPLOAD-032** `native` The corner X and Undo have a hit area of at least the minimum, though they look smaller. (DS-A11Y-001)
+- **BHV-AVATAR-UPLOAD-032** `native` The corner X and Undo have a hit area of at least the minimum, and larger on a touch screen, though they look smaller. (DS-A11Y-001)
 - **BHV-AVATAR-UPLOAD-033** `native` The corner X says what it removes.
 - **BHV-AVATAR-UPLOAD-034** `unchecked` Not run with a screen reader yet. Check VoiceOver and NVDA read the verb and label, and announce the message line.
 

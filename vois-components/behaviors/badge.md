@@ -31,8 +31,8 @@ A short label on a piece of content that gives its status or category, such as D
 
 - **BHV-BADGE-001** `native` A plain Badge is display only. It takes no clicks and no keyboard focus.
 - **BHV-BADGE-002** `native` A Badge that is a link or a button, through asChild, gets hover, pressed and focus states, with disabled winning over pressed and pressed over hover. (DS-A11Y-002)
-- **BHV-BADGE-003** `differs` A Badge that is a link or a button has a hit area of at least --hit-area-min, and --hit-area-coarse on a coarse pointer. On touch the hit area stays 44, not 48. Add the coarse step to the ::after layer, or give the link more room around it. (DS-A11Y-001)
-- **BHV-BADGE-004** `differs` A disabled Badge link cannot be followed. Pointer clicks stop, but Tab and Enter still follow the link. Remove href (and stop the click) when the link is disabled, or render a span.
+- **BHV-BADGE-003** `native` A Badge that is a link or a button has a hit area of at least --hit-area-min, and --hit-area-coarse on a coarse pointer. (DS-A11Y-001)
+- **BHV-BADGE-004** `native` A disabled Badge link cannot be followed. A router link component keeps its href, because it may need one, so Open in new tab from the context menu still works on it. Leave the router link out while the badge is disabled if that matters.
 
 ## State
 

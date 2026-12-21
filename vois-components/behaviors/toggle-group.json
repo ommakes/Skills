@@ -116,8 +116,8 @@
       "group": "keyboard",
       "text": "In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed.",
       "support": "differs",
-      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: orientation has no default and goes to RovingFocusGroup; @radix-ui/react-roving-focus dist/index.mjs: with no orientation all four arrows move focus; toggle-group.tsx sets none",
-      "note": "Pass orientation=\"horizontal\" so Up and Down do nothing, or vertical for a vertical group. vois-toggle-group draws a horizontal group only but does not set it, so Up and Down move focus there too. A vertical group needs its own edge and corner rules.",
+      "evidence": "@radix-ui/react-toggle-group dist/index.mjs: orientation has no default, so every arrow key moves focus; registry/vois/toggle-group/toggle-group.tsx: orientation defaults to horizontal",
+      "note": "vois-toggle-group is horizontal unless you pass orientation=\"vertical\", so Up and Down do nothing in its row. A vertical group needs its own edge and corner rules.",
       "rules": []
     },
     {

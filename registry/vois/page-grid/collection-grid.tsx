@@ -20,7 +20,7 @@
 // tokens change, change them here.
 //
 // Larger text raises `itemMin`, never the margins or the gutter (DS-GRID-008). The grid is a list (ul and
-// li), because a collection is a set of like items (DS-A11Y-011).
+// li, with role="list" for Safari), because a collection is a set of like items (DS-A11Y-011).
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -29,12 +29,16 @@ type GridClass = "narrow" | "sm" | "md" | "lg"
 type ItemMin = "icon-tile" | "logo" | "card" | "plan" | "story"
 type Cap = Partial<Record<GridClass, number>>
 
+// Each width is the larger of the token (px) and the same width in rem, so a larger browser text size raises it and
+// fewer columns fit (DS-GRID-008). The rem values are the token values over 16 (64, 96, 152, 216 and 264 px); a CSS
+// value cannot divide a length by a length, so they are written out, and registry/scripts/card-gaps.test.mjs checks
+// them against vois-tokens.css.
 const ITEM_MIN: Record<ItemMin, string> = {
-  "icon-tile": "var(--item-min-icon-tile)",
-  logo: "var(--item-min-logo)",
-  card: "var(--item-min-card)",
-  plan: "var(--item-min-plan)",
-  story: "var(--item-min-story)",
+  "icon-tile": "max(var(--item-min-icon-tile), 4rem)",
+  logo: "max(var(--item-min-logo), 6rem)",
+  card: "max(var(--item-min-card), 9.5rem)",
+  plan: "max(var(--item-min-plan), 13.5rem)",
+  story: "max(var(--item-min-story), 16.5rem)",
 }
 
 const whole = (n: unknown): number | undefined => (typeof n === "number" && Number.isInteger(n) && n >= 1 ? n : undefined)
@@ -65,6 +69,8 @@ function CollectionGrid({
   const min = Object.hasOwn(ITEM_MIN, itemMin) ? ITEM_MIN[itemMin] : ITEM_MIN.card
   return (
     <ul
+      // Safari with VoiceOver drops list semantics from a list styled list-style: none, so the role is set (DS-A11Y-011).
+      role="list"
       data-slot="collection-grid"
       data-item-min={itemMin}
       className={cn(

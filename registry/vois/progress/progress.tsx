@@ -52,12 +52,15 @@ function Progress({
         data-slot="progress-indicator"
         className={cn(
           "h-full w-full rounded-[var(--shape-pill)] bg-[color:var(--control-on)]",
+          "data-[state=loading]:-translate-x-[var(--vois-progress-gap)] data-[state=complete]:-translate-x-[var(--vois-progress-gap)]",
+          "rtl:data-[state=loading]:translate-x-[var(--vois-progress-gap)] rtl:data-[state=complete]:translate-x-[var(--vois-progress-gap)]",
           "transition-transform duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           "data-[state=indeterminate]:w-2/5 data-[state=indeterminate]:transition-none",
           "data-[state=indeterminate]:motion-safe:animate-[vois-progress-sweep_var(--motion-duration-spin)_linear_infinite]",
           "data-[state=indeterminate]:motion-reduce:w-full"
         )}
-        style={safeValue === null ? undefined : { transform: `translateX(-${100 - percent}%)` }}
+        // The fill grows from the start side: from the left, and from the right on a right-to-left page.
+        style={safeValue === null ? undefined : ({ "--vois-progress-gap": `${100 - percent}%` } as React.CSSProperties)}
       />
     </ProgressPrimitive.Root>
   )

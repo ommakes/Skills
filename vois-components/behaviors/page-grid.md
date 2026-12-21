@@ -44,13 +44,13 @@ Lay out a page region with the Vois margins and content width (PageFrame), and a
 - **BHV-PAGE-GRID-007** `native` The cap is set per grid class of the region: narrow, sm, md and lg. A class left out takes the one before it, and a bad value is read as 1, the safe direction. (DS-GRID-001)
 - **BHV-PAGE-GRID-008** `differs` The grid classes start at --breakpoint-sm, --breakpoint-md and --breakpoint-lg. The numbers match the tokens today (600, 768, 1024). If the breakpoint tokens change, change these three as well. (DS-GRID-001)
 - **BHV-PAGE-GRID-009** `native` An unknown itemMin falls back to the card size. data-item-min still reports the value you passed, not the one used.
-- **BHV-PAGE-GRID-010** `differs` Larger text raises itemMin, so fewer columns fit. Margins and gutters do not change. A larger browser text size does not change the count. Where items hold text, set --item-min yourself in rem on the CollectionGrid style. (DS-GRID-008)
+- **BHV-PAGE-GRID-010** `native` Larger text raises itemMin, so fewer columns fit. Margins and gutters do not change. The tokens stay px. The rem floor is the token over 16, written out because CSS cannot divide a length by a length. (DS-GRID-008)
 - **BHV-PAGE-GRID-011** `supply` Items in a row line up in height. The grid stretches each li to the row, but a Card inside it keeps its own height. Give the item's child h-full.
 - **BHV-PAGE-GRID-012** `supply` An empty collection shows an empty state, not a blank region. CollectionGrid renders an empty ul. Show an EmptyState instead when there are no items.
 
 ## Accessibility
 
-- **BHV-PAGE-GRID-014** `differs` Screen readers announce the collection as a list with a count of items. Safari with VoiceOver can drop list semantics from a list styled with list-style none. Pass role="list" to CollectionGrid. (DS-A11Y-011)
+- **BHV-PAGE-GRID-014** `native` Screen readers announce the collection as a list with a count of items. (DS-A11Y-011)
 
 ## Common mistakes
 

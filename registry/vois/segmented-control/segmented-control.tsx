@@ -14,7 +14,8 @@
 //     inside it.
 //   Disabled: the cell fills with --segment-disabled, label --text-state-disabled.
 // Every item uses the active layout (2px inset, 12px label padding), so the control does not change
-// width when the choice moves. Items are at least --hit-area-min tall to the pointer (DS-A11Y-001).
+// width when the choice moves. Items are at least --hit-area-min tall to the pointer, and
+// --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
 //
 // Keyboard: one tab stop for the group, arrow keys move between items (Radix roving focus), Space or
 // Enter chooses. Once a value is chosen it cannot be cleared: pressing the chosen item again does
@@ -75,6 +76,8 @@ const toggleGroupItemClasses = [
   "first:rounded-l-[var(--shape-subtle)] last:rounded-r-[var(--shape-subtle)]",
   "text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+  // On a coarse pointer the items are --hit-area-coarse (48) tall to the pointer, as on the Button (DS-A11Y-001).
+  "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
   "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] focus-visible:bg-[color:var(--segment-focus-inactive)]",

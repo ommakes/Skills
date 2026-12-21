@@ -37,6 +37,7 @@ export const copy = {
   announcePoll: (n: number) => `Results are in. ${n} people answered.`,
   batteryProgress: (done: number, total: number) => `${done} of ${total} answered`,
   batteryNotAnswered: "Not answered",
+  notAnswered: "Not answered",
   batteryNext: (n: number, total: number, statement: string) => `Answered. Next: statement ${n} of ${total}. ${statement}`,
   batteryDone: "All statements answered.",
   characterCount: (n: number, max: number) => `${n} / ${max}`,

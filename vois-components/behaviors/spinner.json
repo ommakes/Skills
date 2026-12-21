@@ -169,10 +169,9 @@
     {
       "id": "BHV-SPINNER-014",
       "group": "mistake",
-      "text": "Do not pass aria-label to name the Spinner. It lands on the hidden svg and is never read.",
-      "support": "differs",
-      "evidence": "registry/vois/spinner/spinner.tsx: props spread onto the svg, then aria-hidden=\"true\" hides it; the spoken text comes only from label",
-      "note": "Use the label prop.",
+      "text": "Do not pass both label and aria-label. Only label is read.",
+      "support": "native",
+      "evidence": "registry/vois/spinner/spinner.tsx: aria-label is taken off the hidden svg and read as the label when no label is given; label wins",
       "rules": []
     },
     {

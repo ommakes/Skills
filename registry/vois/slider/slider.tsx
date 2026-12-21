@@ -13,7 +13,8 @@
 //     Neither shows on a disabled slider, and hover gives way to focus, so a keyboard user keeps the ring.
 //   Focus: a 2px --control-focus ring 2px outside the thumb (the Checkbox and Radio ring).
 //   Disabled: the fill and the thumb turn --control-disabled.
-//   The input is --hit-area-min tall, so the pointer target is 44 while the track stays 4 (DS-A11Y-001).
+//   The input is --hit-area-min tall, so the pointer target is 44 while the track stays 4, and --hit-area-coarse (48)
+//   on a coarse pointer (DS-A11Y-001).
 //   `getValueText` sets aria-valuetext ("40%", "7, likely"). Without it a screen reader reads the bare number.
 //
 // StepSlider: a value from a short named scale (a spacing or radius token, None to XXL). It is the Segments
@@ -75,7 +76,7 @@ type SliderProps = InputBase & {
 }
 
 const sliderClasses = [
-  "relative block h-[var(--hit-area-min)] w-full min-w-0 cursor-pointer appearance-none bg-transparent",
+  "relative block h-[var(--hit-area-min)] [@media(any-pointer:coarse)]:h-[var(--hit-area-coarse)] w-full min-w-0 cursor-pointer appearance-none bg-transparent",
   "[--vois-slider-fill:calc(var(--size-20)/2+(100%-var(--size-20))*var(--vois-slider-p))]",
   // Track
   "[&::-webkit-slider-runnable-track]:h-[var(--space-4)] [&::-webkit-slider-runnable-track]:rounded-[var(--shape-pill)]",
@@ -186,7 +187,7 @@ function StepSlider({ className, style, steps, value: valueProp, defaultValue, o
         }}
         className={cn(
           // Over the travel area, 44 tall to the pointer. Transparent: the spans below draw it.
-          "peer absolute top-1/2 right-[var(--vois-step-inset)] left-[var(--vois-step-inset)] z-10 m-0 h-[var(--hit-area-min)] -translate-y-1/2 cursor-pointer appearance-none bg-transparent opacity-0 [font:inherit]",
+          "peer absolute top-1/2 right-[var(--vois-step-inset)] left-[var(--vois-step-inset)] z-10 m-0 h-[var(--hit-area-min)] [@media(any-pointer:coarse)]:h-[var(--hit-area-coarse)] -translate-y-1/2 cursor-pointer appearance-none bg-transparent opacity-0 [font:inherit]",
           "disabled:cursor-not-allowed",
           // The native thumb, invisible, at the drawn thumb's size, so a press anywhere on the drawn thumb grabs it.
           "[&::-webkit-slider-thumb]:h-[var(--size-28)] [&::-webkit-slider-thumb]:w-[var(--vois-step-thumb)] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-transparent",

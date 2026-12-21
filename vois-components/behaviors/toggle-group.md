@@ -41,7 +41,7 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 ## Keyboard
 
 - **BHV-TOGGLE-GROUP-009** `native` Enter or Space presses or unpresses the focused toggle.
-- **BHV-TOGGLE-GROUP-010** `differs` In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed. Pass orientation="horizontal" so Up and Down do nothing, or vertical for a vertical group. vois-toggle-group draws a horizontal group only but does not set it, so Up and Down move focus there too. A vertical group needs its own edge and corner rules.
+- **BHV-TOGGLE-GROUP-010** `differs` In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed. vois-toggle-group is horizontal unless you pass orientation="vertical", so Up and Down do nothing in its row. A vertical group needs its own edge and corner rules.
 - **BHV-TOGGLE-GROUP-011** `native` Home moves focus to the first toggle and End moves it to the last.
 - **BHV-TOGGLE-GROUP-012** `native` Arrow keys wrap from the last toggle to the first by default, or can be set to stop at the ends.
 - **BHV-TOGGLE-GROUP-013** `differs` In right-to-left text, Left and Right swap. On a right-to-left page, pass dir="rtl" or wrap the app in Radix's DirectionProvider. Without it Left and Right do not swap, and the group's dir="ltr" also lays the toggles out left to right. vois-toggle-group sets no dir.

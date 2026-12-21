@@ -37,7 +37,7 @@ Run an action. It shows when the action is working, and it can stay reachable wh
 - **BHV-BUTTON-004** `supply` Returning a promise from the action keeps the button in its working state until the promise settles. Vois Button has no promise tracking. Set loading when the work starts and clear it in finally.
 - **BHV-BUTTON-006** `native` A disabled button does nothing when pressed, and Tab skips it.
 - **BHV-BUTTON-007** `native` A button can stay focusable while it cannot be used. It reports itself as unavailable, and presses do nothing. Use aria-disabled, not disabled, when a tooltip or text near it explains why. (DS-A11Y-029)
-- **BHV-BUTTON-008** `differs` Rendered as a link, it keeps the link's destination and behavior, including opening in a new tab. A disabled link cannot be followed and leaves the tab order. A middle-click or Open in new tab still follows an aria-disabled link. To disable a link, drop its href or render it as text. (DS-A11Y-005)
+- **BHV-BUTTON-008** `native` Rendered as a link, it keeps the link's destination and behavior, including opening in a new tab. A disabled link cannot be followed and leaves the tab order. A router link component keeps its href, because it may need one, so Open in new tab from the context menu still works on it. Leave the router link out while the button is disabled if that matters. (DS-A11Y-005)
 - **BHV-BUTTON-011** `native` A pointer press scales the button down a little. A keyboard press does not animate, and reduced motion turns it off. (DS-ANIMATION-008, DS-ANIMATION-003, DS-ANIMATION-004)
 
 ## Focus

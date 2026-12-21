@@ -52,7 +52,7 @@ Show that a short action is running and its result will appear in place, such as
 ## Common mistakes
 
 - **BHV-SPINNER-013** `supply` Do not spin an icon by hand, such as Loader2 with animate-spin. Use the Spinner, or the Button's loading prop inside a Button. (DS-COMPONENT-001, DS-ANIMATION-004)
-- **BHV-SPINNER-014** `differs` Do not pass aria-label to name the Spinner. It lands on the hidden svg and is never read. Use the label prop.
+- **BHV-SPINNER-014** `native` Do not pass both label and aria-label. Only label is read.
 - **BHV-SPINNER-015** `supply` Do not set aria-hidden on a Spinner that is the only sign of loading. Nothing is announced then. (DS-A11Y-037)
 - **BHV-SPINNER-016** `supply` Do not use a full-page spinner for a page or a list that is loading. Show a skeleton of the layout instead.
 - **BHV-SPINNER-018** `supply` Do not leave a Spinner's own delay on when useDelayedLoading already waited. Pass delay={0}, or the wait adds up to 800ms.

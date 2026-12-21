@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { copy as defaultCopy, type Copy } from "@/lib/questionnaire/copy";
 import type { Option } from "@/lib/questionnaire/types";
-import { FieldShell } from "./field-shell";
+import { FieldShell, rowFocusRing } from "./field-shell";
 
 export interface ChoiceGroupProps {
   name: string;
@@ -16,6 +16,8 @@ export interface ChoiceGroupProps {
   min?: number;
   max?: number;
   disabled?: boolean;
+  /** A required single choice gets aria-required on its radio group. A checkbox group says it in the legend. */
+  required?: boolean;
   copy?: Copy;
   className?: string;
 }
@@ -23,7 +25,7 @@ export interface ChoiceGroupProps {
 /** Single or multi choice. Whole 56px row is the target (DS-RESPONSIVE-013). */
 export function ChoiceGroup({
   name, legend, helper, requirementLabel, options, multiple = false, value, onChange,
-  min, max, disabled, copy = defaultCopy, className,
+  min, max, disabled, required, copy = defaultCopy, className,
 }: ChoiceGroupProps) {
   const uid = React.useId();
   const helperId = `${uid}-helper`;
@@ -65,7 +67,11 @@ export function ChoiceGroup({
           {max !== undefined ? <span aria-live="polite"> · {copy.selectedCount(value.length, max)}</span> : null}
         </p>
       ) : null}
-      <div role={multiple ? "group" : "radiogroup"} aria-labelledby={undefined} className="flex flex-col gap-2">
+      <div
+        role={multiple ? "group" : "radiogroup"}
+        aria-required={!multiple && required ? true : undefined}
+        className="flex flex-col gap-2"
+      >
         {options.map((opt) => {
           const checked = value.includes(opt.id);
           const blocked = atMax && !checked && !opt.exclusive;
@@ -80,7 +86,8 @@ export function ChoiceGroup({
               className={cn(
                 "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground",
                 "transition-colors",
-                "hover:bg-muted has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                "hover:bg-muted",
+                rowFocusRing,
                 "data-[checked]:border-primary data-[checked]:bg-muted",
                 "data-[blocked]:cursor-not-allowed data-[blocked]:text-muted-foreground"
               )}

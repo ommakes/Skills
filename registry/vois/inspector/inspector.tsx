@@ -153,6 +153,8 @@ function InspectorToggle({ className, ...props }: React.ComponentProps<typeof To
         "relative inline-flex size-[var(--size-field-compact)] shrink-0 cursor-pointer items-center justify-center rounded-[var(--shape-subtle)]",
         "bg-[color:var(--input-resting)] text-[color:var(--icon-state-resting)] [&_svg]:size-[var(--size-icon-small)] [&_svg]:shrink-0",
         "after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+        // On a coarse pointer the hit area is --hit-area-coarse (48), as on the Button (DS-A11Y-001).
+        "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]",
         "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
         // Hover darkens the icon only: --input-hover is white in light, which would make a toggle with no edge
         // disappear into the panel.

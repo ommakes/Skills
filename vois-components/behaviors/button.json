@@ -110,9 +110,9 @@
       "id": "BHV-BUTTON-008",
       "group": "interaction",
       "text": "Rendered as a link, it keeps the link's destination and behavior, including opening in a new tab. A disabled link cannot be followed and leaves the tab order.",
-      "support": "differs",
-      "evidence": "registry/vois/button/button.tsx: with asChild, aria-disabled stops the click, but the child keeps its href and its place in the tab order",
-      "note": "A middle-click or Open in new tab still follows an aria-disabled link. To disable a link, drop its href or render it as text.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: with asChild and aria-disabled, the child gets tabIndex -1, its press and middle-click are stopped, and a plain <a> loses its href",
+      "note": "A router link component keeps its href, because it may need one, so Open in new tab from the context menu still works on it. Leave the router link out while the button is disabled if that matters.",
       "rules": [
         "DS-A11Y-005"
       ]

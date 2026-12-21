@@ -50,14 +50,14 @@ Show and hide sections of content from their headings.
 ## State
 
 - **BHV-ACCORDION-015** `differs` A change to which sections are open can be refused, for example after a confirmation is cancelled. Refusing one part of a change cancels the whole change. Use a controlled value and do not update it. There is no cancel call on the event.
-- **BHV-ACCORDION-016** `differs` A closed panel normally disappears from the page, but it can be kept hidden in place so local state inside it, such as a draft message, is preserved. The prop is forceMount on AccordionContent. It keeps the panel and its state, but the closed panel stays visible: hide it yourself while data-state is closed. vois-accordion does not, so a forceMount panel stays on screen after it closes.
+- **BHV-ACCORDION-016** `differs` A closed panel normally disappears from the page, but it can be kept hidden in place so local state inside it, such as a draft message, is preserved. The prop is forceMount on AccordionContent. It keeps the panel and its state, and vois-accordion hides it while closed. It closes at once, with no exit animation.
 - **BHV-ACCORDION-017** `supply` Each open or closed change carries a reason, such as a press or a find-in-page match. Radix reports the new value only.
 
 ## Accessibility
 
 - **BHV-ACCORDION-018** `native` Each panel is a region labelled by its heading, so screen readers can list open panels as landmarks.
 - **BHV-ACCORDION-019** `native` A heading that cannot close its panel because the panel must stay open reports itself as disabled to assistive technology.
-- **BHV-ACCORDION-020** `differs` The heading level fits the surrounding document. Radix always renders h3 unless you use asChild. vois-accordion wraps the trigger in the header and gives no way to change the level yet.
+- **BHV-ACCORDION-020** `differs` The heading level fits the surrounding document. Radix always renders h3. Pass level on AccordionTrigger to fit the page outline.
 
 ## Common mistakes
 

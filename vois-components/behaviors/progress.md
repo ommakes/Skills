@@ -42,7 +42,7 @@ A bar that shows how far a task has come, or an indeterminate state while the pr
 - **BHV-PROGRESS-004** `differs` The range defaults to 0 through 100. A custom range fills the track by position. There is no min prop, so a range that starts above 0 must be mapped to 0 through max by you.
 - **BHV-PROGRESS-005** `differs` The fill width follows the value. Radix draws no width. vois-progress moves the fill with translateX from the value (progress.tsx). Set it yourself only on a bar you build.
 - **BHV-PROGRESS-006** `supply` The displayed value can be formatted with units, decimal places or custom text, in the locale's digits. Radix only formats the announced text, through getValueLabel (default whole percent). Format the visible value yourself, for example with Intl.NumberFormat.
-- **BHV-PROGRESS-007** `supply` In right to left content the track fills from the right. Radix has no direction logic, and vois-progress always fills from the left with translateX. Use a logical property or flip the fill with the document direction.
+- **BHV-PROGRESS-007** `differs` In right to left content the track fills from the right. Radix has no direction logic. vois-progress fills from the start side, so from the right on a right-to-left page. The indeterminate sweep still runs left to right.
 
 ## Accessibility
 

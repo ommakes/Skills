@@ -141,6 +141,9 @@ function InputOTPSlot({ index, className, ...props }: React.ComponentProps<"div"
   return (
     <div
       data-slot="input-otp-slot"
+      // The code is read from the one real input; the slots only draw it, so a screen reader in browse mode would
+      // read it twice (BHV-INPUT-OTP-018).
+      aria-hidden="true"
       data-look={look}
       data-active={isActive ? "true" : undefined}
       className={cn(

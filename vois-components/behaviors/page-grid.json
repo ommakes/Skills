@@ -140,9 +140,9 @@
       "id": "BHV-PAGE-GRID-010",
       "group": "state",
       "text": "Larger text raises itemMin, so fewer columns fit. Margins and gutters do not change.",
-      "support": "differs",
-      "evidence": "registry/vois/tokens/vois-tokens.css: --item-min-icon-tile, -logo, -card, -plan and -story are fixed px values (64, 96, 152, 216, 264)",
-      "note": "A larger browser text size does not change the count. Where items hold text, set --item-min yourself in rem on the CollectionGrid style.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: each itemMin is max(token, the same width in rem), so a larger browser text size raises it; registry/scripts/card-gaps.test.mjs checks the rem values against vois-tokens.css",
+      "note": "The tokens stay px. The rem floor is the token over 16, written out because CSS cannot divide a length by a length.",
       "rules": [
         "DS-GRID-008"
       ]
@@ -175,9 +175,8 @@
       "id": "BHV-PAGE-GRID-014",
       "group": "accessibility",
       "text": "Screen readers announce the collection as a list with a count of items.",
-      "support": "differs",
-      "evidence": "registry/vois/page-grid/collection-grid.tsx: a ul and li with list-none and no role attribute",
-      "note": "Safari with VoiceOver can drop list semantics from a list styled with list-style none. Pass role=\"list\" to CollectionGrid.",
+      "support": "native",
+      "evidence": "registry/vois/page-grid/collection-grid.tsx: the ul has role=\"list\"",
       "rules": [
         "DS-A11Y-011"
       ]

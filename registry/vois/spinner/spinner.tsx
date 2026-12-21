@@ -48,7 +48,8 @@ const spinnerVariants = cva(
 
 type SpinnerProps = Omit<React.ComponentProps<"svg">, "children"> &
   VariantProps<typeof spinnerVariants> & {
-    /** Text for screen readers when the spinner stands alone. Ignored when aria-hidden is set. */
+    /** Text for screen readers when the spinner stands alone, naming what is loading ("Loading orders"). An aria-label
+     *  is read the same way; label wins. Defaults to "Loading". Ignored when aria-hidden is set. */
     label?: string
     /** How long, in ms, the spinner waits before it shows. Defaults to SPINNER_DELAY. 0 shows it at once. */
     delay?: number
@@ -110,8 +111,10 @@ function useDelayedLoading(
   return show
 }
 
-function Spinner({ className, size, label = "Loading", delay, ...props }: SpinnerProps) {
+function Spinner({ className, size, label, delay, "aria-label": ariaLabel, ...props }: SpinnerProps) {
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true"
+  // aria-label would land on the hidden svg and never be read, so it is taken as the label. label wins over it.
+  const spoken = label ?? ariaLabel ?? "Loading"
   const shown = useShownAfter(ms(delay, SPINNER_DELAY))
   const svg = (
     <svg
@@ -134,7 +137,7 @@ function Spinner({ className, size, label = "Loading", delay, ...props }: Spinne
   return (
     <span data-slot="spinner-status" role="status" className="inline-flex">
       {svg}
-      <span className="sr-only">{shown ? label : ""}</span>
+      <span className="sr-only">{shown ? spoken : ""}</span>
     </span>
   )
 }

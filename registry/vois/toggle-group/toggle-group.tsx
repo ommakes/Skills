@@ -34,11 +34,14 @@ import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
-function ToggleGroup({ className, ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
+// The group is drawn in a row only, so it is horizontal by default: Left and Right move focus, and Up and Down do
+// nothing (BHV-TOGGLE-GROUP-010). Radix has no default, so without this Up and Down moved focus too.
+function ToggleGroup({ className, orientation = "horizontal", ...props }: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
       className={cn("inline-flex w-fit items-stretch", className)}
+      orientation={orientation}
       {...props}
     />
   )

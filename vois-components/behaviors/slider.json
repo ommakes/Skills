@@ -186,8 +186,8 @@
       "group": "accessibility",
       "text": "The hit area is at least the minimum size, and larger on a touch screen, while the track stays thin.",
       "support": "differs",
-      "evidence": "registry/vois/slider/slider.tsx: the input is --hit-area-min (44) tall, with no coarse-pointer size",
-      "note": "The slider keeps a 44 tall target on a touch screen, under the 48 that DS-A11Y-001 asks for.",
+      "evidence": "registry/vois/slider/slider.tsx: the input is --hit-area-min (44) tall, and --hit-area-coarse (48) under any-pointer: coarse",
+      "note": "A native range has no size rule. vois-slider sets it.",
       "rules": [
         "DS-A11Y-001"
       ]

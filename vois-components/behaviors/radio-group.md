@@ -57,7 +57,7 @@ Choose one option from a few, with every option in view and one tab stop for the
 
 ## Accessibility
 
-- **BHV-RADIO-GROUP-016** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the circle stays 22. The radio keeps a 44 target on a touch screen, under the 48 that DS-A11Y-001 asks for. A label tied to it adds area. (DS-A11Y-001)
+- **BHV-RADIO-GROUP-016** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the circle stays 22. Radix has no size rule. vois-radio-group sets it. A label tied to the radio adds area. (DS-A11Y-001)
 - **BHV-RADIO-GROUP-017** `native` The group has the radiogroup role and each option the radio role.
 - **BHV-RADIO-GROUP-018** `supply` The group is named by a legend or a label, and each option by its own text. Put the group in FieldSet with FieldLegend, and give each option a FieldLabel. (DS-A11Y-016, DS-A11Y-035)
 

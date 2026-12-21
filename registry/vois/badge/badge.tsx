@@ -20,7 +20,10 @@
 // A badge as a link or button (asChild with an a or button) gets the interactive states: hover lays
 // --label-resting over the fill (Figma's Status Label hover), press lays --label-pressed, focus is the
 // Vois focus ring, disabled is --label-disabled with --text-state-disabled. Which state wins:
-// disabled, then pressed, then hover. Its hit area is at least --hit-area-min.
+// disabled, then pressed, then hover. Its hit area is at least --hit-area-min, and --hit-area-coarse (48) on a coarse
+// pointer. A link with aria-disabled can't be followed: a plain <a> loses its href and its tab stop, and a press, Enter
+// and a middle-click do nothing. A router link component keeps its href (it may need one), so drop it yourself if
+// "Open in new tab" from the context menu matters.
 //
 // Serves vois-components JOB-LABEL-CONTENT: a non-interactive label on a piece of content. A badge with
 // a dismiss control is a chip; use a Button with an aria-label for the dismiss.
@@ -40,6 +43,9 @@ const badgeVariants = cva(
     "[a&]:overflow-visible [button&]:overflow-visible",
     "[a&]:after:absolute [a&]:after:top-1/2 [a&]:after:left-1/2 [a&]:after:size-full [a&]:after:min-h-[var(--hit-area-min)] [a&]:after:min-w-[var(--hit-area-min)] [a&]:after:-translate-x-1/2 [a&]:after:-translate-y-1/2 [a&]:after:content-['']",
     "[button&]:after:absolute [button&]:after:top-1/2 [button&]:after:left-1/2 [button&]:after:size-full [button&]:after:min-h-[var(--hit-area-min)] [button&]:after:min-w-[var(--hit-area-min)] [button&]:after:-translate-x-1/2 [button&]:after:-translate-y-1/2 [button&]:after:content-['']",
+    // On a coarse pointer the hit area is --hit-area-coarse (48), as on the Button (DS-A11Y-001).
+    "[@media(any-pointer:coarse)]:[a&]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:[a&]:after:min-w-[var(--hit-area-coarse)]",
+    "[@media(any-pointer:coarse)]:[button&]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:[button&]:after:min-w-[var(--hit-area-coarse)]",
     "[a&]:hover:bg-[image:linear-gradient(var(--label-resting),var(--label-resting))] [button&]:hover:bg-[image:linear-gradient(var(--label-resting),var(--label-resting))]",
     "[a&]:active:bg-[image:linear-gradient(var(--label-pressed),var(--label-pressed))] [button&]:active:bg-[image:linear-gradient(var(--label-pressed),var(--label-pressed))]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
@@ -123,6 +129,18 @@ function resolveBadge(variant: BadgeProps["variant"], color: BadgeProps["color"]
 function Badge({ className, variant, color, size = "default", asChild = false, ...props }: BadgeProps) {
   const resolved = resolveBadge(variant, color)
   const Comp = asChild ? Slot.Root : "span"
+  const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
+  let { children } = props
+  if (asChild && disabled && React.isValidElement<{ onClick?: React.MouseEventHandler; href?: string }>(children)) {
+    // Slot lets the child's own props win, so the child itself is changed. Its own onClick does not run either.
+    const stop = (event: React.SyntheticEvent) => { event.preventDefault(); event.stopPropagation() }
+    children = React.cloneElement(children, {
+      onClick: stop,
+      onAuxClick: stop,
+      tabIndex: -1,
+      ...(children.type === "a" ? { href: undefined } : {}),
+    } as React.HTMLAttributes<HTMLElement>)
+  }
   return (
     <Comp
       data-slot="badge"
@@ -130,7 +148,9 @@ function Badge({ className, variant, color, size = "default", asChild = false, .
       data-color={resolved.color}
       className={cn(badgeVariants({ variant: resolved.variant, color: resolved.color, size }), className)}
       {...props}
-    />
+    >
+      {children}
+    </Comp>
   )
 }
 

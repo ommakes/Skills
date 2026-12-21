@@ -109,8 +109,9 @@
       "id": "BHV-PROGRESS-007",
       "group": "state",
       "text": "In right to left content the track fills from the right.",
-      "support": "supply",
-      "note": "Radix has no direction logic, and vois-progress always fills from the left with translateX. Use a logical property or flip the fill with the document direction.",
+      "support": "differs",
+      "evidence": "registry/vois/progress/progress.tsx: the fill moves by --vois-progress-gap with translate, negative from the left and positive under rtl",
+      "note": "Radix has no direction logic. vois-progress fills from the start side, so from the right on a right-to-left page. The indeterminate sweep still runs left to right.",
       "rules": []
     },
     {

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## [0.46.0] - 2026-12-21
+
+Components now do what their behavior cards say, where the cards found a gap in Vois code (vois-components 1.63.0).
+
+- **Touch targets reach 48.** Badge links and buttons, Checkbox, Radio, Switch, Slider, Segmented control items, the Inspector toggle, and AvatarUpload's corner X and Undo get `--hit-area-coarse` under `any-pointer: coarse`, as the Button already did (DS-A11Y-001). Nothing visible changes size.
+- **Disabled links can't be followed.** A Badge or Button rendered as a link with `aria-disabled` leaves the tab order, and its press, Enter and middle-click do nothing. A plain `<a>` also loses its href, so Open in new tab does nothing either. A router link component keeps its href, since it may need one.
+- **Avatar:** `loading="lazy"` on AvatarImage now waits to fetch the photo until the avatar is within 200px of the viewport (Radix fetches with `new Image()`, which ignores it). Changing `src` keeps the old photo until the new one has loaded, so the initials don't flash. `useSteadySrc` moved here from AvatarUpload, which imports it.
+- **Spinner:** an `aria-label` is read as the label (it used to land on the hidden svg). `label` wins when both are given.
+- **CollectionGrid:** `role="list"` for Safari with VoiceOver, and each item width is the larger of its token and the same width in rem, so a larger browser text size drops a column.
+- **ToggleGroup** is horizontal by default, so Up and Down no longer move focus in its row.
+- **InputOTP** slots are `aria-hidden`, so a screen reader reads the code once, from the input.
+- **Accordion:** AccordionTrigger takes `level` (2 to 6, default 3) for the heading. A `forceMount` AccordionContent is hidden while closed (it closes at once, with no exit animation). **Tabs:** a `forceMount` TabsContent is hidden while inactive.
+- **Dialog:** only the DialogBody scrolls, so the header and footer stay in view with long content (DS-MODAL-004). Content outside a DialogBody scrolls as a whole, as before.
+- **Progress** fills from the start side, so from the right on a right-to-left page.
+- **ScrollArea:** the viewport takes `tabIndex={0}` while it overflows and holds nothing focusable, so Safari's keyboard can scroll it too.
+- **NavigationMenu:** the header comment no longer says Down opens a panel (it only moves into an open one).
+- **Questionnaire:** the NPS question uses the Vois Slider and shows no thumb, no fill and "Not answered" until the first answer (`vois-questionnaire` now needs `vois-slider`). A long answer grows from `rows_start` to `rows_max` lines, then scrolls. Required questions set `aria-required` where ARIA allows it (text fields and radio groups; a Likert fieldset gets the radiogroup role); checkbox groups, the NPS slider and ranking say Required in the legend. Helpers are tied to their field or group with `aria-describedby`. Rows, fields and the results heading use the Vois focus ring instead of the shadcn ring. Result bars grow over `--motion-duration-base` (250ms) and fade in over `--motion-duration-fast` under reduced motion. New copy string `notAnswered`.
+- `npm run card-gaps:test`: a server render checks each fix's first render (19 tests). Effects don't run there, so the Avatar swap, the lazy fetch after scrolling, the ScrollArea tab stop and the bars' timing are checked by reading the code. Eight mutations (one per fix) each fail a test.
+
 ## [0.45.0] - 2026-12-21
 
 - **New item `vois-avatar-upload`** (`vois/avatar-upload/avatar-upload.tsx`), from the Figma Upload Profile and Logo set (Indicators page). A field for setting a profile picture (`shape="profile"`, a circle) or a workspace logo (`shape="workspace"`, a rounded square), at 48 (`sm`, the default), 64 and 88.
