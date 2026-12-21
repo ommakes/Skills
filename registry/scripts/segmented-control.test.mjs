@@ -130,7 +130,10 @@ test("the thumb runs on the motion tokens", { skip }, async () => {
   }), ROOT);
   await item("Board").click();
   const got = await thumbStyle;
-  assert.equal(got.property, "transform", "only the transform moves");
+  // Tailwind v4's transition-transform lists the transform family (transform, translate, scale, rotate).
+  const props = got.property.split(",").map((p) => p.trim());
+  assert.ok(props.includes("transform"), "the transform moves");
+  for (const p of props) assert.ok(["transform", "translate", "scale", "rotate"].includes(p), `only transform properties move, not ${p}`);
   assert.equal(got.duration, "0.15s", "on --motion-duration-fast");
   assert.match(got.timing, /cubic-bezier\(0\.165, 0\.84, 0\.44, 1\)/, "on --motion-ease-standard");
   await page.close();
@@ -147,6 +150,8 @@ test("a keyboard choice swaps at once: no thumb", { skip }, async () => {
     setTimeout(() => { watch.disconnect(); done(thumb); }, 400);
   }), ROOT);
   await page.keyboard.press("ArrowRight");
+  // Radix roving focus moves focus on a timeout, so wait for Grid to have it before pressing Space.
+  await page.waitForFunction((sel) => document.activeElement === document.querySelector(sel)?.querySelector('[data-value="grid"]'), ROOT);
   await page.keyboard.press("Space");
   assert.equal(await seen, false, "Space on Grid does not slide");
   const end = await state(page);
