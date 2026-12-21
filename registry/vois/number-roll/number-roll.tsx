@@ -27,6 +27,19 @@ const MAX_ROLLS_PER_SECOND = 2
 /** How long updates must pause before the status announces the value. Not a motion token: it is not an animation. */
 const ANNOUNCE_AFTER_MS = 1000
 
+type Roll = { dir: 1 | -1; roll: boolean; reduced: boolean }
+const timing = (r: Roll) => ({ duration: r.roll ? motionDuration.fast : 0, ease: motionEase.standard })
+// A place that appears or goes fades. A digit that changes rolls in its mask, or crossfades under reduced motion.
+const PLACE = {
+  hidden: (r: Roll) => ({ opacity: 0, transition: timing(r) }),
+  shown: (r: Roll) => ({ opacity: 1, transition: timing(r) }),
+}
+const CHAR = {
+  enter: (r: Roll) => (r.reduced ? { opacity: 0 } : { y: `${r.dir * 100}%` }),
+  shown: (r: Roll) => (r.reduced ? { opacity: 1, transition: timing(r) } : { y: "0%", transition: timing(r) }),
+  leave: (r: Roll) => (r.reduced ? { opacity: 0, transition: timing(r) } : { y: `${r.dir * -100}%`, transition: timing(r) }),
+}
+
 type NumberRollProps = Omit<React.ComponentProps<"span">, "children"> & {
   value: number
   locale?: string
@@ -62,37 +75,37 @@ function NumberRoll({ value, locale, format, live = true, className, ...props }:
     return () => window.clearTimeout(timer)
   }, [text, live])
 
-  const t = { duration: roll ? motionDuration.fast : 0, ease: motionEase.standard }
-  const fade = { duration: roll ? motionDuration.fast : 0, ease: motionEase.standard }
+  // An exiting element keeps the props of the render before it left, so its transition and direction would be the
+  // previous update's. AnimatePresence's `custom` hands the current ones to the exit instead.
+  const state: Roll = { dir, roll, reduced }
   const glide = reduced || !roll ? false : ("position" as const)
-  const from = reduced ? { opacity: 0 } : { y: `${dir * 100}%` }
-  const to = reduced ? { opacity: 1 } : { y: "0%" }
-  const away = reduced ? { opacity: 0 } : { y: `${dir * -100}%` }
 
   return (
     <span data-slot="number-roll" className={cn("inline-flex tabular-nums", className)} {...props}>
       <span aria-hidden="true" className="relative inline-flex whitespace-pre">
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="popLayout" custom={state}>
           {chars.map((c) => (
             <motion.span
               key={c.key}
               data-slot="number-roll-place"
               className="relative inline-flex overflow-hidden"
               layout={glide}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={fade}
+              custom={state}
+              variants={PLACE}
+              initial="hidden"
+              animate="shown"
+              exit="hidden"
             >
-              <AnimatePresence initial={false} mode="popLayout">
+              <AnimatePresence initial={false} mode="popLayout" custom={state}>
                 <motion.span
                   key={c.char}
                   data-slot="number-roll-char"
                   className="inline-block"
-                  initial={from}
-                  animate={to}
-                  exit={away}
-                  transition={t}
+                  custom={state}
+                  variants={CHAR}
+                  initial="enter"
+                  animate="shown"
+                  exit="leave"
                 >
                   {c.char}
                 </motion.span>
