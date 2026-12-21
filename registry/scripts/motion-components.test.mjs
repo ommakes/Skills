@@ -696,7 +696,10 @@ const growFrames = (page, frames = 40) => sample(page, `
   const sheet = document.querySelector("[data-slot=tray]");
   const fab = document.querySelector("[data-testid=tray-grow-fab]");
   const clip = sheet ? sheet.style.clipPath : "";
-  const m = /inset\\(([\\d.]+)px ([\\d.]+)(?:px)? ([\\d.]+)(?:px)? ([\\d.]+)(?:px)?/.exec(clip);
+  // The browser reads an inset back in its shortest form (inset(40px 0px 0px) for 40px 0 0 0), so expand it.
+  const body = /inset\\(([^)]*?)(?:\\s+round\\b[^)]*)?\\)/.exec(clip);
+  const v = body ? body[1].trim().split(/\\s+/).map((x) => parseFloat(x)) : [];
+  const m = v.length ? [null, v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]] : null;
   const frame = sheet?.querySelector("[data-slot=drawer-frame]");
   const r = sheet?.getBoundingClientRect();
   return {

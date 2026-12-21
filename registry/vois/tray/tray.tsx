@@ -87,7 +87,9 @@ const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > 0 && 
 /** --shape-rounded as pixels, for a clip radius that moves. */
 const roundedPx = () => px(getComputedStyle(document.documentElement).getPropertyValue("--shape-rounded"))
 
-type Grow = { inset: [number, number, number, number]; radius: number; fill: string }
+// `lift`: how far the button's top sits above the sheet's. The sheet then holds itself that much taller (its content
+// pushed down by the same padding, so nothing in it moves) and its top edge travels down to its own place as it grows.
+type Grow = { inset: [number, number, number, number]; radius: number; fill: string; lift: number }
 
 function Tray({ step, onBack, trigger, origin, children, className, open, defaultOpen, onOpenChange }: TrayProps) {
   const reduced = useReducedMotion() === true
@@ -132,7 +134,7 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
     lastHeight.current = el.offsetHeight
     startGrow.current(el)
     if (typeof ResizeObserver === "undefined") return
-    watcher.current = new ResizeObserver(() => { if (!running.current) lastHeight.current = el.offsetHeight })
+    watcher.current = new ResizeObserver(() => { if (!running.current && !growing.current) lastHeight.current = el.offsetHeight })
     watcher.current.observe(el)
   }, [])
 
@@ -141,11 +143,23 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
     const [top, right, bottom, left] = g.inset
     const r = lerp(g.radius, radius, t)
     const rb = lerp(g.radius, 0, t)
-    el.style.clipPath = `inset(${lerp(top, 0, t)}px ${lerp(right, 0, t)}px ${lerp(bottom, 0, t)}px ${lerp(left, 0, t)}px round ${r}px ${r}px ${rb}px ${rb}px)`
+    el.style.clipPath = `inset(${lerp(top, g.lift, t)}px ${lerp(right, 0, t)}px ${lerp(bottom, 0, t)}px ${lerp(left, 0, t)}px round ${r}px ${r}px ${rb}px ${rb}px)`
     const frame = el.querySelector<HTMLElement>("[data-slot=drawer-frame]")
     if (frame) frame.style.opacity = String(Math.max(0, Math.min(1, (t - 0.5) / 0.5)))
   }
+  // Hold the sheet `lift` taller, upward from its bottom edge, with its content where it was.
+  const hold = (el: HTMLDivElement, g: Grow, height: number) => {
+    if (g.lift <= 0) return
+    el.style.height = `${height + g.lift}px`
+    el.style.maxHeight = "none"
+    el.style.paddingTop = `${g.lift}px`
+    el.style.borderTopColor = "transparent"
+  }
   const clearPaint = (el: HTMLDivElement) => {
+    el.style.height = ""
+    el.style.maxHeight = ""
+    el.style.paddingTop = ""
+    el.style.borderTopColor = ""
     el.style.clipPath = ""
     el.style.backgroundColor = ""
     const frame = el.querySelector<HTMLElement>("[data-slot=drawer-frame]")
@@ -158,12 +172,14 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
     const o = button.getBoundingClientRect()
     const s = el.getBoundingClientRect()
     if (!onScreen(o) || s.height <= 0) return null
-    const inset: Grow["inset"] = [o.top - s.top, s.right - o.right, s.bottom - o.bottom, o.left - s.left]
-    // The button has to sit inside the area the tray covers, or the sheet could not start as it.
+    // A button above the sheet's top edge is fine: the sheet holds itself taller while it grows (see `hold`).
+    const lift = Math.max(0, s.top - o.top)
+    const inset: Grow["inset"] = [o.top - s.top + lift, s.right - o.right, s.bottom - o.bottom, o.left - s.left]
+    // Otherwise the button has to sit inside the area the tray covers, or the sheet could not start as it.
     if (inset.some((v) => v < 0)) return null
     const style = getComputedStyle(button)
     const radius = style.borderTopLeftRadius.endsWith("%") ? Math.min(o.width, o.height) / 2 : Math.min(px(style.borderTopLeftRadius), Math.min(o.width, o.height) / 2)
-    return { inset, radius, fill: style.backgroundColor }
+    return { inset, radius, fill: style.backgroundColor, lift }
   }
   const startGrow = React.useRef<(el: HTMLDivElement) => void>(() => {})
   startGrow.current = (el) => {
@@ -175,7 +191,10 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
       if (origin && !reduced) {
         growing.current?.stop()
         const rise = animate(el, { y: ["100%", "0%"] }, { duration: motionDuration.base, ease: motionEase.standard })
-        rise.then(() => { el.style.transform = "" })
+        rise.then(() => {
+          el.style.transform = ""
+          if (growing.current === rise) growing.current = null
+        })
         growing.current = rise
       }
       return
@@ -184,6 +203,7 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
     if (button) button.style.visibility = "hidden"
     const radius = roundedPx()
     const sheetFill = getComputedStyle(el).backgroundColor
+    hold(el, g, el.offsetHeight)
     paint(el, g, 0, radius)
     el.style.backgroundColor = g.fill
     growing.current?.stop()
@@ -223,11 +243,15 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
       return () => slide.stop()
     }
     // Shrink from the sheet as it is now, back to where the button is now.
-    const now = measureGrow(el) ?? g
+    // Let go of a grow or a step change in flight first, so the sheet is measured at its own size.
     growing.current?.stop()
+    growing.current = null
     running.current?.stop()
     running.current = null
-    el.style.height = ""
+    clearPaint(el)
+    el.style.borderRadius = ""
+    const now = measureGrow(el) ?? g
+    hold(el, now, el.offsetHeight)
     const radius = roundedPx()
     const sheetFill = getComputedStyle(el).backgroundColor
     const fill = animate(el, { backgroundColor: [sheetFill, now.fill] }, { duration: motionDuration.base, ease: motionEase.standard })

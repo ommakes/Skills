@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.54.1] - 2026-12-21
+
+Fixes from the first real-browser run of 0.54.0.
+
+- **`vois-tray` grows from a button that sits above the sheet's top edge:** a floating action button often does. The tray used to skip the grow and rise from the edge. Now the sheet holds itself taller while it grows (its content held in place), starts as the button's box and its top edge travels down to its own place. The shrink back does the same.
+- A close during a grow or a step change now lets go of that move before it measures the sheet, so the shrink starts from the sheet's real size.
+- The real-browser tests read a clip in the short form the browser gives back (`inset(40px 0px 0px)`), which hid the full-screen expand from them.
+
 ## [0.54.0] - 2026-12-21
 
 Step 2 of the persistent-element plan (vois-components 1.70.0). Trays without the new props behave as before.
