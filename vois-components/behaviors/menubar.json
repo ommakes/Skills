@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-24",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/menubar and menu",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The Notion page lists no common mistakes; the three here come from the source. BHV-MENUBAR-011, 022 and 023 were checked on 2026-12-03 against radix-ui 1.8.1 and in a real browser."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 as installed in registry/node_modules: @radix-ui/react-menubar 1.2.1, react-menu 2.2.1, react-roving-focus 1.2.1 and react-dismissable-layer 1.2.1 (dist/index.mjs and index.d.ts), and registry/vois/menubar/menubar.tsx with registry/vois/safe-polygon/safe-polygon.ts",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked on 2026-11-24 against radix-ui/primitives@eb3a2b7, and rechecked on 2026-12-21 against the versions above. The Notion page lists no common mistakes; the three here come from the source. BHV-MENUBAR-011, 022 and 023 were also checked on 2026-12-03 in a real browser (registry/scripts/menubar.test.mjs). The 2026-12-21 recheck read the code only; no browser was available to run that test."
   },
   "anatomy": [
     {
@@ -81,7 +81,7 @@
       "group": "keyboard",
       "text": "Tab moves focus into the bar once. Arrow Left and Right then move between the top-level triggers, and Tab leaves the bar.",
       "support": "native",
-      "evidence": "menubar.tsx: Root wraps the triggers in RovingFocusGroup, orientation horizontal",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Root wraps the triggers in RovingFocusGroup with orientation horizontal and a currentTabStopId; @radix-ui/react-roving-focus dist/index.mjs: only the current tab stop has tabIndex 0",
       "note": "The bar remembers the last trigger you were on and returns to it.",
       "rules": []
     },
@@ -90,7 +90,8 @@
       "group": "keyboard",
       "text": "Home moves to the first trigger and End to the last. Arrow keys wrap from the last trigger to the first.",
       "support": "native",
-      "evidence": "menubar.tsx and roving-focus-group.tsx: Home and End map to first and last; loop defaults to true",
+      "evidence": "@radix-ui/react-roving-focus dist/index.mjs: Home and PageUp go to the first item, End and PageDown to the last; @radix-ui/react-menubar dist/index.mjs: Root takes loop, which defaults to true, and passes it to the roving group",
+      "note": "Pass loop={false} on the Root to stop at the ends. vois-menubar passes it through.",
       "rules": []
     },
     {
@@ -98,7 +99,7 @@
       "group": "keyboard",
       "text": "Enter, Space or Arrow Down on a trigger opens its menu and focuses the first item.",
       "support": "native",
-      "evidence": "menubar.tsx: trigger keydown handles Enter and Space (toggle) and ArrowDown (open); onEntryFocus focuses the first item after a keyboard open",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger onKeyDown toggles on Enter and Space and opens on ArrowDown, and marks the open as from the keyboard; Content onEntryFocus lets focus go to the first item only after such an open",
       "rules": []
     },
     {
@@ -106,16 +107,17 @@
       "group": "keyboard",
       "text": "Arrow Up on a trigger opens its menu on the last item.",
       "support": "differs",
-      "evidence": "menubar.tsx: trigger keydown handles Enter, Space and ArrowDown only; registry/vois/menubar/menubar.tsx: MenubarTrigger adds ArrowUp and LastItemEntry focuses the last item",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger onKeyDown handles Enter, Space and ArrowDown only; registry/vois/menubar/menubar.tsx: MenubarTrigger opens its menu on ArrowUp, and LastItemEntry sends ArrowUp to the menu, which @radix-ui/react-menu dist/index.mjs turns into focus on the last enabled item; registry/scripts/menubar.test.mjs checks it",
       "note": "Radix does not open on Arrow Up. vois-menubar adds it.",
       "rules": []
     },
     {
       "id": "BHV-MENUBAR-005",
       "group": "keyboard",
-      "text": "With a menu open, Arrow Left and Right move to the neighbor menu and keep it open. Submenu triggers are skipped.",
+      "text": "With a menu open, Arrow Left and Right move to the neighbor menu and keep it open. On a submenu trigger, the arrow toward the submenu opens the submenu instead.",
       "support": "native",
-      "evidence": "menubar.tsx: Content onKeyDown moves to the previous or next enabled menu, loop-aware and RTL-aware; submenu triggers are skipped",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Content onKeyDown opens the previous or next enabled menu, loop-aware and RTL-aware; on a submenu trigger the arrow toward the submenu is left to the submenu, and inside a submenu the arrow back is left to close it",
+      "note": "Focus lands on the new menu itself, not on an item, so the next Arrow Down or Up picks the first or last item (read from the source, not run). With an exit animation, Radix closes the whole bar instead; see BHV-MENUBAR-023 for the fix vois-menubar has.",
       "rules": []
     },
     {
@@ -123,7 +125,7 @@
       "group": "keyboard",
       "text": "Typing a letter jumps to the next item that starts with it.",
       "support": "differs",
-      "evidence": "menu.tsx: typeahead matches items in the open menu only",
+      "evidence": "@radix-ui/react-menu dist/index.mjs: Content typeahead matches the enabled items of the open menu; @radix-ui/react-roving-focus dist/index.mjs has no typeahead, so the triggers in the bar are not searched",
       "note": "Typeahead does not search the top-level triggers.",
       "rules": []
     },
@@ -132,7 +134,7 @@
       "group": "keyboard",
       "text": "Tab inside an open menu closes it and moves focus to the next tab stop after the bar. Shift and Tab moves to the one before. Escape closes the menu and keeps focus on its trigger.",
       "support": "differs",
-      "evidence": "menu.tsx line 583: Tab keydown in the content calls preventDefault; registry/vois/menubar/menubar.tsx: MenubarContent onKeyDown closes the menu and focuses tabStopOutside",
+      "evidence": "@radix-ui/react-menu dist/index.mjs: Content onKeyDown calls preventDefault on Tab; registry/vois/menubar/menubar.tsx: MenubarContent onKeyDown on Tab closes the menu and focuses tabStopOutside, the tab stop after the bar or, with Shift, before it; registry/scripts/menubar.test.mjs checks both ways",
       "note": "Radix blocks Tab. vois-menubar closes the menu and moves on, as the ARIA menubar pattern says.",
       "rules": [
         "DS-A11Y-036"
@@ -143,7 +145,7 @@
       "group": "focus",
       "text": "Escape closes the menu and returns focus to its trigger.",
       "support": "native",
-      "evidence": "menubar.tsx: onCloseAutoFocus focuses the trigger unless the bar is still open or the close came from an outside press",
+      "evidence": "@radix-ui/react-dismissable-layer dist/index.mjs: Escape dismisses the top layer, and @radix-ui/react-menu dist/index.mjs closes the menu; @radix-ui/react-menubar dist/index.mjs: Content onCloseAutoFocus focuses the trigger unless the bar is still open or the close came from an outside press",
       "note": "If the close came from an outside press, focus stays where the person clicked.",
       "rules": [
         "DS-A11Y-021",
@@ -154,9 +156,9 @@
       "id": "BHV-MENUBAR-009",
       "group": "focus",
       "text": "A disabled trigger is skipped by Tab and by arrow keys.",
-      "support": "differs",
-      "evidence": "menubar.tsx: trigger sets focusable to not disabled",
-      "note": "Radix drops it from the tab order. Screen reader users then cannot discover it. Use aria-disabled yourself if it must be found.",
+      "support": "native",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger is a disabled button and passes focusable false to the roving item; @radix-ui/react-roving-focus dist/index.mjs: arrow keys and entry focus skip items that are not focusable",
+      "note": "Radix drops it from the tab order and the arrow keys. Screen reader users then cannot discover it. Use aria-disabled yourself if it must be found.",
       "rules": []
     },
     {
@@ -172,7 +174,7 @@
       "group": "interaction",
       "text": "Pointing at a trigger while another menu is open switches to that menu. Pointing at one while the bar is closed does nothing. A pointer that is only passing over a trigger on its way into the open menu does not switch to it. A pointer that stops on that trigger switches to it after 50 ms.",
       "support": "differs",
-      "evidence": "menubar.tsx: MenubarTrigger onPointerEnter opens a menu when the bar is open and that menu is closed, with no check of where the pointer is heading; registry/vois/menubar/menubar.tsx: MenubarTrigger onPointerEnter calls preventDefault while createSafePolygon (registry/vois/safe-polygon/safe-polygon.ts) says the pointer is heading for the open menu; scripts/menubar.test.mjs runs the diagonal, the stop and the turn away in a real browser",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger onPointerEnter opens its menu when the bar is open and that menu is closed, with no check of where the pointer is heading; registry/vois/menubar/menubar.tsx: MenubarTrigger onPointerEnter calls preventDefault while createSafePolygon (registry/vois/safe-polygon/safe-polygon.ts) says the pointer is heading for the open menu, and Radix skips its handler then; registry/scripts/menubar.test.mjs runs the diagonal, the stop and the turn away in a real browser",
       "note": "The UI SDK Menubar page says a trigger the pointer is only passing over does not take the menu. Radix has no such check, so a diagonal move toward the open menu can switch menus by mistake. vois-menubar holds the switch while the pointer is inside the hull of its last position and all 4 corners of the open menu. The hull is drawn again on each move, so a move along the bar or a turn away switches at once, and a pointer that stops inside it switches after 50 ms. There is no close delay. A triangle to the 2 nearest corners is not enough: a popup that opens under a wide trigger has a straight path that leaves it. Mouse only.",
       "rules": []
     },
@@ -180,9 +182,9 @@
       "id": "BHV-MENUBAR-012",
       "group": "interaction",
       "text": "Clicking an open trigger closes it. Clicking an outside element closes the menu and the click goes through to that element.",
-      "support": "differs",
-      "evidence": "menubar.tsx and menu.tsx: modal is false, so the page is not made inert and outside presses pass through",
-      "note": "Radix does not block the outside click. Do not rely on the first click being swallowed.",
+      "support": "native",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger onPointerDown on an open trigger leaves it open, then @radix-ui/react-dismissable-layer dist/index.mjs sees a press outside the menu and dismisses it, so the click closes it; MenubarMenu passes modal false, so @radix-ui/react-menu dist/index.mjs leaves outside pointer events on and the click reaches its target",
+      "note": "Read from the source; registry/scripts/menubar.test.mjs covers only the outside click. Radix does not block the outside click. Do not rely on the first click being swallowed.",
       "rules": []
     },
     {
@@ -190,7 +192,7 @@
       "group": "interaction",
       "text": "The whole bar can be disabled in one prop.",
       "support": "supply",
-      "note": "Radix Menubar has no disabled prop. Disable each trigger, or wrap the bar and set aria-disabled yourself.",
+      "note": "Radix Menubar has no disabled prop (index.d.ts lists value, defaultValue, onValueChange, loop and dir). Disable each trigger, or wrap the bar and set aria-disabled yourself.",
       "rules": []
     },
     {
@@ -198,7 +200,7 @@
       "group": "interaction",
       "text": "The bar reports which menu is open, and it can be controlled.",
       "support": "native",
-      "evidence": "menubar.tsx: Root takes value, defaultValue and onValueChange",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Root takes value, defaultValue and onValueChange; registry/vois/menubar/menubar.tsx: Menubar keeps the value itself and passes value and onValueChange through",
       "note": "The value is the id of the open menu, or empty when none is open.",
       "rules": []
     },
@@ -207,7 +209,7 @@
       "group": "interaction",
       "text": "A reason comes with every close: outside press, Escape, item chosen.",
       "support": "supply",
-      "note": "onValueChange gives the new value only. Track the reason in your own handlers.",
+      "note": "onValueChange gives the new value only (index.d.ts). Track the reason in your own handlers.",
       "rules": []
     },
     {
@@ -215,7 +217,7 @@
       "group": "state",
       "text": "The bar can run vertically.",
       "support": "differs",
-      "evidence": "menubar.tsx: RovingFocusGroup orientation is fixed to horizontal; Root has no orientation prop",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: RovingFocusGroup orientation is fixed to horizontal; Root has no orientation prop (index.d.ts)",
       "note": "Use NavigationMenu or a different pattern for a vertical bar.",
       "rules": []
     },
@@ -224,7 +226,7 @@
       "group": "accessibility",
       "text": "The bar has the menubar role. Each trigger has the menuitem role, aria-haspopup and aria-expanded. The menu is named by its trigger.",
       "support": "native",
-      "evidence": "menubar.tsx: Root role menubar; trigger role menuitem, aria-haspopup menu, aria-expanded; Content aria-labelledby the trigger",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Root has role menubar; Trigger has role menuitem, aria-haspopup menu, aria-expanded and, while open, aria-controls; Content has aria-labelledby the trigger; @radix-ui/react-menu dist/index.mjs: Content has role menu",
       "rules": []
     },
     {
@@ -232,7 +234,7 @@
       "group": "accessibility",
       "text": "Right to left languages swap Left and Right, and the submenu opens to the other side.",
       "support": "native",
-      "evidence": "menubar.tsx and menu.tsx: dir is read from the Root and passed to the roving group and the submenu keys",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: dir is read from the Root and passed to the roving group, the menus and the Content arrow keys; @radix-ui/react-menu dist/index.mjs: the submenu opens on the left and its open key is ArrowLeft in right-to-left text",
       "note": "Pass dir on the Root, or set it on the document.",
       "rules": []
     },
@@ -241,7 +243,7 @@
       "group": "interaction",
       "text": "A pointer that stops on a trigger inside the held area waits this long before that trigger responds.",
       "support": "decide",
-      "note": "The UI SDK gives no number. vois-menubar uses 50 ms (SAFE_POLYGON_SETTLE_MS in lib/safe-polygon.ts). The figure comes from a design post that quotes Deber et al., CHI 2015: a delay is first noticed at about 55 ms for a drag and about 96 ms for a tap. The study was not checked here. Change it in one place, and keep it well under the 100 ms a submenu waits to open.",
+      "note": "The UI SDK gives no number. vois-menubar uses 50 ms (SAFE_POLYGON_SETTLE_MS in registry/vois/safe-polygon/safe-polygon.ts, installed as lib/safe-polygon.ts). The figure comes from a design post that quotes Deber et al., CHI 2015: a delay is first noticed at about 55 ms for a drag and about 96 ms for a tap. The study was not checked here. Change it in one place, and keep it well under the 100 ms a submenu waits to open.",
       "rules": []
     },
     {
@@ -249,7 +251,7 @@
       "group": "interaction",
       "text": "Moving to the next menu, by pointer or by arrow key, leaves the next menu open.",
       "support": "differs",
-      "evidence": "menubar.tsx: MenubarMenu passes onOpenChange to Menu.Root, which calls context.onMenuClose for any menu that reports closed; menu.tsx and dismissable-layer: the menu that is closing stays mounted until its exit animation ends and its layer dismisses on a press or focus outside it; registry/vois/menubar/menubar.tsx: MenubarContent onInteractOutside; scripts/menubar.test.mjs fails without it",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: MenubarMenu onOpenChange calls onMenuClose for any menu that reports closed; @radix-ui/react-menu dist/index.mjs: Content stays mounted in Presence until its exit animation ends, and @radix-ui/react-dismissable-layer dist/index.mjs still dismisses it on a press or focus outside it; registry/vois/menubar/menubar.tsx: MenubarContent onInteractOutside; registry/scripts/menubar.test.mjs fails without it",
       "note": "With the exit animation every Vois menu has, Radix closes the whole bar when you hover from File to Edit, the new menu too, and the same when you click a menu item in the new menu while the old one is still fading. Reduced motion does not hide it, because the old menu still fades out (opacity only) before it unmounts. Found in a real browser. vois-menubar makes a menu that is no longer the open one ignore presses and focus outside it, while another menu is open. If you pass your own onInteractOutside to MenubarContent, it runs first.",
       "rules": []
     }
@@ -268,7 +270,7 @@
       "group": "mistake",
       "text": "Do not rely on Tab to move between menus. Tab leaves the bar. Use the arrow keys.",
       "support": "native",
-      "evidence": "menubar.tsx: Root RovingFocusGroup keeps one tab stop",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Root wraps the triggers in RovingFocusGroup; @radix-ui/react-roving-focus dist/index.mjs: only the current tab stop has tabIndex 0",
       "rules": []
     },
     {
@@ -276,7 +278,7 @@
       "group": "mistake",
       "text": "Do not disable a trigger and expect it to stay reachable. It leaves the tab order.",
       "support": "differs",
-      "evidence": "menubar.tsx: trigger sets focusable to not disabled",
+      "evidence": "@radix-ui/react-menubar dist/index.mjs: Trigger is a disabled button and passes focusable false to the roving item",
       "note": "Add your own message elsewhere if the reason matters.",
       "rules": []
     }

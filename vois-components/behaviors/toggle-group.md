@@ -9,7 +9,7 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 - RadioGroup: The arrow keys should select an option as they move, or it is one form choice.
 - Checkbox: The user picks several choices in a form.
 
-**Basis:** radix-ui, checked 2026-11-23. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Radix source on the checked date. The Notion Toggle page also covers a single Toggle. Those lines are left out, because there is no vois-toggle item yet.
+**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was first checked against radix-ui/primitives@eb3a2b7 on 2026-11-23, then rechecked against the Radix and Vois source named here on 2026-12-21. Not run in a browser. The Notion Toggle page also covers a single Toggle. Those lines are left out, because there is no vois-toggle item yet.
 
 **Support tags**
 
@@ -41,14 +41,14 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 ## Keyboard
 
 - **BHV-TOGGLE-GROUP-009** `native` Enter or Space presses or unpresses the focused toggle.
-- **BHV-TOGGLE-GROUP-010** `native` In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed. vois-toggle-group draws a horizontal group only. A vertical group needs its own edge and corner rules.
+- **BHV-TOGGLE-GROUP-010** `differs` In a group, Left and Right move focus in a horizontal group, and Up and Down move focus in a vertical group, without changing which toggles are pressed. Pass orientation="horizontal" so Up and Down do nothing, or vertical for a vertical group. vois-toggle-group draws a horizontal group only but does not set it, so Up and Down move focus there too. A vertical group needs its own edge and corner rules.
 - **BHV-TOGGLE-GROUP-011** `native` Home moves focus to the first toggle and End moves it to the last.
 - **BHV-TOGGLE-GROUP-012** `native` Arrow keys wrap from the last toggle to the first by default, or can be set to stop at the ends.
-- **BHV-TOGGLE-GROUP-013** `native` In right-to-left text, Left and Right swap. Pass dir for right-to-left pages. Whether the group reads the page's own direction is not checked.
+- **BHV-TOGGLE-GROUP-013** `differs` In right-to-left text, Left and Right swap. On a right-to-left page, pass dir="rtl" or wrap the app in Radix's DirectionProvider. Without it Left and Right do not swap, and the group's dir="ltr" also lays the toggles out left to right. vois-toggle-group sets no dir.
 
 ## Focus
 
-- **BHV-TOGGLE-GROUP-014** `native` A group has one tab stop. It enters on the first enabled pressed toggle, or the first enabled toggle, and later returns to the toggle focused last.
+- **BHV-TOGGLE-GROUP-014** `differs` A group has one tab stop. It enters on the first enabled pressed toggle, or the first enabled toggle, and later returns to the toggle focused last. Tabbing in lands on the first pressed toggle whenever one is pressed, not on the one focused last. Shift+Tab from after the group does land on the one focused last. Decide if that is acceptable.
 
 ## State
 
@@ -62,7 +62,7 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 
 - **BHV-TOGGLE-GROUP-020** `native` A toggle is a native button that reports whether it is pressed, so screen readers announce the state while the label stays unchanged. True for type=multiple. A type=single group announces radios, not toggles. See the group role line.
 - **BHV-TOGGLE-GROUP-021** `supply` An icon-only toggle needs an accessible label, and an icon inside a toggle is hidden from screen readers. vois-toggle-group sets neither. Add aria-label to the item and aria-hidden to the icon. (DS-A11Y-007)
-- **BHV-TOGGLE-GROUP-022** `differs` A group has the group role rather than toolbar or radio group, so it can sit inside a toolbar, and its toggles remain buttons. Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable.
+- **BHV-TOGGLE-GROUP-022** `differs` A group has the group role rather than toolbar or radio group, so it can sit inside a toolbar, and its toggles remain buttons. Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable. In a multiple group you can pass role="group" on the root; in a single group the items stay radios.
 
 ## Common mistakes
 

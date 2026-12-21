@@ -914,10 +914,9 @@
         "id": "accordion",
         "rows": 23,
         "support": {
-          "differs": 6,
+          "differs": 7,
           "native": 9,
-          "supply": 7,
-          "unchecked": 1
+          "supply": 7
         }
       },
       "jobs": [
@@ -1917,10 +1916,9 @@
         "rows": 20,
         "support": {
           "decide": 1,
-          "differs": 2,
-          "native": 7,
-          "supply": 7,
-          "unchecked": 3
+          "differs": 7,
+          "native": 4,
+          "supply": 8
         }
       },
       "jobs": [
@@ -2610,8 +2608,8 @@
         "id": "input-otp",
         "rows": 25,
         "support": {
-          "differs": 8,
-          "native": 9,
+          "differs": 11,
+          "native": 6,
           "supply": 8
         }
       },
@@ -2738,8 +2736,8 @@
         "rows": 23,
         "support": {
           "decide": 1,
-          "differs": 9,
-          "native": 9,
+          "differs": 7,
+          "native": 11,
           "supply": 4
         }
       },
@@ -2978,9 +2976,8 @@
         "rows": 25,
         "support": {
           "differs": 2,
-          "native": 9,
-          "supply": 13,
-          "unchecked": 1
+          "native": 10,
+          "supply": 13
         }
       },
       "jobs": [
@@ -3373,8 +3370,9 @@
         "id": "separator",
         "rows": 10,
         "support": {
+          "differs": 1,
           "native": 5,
-          "supply": 5
+          "supply": 4
         }
       },
       "jobs": [],
@@ -3960,10 +3958,9 @@
         "id": "tabs",
         "rows": 23,
         "support": {
-          "differs": 3,
-          "native": 10,
-          "supply": 9,
-          "unchecked": 1
+          "differs": 5,
+          "native": 9,
+          "supply": 9
         }
       },
       "jobs": [
@@ -4091,8 +4088,8 @@
         "id": "toggle-group",
         "rows": 25,
         "support": {
-          "differs": 3,
-          "native": 15,
+          "differs": 6,
+          "native": 12,
           "supply": 7
         }
       },

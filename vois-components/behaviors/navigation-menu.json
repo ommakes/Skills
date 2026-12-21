@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-24",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/navigation-menu",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 as installed in registry/node_modules: @radix-ui/react-navigation-menu 1.4.1, react-dismissable-layer 1.2.1 and react-presence 1.1.11 (dist/index.mjs and index.d.ts), and registry/vois/navigation-menu/navigation-menu.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked on 2026-11-24 against radix-ui/primitives@eb3a2b7, and rechecked on 2026-12-21 against the versions above, from the code only; nothing was run in a browser. BHV-NAVIGATION-MENU-014 was brought in line with the reduced motion change on 2026-12-20."
   },
   "anatomy": [
     {
@@ -66,8 +66,8 @@
       "group": "interaction",
       "text": "Pointing at a trigger opens its panel after a short delay. Moving to the next trigger switches with no delay.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: delayDuration 200 and skipDelayDuration 300",
-      "note": "Hover is always on. There is no click-only mode.",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Root delayDuration defaults to 200 and skipDelayDuration to 300; once a panel is open, entering another trigger opens it at once; leaving starts a 150 ms close timer",
+      "note": "Hover opens panels unless activationMode is manual. See the row on click only.",
       "rules": []
     },
     {
@@ -75,16 +75,16 @@
       "group": "interaction",
       "text": "Clicking a trigger toggles its panel, and a click closes a panel that hover opened.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: trigger click toggles; pointer enter does not reopen a panel closed by click or Escape",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Trigger onClick calls onItemSelect, which toggles the value; after a click or Escape closes a panel, pointer moves over that trigger do not reopen it until the pointer leaves and comes back",
       "rules": []
     },
     {
       "id": "BHV-NAVIGATION-MENU-003",
       "group": "interaction",
       "text": "The menu can be set to open on click only.",
-      "support": "differs",
-      "evidence": "navigation-menu.tsx: trigger pointer enter and move always open",
-      "note": "Touch screens work because tap triggers click. Desktop users always get hover.",
+      "support": "native",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Root takes activationMode; with manual, trigger and content hover do nothing and a click still toggles (index.d.ts documents it); registry/vois/navigation-menu/navigation-menu.tsx: NavigationMenu passes it through",
+      "note": "Pass activationMode=\"manual\" on the Root. NavigationMenu.Sub takes the root's mode unless you set its own. Read from the source, not run.",
       "rules": []
     },
     {
@@ -92,8 +92,8 @@
       "group": "interaction",
       "text": "Choosing a link closes the panel. A modified click, such as Ctrl or Shift, leaves it open.",
       "support": "differs",
-      "evidence": "navigation-menu.tsx: Link click dispatches a dismiss unless onSelect calls preventDefault or event.metaKey is set",
-      "note": "Only the Cmd key keeps it open. Ctrl and Shift close it. Call preventDefault in onSelect to change that.",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Link onClick dispatches a dismiss unless onSelect calls preventDefault or event.metaKey is set",
+      "note": "Only the Meta key (Cmd on a Mac) keeps it open. Ctrl and Shift close it. Call preventDefault in onSelect to change that.",
       "rules": []
     },
     {
@@ -101,7 +101,7 @@
       "group": "interaction",
       "text": "The panels do not move off screen near the edge of the window.",
       "support": "differs",
-      "evidence": "navigation-menu.tsx: there is no collision flip or shift",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Viewport and Content have no collision flip or shift; registry/vois/navigation-menu/navigation-menu.tsx: the viewport sits in a div at top-full, left-0",
       "note": "A panel near the edge can overflow. Place the viewport yourself.",
       "rules": []
     },
@@ -110,16 +110,17 @@
       "group": "interaction",
       "text": "Closed panels stay in the page for search and for find in page.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: Content supports forceMount through Presence",
-      "note": "Mount only what you need. A big hidden menu costs load time.",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Content takes forceMount; with a Viewport, the Viewport is inside Presence too and needs its own forceMount",
+      "note": "Mount only what you need. A big hidden menu costs load time. vois-navigation-menu renders its Viewport with no props, so its closed panels leave the page.",
       "rules": []
     },
     {
       "id": "BHV-NAVIGATION-MENU-007",
       "group": "keyboard",
       "text": "Arrow Down on a trigger opens its panel and moves focus into it. Escape closes it and returns focus to the trigger.",
-      "support": "native",
-      "evidence": "navigation-menu.tsx: entry key is ArrowDown for horizontal; Escape sets wasEscapeCloseRef and focus returns to the trigger",
+      "support": "differs",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Trigger onKeyDown moves focus into the panel on ArrowDown only when the panel is already open; on a closed trigger the focus group takes ArrowDown and moves to the next item; Escape sets wasEscapeCloseRef and the dismiss puts focus back on the trigger when it was inside the panel",
+      "note": "Open the panel with Enter or Space first. vois-navigation-menu adds nothing here.",
       "rules": [
         "DS-A11Y-036"
       ]
@@ -129,8 +130,8 @@
       "group": "keyboard",
       "text": "Arrow Left and Right move between triggers. Home and End go to the first and last. The arrows do not wrap.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: FocusGroupItem handles Home, End and the arrows, and slices the list instead of wrapping",
-      "note": "The Menubar wraps. This one stops at the ends.",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: FocusGroupItem handles Home, End and the four arrows, and slices the list at the current item instead of wrapping",
+      "note": "The Menubar wraps. This one stops at the ends. Arrow Up and Down move along the bar too, except Arrow Down on an open trigger, which goes into its panel.",
       "rules": []
     },
     {
@@ -138,7 +139,7 @@
       "group": "keyboard",
       "text": "Tab moves from the trigger into its open panel, then on to the next trigger.",
       "support": "native",
-      "evidence": "navigation-menu.tsx lines 1051 to 1070: hidden focus proxies keep the tab order between trigger and content",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: an open Trigger renders a hidden focus proxy after itself; Tab onto it moves focus into the panel, Tab past the last link goes back to it and on to the next trigger, and the panel's links leave the tab order when focus goes outside",
       "rules": []
     },
     {
@@ -146,7 +147,7 @@
       "group": "keyboard",
       "text": "A disabled trigger is skipped.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: the trigger takes disabled",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Trigger passes disabled to its button and ignores pointer moves while disabled; FocusGroupItem's focusFirst skips a node that cannot take focus",
       "rules": []
     },
     {
@@ -154,7 +155,7 @@
       "group": "state",
       "text": "The link for the current page is marked and shown as current.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: Link active sets data-active and aria-current page; vois-navigation-menu passes it through",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Link active sets data-active and aria-current page; registry/vois/navigation-menu/navigation-menu.tsx: NavigationMenuLink passes it through and styles data-active",
       "note": "The Indicator does not follow the current page. It shows only for the hovered or open trigger.",
       "rules": []
     },
@@ -163,7 +164,7 @@
       "group": "state",
       "text": "The open item can be controlled.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: Root takes value, defaultValue and onValueChange",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Root takes value, defaultValue and onValueChange",
       "rules": []
     },
     {
@@ -171,7 +172,7 @@
       "group": "state",
       "text": "A sub menu nests inside a panel.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: NavigationMenu.Sub renders a div, not a nav",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: NavigationMenu.Sub renders a div, not a nav",
       "note": "This avoids a second navigation landmark.",
       "rules": []
     },
@@ -180,7 +181,7 @@
       "group": "state",
       "text": "The panel opens in a direction that matches the move, so it slides from the side you came from.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: Content sets data-motion to from-start, from-end, to-start or to-end",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Content sets data-motion to from-start, from-end, to-start or to-end; registry/vois/navigation-menu/navigation-menu.tsx: NavigationMenuContent uses vois-nav-in, or vois-nav-fade-in under reduced motion, and the Viewport and chevron transitions are none under reduced motion",
       "note": "Style it with the data-motion attribute. vois-navigation-menu does not: its panel fades in and moves 4px down, and under reduced motion the panel only fades in place, while the viewport's resize between panels and the chevron turn change at once.",
       "rules": []
     },
@@ -189,7 +190,7 @@
       "group": "accessibility",
       "text": "The menu is a navigation landmark with a label. The default label is Main.",
       "support": "native",
-      "evidence": "navigation-menu.tsx: Root renders a nav with aria-label Main",
+      "evidence": "@radix-ui/react-navigation-menu dist/index.mjs: Root renders a nav with aria-label Main, which a prop overrides",
       "note": "Change it when the page has more than one navigation.",
       "rules": []
     },
@@ -221,8 +222,9 @@
     {
       "id": "BHV-NAVIGATION-MENU-019",
       "group": "mistake",
-      "text": "Do not put padding on the Content for spacing. The viewport sizes to the content, so put it on an inner wrapper.",
+      "text": "Do not put margin on the Content for spacing. The viewport sizes to the Content's own box, which leaves margin out, so use padding or an inner wrapper.",
       "support": "supply",
+      "note": "Radix sizes the viewport from the active Content's offsetWidth and offsetHeight, which count padding and border but not margin. vois-navigation-menu puts its 24 padding on the Content.",
       "rules": []
     },
     {

@@ -14,9 +14,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-11-24",
-    "source": "radix-ui/primitives@eb3a2b7, packages/react/separator",
-    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the source on the checked date. The inventory says the docs give no alternative component for this use; the notFor list comes from the Vois marketing rules."
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-separator 1.2.0 (dist/index.mjs), and registry/vois/separator/separator.tsx",
+    "note": "Behaviors come from the Notion UI SDK inventory (2026-11-21). The support tags were first checked against radix-ui/primitives@eb3a2b7 on 2026-11-24 and rechecked against the Radix and Vois source at these versions on 2026-12-21. Not run in a browser. The inventory says the docs give no alternative component for this use; the notFor list comes from the Vois marketing rules."
   },
   "anatomy": [
     {
@@ -31,8 +31,8 @@
       "group": "accessibility",
       "text": "A screen reader announces a separator between the groups it divides.",
       "support": "native",
-      "evidence": "separator.tsx: a non decorative separator has role separator and, when vertical, aria-orientation vertical",
-      "note": "Horizontal is the default for the role, so aria-orientation is left off.",
+      "evidence": "@radix-ui/react-separator dist/index.mjs: a separator that is not decorative has role separator, and aria-orientation vertical only when vertical",
+      "note": "Horizontal is the default for the role, so aria-orientation is left off. vois-separator is decorative by default, so pass decorative={false} to get this.",
       "rules": []
     },
     {
@@ -40,7 +40,7 @@
       "group": "accessibility",
       "text": "A line that adds no information can be marked decorative. It gets no role and no orientation for assistive technology and is skipped.",
       "support": "native",
-      "evidence": "separator.tsx: decorative sets role none and drops aria-orientation",
+      "evidence": "@radix-ui/react-separator dist/index.mjs: decorative sets role none and drops aria-orientation; registry/vois/separator/separator.tsx: decorative defaults to true",
       "note": "Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line alone shows the division.",
       "rules": []
     },
@@ -49,7 +49,7 @@
       "group": "accessibility",
       "text": "A decorative separator keeps its orientation for styling.",
       "support": "native",
-      "evidence": "separator.tsx: data-orientation is set in both cases",
+      "evidence": "@radix-ui/react-separator dist/index.mjs: data-orientation is set in both cases",
       "rules": []
     },
     {
@@ -57,7 +57,7 @@
       "group": "state",
       "text": "The separator can run horizontally or vertically. A bad value falls back to horizontal.",
       "support": "native",
-      "evidence": "separator.tsx: isValidOrientation falls back to horizontal",
+      "evidence": "@radix-ui/react-separator dist/index.mjs: isValidOrientation falls back to horizontal",
       "rules": []
     },
     {
@@ -65,7 +65,7 @@
       "group": "state",
       "text": "A vertical separator takes the height of its row and stretches to the tallest item.",
       "support": "supply",
-      "note": "Radix draws no line. Give it the size from CSS: for a vertical one, self stretch in a flex row, or an explicit height.",
+      "note": "Radix draws no line. vois-separator gives a vertical one h-full, which fills only a parent with a set height. In a flex row without one, add self-stretch, or set a height.",
       "rules": []
     },
     {
@@ -73,15 +73,16 @@
       "group": "interaction",
       "text": "A separator never takes focus, so Tab moves past it.",
       "support": "native",
-      "evidence": "separator.tsx: a div with no tabIndex and no handlers",
+      "evidence": "@radix-ui/react-separator dist/index.mjs: a div with no tabIndex and no handlers",
       "rules": []
     },
     {
       "id": "BHV-SEPARATOR-007",
       "group": "state",
       "text": "The line is drawn with a token color and a 1px thickness.",
-      "support": "supply",
-      "note": "Radix has no styles. vois-separator uses a 1px line in a border token.",
+      "support": "differs",
+      "evidence": "registry/vois/separator/separator.tsx: h-px or w-px by orientation, --border-pretty when decorative and --border-default when not",
+      "note": "Radix has no styles. vois-separator draws the line.",
       "rules": []
     }
   ],
