@@ -402,7 +402,7 @@ const trayState = (page) => page.evaluate(() => {
 
 const trayFrames = (page, frames = 30) => sample(page, `
   const tray = document.querySelector("[data-slot=tray]");
-  return { clip: tray.style.clipPath, height: tray.style.height, px: tray.offsetHeight, step: tray.dataset.step, move: tray.dataset.debugMove, frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length };
+  return { clip: tray.style.clipPath, height: tray.style.height, px: tray.offsetHeight, step: tray.dataset.step, frames: tray.querySelectorAll("[data-slot=tray-step-frame]").length };
 `, frames);
 
 // What the sheet did, frame by frame, without repeats: for a failure message.

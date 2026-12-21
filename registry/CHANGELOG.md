@@ -4,7 +4,7 @@
 
 ## [0.51.1] - 2026-12-21
 
-- **Fixed `vois-tray`:** a step change made with the pointer now moves the top edge with the `inset()` clip. Before, the sheet read its new height as the starting one, so the plan saw no change and the sheet jumped. Caught by the browser test for the clip move.
+- **Fixed `vois-tray`:** a step change made with the pointer now moves the top edge with the `inset()` clip. Before, the sheet mounts in the Drawer's portal after the Tray renders, so the Tray never recorded its opening height, read it as 0 and swapped at once. The Tray now watches the sheet from a callback ref. Caught by the browser test for the clip move, which now says what the sheet did when it fails.
 
 ## [0.51.0] - 2026-12-21
 

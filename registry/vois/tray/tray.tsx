@@ -79,16 +79,19 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     instant.current = reduced || inputSource() === "keyboard"
   }
 
-  // Keep the settled height of the sheet, so the next swap knows where it starts. On the render that changes the step,
-  // the sheet already shows the new step here, so leave the old height alone: the swap below reads it.
-  React.useLayoutEffect(() => {
-    const el = sheet.current
-    if (!el || typeof ResizeObserver === "undefined") return
-    const ro = new ResizeObserver(() => { if (!running.current) lastHeight.current = el.offsetHeight })
-    ro.observe(el)
-    if (!running.current && shown.current === current?.props.value) lastHeight.current = el.offsetHeight
-    return () => ro.disconnect()
-  })
+  // Keep the settled height of the sheet, so the next swap knows where it starts. The sheet mounts in the Drawer's
+  // portal after the Tray renders, so watch it from a callback ref, not an effect that may run before it exists.
+  const watcher = React.useRef<ResizeObserver | null>(null)
+  const setSheet = React.useCallback((el: HTMLDivElement | null) => {
+    sheet.current = el
+    watcher.current?.disconnect()
+    watcher.current = null
+    if (!el) return
+    lastHeight.current = el.offsetHeight
+    if (typeof ResizeObserver === "undefined") return
+    watcher.current = new ResizeObserver(() => { if (!running.current) lastHeight.current = el.offsetHeight })
+    watcher.current.observe(el)
+  }, [])
 
   React.useLayoutEffect(() => {
     const el = sheet.current
@@ -109,7 +112,6 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     el.style.clipPath = ""
     const to = el.offsetHeight
     const plan = instant.current ? { approach: "instant" as const } : trayPlan(from, to, { reduced })
-    el.dataset.debugMove = `${plan.approach} ${from} ${to} ${inputSource()} ${reduced}`
     const focusTitle = () => title.current?.focus({ preventScroll: true })
     if (plan.approach !== "clip") {
       lastHeight.current = to
@@ -141,7 +143,7 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
   return (
     <Drawer direction="bottom" open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger}
-      <DrawerContent ref={sheet} showCloseButton={false} data-slot="tray" data-step={current?.props.value} className={cn("overflow-hidden", className)}>
+      <DrawerContent ref={setSheet} showCloseButton={false} data-slot="tray" data-step={current?.props.value} className={cn("overflow-hidden", className)}>
         <div data-slot="tray-header" className="flex shrink-0 items-center gap-[var(--space-8)] px-[var(--space-padding-small)] pt-[var(--space-padding-small)] pb-[var(--space-padding-x-small)]">
           <button
             type="button"
