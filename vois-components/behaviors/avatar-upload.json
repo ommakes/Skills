@@ -1,0 +1,408 @@
+{
+  "id": "avatar-upload",
+  "name": "AvatarUpload",
+  "purpose": "Let a person set, change or remove their own profile picture or a workspace logo.",
+  "notFor": [
+    {
+      "use": "Avatar",
+      "when": "You only show a person's picture and they cannot change it here."
+    },
+    {
+      "use": "A file field or drop zone",
+      "when": "The file is a document or several files, not one picture shown in a circle or square."
+    },
+    {
+      "use": "Badge",
+      "when": "The status is about the person or the record, not the picture. Put it next to the name."
+    }
+  ],
+  "basis": {
+    "library": "vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/avatar-upload/avatar-upload.tsx, with registry/vois/avatar/avatar.tsx, registry/vois/dropdown-menu/dropdown-menu.tsx and the Figma Upload Profile frame (Indicators page: the Upload Profile and Logo set, the Profile Edit Dropdown and the light-mode size sheet)",
+    "note": "Behaviors come from the item's source and the Figma Upload Profile frame. The status mark and the corner X are added at the owner's request and are not in the Figma set yet. Typechecked, not run in a browser or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "AvatarUpload (root)",
+      "required": true,
+      "note": "A row: the picture, then the label, description and message line."
+    },
+    {
+      "part": "Picture",
+      "required": true,
+      "note": "One native button with an Avatar inside. Opens the file picker, or the menu when filled."
+    },
+    {
+      "part": "Action mark",
+      "required": false,
+      "note": "Bottom-right: a green plus when empty, a white ellipsis when filled. Decorative."
+    },
+    {
+      "part": "Status mark",
+      "required": false,
+      "note": "Bottom-right, in place of the action mark: positive, warning or critical, with statusLabel as text."
+    },
+    {
+      "part": "Remove button",
+      "required": false,
+      "note": "Top-right X, only with removeAction corner and a picture."
+    },
+    {
+      "part": "Edit menu",
+      "required": false,
+      "note": "Upload picture and Remove current picture, only when filled with onRemove and removeAction menu."
+    },
+    {
+      "part": "File input",
+      "required": true,
+      "note": "Hidden, out of the tab order, with accept."
+    },
+    {
+      "part": "Label, description and message",
+      "required": true,
+      "note": "The label names the field and the button. The message line shows errors, Uploading and Picture removed, with Undo."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-AVATAR-UPLOAD-001",
+      "group": "interaction",
+      "text": "Pressing an empty picture opens the file picker.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the picture is a button whose onClick calls openPicker, which clicks the hidden file input",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-002",
+      "group": "interaction",
+      "text": "Pressing a filled picture opens a menu with Upload picture and Remove current picture, the Figma Profile Edit Dropdown.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: when filled, onRemove is given and removeAction is menu, the picture is the DropdownMenuTrigger; Remove is variant destructive",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-003",
+      "group": "interaction",
+      "text": "With removeAction set to corner, an X in the top-right corner removes the picture in one press, and pressing the picture opens the file picker.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: corner renders a separate remove button at the top-right mark; the picture keeps openPicker",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-004",
+      "group": "interaction",
+      "text": "The picker offers only the accepted file types, and a file that does not match accept or is over maxSize is turned away with the reason under the label.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: fileMatchesAccept checks MIME types, wildcards and extensions; size is checked against maxSize (2 MB by default); onFileReject gets the reason",
+      "note": "The picker's filter is only a hint, so the field checks the file again.",
+      "rules": [
+        "DS-A11Y-009"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-005",
+      "group": "interaction",
+      "text": "Picking the same file twice in a row still counts as a pick.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: handleChange clears the input's value before it reads the file",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-006",
+      "group": "interaction",
+      "text": "A picked file shows as a preview at once while it uploads, under a spinner, and stays until the uploaded picture has loaded.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: an object URL of the file is shown while uploading is true and until the new src has loaded, then revoked; it is also revoked when replaced or on unmount",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-007",
+      "group": "interaction",
+      "text": "After a remove, Undo puts the picture back.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: with onRestore, an Undo button follows Picture removed until the next pick, and calls onRestore with the removed src",
+      "note": "Without onRestore there is no undo. Pass it, or confirm first, because the remove is one press. (vois-fields: a destructive field action needs confirm or undo)",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-008",
+      "group": "interaction",
+      "text": "Changing the picture swaps it without flashing the placeholder glyph.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: useSteadySrc preloads the new src and keeps the old one until it loads; the fallback waits fallbackDelayMs (300) before it shows",
+      "note": "This closes Avatar's BHV-AVATAR-003 and BHV-AVATAR-005 gaps for this field.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-009",
+      "group": "interaction",
+      "text": "The picture loads at once, not lazily.",
+      "support": "native",
+      "evidence": "@radix-ui/react-avatar dist/index.mjs: the photo is fetched with new Image(), which is never lazy",
+      "note": "It is one field on a page, not a long list, so Avatar's lazy-loading gap (BHV-AVATAR-004) does not matter here.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-010",
+      "group": "interaction",
+      "text": "Dropping a file on the picture uploads it.",
+      "support": "supply",
+      "note": "The field takes files from the picker only. Add onDragOver and onDrop on the wrapper if you need drag and drop, and run the same accept and size checks.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-011",
+      "group": "interaction",
+      "text": "Cropping and zooming the picture before saving.",
+      "support": "supply",
+      "note": "The Figma Edit Image Modal (zoom slider, Save and Cancel) is not built. Crop in your own dialog between onFileSelect and the upload.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-012",
+      "group": "keyboard",
+      "text": "Enter or Space on the picture opens the file picker, or the menu when the picture is filled.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the picture is a native button; Radix DropdownMenu opens on Enter, Space and ArrowDown",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-013",
+      "group": "keyboard",
+      "text": "The hidden file input is not a tab stop of its own.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the input is sr-only with tabIndex -1 and aria-hidden",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-014",
+      "group": "keyboard",
+      "text": "The corner X and Undo are tab stops after the picture.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: both are native buttons that follow the picture in the DOM",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-015",
+      "group": "focus",
+      "text": "Focus shows the Vois focus ring around the picture, in its shape.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: focus-visible outline 2px --border-state-focus, offset 2px, with the picture's own radius",
+      "rules": [
+        "DS-A11Y-003",
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-016",
+      "group": "focus",
+      "text": "After a remove, focus goes back to the picture.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: handleRemove focuses the picture on the next frame; the menu also returns focus to its trigger",
+      "note": "The corner X goes away with the picture, so focus would otherwise drop to the page.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-017",
+      "group": "state",
+      "text": "Three sizes: 48 (the Figma set and the default), 64 and 88, and every size is at least the minimum hit area.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: sm --size-48, md --size-64, lg --size-48 plus --size-40; --hit-area-min is 44",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-018",
+      "group": "state",
+      "text": "Two shapes: a circle for a person's picture and a rounded square for a workspace logo, each with its own placeholder glyph.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: shape profile uses --shape-circle and the generic person glyph; workspace uses --radii-12 (16 above sm) and a building glyph",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-019",
+      "group": "state",
+      "text": "Empty shows a green plus in the bottom-right corner; filled shows a white ellipsis there.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the add mark is --base-positive with a 2px --border-overlap ring; the edit mark is --icon-auxiliary with a 1px --border-default edge and --shadow-base",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-020",
+      "group": "state",
+      "text": "Hover and press darken the picture.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: a layer of --bg-overlay-dark over the picture on hover and active while enabled (Figma's Hover and Change states)",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-021",
+      "group": "state",
+      "text": "A status mark in positive, warning or critical takes the bottom-right corner in place of the action mark, and each has its own glyph.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: status uses --base-positive with a check, --base-notice with an exclamation mark, --base-negative with a bar",
+      "note": "Not in the Figma set yet. The picture is still the button, so uploading and editing work the same.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-022",
+      "group": "state",
+      "text": "Whether a status mark and the corner X show together.",
+      "support": "decide",
+      "note": "They can: the status sits bottom-right and the X top-right. Decide whether a flagged picture should also be removable in one press.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-023",
+      "group": "state",
+      "text": "While uploading, the picture cannot be pressed and the marks are hidden.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: uploading sets aria-busy and disabled on the picture and hides the corner marks",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-024",
+      "group": "state",
+      "text": "Disabled hides the marks and the picture cannot be pressed.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: disabled sets the button and the input disabled and hides both corner marks",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-025",
+      "group": "state",
+      "text": "The upload itself, its progress and its errors.",
+      "support": "supply",
+      "note": "onFileSelect hands you the file. Upload it, set uploading while it runs, set src when it is done, and pass error if it fails. There is no percentage; use Progress next to it for long uploads.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-026",
+      "group": "accessibility",
+      "text": "The picture's name says the action and what it is for, such as Upload Profile picture or Edit Profile picture.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: aria-labelledby points at a hidden verb (Upload, Change or Edit) and the label",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-027",
+      "group": "accessibility",
+      "text": "The picture inside the button has empty alt text, because the button names it.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: AvatarImage alt is empty and the Avatar is aria-hidden",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-028",
+      "group": "accessibility",
+      "text": "The description, the status and any message are read after the name.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: aria-describedby lists the description, the hidden status text and the message line when each is present",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-029",
+      "group": "accessibility",
+      "text": "Rejections, upload errors, Uploading and Picture removed are announced.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the message line is role status and always mounted, so later text is announced",
+      "rules": [
+        "DS-A11Y-009"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-030",
+      "group": "accessibility",
+      "text": "The status is not shown by color alone.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: each status has its own glyph, and statusLabel is read as text; a status without statusLabel logs a console error",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-031",
+      "group": "accessibility",
+      "text": "The corner marks and placeholder glyphs are hidden from screen readers.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the marks sit inside the button with pointer-events none and the glyph svgs are aria-hidden",
+      "rules": [
+        "DS-A11Y-008"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-032",
+      "group": "accessibility",
+      "text": "The corner X and Undo have a hit area of at least the minimum, though they look smaller.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: an after pseudo-element of --hit-area-min centred on each",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-033",
+      "group": "accessibility",
+      "text": "The corner X says what it removes.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: its aria-label is the remove text and the label, such as Remove current picture: Team logo",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-034",
+      "group": "accessibility",
+      "text": "Not run with a screen reader yet.",
+      "support": "unchecked",
+      "note": "Check VoiceOver and NVDA read the verb and label, and announce the message line.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-AVATAR-UPLOAD-035",
+      "group": "mistake",
+      "text": "Do not use AvatarUpload to show someone else's picture. It is a field for the person's own picture or a logo they manage.",
+      "support": "supply",
+      "note": "Use Avatar to show people.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-036",
+      "group": "mistake",
+      "text": "Do not put a status on the picture without statusLabel.",
+      "support": "supply",
+      "note": "Color and a small glyph are not enough on their own.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-037",
+      "group": "mistake",
+      "text": "Do not trust accept alone to filter files. Check the type and size on the server as well.",
+      "support": "supply",
+      "note": "The field checks the file in the browser, but anyone can post any file to your upload endpoint.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-038",
+      "group": "mistake",
+      "text": "Do not hand-build a round div with a hidden file input and a plus badge.",
+      "support": "supply",
+      "note": "It loses the button name, the focus ring, the checks and the announcements.",
+      "rules": [
+        "DS-COMPONENT-001"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-039",
+      "group": "mistake",
+      "text": "Do not leave remove without a way back.",
+      "support": "supply",
+      "note": "Pass onRestore for Undo, or ask first.",
+      "rules": []
+    }
+  ]
+}

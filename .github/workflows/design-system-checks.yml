@@ -200,6 +200,8 @@ jobs:
         run: npm run typecheck:test
       - name: IconButton renders its label as the name, and keeps its tooltip closed when disabled
         run: npm run icon-button:test
+      - name: Spinner waits before it shows, and the Button's spinner does not
+        run: npm run spinner:test
       # The browser tests look for playwright in registry/ or at the repo root, and report themselves skipped without it.
       # Installed at the root so registry/node_modules stays exactly what the lock file gives. Pinned: an older Chromium
       # (playwright 1.49) reads :focus-visible differently and fails the resizable ring test.

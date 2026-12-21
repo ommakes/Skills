@@ -351,7 +351,7 @@
     {
       "id": "EVAL-025",
       "source_job": "JOB-REPRESENT-USER",
-      "tree_path": [1],
+      "tree_path": [2],
       "user_prompt": "On each project card, show everyone on the team and make it obvious how many people there are, even when there are a lot of them.",
       "condition": "Multiple users, count matters (showing all members of a team)",
       "expected_outcome": "AvatarGroup (stacks avatars with overflow count: \"+4\")",
@@ -365,7 +365,7 @@
     {
       "id": "EVAL-026",
       "source_job": "JOB-REPRESENT-USER",
-      "tree_path": [2],
+      "tree_path": [3],
       "user_prompt": "In the shared document header, show which collaborators are online right now.",
       "condition": "Real-time presence (online/offline/away, active in document)",
       "expected_outcome": "Avatar + Presence indicator (colored dot, workspace-specific — check manifest)",

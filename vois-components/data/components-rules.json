@@ -101,6 +101,7 @@
           { "condition": "User has a profile photo", "recommendation": "Avatar (image)" },
           { "condition": "No photo available", "recommendation": "Avatar (initials fallback). If the project has none, the registry's vois-avatar item (initials, generic and invite fallbacks)" }
         ] },
+        { "condition": "The person sets, changes or removes their own picture, or a workspace or team logo", "recommendation": "AvatarUpload (the registry's vois-avatar-upload: the picture is the button, a + to upload when empty, an edit menu or corner X when filled, optional status mark). Not a hidden file input inside a round div" },
         { "condition": "Multiple users, count matters (showing all members of a team)", "recommendation": "AvatarGroup (stacks avatars with overflow count: \"+4\")" },
         { "condition": "Real-time presence (online/offline/away, active in document)", "recommendation": "Avatar + Presence indicator (colored dot, workspace-specific — check manifest)" }
       ],
@@ -122,7 +123,7 @@
           { "condition": "Paging a DataTable", "recommendation": "Pagination at 25, 50, or 100 per page (see vois-patterns PATH-B; vois-data-table takes a pagination prop). Virtualize only for database-style grids with thousands of rows" },
           { "condition": "Editing values inside a table", "recommendation": "One atomic, low-risk value: edit in the cell. A handful of fields: Sheet form. The same change on many rows: bulk action bar (see vois-patterns PATH-B-EDIT)" }
         ] },
-        { "condition": "Items are cards in a grid (products, projects, media)", "recommendation": "Grid of Cards (not a Table — tables communicate that attributes are comparable; cards communicate that items are browsable)" }
+        { "condition": "Items are cards in a grid (products, projects, media)", "recommendation": "Grid of Cards (not a Table — tables communicate that attributes are comparable; cards communicate that items are browsable). Lay them out with PageGrid (the registry's vois-page-grid if the project has none): a CollectionGrid inside a PageFrame, whose column count comes from the item width and a cap per grid class, never a fixed grid-cols-N" }
       ],
       "rationale": [
         { "question": "Why not Table for simple lists?", "answer": "Table implies the columns are meaningful for comparison. An activity feed or notification list has items but comparison between them isn't the point. A List is the correct semantic element and lighter visually." },
@@ -175,7 +176,7 @@
       "framing": "Something is being fetched or processed and the user needs to know.",
       "decision_tree": [
         { "condition": "Fetching content that will fill a known layout (page load, list load, card content)", "recommendation": "Skeleton (placeholder that matches the shape of the content coming in)" },
-        { "condition": "Short action in progress, result will appear in place (button submitting, search running)", "recommendation": "Spinner inside or replacing the trigger element (disable the trigger while loading). With the registry Button, set its loading prop: it shows the Vois spinner, keeps the width and ignores clicks" },
+        { "condition": "Short action in progress, result will appear in place (button submitting, search running)", "recommendation": "Spinner inside or replacing the trigger element (disable the trigger while loading). With the registry Button, set its loading prop: it ignores clicks at once, keeps the width, and shows the Vois spinner only after 400ms, so a quick action never flashes" },
         { "condition": "Long operation with measurable progress (file upload, multi-step processing)", "recommendation": "Progress bar (with percentage or step count if deterministic)" },
         { "condition": "A table is loading", "sub_branches": [
           { "condition": "First load", "recommendation": "Skeleton rows under the real column headers, matching the loaded column widths" },

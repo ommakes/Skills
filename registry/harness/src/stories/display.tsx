@@ -1,4 +1,6 @@
+import * as React from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
@@ -28,6 +30,61 @@ export const avatar: Story = {
       </Row>
       <Row label="Image that fails to load shows the fallback">
         <Avatar><AvatarImage src="/missing.png" alt="Grace Hopper" /><AvatarFallback>GH</AvatarFallback></Avatar>
+      </Row>
+    </div>
+  ),
+}
+
+// A picture drawn inline, so the page needs no network: a soft gradient with a circle, like a photo.
+const PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ec5fe"/><stop offset="1" stop-color="#3d5a80"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><circle cx="48" cy="38" r="18" fill="#f1d3b3"/><path d="M14 96c4-22 18-32 34-32s30 10 34 32Z" fill="#2f4858"/></svg>')}`
+
+/** A field that works: pick a file, see it upload, remove it and undo. */
+function LiveAvatarUpload(props: Omit<React.ComponentProps<typeof AvatarUpload>, "onFileSelect" | "src"> & { initial?: string }) {
+  const { initial, ...rest } = props
+  const [src, setSrc] = React.useState<string | undefined>(initial)
+  const [uploading, setUploading] = React.useState(false)
+  return (
+    <AvatarUpload
+      {...rest}
+      src={src}
+      uploading={uploading}
+      onFileSelect={(file) => {
+        setUploading(true)
+        const url = URL.createObjectURL(file)
+        window.setTimeout(() => { setSrc(url); setUploading(false) }, 1200)
+      }}
+      onRemove={() => setSrc(undefined)}
+      onRestore={(previous) => setSrc(previous)}
+    />
+  )
+}
+
+export const avatarUpload: Story = {
+  title: "Avatar upload",
+  items: ["vois-avatar-upload"],
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Row label="Profile picture and workspace logo, empty and filled">
+        <LiveAvatarUpload label="Profile picture" description="PNG, JPG or WebP, up to 2 MB" />
+        <LiveAvatarUpload label="Profile picture" description="PNG, JPG or WebP, up to 2 MB" initial={PHOTO} />
+        <LiveAvatarUpload label="Workspace logo" shape="workspace" description="PNG, JPG or WebP, up to 2 MB" />
+        <LiveAvatarUpload label="Workspace logo" shape="workspace" description="PNG, JPG or WebP, up to 2 MB" initial={PHOTO} />
+      </Row>
+      <Row label="Sizes: 48, 64 and 88">
+        {(["sm", "md", "lg"] as const).map((s) => (
+          <LiveAvatarUpload key={s} size={s} label={`Profile picture, ${s}`} hideLabel initial={PHOTO} />
+        ))}
+      </Row>
+      <Row label="Status marks, with their meaning as text">
+        <LiveAvatarUpload label="Verified photo" status="positive" statusLabel="Verified" initial={PHOTO} />
+        <LiveAvatarUpload label="Blurry photo" status="warning" statusLabel="This picture is blurry" initial={PHOTO} />
+        <LiveAvatarUpload label="Rejected photo" status="critical" statusLabel="This picture was rejected" initial={PHOTO} />
+      </Row>
+      <Row label="Remove with the corner X, uploading, an error and disabled">
+        <LiveAvatarUpload label="Team logo" shape="workspace" removeAction="corner" initial={PHOTO} />
+        <AvatarUpload label="Uploading picture" src={PHOTO} uploading onFileSelect={() => {}} />
+        <AvatarUpload label="Profile picture" error="The upload failed. Try again." onFileSelect={() => {}} />
+        <AvatarUpload label="Locked picture" src={PHOTO} disabled onFileSelect={() => {}} />
       </Row>
     </div>
   ),

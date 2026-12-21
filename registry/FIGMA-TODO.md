@@ -2,6 +2,14 @@
 
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
+## To do in Figma (avatar upload, registry 0.45.0)
+
+The Upload Profile and Logo set (`5911:1978`) has no variants yet for two things the code added on request:
+
+- **Status mark:** a 16 (24 at LG) circle in the bottom-right corner, in place of the plus or ellipsis, filled `--base-positive` with a check, `--base-notice` with an exclamation mark, or `--base-negative` with a bar, with a 2px `--border-overlap` ring. Add a `Status` property (None, Positive, Warning, Critical).
+- **Remove X:** a white 16 (24 at LG) circle in the top-right corner with an X, styled like the ellipsis mark (`--icon-auxiliary`, 1px `--border-default`, Elevation/Base). Add a `Remove` boolean.
+- The set has only 48. The light-mode sheet (`5996:13057`) shows 64 and 88; add `Size` (SM 48, MD 64, LG 88) to the set. There is no `--size-88` token; the code uses `--size-48` + `--size-40`.
+
 ## To do in Figma (Switch thumb)
 
 Set the dark value of `--switch-knob` to `White`, matching the light value. Re-export the variables and remove the pending change.

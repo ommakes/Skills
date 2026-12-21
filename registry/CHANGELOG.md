@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## [0.45.0] - 2026-12-21
+
+- **New item `vois-avatar-upload`** (`vois/avatar-upload/avatar-upload.tsx`), from the Figma Upload Profile and Logo set (Indicators page). A field for setting a profile picture (`shape="profile"`, a circle) or a workspace logo (`shape="workspace"`, a rounded square), at 48 (`sm`, the default), 64 and 88.
+  - The picture is one button. Empty, it shows a green plus and opens the file picker. Filled, it shows a white ellipsis and opens the Figma Profile Edit Dropdown (Upload picture, Remove current picture) when `onRemove` is given. Hover and press lay `--bg-overlay-dark` over it; focus is the Vois ring.
+  - Not in Figma yet, added on request: `status` (positive, warning, critical) puts a status mark in the bottom-right corner with its own glyph and a required `statusLabel`, and `removeAction="corner"` puts an X in the top-right corner. See `FIGMA-TODO.md`.
+  - Checks the picked file against `accept` (PNG, JPG and WebP by default) and `maxSize` (2 MB) and says why it was turned away; shows the file under a spinner while `uploading`; announces errors, "Uploading" and "Picture removed" in one status line; offers Undo with `onRestore`; moves focus back to the picture after a remove.
+  - Swapping the picture keeps the old one until the new one loads, and the glyph waits 300ms before it shows, so it does not flash (the gaps in Avatar's card).
+  - Needs `vois-avatar`, `vois-dropdown-menu` and `vois-spinner`. Harness page `avatar-upload`.
+
+## [0.44.0] - 2026-12-21
+
+- **Spinner: short waits show nothing.** A Spinner keeps its space but stays invisible for `delay` (default `SPINNER_DELAY`, 400ms), so an action that ends sooner never flashes it. `delay={0}` shows it at once. A `delay` that is negative or not a finite number is read as the default, never as no wait. Standalone, its `role="status"` region mounts empty and gets the label when the arc shows, so screen readers hear it then.
+- **`useDelayedLoading(loading, { delay, minDuration })`**, exported from the spinner: false until `loading` has lasted `delay` (400ms), then true for at least `minDuration` (`SPINNER_MIN_DURATION`, 500ms) even if loading ends sooner, so a spinner that appears never blinks off a moment later. Render `<Spinner delay={0} />` while it is true.
+- **Button: lock at once, spinner later.** `loading` still sets `aria-busy` and `aria-disabled` and ignores presses from the first render, but the label stays visible and no spinner shows until loading has lasted 400ms. A spinner that showed stays at least 500ms, and the button stays locked while it shows, so what you see and what you can press agree. A quick save no longer flashes. The announcement after about a second is unchanged.
+- The spinner file now starts with `"use client"`, because it uses hooks.
+- `npm run spinner:test`: a server render checks the first render (invisible, empty status), `delay={0}`, a bad delay on the first render, `aria-hidden`, a loading Button (locked, no spinner yet), a Button that is not loading, and the hook's first value. The timers themselves, and the guard that reads a bad delay as 400ms, are not run: a server render runs no effects. Three mutations (no Button `delay={0}`, no default wait, a status filled on mount) each fail a check.
+
 ## [0.43.1] - 2026-12-20
 
 - **Resizable: the divider's hover color waits for hover intent** (vois-tokens `DS-SPLIT-001`). The line turns `--border-state-active` only after the pointer rests on it for `--motion-duration-instant`, so a pointer that crosses it on the way somewhere else does not light it. A press and a drag still turn it at once, and leaving the line turns it back at once. Nothing fades: the color changes in one step after the wait. The browser test checks the wait, the press and the way back.
