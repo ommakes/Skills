@@ -4,9 +4,9 @@
     "components": 90,
     "jobs": 24,
     "cards": 53,
-    "rules": 282,
-    "linkedRules": 129,
-    "globalRules": 153,
+    "rules": 291,
+    "linkedRules": 130,
+    "globalRules": 161,
     "pathNodes": 249,
     "fieldRules": 37
   },
@@ -1575,11 +1575,11 @@
       "registry": "vois-card",
       "card": {
         "id": "card",
-        "rows": 17,
+        "rows": 18,
         "support": {
           "differs": 4,
           "native": 8,
-          "supply": 5
+          "supply": 6
         }
       },
       "jobs": [
@@ -1615,6 +1615,12 @@
           "rule": "DS-ELEVATION-002",
           "via": [
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-016",
+          "via": [
+            "card"
           ]
         }
       ],
@@ -2087,6 +2093,12 @@
           "rule": "DS-COMPONENT-001",
           "via": [
             "mentions"
+          ]
+        },
+        {
+          "rule": "DS-RESPONSIVE-016",
+          "via": [
+            "card"
           ]
         },
         {
@@ -5679,6 +5691,12 @@
       "severity": "required",
       "verification": "judgment",
       "rule": "Option rows inside a questionnaire (radio, checkbox, and poll result rows) are 56px minimum at every width. This is an accepted exception to the compact density spec. It applies inside PATH-H only. Dense agent tools keep their own row height."
+    },
+    "DS-RESPONSIVE-016": {
+      "category": "DS-RESPONSIVE",
+      "severity": "required",
+      "verification": "detector",
+      "rule": "Hover is an extra, never the only way. Something hidden until hover (row actions, a card's overlay, a More button) is hidden only inside `@media (hover: hover) and (pointer: fine)`, visible at rest everywhere else, and also shown on keyboard focus (`:focus-within`). Tailwind v4 gates `hover:` and `group-hover:` but not the hidden resting state, so `opacity-0 group-hover:opacity-100` stays hidden on a phone. Menus open on click and tap; with a mouse, hover may open them sooner. Width never tells you the input."
     },
     "DS-SHAPE-002": {
       "category": "DS-SHAPE",

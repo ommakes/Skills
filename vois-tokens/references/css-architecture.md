@@ -117,7 +117,7 @@ This matters more in hand-authored CSS than in Tailwind, where utilities are alr
 
 ## Media Queries `[DS-CSS-MQ]`
 
-Use `em` for breakpoints, not `px`. Breakpoints in `em` respect the user's browser font size preference and scale correctly when users zoom. `[DS-CSS-007]`
+Use `em` for breakpoints, not `px`, in `@media` and in `@container` queries. Breakpoints in `em` respect the user's browser font size preference and scale correctly when users zoom. `[DS-CSS-007]`
 
 ```css
 /* bad */

@@ -497,6 +497,23 @@ function twoPaneFits(tokens, windowW) {
   return windowW - navFor(tokens, windowW, 'app') >= 2 * tokens.panel.paneMin;
 }
 
+/**
+ * DS-GRID-012: at each width where the app shell adds a rail or a sidebar, the region left over must still be at least
+ * the sm class start (where tables, forms and settings rows stack) plus the minimum page margin, so nothing flips to
+ * stacked rows and back at the change. Returns one row per change, with `ok` false where the room is short.
+ */
+function shellHeadroom(tokens) {
+  checkTokens(tokens);
+  const needs = minOf(tokens, 'sm') + tokens.grid.margin.from.v;
+  return [
+    { at: mdMin(tokens), nav: 'rail', width: tokens.nav.rail },
+    { at: lgMin(tokens), nav: 'sidebar', width: tokens.nav.sidebar },
+  ].map((c) => {
+    const region = regionWidth(tokens, c.at, 'app');
+    return { ...c, region, needs, ok: region >= needs };
+  });
+}
+
 
 // DS-GRID-001–005, DS-PANEL-002–006. Widths use the same units as the supplied tokens.
 // Persist collapsed only on explicit user action. An inspector may temporarily force the rail.

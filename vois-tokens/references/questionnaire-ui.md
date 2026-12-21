@@ -30,6 +30,8 @@ Put the bar inside the scrolling container. A `position: fixed` bar is covered b
 
 `interactive-widget=resizes-content` works only in Chromium. Do not rely on it alone.
 
+The same rule for every bar pinned to the bottom, outside questionnaires, is `DS-RESPONSIVE-018` in `references/layout-and-responsive.md`.
+
 ## Small screens `[DS-RESPONSIVE-012]`
 
 Below 360px:

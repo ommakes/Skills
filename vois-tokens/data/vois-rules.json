@@ -849,7 +849,7 @@
       "category": "DS-CSS",
       "category_label": "CSS Architecture",
       "source_file": "vois-tokens/references/css-architecture.md",
-      "rule": "Use `em` for breakpoints, not `px`. Breakpoints in `em` respect the user's browser font size preference and scale correctly when users zoom.",
+      "rule": "Use `em` for breakpoints, not `px`, in `@media` and in `@container` queries. Breakpoints in `em` respect the user's browser font size preference and scale correctly when users zoom.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "detector",
@@ -1249,7 +1249,7 @@
       "category": "DS-RESPONSIVE",
       "category_label": "Layout, Viewport, and Responsive Behavior",
       "source_file": "vois-tokens/references/layout-and-responsive.md",
-      "rule": "Use container queries for component-level responsiveness. Use breakpoints for layout-level responsiveness.",
+      "rule": "Use container queries for component-level responsiveness. Use breakpoints for layout-level responsiveness. Write both in `em`, as `[DS-CSS-007]` says: `@container (width < 37.5em)`, not `600px`.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
@@ -1353,6 +1353,17 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
+    },
+    {
+      "id": "DS-LAYOUT-COMP-007",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout, Viewport, and Responsive Behavior",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Text that people or data supply (URLs, email addresses, file names, ids, hashes) gets `overflow-wrap: anywhere`, so one long string cannot push the layout wider than the screen. A grid track that holds text is `minmax(0, 1fr)`, not `1fr`, for the same reason.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "text from people or data inside a layout"
     },
     {
       "id": "DS-LAYOUT-COMP-006",
@@ -1821,6 +1832,18 @@
       "verification": "judgment"
     },
     {
+      "id": "DS-TYPOGRAPHY-015",
+      "category": "DS-TYPOGRAPHY",
+      "category_label": "Typography",
+      "source_file": "vois-tokens/references/typography.md",
+      "rule": "Fluid type must still zoom. The minimum and maximum of a `clamp()` are in `rem`, and the middle term adds a `rem` part to the `vw` or `cqi` part, never `vw` alone. The maximum is at most 2.5 times the minimum. Only page titles, hero and display headings and marketing copy are fluid; text in buttons, fields, menus, tables, tabs and other controls keeps its fixed token size, and so do icons, borders, radii and row heights.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-TYPOGRAPHY-015",
+      "applies_when": "a font size that changes with the viewport or container width"
+    },
+    {
       "id": "DS-LAYOUT-WIDTH-001",
       "category": "DS-LAYOUT",
       "category_label": "Layout",
@@ -2001,6 +2024,28 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
+    },
+    {
+      "id": "DS-GRID-011",
+      "category": "DS-GRID",
+      "category_label": "Grid",
+      "source_file": "vois-tokens/references/grid.md",
+      "rule": "The bottom bar holds at most five destinations, each an icon with a short label under it, never an icon alone. Its height grows by `env(safe-area-inset-bottom)`. It holds places to go, never actions. With more than five destinations, or a tree of them, the app bar shows a menu button that opens a drawer from the inline start. The bottom bar hides while the on-screen keyboard is open.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "the app shell below --breakpoint-md"
+    },
+    {
+      "id": "DS-GRID-012",
+      "category": "DS-GRID",
+      "category_label": "Grid",
+      "source_file": "vois-tokens/references/grid.md",
+      "rule": "At each width where the app shell adds the rail (`--breakpoint-md`) or the sidebar (`--breakpoint-lg`), the region left over is at least `--breakpoint-sm` plus `--grid-margin-min`, so tables, forms and settings rows do not flip to stacked rows and back at the change. A team that changes `--nav-rail`, `--nav-sidebar` or a breakpoint keeps this true; `scripts/grid.test.mjs` checks it with `shellHeadroom()`.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "changing nav widths or breakpoint tokens"
     },
     {
       "id": "DS-PANEL-001",
@@ -2816,6 +2861,64 @@
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"
+    },
+    {
+      "id": "DS-RESPONSIVE-014",
+      "category": "DS-RESPONSIVE",
+      "category_label": "Layout and responsive",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "People must always be able to zoom. The viewport tag is `width=device-width, initial-scale=1` and never sets `maximum-scale`, `minimum-scale` or `user-scalable=no` (in the Next.js `viewport` export: no `maximumScale`, `minimumScale` or `userScalable: false`). To stop iOS zooming in when a field takes focus, keep the field's text at 16px or more on a touch screen. Never make the page unzoomable for it.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-RESPONSIVE-014",
+      "applies_when": "a page's viewport meta tag or a Next.js viewport export"
+    },
+    {
+      "id": "DS-RESPONSIVE-015",
+      "category": "DS-RESPONSIVE",
+      "category_label": "Layout and responsive",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "`env(safe-area-inset-*)` is 0 unless the viewport tag has `viewport-fit=cover`. A page that pads any edge with a safe-area inset adds `viewport-fit=cover`, and a page that adds `viewport-fit=cover` pads every fixed bar and every edge-to-edge screen with `max(<the token padding>, env(safe-area-inset-*))`. Backgrounds reach the edge. Content and controls stay inside the insets.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "safe-area padding, fixed bars, or edge-to-edge screens"
+    },
+    {
+      "id": "DS-RESPONSIVE-016",
+      "category": "DS-RESPONSIVE",
+      "category_label": "Layout and responsive",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Hover is an extra, never the only way. Something hidden until hover (row actions, a card's overlay, a More button) is hidden only inside `@media (hover: hover) and (pointer: fine)`, visible at rest everywhere else, and also shown on keyboard focus (`:focus-within`). Tailwind v4 gates `hover:` and `group-hover:` but not the hidden resting state, so `opacity-0 group-hover:opacity-100` stays hidden on a phone. Menus open on click and tap; with a mouse, hover may open them sooner. Width never tells you the input.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-RESPONSIVE-016",
+      "applies_when": "anything revealed on hover, or a menu opened on hover"
+    },
+    {
+      "id": "DS-RESPONSIVE-017",
+      "category": "DS-RESPONSIVE",
+      "category_label": "Layout and responsive",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "A container query styles the container's children, never the container itself: `container-type: inline-size` (Tailwind `@container`) goes on a wrapper and the query's styles on what is inside it. A container inside a shrink-to-fit parent (auto-width flex item, `inline-block`, `auto` grid track, absolutely positioned box) collapses to zero, so give it a width (`inline-size: 100%`, or `flex: 1; min-width: 0`). Use `container-type: size` only on a box whose height is set.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-RESPONSIVE-017",
+      "applies_when": "a container query"
+    },
+    {
+      "id": "DS-RESPONSIVE-018",
+      "category": "DS-RESPONSIVE",
+      "category_label": "Layout and responsive",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "The keyboard is part of the viewport on every screen. Any bar pinned to the bottom (a checkout's Pay bar, a chat composer, a form's action bar) stays above the on-screen keyboard: inside the scrolling container, or `position: fixed` with `bottom` set from a `--kb` variable tracked from `window.visualViewport`. Never rely on `interactive-widget=resizes-content` alone (Chromium only). The bottom nav bar hides while the keyboard is open, and the focused field scrolls into view above the bar with its label and error.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "a bar pinned to the bottom of the screen, or a bottom nav bar"
     },
     {
       "id": "DS-DATE-001",

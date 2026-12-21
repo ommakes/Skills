@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.57.0
+version: 1.58.0
 ---
 
 # Vois Tokens Skill
@@ -74,7 +74,7 @@ building fresh, not just the bare rule text:**
 |---|---|---|
 | `references/figma-variables.md` | Token names and layers (Global, Base, System, Component), where tokens live in CSS, brand slots, shadcn/ui variable mapping | `[DS-TOKEN]` |
 | `references/spacing.md` | Any padding, margin, or gap value | `[DS-SPACING]` |
-| `references/typography.md` | Headings, body text, type scale, fonts, copy punctuation | `[DS-TYPOGRAPHY]` |
+| `references/typography.md` | Headings, body text, type scale, fonts, fluid type that zooms, copy punctuation | `[DS-TYPOGRAPHY]` |
 | `references/color.md` | Color tokens, OKLCH, dark mode, light-dark() | `[DS-COLOR]` |
 | `references/components.md` | Component variants, cva, modals/dialogs, accordions | `[DS-COMPONENT]` `[DS-MODAL]` |
 | `references/shape.md` | Choosing corner shape: shape roles before numbers, fixed vs proportional vs elliptical vs capsule, large visual surfaces, continuous corners | `[DS-SHAPE]` |
@@ -82,8 +82,8 @@ building fresh, not just the bare rule text:**
 | `references/elevation.md` | Shadow/elevation tiers, layers, state changes, dark mode, docked panels, modal scrim, z-index pairing. The element map is `data/elevation-map.json` | `[DS-ELEVATION]` |
 | `references/glass.md` | Frosted glass (opt-in): where it goes, the three tiers, the `-webkit-` twin, blur tokens, fallback first, worst-case contrast, Figma setup, edge fade (tapering blur under sticky chrome) | `[DS-GLASS]` |
 | `references/iconography.md` | Icon sizing, stroke width | `[DS-ICON]` |
-| `references/layout-and-responsive.md` | Viewport height units, content-visibility, breakpoints, form, field, dialog widths, auto-growing textareas | `[DS-LAYOUT]` `[DS-RESPONSIVE]` `[DS-LAYOUT-WIDTH]` `[DS-LAYOUT-FIELD]` |
-| `references/grid.md` | Grid classes, margins and gutters, how many columns a card grid holds, push and overlay side panels, the same on web, Flutter and native | `[DS-GRID]` `[DS-PANEL]` |
+| `references/layout-and-responsive.md` | Viewport height units, zoom and the viewport tag, safe areas, content-visibility, breakpoints, container query setup, hover-only reveals, the keyboard and bottom bars, form, field, dialog widths, auto-growing textareas, long strings | `[DS-LAYOUT]` `[DS-RESPONSIVE]` `[DS-LAYOUT-WIDTH]` `[DS-LAYOUT-FIELD]` |
+| `references/grid.md` | Grid classes, margins and gutters, the nav shell and bottom bar, room after a shell change, how many columns a card grid holds, push and overlay side panels, the same on web, Flutter and native | `[DS-GRID]` `[DS-PANEL]` |
 | `references/resizable-panels.md` | Split views with a draggable divider: thin line and wide grab area, minimum and maximum sizes and one fill pane, collapse to a rail or to zero, double-click reset and Escape, keyboard and separator ARIA, saving sizes without a jump on reload, no transitions on dragged sizes, narrow windows, right-to-left, a Next.js recipe | `[DS-SPLIT]` |
 | `references/data-tables.md` | Table scroll owner, sticky header and first column, scrollbar styling, one-axis wheel lock, responsive table layout, scroll-region accessibility | `[DS-TABLE]` |
 | `references/tailwind-v4.md` | Tailwind v3→v4 migration, container queries, arbitrary values | `[DS-TAILWIND]` |
@@ -121,6 +121,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Headings have `text-wrap: balance` `[DS-TYPOGRAPHY-006]`
 - [ ] Body copy has `text-wrap: pretty` `[DS-TYPOGRAPHY-007]`
 - [ ] Text containers have `max-width: 65ch` `[DS-TYPOGRAPHY-008]`
+- [ ] Fluid type has a `rem` term and a maximum at most 2.5 times its minimum; control text is never fluid `[DS-TYPOGRAPHY-015]`
 - [ ] Ellipsis is `…` not `...` `[DS-TYPOGRAPHY-009]`
 - [ ] Quotes are curly, not straight `[DS-TYPOGRAPHY-010]`
 
@@ -197,7 +198,13 @@ Run this regardless of which reference files you read — it's the universal gat
 **Layout**
 - [ ] Form, field, and dialog widths use width tokens `[DS-LAYOUT-WIDTH-001]` `[DS-LAYOUT-WIDTH-002]` `[DS-LAYOUT-WIDTH-003]` `[DS-LAYOUT-WIDTH-004]`
 - [ ] Auto-growing textareas use `field-sizing: content` with an explicit `inline-size`, `lh` min and max, and an `@supports` fallback `[DS-LAYOUT-FIELD-001]` `[DS-LAYOUT-FIELD-002]` `[DS-LAYOUT-FIELD-003]` `[DS-LAYOUT-FIELD-004]`
-- [ ] Using `svh`/`lvh`/`dvh` not `vh` for viewport-height layouts `[DS-LAYOUT-001]`
+- [ ] Using `svh`/`lvh`/`dvh` not `vh` for viewport-height layouts; an app shell with a bottom bar uses `dvh` `[DS-LAYOUT-001]`
+- [ ] The viewport tag never blocks zoom; safe-area padding comes with `viewport-fit=cover` `[DS-RESPONSIVE-014]` `[DS-RESPONSIVE-015]`
+- [ ] Nothing is hidden until hover except behind `(hover: hover) and (pointer: fine)`, and every hover reveal also shows on focus `[DS-RESPONSIVE-016]`
+- [ ] Container queries style the container's children, in `em`; no container collapses to zero; `container-type: size` only with a set height `[DS-RESPONSIVE-003]` `[DS-RESPONSIVE-017]` `[DS-CSS-007]`
+- [ ] Every bar pinned to the bottom stays above the on-screen keyboard; the bottom nav bar hides while typing `[DS-RESPONSIVE-018]`
+- [ ] The bottom bar has at most five labelled destinations, padded by the bottom safe area; more go in a drawer `[DS-GRID-011]`
+- [ ] Nav widths and breakpoints leave the region at least `--breakpoint-sm` plus `--grid-margin-min` at each shell change `[DS-GRID-012]`
 - [ ] Long pages use `content-visibility: auto` on off-screen sections `[DS-LAYOUT-002]`
 - [ ] Tested at the start of each grid class: narrow, sm, md, lg `[DS-RESPONSIVE-002]`
 - [ ] Grid class comes from the region width. Margins and gutters are `--grid-*` tokens. Card grids use the column formula, not fixed counts `[DS-GRID-001]` `[DS-GRID-004]` `[DS-GRID-007]`
@@ -211,6 +218,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] No `padding-bottom`/`margin-top` used to space siblings — use `gap` on parent `[DS-LAYOUT-COMP-001]`
 - [ ] No wrapper divs that serve no layout purpose `[DS-LAYOUT-COMP-002]`
 - [ ] `min-width: 0` on flex children containing text or overflow-prone content `[DS-LAYOUT-COMP-003]`
+- [ ] URLs, emails, ids and other supplied strings wrap with `overflow-wrap: anywhere`; text tracks are `minmax(0, 1fr)` `[DS-LAYOUT-COMP-007]`
 - [ ] Images with set dimensions have `object-fit` `[DS-LAYOUT-COMP-006]`
 - [ ] `aspect-ratio` used instead of padding-top percentage hack `[DS-LAYOUT-COMP-005]`
 

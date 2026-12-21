@@ -161,3 +161,20 @@ export function BadDueDate({ start }: { start: Date }) {
     </label>
   );
 }
+
+// DS-RESPONSIVE-014: a viewport export that blocks zoom.
+export const viewport = { width: "device-width", initialScale: 1, maximumScale: 1 };
+
+// DS-TYPOGRAPHY-015: a page title sized only in vw.
+// DS-RESPONSIVE-016: row actions hidden until hover on every device.
+// DS-RESPONSIVE-017: a container that carries its own container variant.
+export function BadResponsiveRow() {
+  return (
+    <section className="@container @md:flex">
+      <h1 className="text-[5vw]">Invoices</h1>
+      <div className="group">
+        <span className="opacity-0 group-hover:opacity-100">Edit</span>
+      </div>
+    </section>
+  );
+}

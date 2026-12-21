@@ -44,6 +44,12 @@ font-size: clamp(1rem, 2vw + 0.5rem, 2rem);
 
 Use this for H0 and H1 in hero sections or anywhere text needs to adapt to screen size. Don't use it for body text in application UI — fixed sizes with responsive breakpoints are more predictable there.
 
+Fluid type must still zoom. `[DS-TYPOGRAPHY-015]`
+
+- The minimum and the maximum are in `rem`, and the middle term adds a `rem` part to the `vw` (or `cqi`) part: `0.5rem + 2vw`, never `2vw` alone. Zooming in makes the CSS viewport narrower, so a size made only of `vw` gets smaller when someone asks for it bigger.
+- The maximum is at most 2.5 times the minimum. Past that, browser zoom can no longer make the text twice as big at every width (WCAG 1.4.4). A display size that must grow more needs a larger minimum, or a second fixed step at a breakpoint.
+- Only page titles, hero and display headings, and marketing copy are fluid. Text in buttons, fields, menus, tables, tabs and other controls keeps its fixed token size at every width, and so do icons, borders, radii and row heights. An app whose buttons grow with the window feels like a web page, not a tool.
+
 ## Text Wrapping
 
 ```css

@@ -61,3 +61,4 @@ Group content about one thing. A clickable card makes the whole card the target 
 - **BHV-CARD-015** `supply` Do not put more than one CardLink in a card.
 - **BHV-CARD-016** `supply` Do not set interactive on a card that has no CardLink.
 - **BHV-CARD-017** `supply` Do not add another control to a clickable card without relative z-10. The card's link covers it.
+- **BHV-CARD-018** `supply` Do not hide CardAction controls until hover on every device. A phone has no hover, so they never show. Hide them only on a device with a mouse, and show them on focus too. CardAction is visible at rest. If you add a hover reveal: [@media(hover:hover)_and_(pointer:fine)]:opacity-0 with group-hover:opacity-100 and group-focus-within:opacity-100. (DS-RESPONSIVE-016)

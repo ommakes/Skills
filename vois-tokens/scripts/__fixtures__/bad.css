@@ -63,3 +63,14 @@
 
 /* DS-SPLIT-007: the panel's size is animated, so every drag step chases the pointer. */
 [data-slot="resizable-panel"] { transition: flex-grow 200ms ease; }
+
+/* DS-TYPOGRAPHY-015: a font size made only of vw cannot zoom */
+.hero-title { font-size: 6vw; }
+
+/* DS-RESPONSIVE-016: row actions hidden until hover on every device */
+.row-actions { opacity: 0; }
+.row:hover .row-actions { opacity: 1; }
+
+/* DS-RESPONSIVE-017: a container queried by its own query */
+.invoice { container: invoice / inline-size; }
+@container invoice (width < 30em) { .invoice { padding: 0; } }

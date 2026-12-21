@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.62.0] - 2026-12-21
+
+### Added
+- **Card:** `BHV-CARD-018`: do not hide CardAction controls until hover on every device; hide them only on a device with a mouse and show them on focus too (`DS-RESPONSIVE-016`, vois-tokens 1.58.0).
+- **Data table:** `BHV-DATA-TABLE-006` and `BHV-DATA-TABLE-036` (row actions never hidden behind hover) now cite `DS-RESPONSIVE-016`, so the detector's finding links to them.
+- The retrieval index is rebuilt for the new vois-tokens rules.
+
+---
+
 ## [1.61.0] - 2026-12-21
 
 ### Added

@@ -44,7 +44,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-003** `native` Touch panning is left to the browser, which decides the axis lock. (DS-TABLE-014)
 - **BHV-DATA-TABLE-004** `native` The header row stays in place while rows scroll. (DS-TABLE-002, DS-TABLE-007)
 - **BHV-DATA-TABLE-005** `native` The checkbox column and the first data column stay in place while the table scrolls sideways. (DS-TABLE-006, DS-TABLE-018)
-- **BHV-DATA-TABLE-006** `native` Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover.
+- **BHV-DATA-TABLE-006** `native` Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover. (DS-RESPONSIVE-016)
 - **BHV-DATA-TABLE-007** `native` A table narrower than 480px shows only the More menu.
 - **BHV-DATA-TABLE-008** `supply` The More menu repeats both quick actions, so nothing is lost on a narrow table. The component cannot add items to your menu. Add them yourself.
 - **BHV-DATA-TABLE-009** `native` Text that does not fit is cut in the middle, keeping the start and the end, and grows back when there is room. (DS-TABLE-009)
@@ -100,7 +100,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 
 ## Common mistakes
 
-- **BHV-DATA-TABLE-036** `native` Do not hide row actions until hover.
+- **BHV-DATA-TABLE-036** `native` Do not hide row actions until hover. (DS-RESPONSIVE-016)
 - **BHV-DATA-TABLE-037** `supply` Do not put another overflow container between the table and its scroll area, or the header stops sticking. (DS-TABLE-001)
 - **BHV-DATA-TABLE-038** `supply` Do not lift maxHeight off. Without a bounded height nothing scrolls inside and the header leaves the screen. (DS-TABLE-002, DS-TABLE-005)
 - **BHV-DATA-TABLE-039** `supply` Do not truncate numbers, dates or status. Give those columns a minWidth that fits them. (DS-TABLE-009)
