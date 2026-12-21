@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.58.0
+version: 1.59.0
 ---
 
 # Vois Component Selection Skill
@@ -104,6 +104,12 @@ Do this before you write markup for any piece of UI.
 | A few related actions as one control | ButtonGroup | Separate Buttons with gaps, SegmentedControl |
 | Pick one color from a fixed set | SwatchPicker | Select with colored dots, a hex input |
 | Content taller than a fixed region (panel, menu, list) | ScrollArea | `overflow: auto` with the browser scrollbar |
+| One block of detail most readers skip | Collapsible | Accordion, Popover |
+| Slides moved through one at a time | Carousel | Tabs, Pagination, Stepper |
+| Groups in a menu or list that read as separate | Separator (sparingly) | Spacing alone, Card |
+| A typed email, phone, web address, ZIP or name | SpecializedInputs | Input with a guessed type |
+| An icon, prefix, unit or button inside an input's box | InputGroup | An icon placed over an Input |
+| Options that each need a line of explanation | ChoiceList (rows) or ChoiceCard (tiles) | RadioGroup, Select |
 | Right-click enhancement | ContextMenu | DropdownMenu |
 | 2–5 sequential required steps, each fits a page container | Stepper (`references/stepper.md`) | Progress, Tabs, Wizard |
 | 6+ steps, or a step that needs its own full page | Wizard | Stepper |
@@ -118,6 +124,11 @@ Do this before you write markup for any piece of UI.
 | Table first load | Skeleton rows under real headers, built with skullet (the registry DataTable draws its own pulse rows) | Spinner |
 | Persistent app navigation | Sidebar | Drawer |
 | Contextual tools for selected item | Sheet or Panel | Sidebar, Drawer |
+| Panel placed beside the main area | PanelLayout with a Panel | A hand-built flex row with a fixed width |
+| Properties of the selected item, applied as you edit | Inspector inside a Panel | A form with a Save button, Dialog |
+| Two panes the person resizes by dragging the divider | Resizable | PanelLayout (nobody drags), Tabs |
+| Site navigation in the top bar, links and panels of links | NavigationMenu | Menubar, Tabs |
+| Command menus across a tool's top bar (File, Edit, View) | Menubar | NavigationMenu, DropdownMenu |
 | Button opens a menu or navigates away | Button with trailing icon | Leading icon |
 | Button with a familiar action symbol | Button with leading icon (approved list only) | Custom or unfamiliar icon |
 | Button needs more input before it runs | Label ends with an ellipsis | Icon |

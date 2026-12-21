@@ -329,6 +329,11 @@ export function build({ names, rules, tokens, patterns, fields, cards, registry 
     for (const k of ["coveredBy", "composedFrom", "note"]) if (c[k] !== undefined) out[k] = c[k];
     return out;
   }).sort((a, b) => byText(a.id, b.id));
+  // A component with a behavior card that no job names is reached only by its name: an agent that picks by job,
+  // as vois-router asks, never lands on it or its card. Name it in a job's decision tree.
+  for (const c of components) {
+    if (c.card && !c.jobs.length) problems.push(`components-rules.json: ${c.id} has a behavior card (behaviors/${c.card.id}.json), but no job's decision tree names it, so picking by job never reaches it`);
+  }
   const aliases = Object.fromEntries([...aliasOwners.entries()].sort(([a], [b]) => byText(a, b)).map(([k, v]) => [k, v.map((o) => ({ component: o.id, kind: o.kind })).sort((x, y) => byText(x.component, y.component))]));
   const ruleText = Object.fromEntries([...linkedRuleIds].sort().map((id) => {
     const r = dsById.get(id);

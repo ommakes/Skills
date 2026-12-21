@@ -167,6 +167,21 @@ test("every component a job recommends by name resolves, including the ones only
   assert.ok(job("JOB-DISPLAY-DATA").includes("DataTable"));
 });
 
+test("a component with a card must be named by some job's decision tree", () => {
+  assert.equal(has(problemsOf(fresh()), /no job's decision tree names it/), false);
+  const s = fresh();
+  for (const j of s.rules.jobs) {
+    const walk = (nodes) => nodes.forEach((n) => { if (n.recommendation) n.recommendation = n.recommendation.replace(/\bResizable\b/g, "a split view"); if (n.sub_branches) walk(n.sub_branches); });
+    walk(j.decision_tree);
+  }
+  assert.ok(has(problemsOf(s), /Resizable has a behavior card \(behaviors\/resizable\.json\), but no job's decision tree names it/));
+  // A component with no card is not held to it: drop the card claim and the problem goes away.
+  delete entry(s, "Resizable")?.card;
+  for (const c of s.names.outsideInventory?.names ?? []) if (c.id === "Resizable") delete c.card;
+  const after = problemsOf(s).filter((p) => /Resizable has a behavior card/.test(p));
+  assert.deepEqual(after, []);
+});
+
 test("a rule cited by a card or a lookalike row must exist", () => {
   let s = fresh();
   s.cards.find((c) => c.file === "dialog.json").card.behaviors[0].rules = ["DS-A11Y-999"];
@@ -603,6 +618,9 @@ test("a component named by two or more jobs says where each job puts it", () => 
     assert.ok(p.placements.every((pl) => c.jobs.includes(pl.job)), c.id);
     assert.ok(p.placements.length <= 4, c.id);
   }
-  const single = JSON.parse(main(["Accordion", "--json"], all).out);
+  // A component that one job names has no placements line (Accordion was the example until Collapsible's branch named it).
+  const one = all.index.components.find((x) => x.jobs.length === 1);
+  assert.ok(one, "some component is named by exactly one job");
+  const single = JSON.parse(main([one.id, "--json"], all).out);
   assert.deepEqual(single.placements, []);
 });
