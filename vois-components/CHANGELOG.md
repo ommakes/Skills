@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.68.0] - 2026-12-21
+
+### Added
+- Button card: `BHV-BUTTON-021` to `BHV-BUTTON-025` for the registry's new `collapsed` mode: the narrowing into a spinner circle, its name and lock, the return on a failure, reduced motion, and a `differs` row for the hand-off, which lives in the send-flow story and not the Button.
+- A Button row in `components-rules.json` for a committing button whose surface closes next, last in its list so existing paths keep their index.
+- `motion-context.md` section 3 points to the Button and the flow's hand-off.
+
 ## [1.67.0] - 2026-12-21
 
 ### Added

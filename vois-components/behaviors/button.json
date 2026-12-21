@@ -201,6 +201,57 @@
       "rules": [
         "DS-A11Y-008"
       ]
+    },
+    {
+      "id": "BHV-BUTTON-021",
+      "group": "state",
+      "text": "For a committing action whose surface closes next, collapsed narrows the button into a circle that holds a spinner, in one move.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: collapsed holds the width inline, then sets it to the height; CSS eases the width, corners and colours over --motion-duration-fast",
+      "note": "Only when the surface is replaced and the result shows somewhere else, such as confirming a payment (motion-context.md section 3). Anywhere else, use loading.",
+      "rules": [
+        "DS-MOTION-003"
+      ]
+    },
+    {
+      "id": "BHV-BUTTON-022",
+      "group": "accessibility",
+      "text": "While collapsed it ignores presses, stays enabled and focusable, and its name becomes collapsedLabel, such as Confirming….",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: collapsed sets aria-busy, aria-disabled and aria-label from collapsedLabel, and never the disabled attribute",
+      "note": "Without collapsedLabel the name stays the visible label.",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-BUTTON-023",
+      "group": "state",
+      "text": "Setting collapsed back to false returns the button at once, for a failure. It shows no success colour.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: the inline width clears without a transition",
+      "note": "Show the error yourself, near the button. The button only goes back to its label.",
+      "rules": []
+    },
+    {
+      "id": "BHV-BUTTON-024",
+      "group": "state",
+      "text": "Under reduced motion a collapse does not narrow. The label and the spinner crossfade in place.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: under prefers-reduced-motion the width is left alone and only opacity transitions",
+      "note": "The hand-off follows suit: nothing travels, and the indicator fades in where the result appears.",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-BUTTON-025",
+      "group": "state",
+      "text": "The spinner travelling on to where the result appears is not part of the Button.",
+      "support": "differs",
+      "evidence": "registry/harness/src/stories/motion.tsx: Handoff, in the send-flow story, carries the spinner to the Activity tab",
+      "note": "motion-context.md section 1, item 5. Build it in the screen for now: the flow's Handoff is the reference, and there is no registry item for it yet.",
+      "rules": []
     }
   ],
   "mistakes": [

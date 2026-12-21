@@ -1447,9 +1447,10 @@
       "registry": "vois-button",
       "card": {
         "id": "button",
-        "rows": 20,
+        "rows": 25,
         "support": {
-          "native": 13,
+          "differs": 1,
+          "native": 17,
           "supply": 7
         }
       },
@@ -1568,6 +1569,12 @@
         },
         {
           "rule": "DS-ICON-005",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-MOTION-003",
           "via": [
             "card"
           ]

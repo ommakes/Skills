@@ -1,4 +1,6 @@
 import * as React from "react"
+import { createPortal } from "react-dom"
+import { animate, useReducedMotion } from "motion/react"
 import { AmountField } from "@/components/ui/amount-field"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -7,6 +9,8 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmente
 import { Tray, TrayFooter, TrayStep } from "@/components/ui/tray"
 import { NumberRoll } from "@/components/ui/number-roll"
 import { TextMorph } from "@/components/ui/text-morph"
+import { Spinner } from "@/components/ui/spinner"
+import { motionDuration, motionEase } from "@/lib/motion-tokens"
 import { Row, type Story } from "../frame"
 
 const PAIRS = [
@@ -106,6 +110,68 @@ export const iconMorph: Story = {
   ),
 }
 
+function CollapseDemo() {
+  const [collapsed, setCollapsed] = React.useState(false)
+  const [presses, setPresses] = React.useState(0)
+  return (
+    <div className="flex max-w-[360px] flex-col gap-3">
+      <Button
+        data-testid="collapse-confirm"
+        className="w-full"
+        collapsed={collapsed}
+        collapsedLabel="Confirming…"
+        onClick={() => { setPresses((n) => n + 1); setCollapsed(true) }}
+      >
+        Confirm
+      </Button>
+      <div className="flex gap-2">
+        <Button variant="secondary" data-testid="collapse-fail" onClick={() => setCollapsed(false)}>Fail it</Button>
+        <span data-testid="collapse-presses" className="text-[length:var(--font-size-tiny)] text-[color:var(--text-secondary)]">Presses: {presses}</span>
+      </div>
+    </div>
+  )
+}
+
+export const buttonCollapse: Story = {
+  title: "Button collapse",
+  items: ["vois-button"],
+  render: () => (
+    <Row label="Confirm narrows into a circle with a spinner; Fail it brings the button back at once">
+      <CollapseDemo />
+    </Row>
+  ),
+}
+
+// The indicator hand-off (motion-context.md sections 1 and 3): the collapsed button's spinner travels from where the
+// tray was to the Activity tab, keeping one identity, over --motion-duration-base. It lives in this flow, not the
+// registry, for now. Off screen or under reduced motion it does not travel: it fades in at the destination.
+function Handoff({ from, to, onLanded }: { from: DOMRect; to: DOMRect; onLanded: () => void }) {
+  const ref = React.useRef<HTMLDivElement | null>(null)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2)
+    const controls = animate(el, { x: [0, dx], y: [0, dy] }, { duration: motionDuration.base, ease: motionEase.standard })
+    controls.then(onLanded)
+    return () => controls.stop()
+  }, [from, to, onLanded])
+  return createPortal(
+    <div
+      ref={ref}
+      data-testid="handoff-spinner"
+      aria-hidden="true"
+      className="pointer-events-none fixed z-[var(--z-modal)] grid place-items-center text-[color:var(--text-secondary)]"
+      style={{ left: from.left, top: from.top, width: from.width, height: from.height }}
+    >
+      <Spinner delay={0} size="sm" />
+    </div>,
+    document.body
+  )
+}
+
+const onScreen = (r: DOMRect) => r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth
+
 // A sample rate for the converted line, not live data.
 const EUR_PER_USD = 0.92
 const BALANCE = 2450
@@ -120,6 +186,36 @@ function SendScreen({ id }: { id: (name: string) => string }) {
   const [step, setStep] = React.useState("review")
   const [speed, setSpeed] = React.useState("standard")
   const fee = speed === "instant" ? Math.round(value * 1.5) / 100 : 0
+  const reduced = useReducedMotion() === true
+  // idle, then confirming (the button collapses), then sending (the tray has closed), then sent.
+  const [phase, setPhase] = React.useState<"idle" | "confirming" | "sending" | "sent">("idle")
+  const [handoff, setHandoff] = React.useState<{ from: DOMRect; to: DOMRect } | null>(null)
+  const [landed, setLanded] = React.useState(false)
+  const slot = React.useRef<HTMLSpanElement | null>(null)
+  const sent = React.useRef<number | undefined>(undefined)
+  React.useEffect(() => () => { window.clearTimeout(sent.current) }, [])
+
+  // Whether the indicator travelled: if it did, it lands as itself; if not, it fades in at the destination.
+  const handoffRan = React.useRef(false)
+  const settle = React.useCallback(() => {
+    setHandoff(null)
+    setLanded(true)
+    sent.current = window.setTimeout(() => setPhase("sent"), 1200)
+  }, [])
+
+  const confirm = () => {
+    setPhase("confirming")
+    // The wait is the collapse alone. Then the tray closes and the indicator travels over the screen underneath.
+    window.setTimeout(() => {
+      const from = document.querySelector("[data-slot=tray] [data-slot=button-spinner]")?.getBoundingClientRect()
+      const to = slot.current?.getBoundingClientRect()
+      setPhase("sending")
+      setOpen(false)
+      handoffRan.current = !reduced && !!from && !!to && onScreen(from) && onScreen(to)
+      if (handoffRan.current) setHandoff({ from: from!, to: to! })
+      else settle()
+    }, motionDuration.fast * 1000)
+  }
   return (
     <div data-testid="send-screen" className="mx-auto flex w-full max-w-[390px] flex-col gap-6 rounded-[var(--radii-16)] border border-[color:var(--border-default)] p-[var(--space-padding-large)]">
       <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Send money</h2>
@@ -154,7 +250,7 @@ function SendScreen({ id }: { id: (name: string) => string }) {
           {over ? `That's more than your ${money(BALANCE)} balance` : `${money(BALANCE)} available`}
         </p>
       </div>
-      <Button disabled={!ready} className="w-full" onClick={() => { setStep("review"); setOpen(true) }}>Continue</Button>
+      <Button disabled={!ready} className="w-full" onClick={() => { setStep("review"); setPhase("idle"); setLanded(false); setOpen(true) }}>Continue</Button>
       <Tray open={open} onOpenChange={setOpen} step={step} onBack={() => setStep("review")}>
         <TrayStep value="review" title="Review">
           <dl data-testid="review-rows" className="flex flex-col gap-3 px-[var(--space-padding-medium)] py-[var(--space-padding-small)]">
@@ -166,7 +262,16 @@ function SendScreen({ id }: { id: (name: string) => string }) {
           </dl>
           <TrayFooter>
             <Button variant="secondary" onClick={() => setStep("speed")}>Change speed</Button>
-            <Button onClick={() => setOpen(false)}>Send {money(value)}</Button>
+            <Button
+              data-testid="send-confirm"
+              collapsed={phase !== "idle"}
+              collapsedLabel="Sending…"
+              // Once the indicator starts its trip, the copy left in the closing tray hides, so there is only one.
+              className={handoff || landed ? "[&_[data-slot=button-spinner]]:opacity-0! [&_[data-slot=button-spinner]]:transition-none!" : undefined}
+              onClick={confirm}
+            >
+              Send {money(value)}
+            </Button>
           </TrayFooter>
         </TrayStep>
         <TrayStep value="speed" title="Choose speed">
@@ -184,12 +289,32 @@ function SendScreen({ id }: { id: (name: string) => string }) {
           </TrayFooter>
         </TrayStep>
       </Tray>
+      {phase === "sending" || phase === "sent" ? (
+        <p data-testid="activity-status" role="status" className="flex items-center justify-between text-[length:var(--font-size-small)]">
+          <span>Alex Rivera · {money(value + fee)}</span>
+          <span className="text-[color:var(--text-secondary)]"><TextMorph>{phase === "sent" ? "Sent" : "Sending"}</TextMorph></span>
+        </p>
+      ) : null}
+      <nav aria-label="Sections" className="flex justify-around border-t border-[color:var(--border-default)] pt-[var(--space-padding-small)] text-[length:var(--font-size-tiny)]">
+        <span aria-current="page" className="[font-weight:var(--font-weight-semi-bold)]">Send</span>
+        <span data-testid="activity-tab" className="inline-flex items-center gap-[var(--space-4)] text-[color:var(--text-secondary)]">
+          Activity
+          <span ref={slot} data-testid="activity-slot" aria-hidden="true" className="inline-grid size-[var(--size-icon-small)] place-items-center">
+            {landed && phase === "sending" ? (
+              <span data-testid="activity-indicator" className={reduced || !handoffRan.current ? "transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] starting:opacity-0" : undefined}>
+                <Spinner delay={0} size="sm" />
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </nav>
+      {handoff ? <Handoff from={handoff.from} to={handoff.to} onLanded={settle} /> : null}
     </div>
   )
 }
 
 export const sendFlow: Story = {
   title: "Send flow",
-  items: ["vois-amount-field", "vois-number-roll", "vois-tray"],
+  items: ["vois-amount-field", "vois-number-roll", "vois-tray", "vois-button"],
   render: ({ id }) => <SendScreen id={id} />,
 }

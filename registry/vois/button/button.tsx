@@ -21,6 +21,13 @@
 // what you see and what you can press agree (useDelayedLoading from vois-spinner). After about a second of loading, a
 // polite live region says `loadingLabel` ("Loading"), so a quick action stays silent and the button's own name never
 // changes (DS-A11Y-037). The region is portaled to <body>, outside the button, so it touches neither the name nor the layout.
+// `collapsed` is for a committing action whose surface closes next (vois-components motion-context.md section 3): the
+// button locks at once like `loading`, eases to its disabled look, and narrows to a circle holding a Spinner over
+// --motion-duration-fast with --motion-ease-standard, the label fading out in the same move. It never disables in the
+// DOM, so focus stays, and its name becomes `collapsedLabel` ("Confirming…"). Setting it back to false returns the button
+// at once (a failure). Reduced motion: no narrowing, the label and the Spinner crossfade in place (DS-ANIMATION-004).
+// The narrowing is plain CSS on an inline width, so the Button still installs without Motion. Use it with the default
+// and destructive variants; elsewhere use `loading`.
 // `type` defaults to "button", so a Button inside a form submits it only when given type="submit".
 // registry/FIGMA-TODO.md lists the choices still to check against Figma.
 import * as React from "react"
@@ -56,6 +63,10 @@ const buttonVariants = cva(
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     // Loading: everything but the spinner turns transparent and keeps its space, so the width holds.
     "data-[loading=true]:[&>:not([data-slot=button-spinner])]:opacity-0",
+    // Collapsed: the width (set inline) and the corners ease to a circle, and the label fades out, all in one token.
+    "data-[collapsed=true]:overflow-clip data-[collapsed=true]:rounded-[calc(var(--vois-button-size)/2)]!",
+    "data-[collapsed=true]:transition-[color,background-color,border-color,width,border-radius] data-[collapsed=true]:motion-reduce:transition-[color,background-color,border-color]",
+    "data-[collapsed=true]:[&>:not([data-slot=button-spinner])]:opacity-0 data-[collapsed=true]:[&>*]:transition-opacity data-[collapsed=true]:[&>*]:duration-[var(--motion-duration-fast)] data-[collapsed=true]:[&>*]:ease-[var(--motion-ease-standard)]",
   ],
   {
     variants: {
@@ -67,11 +78,13 @@ const buttonVariants = cva(
           "bg-[color:var(--action-primary-resting)] text-[color:var(--action-primary-text)] focus-visible:outline-[color:var(--action-primary-focus)]",
           "hover:bg-[color:var(--action-primary-hover)] active:bg-[color:var(--action-primary-pressed)]",
           "disabled:bg-[color:var(--action-primary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
+          "data-[collapsed=true]:bg-[color:var(--action-primary-disabled)] data-[collapsed=true]:text-[color:var(--text-state-disabled)]",
         ],
         destructive: [
           "bg-[color:var(--solid-negative-resting)] text-[color:var(--text-on-dark)] focus-visible:outline-[color:var(--solid-negative-focus)]",
           "hover:bg-[color:var(--solid-negative-hover)] active:bg-[color:var(--solid-negative-pressed)]",
           "disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
+          "data-[collapsed=true]:bg-[color:var(--action-secondary-disabled)] data-[collapsed=true]:text-[color:var(--text-state-disabled)]",
         ],
         "destructive-soft": [
           "bg-[color:var(--soft-negative-resting)] text-[color:var(--text-negative)] focus-visible:outline-[color:var(--soft-negative-focus)]",
@@ -195,6 +208,13 @@ type ButtonProps = React.ComponentProps<"button"> &
     loading?: boolean
     /** What screen readers hear after about a second of loading, in a polite live region. Defaults to "Loading". */
     loadingLabel?: string
+    /**
+     * Narrows the button into a circle holding a Spinner, for a committing action whose surface closes next (confirming a
+     * payment). Presses are ignored while collapsed. Set it back to false on a failure: the button returns at once.
+     */
+    collapsed?: boolean
+    /** The button's name while collapsed, such as "Confirming…". Without it the name stays the label. */
+    collapsedLabel?: string
   }
 
 function Button({
@@ -207,6 +227,9 @@ function Button({
   trailingIcon,
   loading = false,
   loadingLabel = "Loading",
+  collapsed = false,
+  collapsedLabel,
+  ref,
   type,
   onClick,
   children,
@@ -215,7 +238,31 @@ function Button({
   const iconOnly = ICON_ONLY.has(size ?? "default")
   // The spinner waits SPINNER_DELAY before it shows and then stays SPINNER_MIN_DURATION. The lock does not wait.
   const showSpinner = useDelayedLoading(loading)
-  const busy = loading || showSpinner
+  const busy = loading || showSpinner || collapsed
+  const own = React.useRef<HTMLElement | null>(null)
+  const setRef = React.useCallback((el: HTMLButtonElement | null) => {
+    own.current = el
+    if (typeof ref === "function") ref(el)
+    else if (ref) ref.current = el
+  }, [ref])
+
+  // Collapse: hold the current width inline, then set it to the height, so the CSS transition narrows it to a circle.
+  // Coming back clears the width at once. Reduced motion keeps the width and only crossfades.
+  React.useLayoutEffect(() => {
+    const el = own.current
+    if (!el) return
+    if (!collapsed) {
+      el.style.width = ""
+      return
+    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    const width = el.offsetWidth
+    const height = el.offsetHeight
+    if (width <= height) return
+    el.style.width = `${width}px`
+    void el.offsetWidth // commit the start width before the end width, so the change transitions
+    el.style.width = `${height}px`
+  }, [collapsed])
   // A loading or aria-disabled Button ignores activation. aria-disabled alone only blocks the pointer, so
   // a keyboard press, a form submit and an asChild child's own handler are stopped here too.
   const inert = busy || props["aria-disabled"] === true || props["aria-disabled"] === "true"
@@ -235,8 +282,15 @@ function Button({
       </>
     )
 
-  const spinner = showSpinner ? (
-    <span data-slot="button-spinner" className="absolute inset-0 grid place-items-center">
+  const spinner = showSpinner || collapsed ? (
+    <span
+      data-slot="button-spinner"
+      className={cn(
+        "absolute inset-0 grid place-items-center",
+        // A collapse shows the spinner at once and fades it in with the narrowing (the wait is the collapse itself).
+        collapsed && !showSpinner && "transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] starting:opacity-0"
+      )}
+    >
       <Spinner aria-hidden="true" delay={0} size={SPINNER_SIZE[size as keyof typeof SPINNER_SIZE] ?? "default"} />
     </span>
   ) : null
@@ -247,6 +301,8 @@ function Button({
     "data-size": size,
     // data-loading is the look (label hidden, spinner shown) and starts after the wait; the lock starts at once.
     "data-loading": showSpinner ? "true" : undefined,
+    "data-collapsed": collapsed ? "true" : undefined,
+    ...(collapsed && collapsedLabel ? { "aria-label": collapsedLabel } : {}),
     "aria-busy": busy || undefined,
     "aria-disabled": busy || props["aria-disabled"] || undefined,
     className: cn(buttonVariants({ variant, size, press: !isStatic && !busy, className })),
@@ -274,7 +330,7 @@ function Button({
       : {}
     return (
       <>
-        <Slot.Root {...props} {...(childType ? { type: childType } : {})} {...shared}>
+        <Slot.Root {...props} ref={setRef} {...(childType ? { type: childType } : {})} {...shared}>
           {React.cloneElement(
             children,
             { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)), ...disabledLink },
@@ -288,7 +344,7 @@ function Button({
 
   return (
     <>
-      <button {...props} type={type ?? "button"} {...shared}>
+      <button {...props} ref={setRef} type={type ?? "button"} {...shared}>
         {content(children)}
         {spinner}
       </button>
