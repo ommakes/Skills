@@ -25,6 +25,16 @@
 //
 // Serves vois-components JOB-EXPOSE-ACTIONS (a searchable list of actions, a command palette) and JOB-CHOOSE-FROM-LIST
 // for a long list. cmdk does the filtering and the arrow keys, Home and End, and Enter. Install vois-dialog with it.
+//
+// Two keys differ from cmdk on purpose (BHV-COMMAND-010, -013):
+//   Up and Down wrap from the last item to the first and back. cmdk stops at the ends unless loop is set, so loop
+//     defaults to true here, as in the DropdownMenu and the Menubar. Pass loop={false} to stop at the ends. The
+//     Combobox is built on Command, so its list wraps too.
+//   The first Escape clears the search when it holds text, and only the next one closes a CommandDialog. cmdk has no
+//     Escape handler, and the Dialog closes on the first. The Dialog hears Escape before the input does, so
+//     CommandDialog asks the CommandInput (through EscapeContext) whether it had text to clear. A Command in a
+//     Popover closes on the first Escape, as the Combobox needs. CommandInput keeps the search itself when no value
+//     is passed, so it can clear it; with value, it clears through onValueChange("").
 import * as React from "react"
 import { Command as CommandPrimitive, useCommandState } from "cmdk"
 
@@ -35,10 +45,15 @@ function SearchIcon(props: React.ComponentProps<"svg">) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
 }
 
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+// CommandDialog puts a slot here and CommandInput fills it with a function that clears the search and says whether
+// there was anything to clear.
+const EscapeContext = React.createContext<React.RefObject<(() => boolean) | null> | null>(null)
+
+function Command({ className, loop = true, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       data-slot="command"
+      loop={loop}
       className={cn(
         "group/command flex h-full w-full flex-col overflow-hidden rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
         className
@@ -64,20 +79,55 @@ function CommandDialog({
   className?: string
   material?: "solid" | "glass"
 }) {
+  const clearSearch = React.useRef<(() => boolean) | null>(null)
   return (
     <Dialog {...props}>
-      <DialogContent showCloseButton={false} material={material} className={cn("w-[460px] max-w-[calc(100vw-var(--space-32))] overflow-hidden border p-0 [--command-input-top-radius:max(0px,calc(var(--shape-rounded)_-_1px))] [&_[data-slot=command]]:bg-transparent", material !== "glass" && "border-[color:var(--border-pretty)]", className)}>
+      <DialogContent
+        showCloseButton={false}
+        // The Dialog hears Escape first (Radix listens on the document, in the capture phase). With text in the
+        // search, the first Escape clears it and keeps the palette open (BHV-COMMAND-013).
+        onEscapeKeyDown={(event) => {
+          if (event.isComposing) return
+          if (clearSearch.current?.()) event.preventDefault()
+        }}
+        material={material}
+        className={cn("w-[460px] max-w-[calc(100vw-var(--space-32))] overflow-hidden border p-0 [--command-input-top-radius:max(0px,calc(var(--shape-rounded)_-_1px))] [&_[data-slot=command]]:bg-transparent", material !== "glass" && "border-[color:var(--border-pretty)]", className)}>
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command label={label ?? title}>{children}</Command>
+        <EscapeContext.Provider value={clearSearch}>
+          <Command label={label ?? title}>{children}</Command>
+        </EscapeContext.Provider>
       </DialogContent>
     </Dialog>
   )
 }
 
-function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+function CommandInput({ className, value, onValueChange, onKeyDown, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  // Uncontrolled, the input keeps its own search (cmdk offers no way to clear its own), and hands it to cmdk as value.
+  const [own, setOwn] = React.useState("")
+  const search = value ?? own
+  const setSearch = (next: string) => {
+    if (value === undefined) setOwn(next)
+    onValueChange?.(next)
+  }
+  const clear = () => {
+    if (search === "") return false
+    setSearch("")
+    return true
+  }
+  const clearRef = React.useRef(clear)
+  clearRef.current = clear
+  const slot = React.useContext(EscapeContext)
+  React.useEffect(() => {
+    if (!slot) return
+    const fn = () => clearRef.current()
+    slot.current = fn
+    return () => {
+      if (slot.current === fn) slot.current = null
+    }
+  }, [slot])
   return (
     <div
       data-slot="command-input-wrapper"
@@ -90,6 +140,15 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
       <SearchIcon className="size-[var(--size-20)] shrink-0 text-[color:var(--icon-state-resting)]" />
       <CommandPrimitive.Input
         data-slot="command-input"
+        value={search}
+        onValueChange={setSearch}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          // Outside a CommandDialog (a Command on the page), clear the search on Escape here. Inside a Dialog or a
+          // Popover, the layer has already handled this Escape and marked it.
+          if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || slot) return
+          if (clear()) event.preventDefault()
+        }}
         className={cn(
           "flex h-full w-full bg-transparent text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] outline-hidden",
           "placeholder:text-[color:var(--text-hint)] disabled:cursor-not-allowed disabled:text-[color:var(--text-state-disabled)]",

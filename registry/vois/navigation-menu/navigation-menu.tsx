@@ -83,7 +83,10 @@ const navigationMenuTriggerStyle = [
   "data-[state=open]:bg-[color:var(--bg-pressed)] data-[state=open]:text-[color:var(--text-state-active)]",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
   "disabled:pointer-events-none disabled:text-[color:var(--text-state-disabled)]",
+  // A taller pointer target without a taller trigger: --hit-area-min, and --hit-area-coarse (48) on a coarse pointer,
+  // as on the Button (DS-A11Y-001).
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+  "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
 ].join(" ")
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {

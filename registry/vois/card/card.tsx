@@ -1,12 +1,14 @@
 // Vois Card. Replaces shadcn/ui's components/ui/card.tsx with the same parts: Card, CardHeader,
-// CardTitle, CardDescription, CardAction, CardContent, CardFooter. It adds `interactive` and
-// `disabled` on Card, and CardLink, for a card that is itself the action target.
+// CardTitle, CardDescription, CardAction, CardContent, CardFooter. It adds `disabled` on Card, and CardLink, for a
+// card that is itself the action target. A card with a CardLink inside draws the clickable states by itself
+// (BHV-CARD-005, -006). The old `interactive` prop is ignored: on its own it made a card look clickable with nothing
+// to click, and with a CardLink it is no longer needed.
 //
 // From the Figma Card set (Components page, 8080:2089). All states share the surface: --bg-card,
 // --shape-rounded corners (--radius-small-container, 12), 16 padding and 16 between sections, and the
-// 1px inner edge (--border-pretty for static cards and --border-default for linked or interactive cards), with --shadow-base (Figma's Elevation/Base).
-//   Static (the default): a container that is not clickable. Nothing changes on hover.
-//   interactive, resting: the same look, and a pointer cursor.
+// 1px inner edge (--border-pretty for static cards and --border-default for linked cards), with --shadow-base (Figma's Elevation/Base).
+//   Static (no CardLink): a container that is not clickable. Nothing changes on hover.
+//   Linked (a CardLink inside), resting: the same look, and a pointer cursor (set on the link's layer).
 //   Hover: the edge becomes --border-state-hover and the shadow --shadow-small. In dark the fill steps up to
 //   --elevation-surface-small (the shadow draws nothing there, DS-ELEVATION-005); in light it is the same white.
 //   Pressed: the edge stays --border-state-hover and the shadow goes, so the card sits flatter.
@@ -32,28 +34,31 @@ const CardContext = React.createContext<{ disabled: boolean }>({ disabled: false
 
 function Card({
   className,
-  interactive = false,
   disabled = false,
+  // Taken off the props so it never reaches the div. See the note at the top.
+  interactive: _interactive,
   ...props
-}: React.ComponentProps<"div"> & { interactive?: boolean; disabled?: boolean }) {
+}: React.ComponentProps<"div"> & {
+  disabled?: boolean
+  /** @deprecated Ignored. A card with a CardLink inside shows the hover and pressed looks by itself. */
+  interactive?: boolean
+}) {
   return (
     <CardContext.Provider value={{ disabled }}>
       <div
         data-slot="card"
-        data-interactive={interactive ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         className={cn(
           "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--space-padding-medium)]",
           "bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
           "shadow-[inset_0_0_0_1px_var(--card-edge),var(--shadow-base)] [--card-edge:var(--border-pretty)]",
-          "data-[interactive]:[--card-edge:var(--border-default)] has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
+          "has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
           "transition-[box-shadow,background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
-          // interactive states. data-* and has-* come after hover and active, and each is guarded so
-          // that disabled wins over focus, and focus wins over pressed and hover. The focus ring needs
-          // no `interactive`: any CardLink in the card hides its own outline, so the card must draw it.
-          "data-[interactive]:not-data-[disabled]:cursor-pointer",
-          "data-[interactive]:not-data-[disabled]:hover:bg-[color:var(--elevation-surface-small)] data-[interactive]:not-data-[disabled]:hover:shadow-[inset_0_0_0_1px_var(--border-state-hover),var(--shadow-small)]",
-          "data-[interactive]:not-data-[disabled]:active:shadow-[inset_0_0_0_1px_var(--border-state-hover)]",
+          // Linked states: a CardLink inside makes the card the target. has-* comes after hover and active, and each is
+          // guarded so that disabled wins over focus, and focus wins over pressed and hover. Any CardLink in the card
+          // hides its own outline, so the card draws the ring. The pointer cursor is on the link's ::after layer.
+          "has-[[data-slot=card-link]]:not-data-[disabled]:hover:bg-[color:var(--elevation-surface-small)] has-[[data-slot=card-link]]:not-data-[disabled]:hover:shadow-[inset_0_0_0_1px_var(--border-state-hover),var(--shadow-small)]",
+          "has-[[data-slot=card-link]]:not-data-[disabled]:active:shadow-[inset_0_0_0_1px_var(--border-state-hover)]",
           "not-data-[disabled]:has-[[data-slot=card-link]:focus-visible]:shadow-[inset_0_0_0_2px_var(--border-state-focus),var(--shadow-base)]",
           "data-[disabled]:cursor-not-allowed data-[disabled]:text-[color:var(--text-state-disabled)] data-[disabled]:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
           className

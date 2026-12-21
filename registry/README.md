@@ -458,7 +458,7 @@ A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is 
 
 `vois/toggle-group/toggle-group.tsx` is shadcn's ToggleGroup (Radix) with `ToggleGroup` and `ToggleGroupItem`, from the Figma Toggle Group Button set (`3488:2898`). `type="single"` or `type="multiple"` is up to the caller. For exactly one choice that always stays on, use `vois-segmented-control`.
 
-Joined outline buttons: 12 by 8 padding around a 16 glyph (40 by 32 icon-only), `--shape-subtle` outer corners, and one shared 1px `--border-default` line between items. The fills are `--toggle-group-unselected`, `-hover`, `-selected` and `-disabled`, and the glyph is `--icon-state-resting`, then `--icon-primary` when hovered, focused or on, then `--icon-state-disabled`. Focus is a 2px `--border-state-focus` ring drawn inside the edge, over `--select-resting` (or `--select-pressed` when on). One tab stop, arrow keys move and skip disabled items. An icon-only item needs an `aria-label`. Horizontal only: Figma has no vertical set.
+Joined outline buttons: 12 by 8 padding around a 16 glyph (40 by 32 icon-only), `--shape-subtle` outer corners, and one shared 1px `--border-default` line between items. The fills are `--toggle-group-unselected`, `-hover`, `-selected` and `-disabled`, and the glyph is `--icon-state-resting`, then `--icon-primary` when hovered, focused or on, then `--icon-state-disabled`. Focus is a 2px `--border-state-focus` ring drawn inside the edge, over `--select-resting` (or `--select-pressed` when on). One tab stop, arrow keys move and skip disabled items. An icon-only item needs an `aria-label`. Horizontal only: Figma has no vertical set. Each item is `--hit-area-min` (44) tall to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer. The items touch, so the area does not grow sideways, and an icon-only item stays 40 wide.
 
 The four `--toggle-group-*` fills are not in the Figma export yet, so they come from `source/figma-pending.json` (light values are the exact Figma values, dark values are a first pass). `FIGMA-TODO.md` says what to create.
 
@@ -494,11 +494,11 @@ Descriptions are 12/16 `--text-state-resting` (`--text-auxiliary` on aux rows), 
 
 ### `vois-card`
 
-`vois/card/card.tsx` is shadcn's Card with `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`, from the Figma Card set. It adds `interactive` and `disabled` on `Card`, and `CardLink`.
+`vois/card/card.tsx` is shadcn's Card with `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`, from the Figma Card set. It adds `disabled` on `Card`, and `CardLink`. A card with a `CardLink` inside is the linked card: it shows the hover and pressed looks by itself. `interactive` is ignored (it used to turn those looks on, and on its own it made a card look clickable with nothing to click). Remove it from your code.
 
-The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px inner edge (`--border-pretty` for static cards and `--border-default` for linked or interactive cards), and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
+The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px inner edge (`--border-pretty` for static cards and `--border-default` for linked cards), and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
 
-| State (`interactive`) | Look |
+| State (linked card) | Look |
 |---|---|
 | resting | the surface above, with a pointer cursor |
 | hover | `--border-state-hover` edge and `--shadow-small` |
@@ -506,15 +506,15 @@ The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between
 | focus (the `CardLink` has keyboard focus) | a 2px `--border-state-focus` edge inside, with `--shadow-base` |
 | `disabled` | `--border-state-disabled` edge, no shadow, `--text-state-disabled` text, the link is `aria-disabled` and out of the tab order |
 
-A static card (no `interactive`) does nothing on hover. Disabled wins over focus, then pressed, hover and resting.
+A static card (no `CardLink`) does nothing on hover. Disabled wins over focus, then pressed, hover and resting.
 
-For a card that is itself the action (`vois-components` `JOB-CONTAIN-CONTENT`), put one `CardLink` in it, usually around the title. Its `::after` layer covers the whole card, so a screen reader reads one link named by the title, not a link around a block of text. `asChild` wraps a router `Link` or a `<button>`. `CardAction` sits above that layer, so a menu or button in it works on its own. In Figma, the Card's `Action`, `Content` and `Footer` are slots and `Title` and `Description` are text properties, which map to `CardAction`, `CardContent`, `CardFooter`, `CardTitle` and `CardDescription`. Anything else clickable inside the card needs `relative z-10`. The card draws the focus ring (even without `interactive`, because the link hides its own outline), so the ring is the card's edge. On a disabled card the link loses its `href` (so "open in a new tab" does nothing), and with `asChild` the child gets the real `disabled` attribute.
+For a card that is itself the action (`vois-components` `JOB-CONTAIN-CONTENT`), put one `CardLink` in it, usually around the title. Its `::after` layer covers the whole card, so a screen reader reads one link named by the title, not a link around a block of text. `asChild` wraps a router `Link` or a `<button>`. `CardAction` sits above that layer, so a menu or button in it works on its own. In Figma, the Card's `Action`, `Content` and `Footer` are slots and `Title` and `Description` are text properties, which map to `CardAction`, `CardContent`, `CardFooter`, `CardTitle` and `CardDescription`. Anything else clickable inside the card needs `relative z-10`. The card draws the focus ring (the link hides its own outline), so the ring is the card's edge. On a disabled card the link loses its `href` (so "open in a new tab" does nothing), and with `asChild` the child gets the real `disabled` attribute.
 
 ### `vois-accordion`
 
 `vois/accordion/accordion.tsx` is shadcn's Accordion (Radix) with `Accordion`, `AccordionItem`, `AccordionTrigger` and `AccordionContent`, from the Figma Accordian set (`4508:6933`, four variants: closed or open, resting or hover). Each item is its own card: `--bg-default` at rest and `--bg-subtle` on hover (the whole item, open or closed), `--shape-rounded` corners, 24 padding (`--space-padding-large`) and 16 between the header and the content. The title is 20/28 semibold `--text-primary` and the content is 16/24 `--text-subtle`. A 24 icon ends the header: a plus when closed and a close (X) when open. The icon is decorative; Radix sets `aria-expanded` on the header.
 
-The content opens and closes by height in `--motion-duration-base`. Under reduced motion the height changes at once and the content fades in (`--motion-duration-fast`) and out (`--motion-duration-instant`). Tab reaches each header, Enter or Space toggles it, and Up, Down, Home and End move between headers. `type="single"` opens one item at a time (add `collapsible` to let the open one close) and `type="multiple"` lets several be open. Use it for short related answers the reader scans and opens one by one, such as a FAQ. For one block of optional detail use `vois-collapsible`, and for panels the reader switches between use `vois-tabs`. Do not hide content people must read to finish the task.
+The content opens and closes by height in `--motion-duration-base`. Under reduced motion the height changes at once and the content fades in (`--motion-duration-fast`) and out (`--motion-duration-instant`). Tab reaches each header, Enter or Space toggles it, and Up, Down, Home and End move between headers. `type` can be left out: it defaults to `"single"`, one item open at a time, and `collapsible` defaults to true, so pressing the open heading closes it (`collapsible={false}` keeps one always open). `type="multiple"` lets several be open. Disabled headings leave the tab order, as Radix does. Use it for short related answers the reader scans and opens one by one, such as a FAQ. For one block of optional detail use `vois-collapsible`, and for panels the reader switches between use `vois-tabs`. Do not hide content people must read to finish the task.
 
 Not in Figma, so chosen here: the gap between items (`--space-v-between-items`, Figma draws each item alone), and the disabled look (`--text-state-disabled` and a not-allowed cursor).
 
@@ -571,11 +571,13 @@ Use it for a few related actions that read as one control. For a choice of one v
 | Highlighted | `--select-hover` (pointer or arrow keys). Keyboard focus adds a 2px inside `--border-state-focus` ring |
 | Checked (checkbox and radio) | `--select-soft-active`, `--text-accent`, a check or a dot |
 | `variant="destructive"` | `--text-negative`, `--select-negative` when highlighted (the Figma Error state) |
-| Disabled | no fill, `--text-state-disabled`, skipped by the arrow keys |
+| Disabled | no fill, `--text-state-disabled`, skipped by the arrow keys (as in every Vois component with disabled items) |
 | Label, shortcut | 14/20 semibold and 12/16 medium, both `--text-hint` |
 | Separator | 1px `--border-pretty`, inset 24, 12 above and below |
 
 Figma binds the label and shortcut to `--text-state-instruction`, which was gray-6 (under 4.5:1) until the change in `source/figma-pending.json`, so the code uses `--text-hint`, which always reached 4.5:1. The Figma Solid Active and Aux item states are not built. For choosing a value for a field, use the Select.
+
+Arrow keys wrap from the last item to the first, in the menu and every submenu (`loop` is on by default; pass `loop={false}` to stop at the ends). Checkbox and radio items keep the menu open when chosen, so several settings can be changed in one visit; pass `closeOnSelect` on an item that should close it. Plain items close the menu.
 
 Submenus use `vois-safe-polygon`, as the Menubar does. An item or submenu trigger the pointer crosses on its way to the open submenu is held back; a pointer that turns away picks the item at once, and one that stops inside the shape picks it after 50 ms. Radix's own 300 ms shape stays on; the release focuses the item itself, so that shape does not delay it. Escape inside a submenu closes only that submenu and puts focus on its trigger; a second Escape closes the menu (Radix closes everything on the first). `DropdownMenuSub` is controlled inside for this and still takes `open`, `defaultOpen` and `onOpenChange`. `npm run dropdown-menu:test` drives both in a real browser.
 
@@ -595,7 +597,7 @@ The card is `--width-dialog-sm`, `--elevation-surface-raised`, `--shape-rounded`
 
 `vois/pagination/pagination.tsx` is shadcn's Pagination with `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext` and `PaginationEllipsis`. It is plain markup: a `nav` with `aria-label="pagination"` around a list of links. It does not know your page count. You pass `isActive` to the current page, which sets `aria-current="page"`, and `disabled` to Previous on page 1 or Next on the last page. A disabled link gets `aria-disabled`, leaves the tab order and ignores the click. The ellipsis hides its dots from a screen reader and says "More pages" instead.
 
-Number links are 32 by 32. Previous and Next are `h-7` with an icon. The active page fills with `--select-solid-active` and `--text-on-dark`, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. The active fill is about 3.5:1 in the dark theme (5.4:1 in light). It is what Figma draws, and `FIGMA-TODO.md` lists it.
+Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one takes a `--hit-area-min` (44) square to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer, where the gap grows from 12 to 16 so the areas meet and do not overlap. The active page fills with `--select-solid-active` and `--text-on-dark`, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. The active fill is about 3.5:1 in the dark theme (5.4:1 in light). It is what Figma draws, and `FIGMA-TODO.md` lists it.
 
 ### `vois-calendar`
 
@@ -617,7 +619,7 @@ It exports `safePolygon`, `isInsidePolygon`, `isHeadingTo` and `createSafePolygo
 
 ### `vois-menubar`
 
-`vois/menubar/menubar.tsx` is shadcn's Menubar (Radix) with every shadcn part: `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarContent`, `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarGroup`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent` and `MenubarPortal`. Left and right arrows move between menus, and once one is open, hover opens its neighbors. Down opens a menu and Escape closes it. It is for an app's top-level command row (File, Edit, View). For one menu on one button use `vois-dropdown-menu`.
+`vois/menubar/menubar.tsx` is shadcn's Menubar (Radix) with every shadcn part: `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarContent`, `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarGroup`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent` and `MenubarPortal`. Left and right arrows move between menus, and once one is open, hover opens its neighbors. Down opens a menu and Escape closes it. Inside a menu, the arrow keys wrap from the last item to the first (`loop` on `MenubarContent` and `MenubarSubContent`, on by default), as in the DropdownMenu. Each trigger takes `--hit-area-min` (44) to the pointer, and `--hit-area-coarse` (48) on a coarse pointer. It is for an app's top-level command row (File, Edit, View). For one menu on one button use `vois-dropdown-menu`.
 
 Items are 40 tall with a `--space-4` gap and a full-width `--border-pretty` separator. The menu uses `--shadow-large` and shares its keyframes with the other menus (`vois-menu-keyframes`).
 
@@ -627,11 +629,11 @@ Three behaviors are added on top of Radix: a safe polygon for mouse hover (movin
 
 `vois/navigation-menu/navigation-menu.tsx` is shadcn's NavigationMenu (Radix) with `NavigationMenu` (it renders the viewport), `NavigationMenuList`, `NavigationMenuItem`, `NavigationMenuTrigger`, `NavigationMenuContent`, `NavigationMenuLink`, `NavigationMenuViewport`, plus three Figma-driven parts: `NavigationMenuTitle`, `NavigationMenuDescription` and `NavigationMenuHero`. It also exports `navigationMenuTriggerStyle` for a plain link that should look like a trigger. Use it for a site's main navigation with grouped links. It is not an app menu (`vois-menubar`) and not a list of links with no panels (a plain `nav`).
 
-Triggers are 40 tall and the chevron turns when the panel opens. The panel is the viewport: `--bg-subtle`, `--radius-small-container` and `--shadow-large`. There is no indicator, because Figma draws none.
+Triggers are 40 tall, with a hit area of `--hit-area-min` (44), and 48 (`--hit-area-coarse`) on a coarse pointer. The chevron turns when the panel opens. The panel is the viewport: `--bg-subtle`, `--radius-small-container` and `--shadow-large`. There is no indicator, because Figma draws none.
 
 ### `vois-toast`
 
-`vois/toast/toast.tsx` is Radix Toast, not Sonner, so there is no imperative `toast()` call. You hold the `open` state and render `Toast` inside a `ToastProvider` with a `ToastViewport`. Parts: `ToastProvider`, `ToastViewport`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastAction` and `ToastClose`. `Toast` draws the icon and a close button by default (`icon={false}` and `closeButton={false}` remove them). `ToastAction` needs an `altText` that says what the action does, for a screen reader.
+`vois/toast/toast.tsx` is Radix Toast, not Sonner, so there is no imperative `toast()` call. You hold the `open` state and render `Toast` inside a `ToastProvider` with a `ToastViewport`. Parts: `ToastProvider`, `ToastViewport`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastAction` and `ToastClose`. `Toast` draws the icon and a close button by default (`icon={false}` and `closeButton={false}` remove them). `ToastAction` needs an `altText` that says what the action does, for a screen reader. The 16 close X takes a `--hit-area-min` (44) square to the pointer and the action is 44 tall to it, both 48 (`--hit-area-coarse`) on a coarse pointer.
 
 Variants: `default` (the inverse of the page), `notice`, `negative`, `positive` and `info`, each with its own icon. The viewport is fixed at the bottom right on `--z-overlay`. There is no `--z-toast` token yet. Radix pauses the timer on hover and focus, and swipe closes it. Under reduced motion the toast does not rise: it fades in on `--motion-duration-fast`, and the fade-out stays.
 
@@ -680,6 +682,8 @@ This is not `vois-panel-layout`. That item places one side panel by the `DS-PANE
 `vois/command/command.tsx` is shadcn's Command (cmdk) with `Command`, `CommandDialog`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut` and `CommandSeparator`, from the Figma Command Menu. Install `vois-dialog` with it.
 
 `Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`. The search field's accessible name is cmdk's `label`: `CommandDialog` passes its `title`, or `label` when given. Give a `Command` on its own a `label` too, or the field falls back to its placeholder (`DS-A11Y-030`).
+
+Up and Down wrap at the ends (`loop` is on by default; pass `loop={false}` to stop), as in the DropdownMenu and the Menubar, and the Combobox built on it wraps too. In a `CommandDialog` the first Escape clears the search when it holds text, and the next one closes the palette. A `Command` on the page clears on Escape too. A `Command` in a Popover closes on the first Escape. A controlled `CommandInput` clears through `onValueChange("")`, so pass both `value` and `onValueChange`.
 
 ### `vois-spinner`
 

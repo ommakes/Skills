@@ -130,7 +130,7 @@
       "text": "A disabled trigger stays in the tab order and says it is disabled.",
       "support": "differs",
       "evidence": "react-collapsible: the trigger gets the native disabled attribute, which takes it out of the tab order",
-      "note": "A disabled collapsible cannot be reached with Tab. Say why it is closed in text beside it if that matters.",
+      "note": "A disabled collapsible cannot be reached with Tab. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why it is closed in text beside it if that matters.",
       "rules": []
     },
     {

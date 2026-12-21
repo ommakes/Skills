@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.64.0] - 2026-12-21
+
+### Changed
+- **The last touch-target rows, and the seven design calls from 1.63.0** (registry 0.47.0).
+  - New rows from vois-tokens `DS-A11Y-001` (not in the Notion inventory): `BHV-MENUBAR-024`, `BHV-NAVIGATION-MENU-021`, `BHV-TOAST-019` and `BHV-TOGGLE-GROUP-026` (`differs`, with the Vois file as evidence, as on the other library cards), and `BHV-PAGINATION-018` (`native`, Pagination has no library).
+  - The library fills the gap now, so these stay `differs` with Vois evidence: `BHV-DROPDOWN-MENU-003` (checkbox and radio items stay open, `closeOnSelect` to close) and `-014` (arrow keys wrap), `BHV-COMMAND-010` (wraps) and `-013` (the first Escape clears the search), `BHV-ACCORDION-001` and `-002` (single and collapsible by default).
+  - Vois-built, flipped to `native`: `BHV-CARD-005` and `-006` (a CardLink alone gives the hover look; `interactive` is ignored).
+  - Notes only, the behavior is kept on purpose: `BHV-ACCORDION-013`, `BHV-COLLAPSIBLE-011`, `BHV-TABS-003`, `BHV-TOGGLE-GROUP-016` and `BHV-DROPDOWN-MENU-023` (disabled items leave the tab order everywhere, as Radix does), and `BHV-SPINNER-009` (the default stays "Loading").
+- The `.md` cards and the retrieval index are rebuilt.
+
+---
+
 ## [1.63.0] - 2026-12-21
 
 ### Changed

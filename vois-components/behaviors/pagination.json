@@ -177,6 +177,17 @@
       "rules": [
         "DS-A11Y-011"
       ]
+    },
+    {
+      "id": "BHV-PAGINATION-018",
+      "group": "accessibility",
+      "text": "Each page number, Previous and Next has a hit area of at least the minimum size in both directions, and larger on a touch screen, while the 32 number stays 32.",
+      "support": "native",
+      "evidence": "registry/vois/pagination/pagination.tsx: itemClasses centers an ::after layer of --hit-area-min (44) by 44, and --hit-area-coarse (48) by 48 under any-pointer: coarse; PaginationContent's gap grows from 12 to 16 on a coarse pointer, so neighboring areas meet and do not overlap",
+      "note": "This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. Keep the row gap at 12 or more (16 on touch) if you change it, or the areas overlap.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
     }
   ],
   "mistakes": [

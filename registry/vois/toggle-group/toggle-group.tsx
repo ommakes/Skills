@@ -21,8 +21,8 @@
 //
 // Keyboard (Radix roving focus): one tab stop for the group, arrow keys move between items and skip
 // disabled ones, Space or Enter presses. `type="single"` lets one item be on (pressing it again turns it
-// off), `type="multiple"` lets any number be on. Items are at least --hit-area-min tall to the pointer
-// (DS-A11Y-001). An icon-only item needs an aria-label.
+// off), `type="multiple"` lets any number be on. Items are at least --hit-area-min tall to the pointer,
+// and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001). An icon-only item needs an aria-label.
 //
 // Which state wins: disabled, then focus, then selected, then hover, then unselected.
 //
@@ -55,8 +55,10 @@ const toggleGroupItemClasses = [
   "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   // One shared line: each item after the first sits 1px over its neighbour.
   "not-first:-ml-px first:rounded-l-[var(--shape-subtle)] last:rounded-r-[var(--shape-subtle)]",
-  // A taller pointer target without a taller button (the same trick as Segmented Control).
+  // A taller pointer target without a taller button (the same trick as Segmented Control): --hit-area-min, and
+  // --hit-area-coarse (48) on a coarse pointer, as on the Button (DS-A11Y-001).
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+  "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
   "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:not-disabled:bg-[color:var(--toggle-group-hover)] hover:not-disabled:text-[color:var(--icon-primary)]",
   "data-[state=on]:not-disabled:bg-[color:var(--toggle-group-selected)] data-[state=on]:not-disabled:text-[color:var(--icon-primary)]",

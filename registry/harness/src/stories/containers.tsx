@@ -24,7 +24,7 @@ export const card: Story = {
         <CardContent>Three drafts are waiting for review.</CardContent>
         <CardFooter><Button variant="secondary" size="sm">Review</Button></CardFooter>
       </Card>
-      <Card interactive>
+      <Card>
         <CardHeader>
           <CardTitle><CardLink href="#project">Project Atlas</CardLink></CardTitle>
           <CardDescription>The whole card is the link.</CardDescription>
@@ -46,7 +46,7 @@ export const cardDisabled: Story = {
   items: ["vois-card"],
   render: () => (
     <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
-      <Card interactive disabled>
+      <Card disabled>
         <CardHeader>
           <CardTitle><CardLink href="#archived">Archived project</CardLink></CardTitle>
           <CardDescription>Disabled card.</CardDescription>

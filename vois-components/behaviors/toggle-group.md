@@ -53,7 +53,7 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 ## State
 
 - **BHV-TOGGLE-GROUP-015** `native` A toggle can start pressed.
-- **BHV-TOGGLE-GROUP-016** `differs` In a group, disabled toggles stay reachable with the arrow keys, are reported as disabled, and ignore presses. Arrow keys skip disabled toggles. This is the same as Tabs. Decide if that is acceptable. If not, build the focus rule yourself.
+- **BHV-TOGGLE-GROUP-016** `differs` In a group, disabled toggles stay reachable with the arrow keys, are reported as disabled, and ignore presses. Arrow keys skip disabled toggles. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why a toggle is unavailable in text the person can reach.
 - **BHV-TOGGLE-GROUP-017** `supply` A disabled toggle can be kept focusable, still ignoring presses, with an explanation of why it is unavailable. Radix does not support this. Use aria-disabled and block the press yourself.
 - **BHV-TOGGLE-GROUP-018** `native` A disabled toggle can still start pressed, and a surrounding fieldset disables it too.
 - **BHV-TOGGLE-GROUP-019** `supply` Toggles do not submit values, so a group kept in a form needs its value copied into hidden fields by hand. Radix has no form value for a toggle group.
@@ -63,6 +63,7 @@ Keep a button pressed until it is pressed again, such as turning on bold, in a g
 - **BHV-TOGGLE-GROUP-020** `native` A toggle is a native button that reports whether it is pressed, so screen readers announce the state while the label stays unchanged. True for type=multiple. A type=single group announces radios, not toggles. See the group role line.
 - **BHV-TOGGLE-GROUP-021** `supply` An icon-only toggle needs an accessible label, and an icon inside a toggle is hidden from screen readers. vois-toggle-group sets neither. Add aria-label to the item and aria-hidden to the icon. (DS-A11Y-007)
 - **BHV-TOGGLE-GROUP-022** `differs` A group has the group role rather than toolbar or radio group, so it can sit inside a toolbar, and its toggles remain buttons. Radix gives a single group radio roles and a multiple group the toolbar role. Listen to a screen reader before you ship. Decide if radio or toolbar is acceptable. In a multiple group you can pass role="group" on the root; in a single group the items stay radios.
+- **BHV-TOGGLE-GROUP-026** `differs` Each toggle has a hit area at least the minimum size tall, and larger on a touch screen, while the toggle stays the same size. Radix has no size rule. vois-toggle-group sets it. The area grows in height only: the toggles touch, so a wider area would cover the neighbor. An icon-only toggle is 40 wide. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. (DS-A11Y-001)
 
 ## Common mistakes
 

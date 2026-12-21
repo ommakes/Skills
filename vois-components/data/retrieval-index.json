@@ -1575,8 +1575,8 @@
         "id": "card",
         "rows": 18,
         "support": {
-          "differs": 4,
-          "native": 8,
+          "differs": 2,
+          "native": 10,
           "supply": 6
         }
       },
@@ -3190,10 +3190,10 @@
       "registry": "vois-menubar",
       "card": {
         "id": "menubar",
-        "rows": 23,
+        "rows": 24,
         "support": {
           "decide": 1,
-          "differs": 7,
+          "differs": 8,
           "native": 11,
           "supply": 4
         }
@@ -3203,6 +3203,12 @@
         "JOB-SECONDARY-CONTENT"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-021",
           "via": [
@@ -3237,9 +3243,9 @@
       "registry": "vois-navigation-menu",
       "card": {
         "id": "navigation-menu",
-        "rows": 20,
+        "rows": 21,
         "support": {
-          "differs": 3,
+          "differs": 4,
           "native": 12,
           "supply": 5
         }
@@ -3249,6 +3255,12 @@
         "JOB-SECONDARY-CONTENT"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-036",
           "via": [
@@ -3354,10 +3366,10 @@
       "registry": "vois-pagination",
       "card": {
         "id": "pagination",
-        "rows": 17,
+        "rows": 18,
         "support": {
           "differs": 1,
-          "native": 7,
+          "native": 8,
           "supply": 9
         }
       },
@@ -3366,6 +3378,12 @@
         "JOB-DISPLAY-DATA"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-011",
           "via": [
@@ -4875,9 +4893,9 @@
       "registry": "vois-toast",
       "card": {
         "id": "toast",
-        "rows": 18,
+        "rows": 19,
         "support": {
-          "differs": 6,
+          "differs": 7,
           "native": 7,
           "supply": 5
         }
@@ -4887,6 +4905,12 @@
         "JOB-TRANSIENT-FEEDBACK"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-009",
           "via": [
@@ -4931,9 +4955,9 @@
       "registry": "vois-toggle-group",
       "card": {
         "id": "toggle-group",
-        "rows": 25,
+        "rows": 26,
         "support": {
-          "differs": 6,
+          "differs": 7,
           "native": 12,
           "supply": 7
         }
@@ -4943,6 +4967,12 @@
         "JOB-TRIGGER-ACTION"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-001",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-A11Y-007",
           "via": [

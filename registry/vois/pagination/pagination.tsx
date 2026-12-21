@@ -19,6 +19,9 @@
 //   - Figma has no focus state. A 2px --border-state-focus outline is drawn outside the item.
 //   - Previous and Next have no disabled look. They take the number's disabled text.
 //
+// Touch: each number, Previous and Next take --hit-area-min (44) to the pointer in both directions, and 48 on a coarse
+// pointer, where the row gap grows from 12 to 16 so the areas do not overlap. Nothing visible changes size.
+//
 // Behavior: the active link gets aria-current="page". A disabled link gets aria-disabled, leaves the tab
 // order, and a press on it does nothing (the click is stopped). These are plain anchors, so pass `href` or
 // an `onClick`. To use a router's Link, render the router's own anchor with the same classes: this file
@@ -56,7 +59,7 @@ function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) 
       // role="list" keeps the list announced when CSS removes the bullets.
       role="list"
       data-slot="pagination-content"
-      className={cn("flex flex-row flex-wrap items-center justify-center gap-[var(--space-12)] px-[var(--space-padding-x-small)]", className)}
+      className={cn("flex flex-row flex-wrap items-center justify-center gap-[var(--space-12)] px-[var(--space-padding-x-small)] [@media(any-pointer:coarse)]:gap-[var(--space-16)]", className)}
       {...props}
     />
   )
@@ -78,8 +81,11 @@ const itemClasses = [
   "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:bg-[color:var(--action-icon-hover)] hover:text-[color:var(--text-state-hover)]",
   "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--border-state-focus)]",
-  // A taller pointer target without a taller item.
-  "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
+  // A larger pointer target without a larger item: --hit-area-min in both directions, centered on the item, and
+  // --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001). A 32 number with the 12 gap reaches 44 exactly, so its
+  // area meets its neighbour's and does not cover it. The gap grows to 16 on a coarse pointer for the same reason.
+  "after:absolute after:top-1/2 after:left-1/2 after:h-full after:w-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+  "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]",
   "aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:text-[color:var(--text-state-disabled)]",
 ]
 

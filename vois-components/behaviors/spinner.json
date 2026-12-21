@@ -122,7 +122,7 @@
       "text": "The spoken text names what is loading, such as \"Loading orders\".",
       "support": "differs",
       "evidence": "registry/vois/spinner/spinner.tsx: label defaults to \"Loading\"",
-      "note": "The default says only \"Loading\". Pass label with what is loading whenever the page has more than one thing that could be.",
+      "note": "The default says only \"Loading\", on purpose: a spinner cannot know what is loading. Pass label with what is loading whenever the page has more than one thing that could be.",
       "rules": [
         "DS-A11Y-037"
       ]

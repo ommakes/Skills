@@ -60,6 +60,7 @@ A short message about something that just happened, such as a save or an undo. I
 - **BHV-TOAST-013** `native` Screen readers hear the toast without moving focus. An error interrupts, and the rest wait their turn. Radix alone makes every toast foreground. Use foreground for errors only, as vois-toast does. (DS-A11Y-009, DS-A11Y-034)
 - **BHV-TOAST-014** `differs` The notification area is a labeled region. The label includes the hotkey. The region stays in the page with no toasts in it; only its pointer events are off then.
 - **BHV-TOAST-015** `supply` A toast does not hold the only copy of something the person needs. A toast can disappear before it is read. Put anything that matters on the page as well. (DS-A11Y-034)
+- **BHV-TOAST-019** `differs` The close button and the action have a hit area of at least the minimum size, and larger on a touch screen, while the 16 close icon stays 16. Radix has no size rule. vois-toast sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. (DS-A11Y-001)
 
 ## Common mistakes
 

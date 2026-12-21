@@ -114,8 +114,8 @@
       "group": "interaction",
       "text": "Plain items close the menu when chosen. Checkbox and radio items stay open by default, so several settings can be changed in one visit.",
       "support": "differs",
-      "evidence": "react-menu: CheckboxItem and RadioItem wrap MenuItem and do not prevent its close; in a real browser (Chromium) a click on a checkbox item and on a radio item each closed the menu",
-      "note": "In Radix every item closes the menu. To keep it open, call event.preventDefault() in that item's onSelect. There is no setting for the whole menu, so do it on every checkbox and radio item, or write one wrapper that does.",
+      "evidence": "react-menu: CheckboxItem and RadioItem wrap MenuItem and do not prevent its close (in a real browser, Chromium, a click on each closed the menu); registry/vois/dropdown-menu/dropdown-menu.tsx: DropdownMenuCheckboxItem and DropdownMenuRadioItem call event.preventDefault() in onSelect after the caller's onSelect, unless closeOnSelect is set",
+      "note": "In Radix every item closes the menu. vois-dropdown-menu keeps checkbox and radio items open by default. Pass closeOnSelect on an item that should close the menu. The Menubar's checkbox and radio items still close it.",
       "rules": []
     },
     {
@@ -206,8 +206,8 @@
       "group": "keyboard",
       "text": "Arrow keys move between items and wrap from the last to the first, unless looping is turned off.",
       "support": "differs",
-      "evidence": "react-menu: MenuContent loop defaults to false; dropdown-menu.tsx does not set it; in a real browser ArrowDown on the last item stayed on it",
-      "note": "Pass loop on DropdownMenuContent and on DropdownMenuSubContent if you want the SDK's wrap. Do it in every menu, so they all act the same.",
+      "evidence": "react-menu: MenuContent loop defaults to false (in a real browser ArrowDown on the last item stayed on it); registry/vois/dropdown-menu/dropdown-menu.tsx: DropdownMenuContent and DropdownMenuSubContent pass loop, true by default",
+      "note": "vois-dropdown-menu wraps, as the Menubar's menus and the Command do. Pass loop={false} to stop at the ends.",
       "rules": []
     },
     {
@@ -277,7 +277,7 @@
       "text": "Disabled items stay focusable so people can find them, but cannot run or open a submenu.",
       "support": "differs",
       "evidence": "react-menu: MenuItemImpl sets focusable to not disabled, so arrow keys and typeahead skip a disabled item; in a real browser ArrowDown went from Duplicate to Show comments past the disabled Move item",
-      "note": "In Radix a disabled item is skipped by keys, so a keyboard or screen reader user may never hear it. To keep it findable, leave off the disabled prop, set aria-disabled, and call event.preventDefault() in onSelect. Ask first, since this changes what the menu announces.",
+      "note": "In Radix a disabled item is skipped by keys, so a keyboard or screen reader user may never hear it. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why an action is unavailable in text the person can reach, or leave the item out. To keep one item findable anyway, leave off the disabled prop, set aria-disabled, and call event.preventDefault() in onSelect.",
       "rules": []
     },
     {

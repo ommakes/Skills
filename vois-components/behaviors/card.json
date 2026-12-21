@@ -90,18 +90,18 @@
       "id": "BHV-CARD-005",
       "group": "interaction",
       "text": "Hovering a card that has a CardLink shows its hover look.",
-      "support": "differs",
-      "evidence": "registry/vois/card/card.tsx: the hover and pressed looks need the interactive prop; a CardLink alone changes only the edge color",
-      "note": "Set interactive on every card that has a CardLink.",
+      "support": "native",
+      "evidence": "registry/vois/card/card.tsx: the hover and pressed looks are has-[[data-slot=card-link]] classes, so any card with a CardLink shows them; the interactive prop is ignored",
+      "note": "Put one CardLink in the card. Nothing else is needed for the hover look.",
       "rules": []
     },
     {
       "id": "BHV-CARD-006",
       "group": "interaction",
       "text": "A card that looks clickable can be reached and used with the keyboard.",
-      "support": "differs",
-      "evidence": "registry/vois/card/card.tsx: interactive adds the pointer cursor and the hover look to a div and nothing else",
-      "note": "interactive without a CardLink looks clickable but has no link, no button and no keyboard access. Always add a CardLink.",
+      "support": "native",
+      "evidence": "registry/vois/card/card.tsx: the pointer cursor and the hover and pressed looks come only from a CardLink inside, which is a real link or button that takes keyboard focus; interactive no longer changes the card",
+      "note": "A card without a CardLink looks static. The old interactive prop is ignored, so it can no longer make a card look clickable with nothing to click. Remove it from your code.",
       "rules": []
     },
     {

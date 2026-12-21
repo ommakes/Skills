@@ -69,6 +69,7 @@ A row of top-level menus for commands in a tool, such as File, Edit and View. It
 
 - **BHV-MENUBAR-017** `native` The bar has the menubar role. Each trigger has the menuitem role, aria-haspopup and aria-expanded. The menu is named by its trigger.
 - **BHV-MENUBAR-018** `native` Right to left languages swap Left and Right, and the submenu opens to the other side. Pass dir on the Root, or set it on the document.
+- **BHV-MENUBAR-024** `differs` The hit area of each top-level trigger is at least the minimum size, and larger on a touch screen, while the trigger stays the same size. Radix has no size rule. vois-menubar sets it. This row comes from vois-tokens DS-A11Y-001, not the Notion inventory. (DS-A11Y-001)
 
 ## Common mistakes
 

@@ -26,8 +26,8 @@ Show and hide sections of content from their headings.
 
 ## Interaction
 
-- **BHV-ACCORDION-001** `differs` Pressing a heading opens its panel. Pressing the same heading again closes it. Pass collapsible with type=single. Without it, the open item cannot be closed by pressing it again.
-- **BHV-ACCORDION-002** `differs` By default only one section stays open at a time, so opening a new section closes the one that was open. Radix has no default in its types. Always pass type. Use single for one section at a time. Left out in plain JavaScript, it acts as single.
+- **BHV-ACCORDION-001** `differs` Pressing a heading opens its panel. Pressing the same heading again closes it. vois-accordion is collapsible by default. Pass collapsible={false} to keep one item always open.
+- **BHV-ACCORDION-002** `differs` By default only one section stays open at a time, so opening a new section closes the one that was open. vois-accordion defaults to type="single", so type can be left out. Pass type="multiple" to let several sections stay open.
 - **BHV-ACCORDION-003** `native` Several sections can stay open at once, and each one closes on its own.
 - **BHV-ACCORDION-004** `native` A section can be set so its panel stays open until another heading is chosen instead. This is the default for type=single.
 - **BHV-ACCORDION-005** `native` Opening or closing a panel animates its height. A panel that starts open appears at once without animation. You still write the keyframes. vois-accordion does (vois-accordion-down and vois-accordion-up). Under reduced motion it does not animate the height: the height changes at once and the content fades in and out, opacity only.
@@ -44,7 +44,7 @@ Show and hide sections of content from their headings.
 
 ## Focus
 
-- **BHV-ACCORDION-013** `differs` A disabled heading stays in the tab order so people can still find it, but pressing it leaves its panel closed. A disabled heading leaves the tab order. Decide if that is acceptable. If not, use aria-disabled and block the press yourself.
+- **BHV-ACCORDION-013** `differs` A disabled heading stays in the tab order so people can still find it, but pressing it leaves its panel closed. A disabled heading leaves the tab order. Vois keeps this on purpose, so disabled items act the same in Accordion, Collapsible, Tabs, Toggle group and Dropdown menu. Say why the section is unavailable in text beside it. To keep one heading findable anyway, use aria-disabled and block the press yourself.
 - **BHV-ACCORDION-014** `native` Disabling the whole set disables every section in it. A disabled fieldset around it disables it too.
 
 ## State

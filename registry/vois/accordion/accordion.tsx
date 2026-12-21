@@ -16,9 +16,11 @@
 // React 19 <style href precedence>, because Radix waits for the close animation before it hides the content.
 //
 // Keyboard: Tab reaches each header, Enter or Space toggles it, and Up, Down, Home and End move between headers
-// (Radix). type="single" opens one item at a time; add `collapsible` so the open one can be closed.
-// type="multiple" lets several be open. Use an Accordion for a set of short, related answers or sections the
-// reader scans and opens one by one (a FAQ). For one lone block of optional detail, use a Collapsible. For
+// (Radix). The default is type="single" with `collapsible`: one item open at a time, and pressing the open heading
+// closes it (BHV-ACCORDION-001, -002). Radix has no default type and keeps a single item open unless collapsible is
+// set. Pass collapsible={false} to keep one item always open. type="multiple" lets several be open. A disabled
+// heading leaves the tab order, as Radix does, the same as disabled items in every Vois component (BHV-ACCORDION-013).
+// Use an Accordion for a set of short, related answers or sections the reader scans and opens one by one (a FAQ). For one lone block of optional detail, use a Collapsible. For
 // panels the reader switches between and wants side by side, use Tabs. Do not hide content people must read
 // to finish the task. Each header needs a text title: the trigger's name is its text (vois-tokens DS-A11Y-029).
 import * as React from "react"
@@ -29,8 +31,14 @@ import { cn } from "@/lib/utils"
 const accordionKeyframes =
   "@keyframes vois-accordion-down{from{height:0}to{height:var(--radix-accordion-content-height)}}@keyframes vois-accordion-up{from{height:var(--radix-accordion-content-height)}to{height:0}}@keyframes vois-accordion-fade-in{from{opacity:0}}@keyframes vois-accordion-fade-out{to{opacity:0}}"
 
-function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-  return <AccordionPrimitive.Root data-slot="accordion" className={cn("flex w-full flex-col gap-[var(--space-v-between-items)]", className)} {...props} />
+type AccordionProps =
+  | (Omit<AccordionPrimitive.AccordionSingleProps, "type"> & { type?: "single" } & React.RefAttributes<HTMLDivElement>)
+  | (AccordionPrimitive.AccordionMultipleProps & React.RefAttributes<HTMLDivElement>)
+
+function Accordion({ className, ...props }: AccordionProps) {
+  const root =
+    props.type === "multiple" ? props : { ...props, type: "single" as const, collapsible: props.collapsible ?? true }
+  return <AccordionPrimitive.Root data-slot="accordion" className={cn("flex w-full flex-col gap-[var(--space-v-between-items)]", className)} {...root} />
 }
 
 function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
