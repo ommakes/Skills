@@ -1,0 +1,171 @@
+{
+  "id": "specialized-inputs",
+  "name": "Specialized inputs",
+  "purpose": "Take a typed value, such as an email address, phone number, web address, US ZIP code or a person's name, with the right keyboard and autofill.",
+  "notFor": [
+    {
+      "use": "Input",
+      "when": "The value has no type in the vois-fields field table."
+    },
+    {
+      "use": "InputOTP",
+      "when": "The value is a one-time code."
+    },
+    {
+      "use": "A date field",
+      "when": "The value is a date (vois-fields dates)."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/specialized-inputs/specialized-inputs.tsx, built on registry/vois/input/input.tsx, read against vois-fields/data/field-types.json",
+    "note": "The Notion UI SDK inventory has no Specialized Inputs page, although component-names.json names one. Behaviors come from the vois-fields field table rows for email, phone, url, postal-code-us and person-name, checked against the Vois source on the checked date. Native rows rest on standard browser behavior. Not run on a phone."
+  },
+  "anatomy": [
+    {
+      "part": "EmailInput",
+      "required": false,
+      "note": "type email, inputmode email, autocomplete email."
+    },
+    {
+      "part": "PhoneInput",
+      "required": false,
+      "note": "type tel, inputmode tel, autocomplete tel."
+    },
+    {
+      "part": "UrlInput",
+      "required": false,
+      "note": "type url, inputmode url, autocomplete url."
+    },
+    {
+      "part": "UsZipCodeInput",
+      "required": false,
+      "note": "type text, inputmode numeric, autocomplete postal-code, maxLength 10."
+    },
+    {
+      "part": "PersonNameInput",
+      "required": false,
+      "note": "type text, autocomplete name, autocapitalize words."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-001",
+      "group": "interaction",
+      "text": "Each input sets the type, keyboard and autofill hint its field table row asks for.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: each wrapper sets type, inputMode and autoComplete, and turns off spellcheck",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-002",
+      "group": "interaction",
+      "text": "A caller cannot change an input's type or keyboard by mistake.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: type and inputMode are left out of the props and set after them",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-003",
+      "group": "interaction",
+      "text": "A caller can change the autofill hint, such as a work email or a billing ZIP code.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: autoComplete is set before the caller's props, so the caller's value wins",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-004",
+      "group": "interaction",
+      "text": "Phone numbers, emails and web addresses are not capitalized by the phone keyboard.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: autoCapitalize is none on every input except PersonNameInput, which capitalizes words",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-005",
+      "group": "interaction",
+      "text": "A value is checked on blur, never while typing.",
+      "support": "supply",
+      "note": "Nothing checks the value. Add the check from the field table row on blur, and show the error in a FieldError.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-006",
+      "group": "interaction",
+      "text": "A web address without a scheme gets https:// on blur.",
+      "support": "supply",
+      "note": "Add it on blur. Until then, a form that is not noValidate blocks submit of \"example.com\" with the browser's own message, because type is url.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-007",
+      "group": "interaction",
+      "text": "A phone number is grouped for the user's region on blur and stored with its country code.",
+      "support": "supply",
+      "note": "Format on blur and keep the cursor; store E.164 (vois-fields phone row).",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-008",
+      "group": "interaction",
+      "text": "A ZIP+4 gets its hyphen on blur.",
+      "support": "supply",
+      "note": "The numeric keyboard has no hyphen on some phones. Accept 9 digits and add the hyphen on blur.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-009",
+      "group": "interaction",
+      "text": "A person's name accepts any characters and any length up to 100 or more.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: PersonNameInput sets no pattern or maxLength",
+      "note": "Do not add a letters-only check or a short limit (vois-fields person-name row).",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-010",
+      "group": "state",
+      "text": "Every state of the Input (focus, error, disabled, read-only, prefill) applies.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: each wrapper renders the Vois Input and passes the other props through",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-011",
+      "group": "accessibility",
+      "text": "Each input has a visible label, and its hint and error are read with it.",
+      "support": "supply",
+      "note": "Put it in a Field. The input type tells a screen reader the kind of value, not its name.",
+      "rules": [
+        "DS-A11Y-006",
+        "DS-A11Y-031"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-012",
+      "group": "mistake",
+      "text": "Do not let the browser's own validation message be the only error. Set noValidate on the form and show your own error.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-009"
+      ]
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-013",
+      "group": "mistake",
+      "text": "Do not store a ZIP code as a number. A leading zero is part of the code.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-014",
+      "group": "mistake",
+      "text": "Do not use type number for a ZIP code or a phone number. Use these inputs.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "id": "icon-button",
+  "name": "Icon button",
+  "purpose": "Run an action everyone knows from its icon, such as close, search, add, delete or more, where there is no room for a text label.",
+  "notFor": [
+    {
+      "use": "Button",
+      "when": "The action is not one everyone knows from an icon, or there is room for a word."
+    },
+    {
+      "use": "Toggle or InspectorToggle",
+      "when": "The button stays pressed until pressed again."
+    },
+    {
+      "use": "DropdownMenu",
+      "when": "The button opens a list of actions. Use IconButton as its trigger."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/icon-button/icon-button.tsx, with registry/vois/button/button.tsx and registry/vois/tooltip/tooltip.tsx, and registry/scripts/icon-button.test.mjs",
+    "note": "Icon button is outside the Notion UI SDK inventory. Behaviors come from the DS-ICON and DS-A11Y rules and the item's own design notes, checked against the Vois source on the checked date. The name and tooltip rows are covered by icon-button.test.mjs (server render). Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "IconButton",
+      "required": true,
+      "note": "A Button with only an icon. label is required: it becomes the accessible name and the tooltip."
+    },
+    {
+      "part": "icon",
+      "required": true,
+      "note": "The glyph, such as a lucide icon. Hidden from screen readers and sized by the Button."
+    },
+    {
+      "part": "Tooltip",
+      "required": false,
+      "note": "Built in. Shows the label on hover and focus. tooltip={false} turns it off."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-ICON-BUTTON-001",
+      "group": "interaction",
+      "text": "Pressing it runs the action. Inside a form it never submits the form.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: type defaults to \"button\"",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-BUTTON-002",
+      "group": "interaction",
+      "text": "It comes in four sizes, 28, 36 (the default) and 48, each one step up on a coarse pointer, and the circular 56.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: size passes to vois-button, whose icon-sm, icon and icon-lg sizes step up under any-pointer: coarse",
+      "rules": [
+        "DS-ICON-003",
+        "DS-COMPONENT-007"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-003",
+      "group": "interaction",
+      "text": "The hit area is at least --hit-area-min, and --hit-area-coarse on a coarse pointer.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: an ::after layer sets the minimum hit area, larger under any-pointer: coarse",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-004",
+      "group": "interaction",
+      "text": "While loading, a spinner replaces the icon and the name stays the same.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: loading fades the button's children and shows the Spinner; after about a second a polite status says loadingLabel",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-BUTTON-005",
+      "group": "keyboard",
+      "text": "Enter and Space press it.",
+      "support": "native",
+      "evidence": "registry/vois/button/button.tsx: renders a native <button>",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-BUTTON-006",
+      "group": "focus",
+      "text": "Focus shows the Button's ring, and the tooltip opens on focus as well as hover.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: the Button sits in a Tooltip trigger, and Radix opens a tooltip on keyboard focus",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-007",
+      "group": "state",
+      "text": "A disabled icon button shows no tooltip.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: tooltipOpen returns false while disabled, so the tooltip stays closed",
+      "note": "Say why it is disabled in text beside it, not in a tooltip.",
+      "rules": [
+        "DS-A11Y-029"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-008",
+      "group": "state",
+      "text": "Turning disabled on and off, as while saving, keeps the same button.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: the element tree is the same whatever tooltip and disabled are, so the button is not replaced",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-BUTTON-009",
+      "group": "state",
+      "text": "The style is ghost by default, with soft and glass for icons over a surface or an image.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: variant defaults to ghost",
+      "rules": [
+        "DS-ICON-007"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-010",
+      "group": "accessibility",
+      "text": "Its name says what it does, such as \"Add to favorites\", not what it shows.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: label becomes aria-label, after the caller's props, and a caller's aria-label or aria-labelledby is dropped",
+      "note": "Write the label as an action. A missing or empty label is logged to the console, not thrown.",
+      "rules": [
+        "DS-ICON-005",
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-011",
+      "group": "accessibility",
+      "text": "The tooltip does not repeat the name to a screen reader.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: aria-describedby is the caller's or none, never the tooltip's id",
+      "rules": []
+    },
+    {
+      "id": "BHV-ICON-BUTTON-012",
+      "group": "accessibility",
+      "text": "The icon is hidden from screen readers.",
+      "support": "native",
+      "evidence": "registry/vois/icon-button/icon-button.tsx: the icon sits in a span with aria-hidden=\"true\"",
+      "rules": [
+        "DS-A11Y-008"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-ICON-BUTTON-013",
+      "group": "mistake",
+      "text": "Do not use Button size=\"icon\" for an icon-only action. Use IconButton, which cannot be left without a name.",
+      "support": "supply",
+      "rules": [
+        "DS-ICON-005"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-014",
+      "group": "mistake",
+      "text": "Do not let the targets of neighboring icon buttons overlap.",
+      "support": "supply",
+      "rules": [
+        "DS-ICON-004"
+      ]
+    },
+    {
+      "id": "BHV-ICON-BUTTON-015",
+      "group": "mistake",
+      "text": "Do not use an icon only for an action people would have to guess. Use a Button with a word.",
+      "support": "supply",
+      "rules": [
+        "DS-ICON-005"
+      ]
+    }
+  ]
+}

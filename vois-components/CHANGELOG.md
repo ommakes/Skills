@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.58.0] - 2026-12-21
+
+### Added
+- **Behavior cards for the 14 registry components that had none:** `segmented-control`, `collapsible`, `scroll-area`, `textarea`, `specialized-inputs`, `icon-button`, `button-group`, `input-group`, `choice-list`, `choice-card`, `stepper`, `panel`, `inspector` and `questionnaire` (48 cards in all). Segmented control, Collapsible, Scroll area and Textarea start from their Notion UI SDK inventory pages and are checked against the pinned Radix source (`@radix-ui/react-toggle-group` 1.2.1, `react-collapsible` 1.2.1, `react-scroll-area` 1.4.0) and the Vois files. The other ten are outside the inventory and are written from the DS rules, the vois-fields field table, the stepper reference and the questionnaire path, checked against the Vois source.
+- `component-names.json`: each of these components names its card. PollResults names the questionnaire card, which covers the whole `vois-questionnaire` item.
+- **SKILL.md:** the card list names the new cards.
+
+The cards tag what the components do not do yet as `differs` rather than fixing them here: Segmented control's hit area has no coarse-pointer step, Scroll area gives no way to put tabIndex or a name on its viewport, and the questionnaire's NPS range shows 5 before any answer, its long text does not grow, its result bars run 400ms and cut in under reduced motion, and no part sets `aria-required`.
+
+---
+
 ## [1.57.3] - 2026-12-21
 
 ### Changed

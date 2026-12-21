@@ -1,0 +1,230 @@
+{
+  "id": "choice-list",
+  "name": "Choice list",
+  "purpose": "Pick one or several options from full-width rows, where each option needs a line of explanation under its label.",
+  "notFor": [
+    {
+      "use": "RadioGroup or Checkbox",
+      "when": "The options are short and need no description."
+    },
+    {
+      "use": "ChoiceCard",
+      "when": "The choice reads better as a tile, such as a plan or a delivery speed."
+    },
+    {
+      "use": "Select",
+      "when": "There are more than about 7 options, or space is tight."
+    },
+    {
+      "use": "SegmentedControl",
+      "when": "The choice switches a view rather than setting a value."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-radio-group 1.5.1 and @radix-ui/react-roving-focus 1.2.1 (dist/index.mjs), and registry/vois/choice-list/choice-list.tsx, with registry/vois/checkbox/checkbox.tsx and registry/vois/radio-group/radio-group.tsx",
+    "note": "Choice list is outside the Notion UI SDK inventory. Behaviors come from the item's own design notes, the Radio and Checkbox cards and the DS rules, checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "ChoiceRadioGroup",
+      "required": false,
+      "note": "One choice. A Radix RadioGroup that also sets invalid and variant for its rows. Use it or ChoiceCheckboxGroup."
+    },
+    {
+      "part": "ChoiceCheckboxGroup",
+      "required": false,
+      "note": "Several choices. A role=group of checkboxes; the value is an array of the checked items."
+    },
+    {
+      "part": "ChoiceListItem",
+      "required": true,
+      "note": "One row: a <label> around the radio or checkbox, with label and an optional description."
+    },
+    {
+      "part": "Legend or label",
+      "required": true,
+      "note": "The question the group answers. Not part of the item: wrap the group in a FieldSet with a FieldLegend."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-CHOICE-LIST-001",
+      "group": "interaction",
+      "text": "A press anywhere on the row checks its radio or toggles its checkbox.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: the row is a <label> around the control, so a click on it activates the control",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-002",
+      "group": "interaction",
+      "text": "In a radio group, checking one row unchecks the others.",
+      "support": "native",
+      "evidence": "react-radio-group: RadioGroup holds one value",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-003",
+      "group": "interaction",
+      "text": "In a checkbox group, the value lists every checked row.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: toggle adds or removes the item's value from the array",
+      "note": "The array follows the order of checking. Compare it as a set.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-004",
+      "group": "interaction",
+      "text": "A disabled row cannot be checked, and a disabled group disables every row.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: useChoiceItem marks a row disabled when the group or the item is, and passes disabled to the control",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-005",
+      "group": "interaction",
+      "text": "The value takes part in a form under the group's name, and form reset restores the first value.",
+      "support": "native",
+      "evidence": "react-radio-group: with a name, each item renders a hidden radio input, and a form reset sets the initial value back; registry/vois/choice-list/choice-list.tsx passes name to each checkbox",
+      "note": "A checkbox group has no \"at least one\" rule. Check that yourself on submit.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-006",
+      "group": "keyboard",
+      "text": "A radio group is one tab stop. Tab lands on the checked row, or the first row when none is checked.",
+      "support": "native",
+      "evidence": "roving-focus: the active (checked) item takes the tab stop when the group is entered",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-007",
+      "group": "keyboard",
+      "text": "Arrow keys move to the next or previous row and check it, skipping disabled rows and wrapping at the ends.",
+      "support": "native",
+      "evidence": "react-radio-group: an item focused while an arrow key is down clicks itself, and loop defaults to true",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-008",
+      "group": "keyboard",
+      "text": "Space checks the focused radio or toggles the focused checkbox. Enter does not.",
+      "support": "native",
+      "evidence": "react-radio-group: the item prevents Enter on keydown; registry/vois/checkbox/checkbox.tsx is a Radix checkbox, which ignores Enter (BHV-CHECKBOX-005)",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-009",
+      "group": "keyboard",
+      "text": "In a checkbox group, Tab moves to each checkbox in turn.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: ChoiceCheckboxGroup is a div with role=group and no roving focus",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-010",
+      "group": "focus",
+      "text": "Keyboard focus shows the control's own ring. The row itself has no focus look.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: focus stays on the radio or checkbox, which draws its own focus ring",
+      "rules": [
+        "DS-A11Y-002"
+      ]
+    },
+    {
+      "id": "BHV-CHOICE-LIST-011",
+      "group": "state",
+      "text": "A checked row has a soft fill and a 2px accent edge.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: state checked uses --select-soft-active with a 2px --border-accent inner edge",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-012",
+      "group": "state",
+      "text": "Neighboring checked rows in a checkbox group join into one block.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: consecutive enabled checked rows drop the shared edge, the inner corners and the gap",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-013",
+      "group": "state",
+      "text": "An invalid group shows every enabled row in the negative look, and that wins over checked.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: the state order is disabled, then invalid, then checked, then resting",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-014",
+      "group": "state",
+      "text": "variant=\"aux\" uses the auxiliary fill on hover and when checked.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: the aux compound variants set --select-aux, --text-auxiliary and --border-aux",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-015",
+      "group": "accessibility",
+      "text": "Each control is named by its row's label and described by its description.",
+      "support": "native",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: the control has aria-labelledby on the label span and aria-describedby on the description span",
+      "rules": [
+        "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-CHOICE-LIST-016",
+      "group": "accessibility",
+      "text": "The group has a name that is read with each option.",
+      "support": "supply",
+      "note": "Wrap the group in a FieldSet with a FieldLegend, or pass aria-labelledby to the group.",
+      "rules": [
+        "DS-A11Y-016"
+      ]
+    },
+    {
+      "id": "BHV-CHOICE-LIST-017",
+      "group": "accessibility",
+      "text": "An invalid group says so, and its error is read with it.",
+      "support": "differs",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: invalid sets aria-invalid on the radio group, or on each checkbox in a checkbox group; nothing links an error message",
+      "note": "Show the error in text under the group and point the group's aria-describedby at it.",
+      "rules": [
+        "DS-A11Y-031",
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-CHOICE-LIST-018",
+      "group": "accessibility",
+      "text": "A required radio group says so to a screen reader.",
+      "support": "native",
+      "evidence": "react-radio-group: required sets aria-required on the radiogroup",
+      "note": "A checkbox group has no required prop. Say \"Required\" in the legend.",
+      "rules": [
+        "DS-A11Y-024"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-CHOICE-LIST-019",
+      "group": "mistake",
+      "text": "Do not put a link, button or field in the description. The whole row is a label, so a press on it also checks the row.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHOICE-LIST-020",
+      "group": "mistake",
+      "text": "Do not build selectable rows from divs with click handlers. Use these real radios and checkboxes.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-005"
+      ]
+    }
+  ]
+}

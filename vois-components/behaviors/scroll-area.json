@@ -1,0 +1,204 @@
+{
+  "id": "scroll-area",
+  "name": "Scroll area",
+  "purpose": "Give a block of content its own scrolling region with a thin, themed scrollbar, while the browser still does the scrolling.",
+  "notFor": [
+    {
+      "use": "Page scroll",
+      "when": "The content is the page itself. Let the page scroll."
+    },
+    {
+      "use": "Pagination",
+      "when": "People need to know how much there is or jump to a place in a long list."
+    },
+    {
+      "use": "Resizable",
+      "when": "People should be able to make the region bigger instead of scrolling it."
+    }
+  ],
+  "basis": {
+    "library": "radix-ui",
+    "checkedAt": "2026-12-21",
+    "source": "radix-ui 1.8.1 at @radix-ui/react-scroll-area 1.4.0 (dist/index.mjs), as registry/package-lock.json pins it, and registry/vois/scroll-area/scroll-area.tsx",
+    "note": "Behaviors come from the Scroll Area page of the Notion UI SDK inventory (2026-11-21), which describes a richer scroll area (edge states, follow-to-end, a scroll-to-end button). Rows Radix has no part for are supply. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "ScrollArea (root)",
+      "required": true,
+      "note": "The region. Give it a size. Its props go to the Radix root, not the viewport."
+    },
+    {
+      "part": "Viewport",
+      "required": true,
+      "note": "The real scroller, built in by ScrollArea. It holds your children."
+    },
+    {
+      "part": "ScrollBar",
+      "required": false,
+      "note": "A vertical bar is added for you. Add a second ScrollBar with orientation=\"horizontal\" for wide content."
+    },
+    {
+      "part": "Thumb",
+      "required": true,
+      "note": "The draggable part of a bar, built into ScrollBar. It shows only when its axis overflows."
+    },
+    {
+      "part": "Corner",
+      "required": false,
+      "note": "Built in. Fills the corner where two bars meet."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SCROLL-AREA-001",
+      "group": "interaction",
+      "text": "Wheel, touch, keyboard and find in page scroll the content as usual.",
+      "support": "native",
+      "evidence": "react-scroll-area: the viewport is a native scroller (overflow scroll on each axis that has a bar) with its own scrollbars hidden",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-002",
+      "group": "interaction",
+      "text": "Content wider than the area can be scrolled sideways.",
+      "support": "differs",
+      "evidence": "react-scroll-area: the viewport sets overflow hidden on an axis that has no ScrollBar; registry/vois/scroll-area/scroll-area.tsx adds only a vertical one",
+      "note": "Wide content is cut off. Add <ScrollBar orientation=\"horizontal\" /> for it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-003",
+      "group": "interaction",
+      "text": "Dragging the thumb moves the content as far as the thumb moves, without selecting text.",
+      "support": "native",
+      "evidence": "react-scroll-area: the scrollbar captures the pointer, turns off text selection on the body while dragging, and maps the thumb position to scrollTop",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-004",
+      "group": "interaction",
+      "text": "Escape during a thumb drag puts the content back where the drag started.",
+      "support": "supply",
+      "note": "Radix has no Escape handling for a drag. Leave it out unless a long list needs it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-005",
+      "group": "interaction",
+      "text": "Pressing the track pages toward the pointer and keeps paging while held.",
+      "support": "differs",
+      "evidence": "react-scroll-area: a press on the track moves the thumb's center to the pointer and starts a drag from there",
+      "note": "A press on the track jumps there at once. Expect it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-006",
+      "group": "interaction",
+      "text": "A wheel over the scrollbar scrolls the content, then the page once the content cannot scroll further.",
+      "support": "native",
+      "evidence": "react-scroll-area: a document wheel listener scrolls the viewport for a wheel over the bar, and only prevents the page scroll while the viewport can still scroll",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-007",
+      "group": "interaction",
+      "text": "Pressing a scrollbar never moves focus.",
+      "support": "native",
+      "evidence": "react-scroll-area: the bar and thumb are divs with no tabIndex",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-008",
+      "group": "interaction",
+      "text": "The bar shows while the pointer is over the area or it scrolls, and hides 600ms later.",
+      "support": "native",
+      "evidence": "react-scroll-area: type defaults to hover and scrollHideDelay to 600",
+      "note": "Pass type=\"always\" where the bar is the only sign that there is more.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-009",
+      "group": "interaction",
+      "text": "A hidden bar ignores the pointer, so it never catches presses meant for the content under it.",
+      "support": "native",
+      "evidence": "react-scroll-area: a hidden bar is unmounted through Presence",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-010",
+      "group": "interaction",
+      "text": "Edge fades, follow-to-end for a chat, and a scroll-to-end button.",
+      "support": "supply",
+      "note": "Radix has none of these. Build them on the viewport's scroll position if a log or chat needs them.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-011",
+      "group": "keyboard",
+      "text": "Once focus is in the area, the arrow keys, Page Up, Page Down, Home, End and Space scroll it.",
+      "support": "native",
+      "evidence": "react-scroll-area: the viewport is a native scroller, so the browser handles these keys",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-012",
+      "group": "keyboard",
+      "text": "An area that scrolls but holds nothing focusable is a tab stop of its own.",
+      "support": "differs",
+      "evidence": "react-scroll-area sets no tabIndex on the viewport, and registry/vois/scroll-area/scroll-area.tsx passes the caller's props to the root, not the viewport",
+      "note": "Chrome and Firefox make such a scroller focusable by themselves; Safari does not. There is no prop that puts tabIndex on the viewport, so in Safari a keyboard cannot scroll an area with no link or field in it.",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-013",
+      "group": "focus",
+      "text": "The focused area shows a 2px ring inside its edge.",
+      "support": "native",
+      "evidence": "registry/vois/scroll-area/scroll-area.tsx: the viewport draws a 2px --border-state-focus outline with a negative offset on focus-visible",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-SCROLL-AREA-014",
+      "group": "state",
+      "text": "The thumb is visible at rest against the page and cards, and darkens on hover and drag.",
+      "support": "native",
+      "evidence": "registry/vois/scroll-area/scroll-area.tsx: the thumb is --border-default at rest (3:1) and --border-state-hover on hover and while pressed",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-015",
+      "group": "accessibility",
+      "text": "Screen readers skip the scrollbars and scroll the content themselves.",
+      "support": "native",
+      "evidence": "react-scroll-area: the bars and corner are divs with no role or text",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-016",
+      "group": "accessibility",
+      "text": "An area worth finding has a landmark role and a spoken name, or role log for a chat.",
+      "support": "supply",
+      "note": "The viewport takes no props here. Put the role and the name on a wrapper inside it, or around the ScrollArea.",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SCROLL-AREA-017",
+      "group": "mistake",
+      "text": "Do not put a ScrollArea around the whole page. The page already scrolls.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SCROLL-AREA-018",
+      "group": "mistake",
+      "text": "Do not hide the only sign that there is more. Use type=\"always\" when nothing else shows the content continues.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

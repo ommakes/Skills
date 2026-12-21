@@ -1,0 +1,222 @@
+{
+  "id": "input-group",
+  "name": "Input group",
+  "purpose": "Put an icon, a prefix, a unit or a button inside the same box as an input, such as a search field, a password field or a URL with https:// in front.",
+  "notFor": [
+    {
+      "use": "Input",
+      "when": "The field needs nothing inside its box."
+    },
+    {
+      "use": "Combobox",
+      "when": "Typing filters a list of choices."
+    },
+    {
+      "use": "A specialized input",
+      "when": "The field is only a typed value (email, phone, URL). Wrap it in an InputGroup only if it also needs an icon or a button."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-21",
+    "source": "registry/vois/input-group/input-group.tsx, with fieldClasses from registry/vois/input/input.tsx",
+    "note": "Input group is outside the Notion UI SDK inventory; its Password Input page informs the password rows. Behaviors come from the item's own design notes and the DS rules, checked against the Vois source on the checked date. Not run in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "InputGroup",
+      "required": true,
+      "note": "The box. It looks like an Input and shows the input's states. size is default, native or compact; shape=\"pill\" is the search field."
+    },
+    {
+      "part": "InputGroupInput",
+      "required": true,
+      "note": "The native input inside. Takes prefill like the Input."
+    },
+    {
+      "part": "InputGroupAddon",
+      "required": false,
+      "note": "An icon or text at inline-start or inline-end."
+    },
+    {
+      "part": "InputGroupText",
+      "required": false,
+      "note": "Text inside the box, such as a unit. segment makes it the full-height prefix, as \"https://\"."
+    },
+    {
+      "part": "InputGroupButton",
+      "required": false,
+      "note": "A small button inside the box. size=\"segment\" is the full-height button at the end."
+    },
+    {
+      "part": "InputGroupPasswordToggle",
+      "required": false,
+      "note": "The show and hide password button."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-INPUT-GROUP-001",
+      "group": "interaction",
+      "text": "Typing, selection, paste and autofill work as in any text box.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: InputGroupInput renders one native <input> and passes its props through",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-002",
+      "group": "interaction",
+      "text": "A click anywhere in the box focuses the input.",
+      "support": "differs",
+      "evidence": "registry/vois/input-group/input-group.tsx: an addon has no click handler, and its icons are pointer-events-none, so a click on them lands on the addon",
+      "note": "The input fills the rest of the box, so most clicks reach it. A click on an icon or the side padding does nothing.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-003",
+      "group": "interaction",
+      "text": "A button inside the box never submits the form.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: InputGroupButton's type defaults to \"button\"",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-004",
+      "group": "interaction",
+      "text": "The password toggle shows and hides the password, and its name says what it will do next.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: InputGroupPasswordToggle calls onVisibleChange and is named \"Show password\" or \"Hide password\"",
+      "note": "Switch the same InputGroupInput between type password and text. Do not swap in a new input: the caret and the typed value would be lost.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-005",
+      "group": "interaction",
+      "text": "A clear button empties the field and puts focus back in it.",
+      "support": "supply",
+      "note": "Use InputGroupButton with InputGroupClearIcon and an aria-label such as \"Clear search\". Clear the value and focus the input in its onClick.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-006",
+      "group": "keyboard",
+      "text": "Tab moves to the input, then to each button in the box. Icons and text are skipped.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: addons and text are non-focusable divs and spans; buttons are native buttons",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-007",
+      "group": "focus",
+      "text": "The box shows the focus ring while its input has focus. A focused button draws its own ring instead.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: the box draws the outline under :has(input:focus-visible), and InputGroupButton has its own focus-visible outline",
+      "rules": [
+        "DS-A11Y-018"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-GROUP-008",
+      "group": "state",
+      "text": "Error, disabled and prefill on the input show on the whole box, in the Input's order: disabled, then error, then focus, then prefill, then hover.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: the box mirrors aria-invalid, :disabled and data-prefill on the input with :has() rules",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-009",
+      "group": "state",
+      "text": "Icons in the box follow its state: primary on hover and focus, negative on error, faded when disabled.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: addon colors follow the same :has() conditions as the box",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-010",
+      "group": "state",
+      "text": "The box is 36 tall, 48 in the native size and 32 when compact in a table or dense row.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: size sets --size-field-web, --size-field-native or --size-field-compact",
+      "rules": [
+        "DS-COMPONENT-007"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-GROUP-011",
+      "group": "accessibility",
+      "text": "The input has a label tied to it.",
+      "support": "supply",
+      "note": "InputGroupInput is a plain input. Put it in a Field (FieldControl around it) or give it aria-label.",
+      "rules": [
+        "DS-A11Y-006",
+        "DS-A11Y-031"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-GROUP-012",
+      "group": "accessibility",
+      "text": "The box is not announced as an extra unnamed group.",
+      "support": "differs",
+      "evidence": "registry/vois/input-group/input-group.tsx: InputGroup always renders role=group with no name",
+      "note": "Some screen readers say \"group\" before the field. Pass aria-labelledby pointing at the field's label, or role=\"presentation\" when the box only decorates one input.",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-013",
+      "group": "accessibility",
+      "text": "Icons are hidden from screen readers.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: the built-in icons set aria-hidden and focusable=false",
+      "note": "Hide icons you pass in yourself.",
+      "rules": [
+        "DS-A11Y-008"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-GROUP-014",
+      "group": "accessibility",
+      "text": "Each icon-only button in the box has a name.",
+      "support": "supply",
+      "note": "InputGroupButton does not require one, unlike IconButton. Pass aria-label.",
+      "rules": [
+        "DS-A11Y-007"
+      ]
+    },
+    {
+      "id": "BHV-INPUT-GROUP-015",
+      "group": "accessibility",
+      "text": "The password toggle has no pressed state, so it is not read as \"Hide password, pressed\".",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: the toggle omits aria-pressed and changes its name instead",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-016",
+      "group": "accessibility",
+      "text": "Buttons in the box have a hit area of at least --hit-area-min, and --hit-area-coarse on a coarse pointer.",
+      "support": "native",
+      "evidence": "registry/vois/input-group/input-group.tsx: an ::after layer sets both minimums on InputGroupButton",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-INPUT-GROUP-017",
+      "group": "mistake",
+      "text": "Do not place an icon over an Input with absolute positioning. Use InputGroup.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-INPUT-GROUP-018",
+      "group": "mistake",
+      "text": "Do not put the only label in the placeholder or in an icon.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    }
+  ]
+}
