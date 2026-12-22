@@ -24,14 +24,14 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 
 | Part | Required | Note |
 |---|---|---|
-| CardStack | yes | The pile. Props: id (names the stack), cards (value and label, back to front; the last is in front), renderCard (draws a card's face), onOrderChange (the new order when a card is brought to the front), open and onOpenChange (the open card's value, or null), label (the stack's accessible name), radius (a radius token, radii-16 by default) and cardClassName (each card's box, a string or a function of the card). |
-| CardStackHeader | yes | The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card. |
+| CardStack | yes | The pile. Install vois-card-stack; import from @/components/ui/card-stack. Props: id (names the stack, string), cards ({ value: string; label: string }[], back to front; the last is in front), renderCard ((card) => ReactNode, the card's face; it gets the same { value, label }), onOrderChange ((order: string[]) => void: the values back to front, with the pressed card last), open (string \| null) and onOpenChange ((value: string \| null) => void), label (the stack's accessible name), radius (a radius token name such as "radii-16", the default) and cardClassName (each card's box: a string, or (card) => string). |
+| CardStackHeader | yes | The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card. Put the detail above the stack in the same column, so the stack sits below it, dimmed, while the card is open; the card page and the stack never overlap. |
 
 ## Interaction
 
 - **BHV-CARD-STACK-002** `native` Pressing a card behind brings it to the front. It rises to the front place and the cards in between each step back one place, over --motion-duration-base. Enter and Space do the same, and focus stays on the card. (DS-MOTION-001)
 - **BHV-CARD-STACK-003** `native` Pressing the front card opens it: onOpenChange gets its value.
-- **BHV-CARD-STACK-016** `supply` Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin. The card-stack page shows Send and Remove card, each growing a tray out of its button. Escape closes the tray first, then the detail.
+- **BHV-CARD-STACK-016** `supply` Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin. A confirm for removing the card is an AlertDialog, not a tray (JOB-CONFIRM-DESTRUCTIVE). The card-stack page shows Send growing its tray and Remove card asking in an AlertDialog. Escape closes the tray or dialog first, then the detail.
 
 ## Focus
 
@@ -49,7 +49,7 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 
 ## Accessibility
 
-- **BHV-CARD-STACK-009** `supply` The detail is yours: move focus to its heading when it opens, and give it a Back button and Escape that call onOpenChange(null). The card-stack page shows all three. (DS-A11Y-038)
+- **BHV-CARD-STACK-009** `supply` The detail is yours: move focus to its heading when it opens (tabIndex -1, and keep a focus-visible ring on it rather than outline-none), and give it a Back button and Escape that call onOpenChange(null). The card-stack page shows all three. (DS-A11Y-038, DS-A11Y-003)
 - **BHV-CARD-STACK-010** `native` Each card behind carries a hint, read after its name, that pressing it brings it to the front.
 
 ## Common mistakes
@@ -57,4 +57,4 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 - **BHV-CARD-STACK-011** `supply` Do not render the open card in the stack and in the header at once. Render CardStackHeader only for the open value.
 - **BHV-CARD-STACK-012** `supply` Do not shrink the peek below --hit-area-min to fit more cards. Use a list when there are too many to stack. (DS-A11Y-001)
 - **BHV-CARD-STACK-013** `supply` Do not add a stagger to the cards that step back. They land together.
-- **BHV-CARD-STACK-017** `supply` Do not remove a card on one press. Ask first, for example with a tray that grows out of Remove card, and fold the card away only once it is confirmed.
+- **BHV-CARD-STACK-017** `supply` Do not remove a card on one press. Ask first in an AlertDialog (JOB-CONFIRM-DESTRUCTIVE), and set removing only once it is confirmed and the dialog has closed.

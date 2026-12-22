@@ -26,12 +26,12 @@
     {
       "part": "CardStack",
       "required": true,
-      "note": "The pile. Props: id (names the stack), cards (value and label, back to front; the last is in front), renderCard (draws a card's face), onOrderChange (the new order when a card is brought to the front), open and onOpenChange (the open card's value, or null), label (the stack's accessible name), radius (a radius token, radii-16 by default) and cardClassName (each card's box, a string or a function of the card)."
+      "note": "The pile. Install vois-card-stack; import from @/components/ui/card-stack. Props: id (names the stack, string), cards ({ value: string; label: string }[], back to front; the last is in front), renderCard ((card) => ReactNode, the card's face; it gets the same { value, label }), onOrderChange ((order: string[]) => void: the values back to front, with the pressed card last), open (string | null) and onOpenChange ((value: string | null) => void), label (the stack's accessible name), radius (a radius token name such as \"radii-16\", the default) and cardClassName (each card's box: a string, or (card) => string)."
     },
     {
       "part": "CardStackHeader",
       "required": true,
-      "note": "The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card."
+      "note": "The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card. Put the detail above the stack in the same column, so the stack sits below it, dimmed, while the card is open; the card page and the stack never overlap."
     }
   ],
   "behaviors": [
@@ -118,11 +118,12 @@
     {
       "id": "BHV-CARD-STACK-009",
       "group": "accessibility",
-      "text": "The detail is yours: move focus to its heading when it opens, and give it a Back button and Escape that call onOpenChange(null).",
+      "text": "The detail is yours: move focus to its heading when it opens (tabIndex -1, and keep a focus-visible ring on it rather than outline-none), and give it a Back button and Escape that call onOpenChange(null).",
       "support": "supply",
       "note": "The card-stack page shows all three.",
       "rules": [
-        "DS-A11Y-038"
+        "DS-A11Y-038",
+        "DS-A11Y-003"
       ]
     },
     {
@@ -155,9 +156,9 @@
     {
       "id": "BHV-CARD-STACK-016",
       "group": "interaction",
-      "text": "Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin.",
+      "text": "Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin. A confirm for removing the card is an AlertDialog, not a tray (JOB-CONFIRM-DESTRUCTIVE).",
       "support": "supply",
-      "note": "The card-stack page shows Send and Remove card, each growing a tray out of its button. Escape closes the tray first, then the detail.",
+      "note": "The card-stack page shows Send growing its tray and Remove card asking in an AlertDialog. Escape closes the tray or dialog first, then the detail.",
       "rules": []
     }
   ],
@@ -188,7 +189,7 @@
     {
       "id": "BHV-CARD-STACK-017",
       "group": "mistake",
-      "text": "Do not remove a card on one press. Ask first, for example with a tray that grows out of Remove card, and fold the card away only once it is confirmed.",
+      "text": "Do not remove a card on one press. Ask first in an AlertDialog (JOB-CONFIRM-DESTRUCTIVE), and set removing only once it is confirmed and the dialog has closed.",
       "support": "supply",
       "rules": []
     }
