@@ -261,11 +261,16 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
   React.useEffect(() => {
     if (open) heading.current?.focus({ preventScroll: true })
   }, [open])
-  // Escape closes the detail, but not while a tray is up: the tray takes that Escape for itself.
+  // Escape closes the detail, but not while a tray is up: the tray takes that Escape for itself. The tray closes
+  // during that same key press, so also skip an Escape the tray already handled or that started inside it.
   const trayUp = sending || confirming || removing
   React.useEffect(() => {
     if (!open || trayUp) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return
+      if (e.target instanceof Element && e.target.closest("[data-slot=tray]")) return
+      setOpen(null)
+    }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
   }, [open, trayUp])
