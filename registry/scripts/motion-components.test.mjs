@@ -1118,3 +1118,90 @@ test("Card stack: under reduced motion nothing travels or scales; places change 
   assert.ok(frames.some((f) => f.header && f.headerOpacity < 1), "the header fades in");
   await page.close();
 });
+
+// ---- vois-card-stack phase 2: Send and Remove from the open card -----------------------------
+
+const walletTrayFrames = (page, frames = 40) => sample(page, `
+  const sheet = document.querySelector("[data-slot=tray]");
+  const clip = sheet ? sheet.style.clipPath : "";
+  const header = document.querySelector("[data-testid=wallet-header]");
+  const face = header ? header.firstElementChild : null;
+  const m = face ? new DOMMatrixReadOnly(getComputedStyle(face).transform === "none" ? undefined : getComputedStyle(face).transform) : null;
+  const copies = [...document.querySelectorAll("[data-testid=wallet-stack] [data-slot=shared-element]")];
+  return {
+    open: !!sheet, step: sheet ? sheet.dataset.step : null, clipped: /inset\\(/.test(clip),
+    header: !!header,
+    faceOpacity: face ? Number(getComputedStyle(face).opacity) : null,
+    faceScale: m ? Math.round(m.a * 1000) / 1000 : null,
+    cards: copies.map((el) => el.dataset.card),
+    front: (copies.find((el) => el.dataset.front === "true") || {}).dataset?.card ?? null,
+    behindOpacity: copies.map((el) => Number(getComputedStyle(el.firstElementChild).opacity)),
+  };
+`, frames);
+
+async function openEveryday(page) {
+  await page.getByRole("button", { name: /^Everyday/ }).click();
+  await settle(page, 800);
+}
+
+test("Card stack Send: Send grows its tray out of the Send button, and closing puts focus back on Send", { skip }, async () => {
+  const page = await open("card-stack");
+  await openEveryday(page);
+  await page.locator("[data-testid=wallet-send]").click();
+  const frames = await walletTrayFrames(page);
+  const first = frames.find((f) => f.open);
+  assert.ok(first && first.clipped, "it starts clipped to the button's box");
+  const end = frames[frames.length - 1];
+  assert.deepEqual({ clipped: end.clipped, step: end.step }, { clipped: false, step: "send" }, "it ends as the whole sheet");
+  await page.keyboard.press("Escape");
+  await settle(page, 700);
+  const after = (await walletTrayFrames(page, 1))[0];
+  assert.deepEqual({ open: after.open, header: after.header }, { open: false, header: true }, "Escape closes the tray and leaves the card open");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Send");
+  await page.close();
+});
+
+test("Card stack Remove: Remove card grows a confirm tray out of its button, and Keep card leaves the card where it is", { skip }, async () => {
+  const page = await open("card-stack");
+  await openEveryday(page);
+  await page.locator("[data-testid=wallet-remove]").click();
+  const frames = await walletTrayFrames(page);
+  assert.ok(frames.find((f) => f.open)?.clipped, "it starts clipped to the button's box");
+  await settle(page, 400);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Keep card" }).click();
+  await settle(page, 800);
+  const after = (await walletTrayFrames(page, 1))[0];
+  assert.deepEqual({ open: after.open, header: after.header, faceOpacity: after.faceOpacity }, { open: false, header: true, faceOpacity: 1 });
+  await page.close();
+});
+
+test("Card stack Remove: confirming folds the open card away where it is, then the stack comes back with focus on the new front card", { skip }, async () => {
+  const page = await open("card-stack");
+  await openEveryday(page);
+  await page.locator("[data-testid=wallet-remove]").click();
+  await settle(page, 500);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Remove card" }).click();
+  const frames = await walletTrayFrames(page, 50);
+  assert.ok(frames.some((f) => f.header && f.faceScale !== null && f.faceScale < 0.99 && f.faceOpacity < 1), "the card shrinks and fades in place");
+  assert.ok(frames.every((f) => f.faceScale === null || f.faceScale >= 0.899), "it shrinks to 90%, never further");
+  await settle(page, 600);
+  const end = (await walletTrayFrames(page, 1))[0];
+  assert.deepEqual({ header: end.header, cards: end.cards, front: end.front }, { header: false, cards: ["travel", "savings"], front: "savings" });
+  assert.ok(end.behindOpacity.every((o) => o === 1), "the stack is back to full strength");
+  assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /^Savings/);
+  await page.close();
+});
+
+test("Card stack Remove: under reduced motion the card fades away without shrinking", { skip }, async () => {
+  const page = await open("card-stack", { reducedMotion: "reduce" });
+  await openEveryday(page);
+  await page.locator("[data-testid=wallet-remove]").click();
+  await settle(page, 500);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Remove card" }).click();
+  const frames = await walletTrayFrames(page, 40);
+  assert.ok(frames.every((f) => f.faceScale === null || f.faceScale === 1), "no shrink");
+  assert.ok(frames.some((f) => f.header && f.faceOpacity < 1), "it fades");
+  await settle(page, 600);
+  assert.deepEqual((await walletTrayFrames(page, 1))[0].cards, ["travel", "savings"]);
+  await page.close();
+});

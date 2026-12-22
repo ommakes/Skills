@@ -175,7 +175,7 @@ Use when the user sorts, groups, filters, or drags a list and needs to see where
 
 **Reduced motion:** nothing travels. Crossfade the list from the old order to the new one: items that leave fade out, new group headers fade in, and the list settles in its new order under the fade. A multi-select drag still follows the pointer, and the drop settles at once. The action bar fades in and out without a slide.
 
-The registry's `vois-card-stack` builds one case of this section, a stack of cards where a press brings a card to the front, and opens the front card into its detail header with `vois-shared-element` (`CardStack`, `CardStackHeader`; card `behaviors/card-stack.json`). Lists, groups and multi-select drag are not built yet.
+The registry's `vois-card-stack` builds one case of this section, a stack of cards where a press brings a card to the front, opens the front card into its detail header with `vois-shared-element`, and folds a removed card away in place (`CardStack`, `CardStackHeader`; card `behaviors/card-stack.json`). Lists, groups and multi-select drag are not built yet.
 
 ## 8. Status button
 

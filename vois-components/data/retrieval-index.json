@@ -1774,10 +1774,10 @@
       "registry": "vois-card-stack",
       "card": {
         "id": "card-stack",
-        "rows": 13,
+        "rows": 17,
         "support": {
-          "native": 9,
-          "supply": 4
+          "native": 11,
+          "supply": 6
         }
       },
       "jobs": [
@@ -1834,7 +1834,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "A pile of cards where a press brings one to the front and the front card opens into its detail header as one element (motion-morphs.md section 7, with section 2). Animates with Motion. Added in registry 0.56.0."
+      "note": "A pile of cards where a press brings one to the front and the front card opens into its detail header as one element (motion-morphs.md section 7, with section 2). Animates with Motion. Added in registry 0.56.0; fold-away remove in 0.57.0."
     },
     {
       "id": "Carousel",

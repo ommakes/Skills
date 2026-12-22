@@ -18,6 +18,9 @@
 //     carries the card home to the front of the stack and puts focus back on it.
 //   - The detail is yours: render CardStackHeader with the open value where its header goes, move focus to the
 //     detail's heading, and give it a Back button and Escape.
+//   - Removing: set CardStackHeader's `removing`, and the open card folds away where it is (it shrinks to 90% and
+//     fades over --motion-duration-base). In onRemoved, take it out of `cards` and close it. The cards behind come back
+//     to full strength and focus goes to the new front card.
 //   - Reduced motion: nothing travels or scales. A card that changes place fades in at its new place, the header fades
 //     in at its place, both over --motion-duration-fast, and the cards behind only dim.
 import * as React from "react"
@@ -57,11 +60,16 @@ function CardStack({ id, cards, renderCard, onOrderChange, open, onOpenChange, l
   const buttons = React.useRef<Record<string, HTMLButtonElement | null>>({})
   // The card that is on its way home. It travels over the slow token, like the open, and then gets focus.
   // Worked out during render, so the card's first frame home already carries the slow timing.
+  // A card that was removed while open has no home to go to, so focus goes to the new front card instead.
   const [returning, setReturning] = React.useState<string | null>(null)
+  const [focusFront, setFocusFront] = React.useState(false)
   const [lastOpen, setLastOpen] = React.useState<string | null>(open)
   if (lastOpen !== open) {
     setLastOpen(open)
-    setReturning(lastOpen && !open ? lastOpen : null)
+    const home = lastOpen && !open ? lastOpen : null
+    const kept = home !== null && cards.some((c) => c.value === home)
+    setReturning(kept ? home : null)
+    if (home !== null && !kept) setFocusFront(true)
   }
   React.useEffect(() => {
     if (returning) buttons.current[returning]?.focus({ preventScroll: true })
@@ -80,7 +88,12 @@ function CardStack({ id, cards, renderCard, onOrderChange, open, onOpenChange, l
 
   const shown = cards.filter((c) => c.value !== open)
   const front = shown[shown.length - 1]?.value
-  const classFor = (card: Card) => (typeof cardClassName === "function" ? cardClassName(card) : cardClassName)
+  React.useEffect(() => {
+    if (!focusFront) return
+    setFocusFront(false)
+    if (front) buttons.current[front]?.focus({ preventScroll: true })
+  }, [focusFront, front])
+  const classFor = (card: Card | undefined) => (!card ? undefined : typeof cardClassName === "function" ? cardClassName(card) : cardClassName)
 
   const press = (card: Card) => {
     if (card.value === front) return onOpenChange(card.value)
@@ -153,13 +166,30 @@ type CardStackHeaderProps = Omit<React.ComponentProps<typeof SharedElement>, "id
   stack: string
   /** The open card's value. */
   value: string
+  /** True folds the card away in place: it shrinks to 90% and fades out over --motion-duration-base. */
+  removing?: boolean
+  /** Called when the fold ends. Take the card out of `cards` and close it here. */
+  onRemoved?: () => void
 }
 
-/** The open card, drawn where the detail's header goes. It travels there from the stack as one element. */
-function CardStackHeader({ stack, value, radius = "radii-16", className, children, ...props }: CardStackHeaderProps) {
+/**
+ * The open card, drawn where the detail's header goes. It travels there from the stack as one element. With
+ * `removing`, it folds away where it is, and onRemoved tells you when to take it out of the stack.
+ */
+function CardStackHeader({ stack, value, radius = "radii-16", removing = false, onRemoved, className, children, ...props }: CardStackHeaderProps) {
+  const reduced = useReducedMotion() === true
+  const folded = reduced ? { opacity: 0, scale: 1 } : { opacity: 0, scale: 0.9 }
   return (
-    <SharedElement id={sharedId(stack, value)} travel="large" radius={radius} data-card={value} className={cn("overflow-hidden", className)} {...props}>
-      <SharedElementContent state="header">{children}</SharedElementContent>
+    <SharedElement id={sharedId(stack, value)} travel="large" radius={radius} data-card={value} data-removing={removing ? "true" : undefined} className="overflow-hidden" {...props}>
+      <motion.div
+        className={className}
+        initial={false}
+        animate={removing ? folded : { opacity: 1, scale: 1 }}
+        transition={{ duration: reduced ? motionDuration.fast : motionDuration.base, ease: motionEase.standard }}
+        onAnimationComplete={removing ? onRemoved : undefined}
+      >
+        <SharedElementContent state="header">{children}</SharedElementContent>
+      </motion.div>
     </SharedElement>
   )
 }
