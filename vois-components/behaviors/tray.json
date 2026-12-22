@@ -143,10 +143,10 @@
     {
       "id": "BHV-TRAY-011",
       "group": "state",
-      "text": "The shadow over the sheet's top edge is clipped while the height moves.",
-      "support": "differs",
-      "evidence": "registry/vois/tray/tray.tsx: the clip is on DrawerContent, which carries the shadow",
-      "note": "The catch motion-tray.md names for the clip approach. It lasts one base duration. To keep the shadow, move it to a wrapper outside the clipped sheet.",
+      "text": "While the height moves, the sheet keeps its shadow and top edge: a plate under the sheet draws them at the moving top edge, with the same corners, and goes when the move ends.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: shadowPlate copies the sheet's box-shadow and top border onto an unfilled fixed element just before the sheet, and the clip's onUpdate sets its height and corners",
+      "note": "The clip on DrawerContent still cuts the sheet's own shadow; the plate stands in for it. Growing out of a button keeps the button's look, so it has no plate.",
       "rules": []
     },
     {

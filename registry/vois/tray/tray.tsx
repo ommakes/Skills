@@ -8,8 +8,9 @@
 //     changes. Pick the step with `step` (a TrayStep's `value`). The first TrayStep is the first step.
 //   - The height follows the step with the clip-path approach from motion-tray.md (trayPlan, motion-logic.md): the
 //     sheet holds the larger of the two heights while its top edge moves with an inset() clip, over
-//     --motion-duration-base with --motion-ease-standard, then lets go. The bottom edge never moves. The sheet's shadow
-//     is clipped during the move, the catch the spec names.
+//     --motion-duration-base with --motion-ease-standard, then lets go. The bottom edge never moves. A clip cuts off
+//     the sheet's own shadow and top edge, the catch the spec names, so during the move a plate under the sheet draws
+//     them where the top edge is: same shadow, same 1px edge, same corners. The plate goes when the move ends.
 //   - The old step fades out while the new one fades in, in the same token, the old one taken out of the flow so the
 //     sheet measures only the new one (DS-MOTION-003).
 //   - The header: a TextMorph title and one icon button. On the first step it is Close and closes the tray; on later
@@ -89,6 +90,40 @@ type TrayProps = {
 
 const CLIP_TOP = /inset\(\s*([\d.]+)px/
 
+/**
+ * A plate under the sheet, while a clip moves its top edge, that draws the shadow and the top edge the clip cuts off.
+ * It has no fill: an outer shadow paints only outside its box, and the sheet covers the rest. Same stacking context and
+ * z-index as the sheet, placed just before it, so it sits under the sheet and over the backdrop.
+ */
+function shadowPlate(el: HTMLElement) {
+  const cs = getComputedStyle(el)
+  const edge = parseFloat(cs.borderTopWidth) || 0
+  const plate = document.createElement("div")
+  plate.setAttribute("aria-hidden", "true")
+  plate.dataset.slot = "tray-shadow"
+  const r = el.getBoundingClientRect()
+  Object.assign(plate.style, {
+    position: "fixed",
+    pointerEvents: "none",
+    zIndex: cs.zIndex,
+    left: `${r.left}px`,
+    width: `${r.width}px`,
+    bottom: `${window.innerHeight - r.bottom}px`,
+    boxSizing: "border-box",
+    boxShadow: cs.boxShadow,
+    borderTop: edge ? `${edge}px solid ${cs.borderTopColor}` : "",
+  })
+  el.parentElement?.insertBefore(plate, el)
+  return {
+    /** The sheet shows `visible` px above its bottom edge, with top corners of `radius` px. */
+    update(visible: number, radius: number) {
+      plate.style.height = `${Math.max(visible, 0) + edge}px`
+      plate.style.borderRadius = `${radius}px ${radius}px 0 0`
+    },
+    remove() { plate.remove() },
+  }
+}
+
 const px = (value: string) => {
   const n = parseFloat(value)
   return Number.isFinite(n) ? n : 0
@@ -142,6 +177,8 @@ function Tray({ step, onBack, trigger, origin, relocate, children, className, op
   const title = React.useRef<HTMLHeadingElement | null>(null)
   const lastHeight = React.useRef(0)
   const running = React.useRef<AnimationPlaybackControls | null>(null)
+  const plate = React.useRef<ReturnType<typeof shadowPlate> | null>(null)
+  React.useEffect(() => () => { plate.current?.remove(); plate.current = null }, [])
   const shown = React.useRef(current?.props.value)
   // How this change was made, read when it renders: a key press swaps at once.
   const instant = React.useRef(false)
@@ -370,6 +407,8 @@ function Tray({ step, onBack, trigger, origin, relocate, children, className, op
     growing.current = null
     running.current?.stop()
     running.current = null
+    plate.current?.remove()
+    plate.current = null
     clearPaint(el)
     el.style.borderRadius = ""
     if (relocate && button) {
@@ -445,6 +484,8 @@ function Tray({ step, onBack, trigger, origin, relocate, children, className, op
       running.current.stop()
       running.current = null
     }
+    plate.current?.remove()
+    plate.current = null
     el.style.height = ""
     el.style.maxHeight = ""
     el.style.borderRadius = ""
@@ -464,22 +505,30 @@ function Tray({ step, onBack, trigger, origin, relocate, children, className, op
     const rounded = roundedPx()
     const rFrom = wasFull ? 0 : rounded
     const rTo = full ? 0 : rounded
-    const corners = (v: number) => {
+    const radiusAt = (v: number) => {
       const t = plan.clipFrom === plan.clipTo ? 1 : (v - plan.clipFrom) / (plan.clipTo - plan.clipFrom)
-      const r = lerp(rFrom, rTo, t)
-      return `round ${r}px ${r}px 0 0`
+      return lerp(rFrom, rTo, t)
     }
+    const corners = (v: number) => { const r = radiusAt(v); return `round ${r}px ${r}px 0 0` }
     el.style.height = `${plan.hold}px`
     if (resizes) {
       el.style.maxHeight = "none"
       el.style.borderRadius = "0"
     }
     el.style.clipPath = `inset(${plan.clipFrom}px 0 0 0 ${corners(plan.clipFrom)})`
+    const lit = shadowPlate(el)
+    lit.update(plan.hold - plan.clipFrom, radiusAt(plan.clipFrom))
+    plate.current = lit
     const controls = animate(plan.clipFrom, plan.clipTo, {
       duration: resizes ? motionDuration.slow : motionDuration.base,
       ease: motionEase.standard,
-      onUpdate: (v) => { el.style.clipPath = `inset(${v}px 0 0 0 ${corners(v)})` },
+      onUpdate: (v) => {
+        el.style.clipPath = `inset(${v}px 0 0 0 ${corners(v)})`
+        lit.update(plan.hold - v, radiusAt(v))
+      },
       onComplete: () => {
+        lit.remove()
+        if (plate.current === lit) plate.current = null
         el.style.height = ""
         el.style.maxHeight = ""
         el.style.borderRadius = ""

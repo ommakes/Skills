@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.73.2] - 2026-12-22
+
+### Changed
+- **Tray card:** `BHV-TRAY-011` is now native. The registry keeps the sheet's shadow and top edge while the height moves, so the `motion-tray.md` approach table says how instead of leaving it to you.
+
 ## [1.73.1] - 2026-12-22
 
 ### Changed

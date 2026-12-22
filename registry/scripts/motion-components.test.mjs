@@ -938,6 +938,39 @@ test("Send journey 2: Send money swaps to Send to in the same sheet, its top edg
   await page.close();
 });
 
+const plateFrames = (page, frames = 40) => sample(page, `
+  const sheet = document.querySelector("[data-slot=tray]");
+  const plate = document.querySelector("[data-slot=tray-shadow]");
+  const m = sheet ? /inset\\(\\s*([\\d.]+)px/.exec(sheet.style.clipPath) : null;
+  const s = sheet ? sheet.getBoundingClientRect() : null, p = plate ? plate.getBoundingClientRect() : null;
+  return {
+    clipTop: m ? Number(m[1]) : null,
+    edgeTop: s && m ? s.top + Number(m[1]) : null,
+    plate: !!plate, plateTop: p ? p.top : null, plateBottom: p ? p.bottom : null, sheetBottom: s ? s.bottom : null,
+    edge: plate ? parseFloat(getComputedStyle(plate).borderTopWidth) || 0 : 0,
+    shadow: plate ? getComputedStyle(plate).boxShadow : null,
+  };
+`, frames);
+
+test("Tray: while a step change moves the top edge, a plate under the sheet keeps its shadow and top edge there, then goes", { skip }, async () => {
+  const page = await open("send-journey");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Send money" }).click();
+  const frames = await plateFrames(page);
+  const moving = frames.filter((f) => f.clipTop !== null && f.clipTop > 0);
+  assert.ok(moving.length > 0, "the top edge moves with a clip");
+  for (const f of moving) {
+    assert.ok(f.plate, "a plate is under the sheet while it moves");
+    assert.ok(f.shadow && f.shadow !== "none", `the plate carries the sheet's shadow: ${f.shadow}`);
+    assert.ok(Math.abs(f.plateTop + f.edge - f.edgeTop) <= 2, `the plate's top follows the edge: ${f.plateTop} + ${f.edge} vs ${f.edgeTop}`);
+    assert.ok(Math.abs(f.plateBottom - f.sheetBottom) <= 2, "the plate ends at the sheet's bottom");
+  }
+  await settle(page, 400);
+  assert.equal((await plateFrames(page, 1))[0].plate, false, "the plate goes when the move ends");
+  await page.close();
+});
+
 test("Send journey 3: picking Alex shrinks the tray into the button, then Alex travels from the row to the Send header", { skip }, async () => {
   const page = await open("send-journey");
   await journeyToWho(page);

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom"
 import { animate, useReducedMotion } from "motion/react"
 import { AmountField } from "@/components/ui/amount-field"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { CardStack, CardStackHeader, type CardStackCard } from "@/components/ui/card-stack"
 import { IconMorph } from "@/components/ui/icon-morph"
@@ -303,7 +303,22 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
           </div>
           <div className="flex gap-3">
             <Button ref={sendButton} data-testid="wallet-send" disabled={removing} onClick={() => setSending(true)}>Send</Button>
-            <Button variant="destructive-soft" data-testid="wallet-remove" disabled={removing} onClick={() => setConfirming(true)}>Remove card</Button>
+            {/* The trigger is what the dialog gives focus back to when it closes. */}
+            <AlertDialog open={confirming} onOpenChange={setConfirming}>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive-soft" data-testid="wallet-remove" disabled={removing}>Remove card</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent data-testid="wallet-remove-dialog">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remove {detail.label}?</AlertDialogTitle>
+                </AlertDialogHeader>
+                <AlertDialogDescription>It leaves this wallet. You can add it again later from your bank.</AlertDialogDescription>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep card</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive-soft" onClick={confirmRemove}>Remove card</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
           <Tray open={sending} onOpenChange={setSending} origin={sendButton} step="send">
             <TrayStep value="send" title={`Send from ${detail.label}`}>
@@ -316,18 +331,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
               </TrayFooter>
             </TrayStep>
           </Tray>
-          <AlertDialog open={confirming} onOpenChange={setConfirming}>
-            <AlertDialogContent data-testid="wallet-remove-dialog">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Remove {detail.label}?</AlertDialogTitle>
-              </AlertDialogHeader>
-              <AlertDialogDescription>It leaves this wallet. You can add it again later from your bank.</AlertDialogDescription>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep card</AlertDialogCancel>
-                <AlertDialogAction variant="destructive-soft" onClick={confirmRemove}>Remove card</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+
         </section>
       ) : null}
       <CardStack

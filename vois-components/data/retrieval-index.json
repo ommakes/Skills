@@ -5549,8 +5549,7 @@
         "id": "tray",
         "rows": 23,
         "support": {
-          "differs": 1,
-          "native": 17,
+          "native": 18,
           "supply": 5
         }
       },
