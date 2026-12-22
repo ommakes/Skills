@@ -285,6 +285,43 @@ export const trayGrow: Story = {
   render: () => <TrayGrowDemo />,
 }
 
+// Button move (motion-tray.md, Tray lifecycle item 5): the screen's Send button travels into the Review tray's footer,
+// where the same action waits, and the Edit action fades in beside it. Close brings it back to its place.
+function TrayMoveDemo() {
+  const send = React.useRef<HTMLButtonElement | null>(null)
+  const [open, setOpen] = React.useState(false)
+  return (
+    <div data-testid="tray-move-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+      <div className="flex flex-col gap-2 p-[var(--space-padding-large)]">
+        <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Send to Alex Rivera</h2>
+        <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">$42.00 from Everyday</p>
+      </div>
+      <Button ref={send} data-testid="tray-move-send" className="absolute inset-x-[var(--space-24)] bottom-[var(--space-24)]" onClick={() => setOpen(true)}>
+        Send $42.00
+      </Button>
+      <Tray open={open} onOpenChange={setOpen} relocate={send} step="review">
+        <TrayStep value="review" title="Review">
+          <dl className="flex flex-col gap-3 px-[var(--space-padding-medium)] py-[var(--space-padding-small)]">
+            <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">To</dt><dd>Alex Rivera</dd></div>
+            <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">From</dt><dd>Everyday</dd></div>
+            <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">Amount</dt><dd>$42.00</dd></div>
+          </dl>
+          <TrayFooter>
+            <Button variant="secondary" data-testid="tray-move-edit" onClick={() => setOpen(false)}>Edit</Button>
+            <Button data-testid="tray-move-target" onClick={() => setOpen(false)}>Send $42.00</Button>
+          </TrayFooter>
+        </TrayStep>
+      </Tray>
+    </div>
+  )
+}
+
+export const trayMove: Story = {
+  title: "Tray button move",
+  items: ["vois-tray", "vois-button"],
+  render: () => <TrayMoveDemo />,
+}
+
 // The indicator hand-off (motion-context.md sections 1 and 3): the collapsed button's spinner travels from where the
 // tray was to the Activity tab, keeping one identity, over --motion-duration-base. It lives in this flow, not the
 // registry, for now. Off screen or under reduced motion it does not travel: it fades in at the destination.

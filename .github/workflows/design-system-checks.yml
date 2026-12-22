@@ -230,7 +230,7 @@ jobs:
         run: npm run segmented-control:test
       - name: Motion tokens type-check against the pinned Motion
         run: npm run motion-tokens:test
-      - name: TextMorph, NumberRoll, AmountField, IconMorph, Tray (grow and expand too), Button collapse, SharedElement and the Send flow in a real browser
+      - name: TextMorph, NumberRoll, AmountField, IconMorph, Tray (grow, expand and button move too), Button collapse, SharedElement and the Send flow in a real browser
         run: npm run motion-components:test
       - name: Carousel keys, end buttons and reduced motion in a real browser
         run: npm run carousel:test

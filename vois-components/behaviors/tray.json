@@ -18,7 +18,7 @@
   ],
   "basis": {
     "library": "Vois",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-22",
     "source": "registry/vois/tray/tray.tsx, registry/vois/drawer/drawer.tsx, registry/vois/icon-morph/icon-morph.tsx, registry/vois/text-morph/text-morph.tsx, registry/vois/motion/motion-logic.ts (trayPlan, inputSource) and registry/scripts/motion-components.test.mjs",
     "note": "Written with the component on the checked date, from motion-tray.md sections 1 and 2 (the grow from a button and the expand to a full screen were added in vois-components 1.70.0) and the helpers in motion-logic.md (vois-motion-logic). Type-checked in strict mode and rendered in jsdom (the step swap, Close turning to Back, the title, focus on the title after the swap, Back); the browser tests in registry/scripts/motion-components.test.mjs cover the motion and were not run here, because this environment has no Chromium. Not run on a phone or with a screen reader. The height move uses the clip-path approach, the first in motion-tray.md's order; the tray benchmark ran on desktop Chromium only."
   },
@@ -26,7 +26,7 @@
     {
       "part": "Tray",
       "required": true,
-      "note": "A bottom vois-drawer. Props: step, the value of the TrayStep to show; onBack, the header's Back; open, defaultOpen and onOpenChange, as on Drawer; trigger, a TrayTrigger if the tray opens from one inside it; origin, the button the tray grows out of (a ref or the element), such as a floating action button."
+      "note": "A bottom vois-drawer. Props: step, the value of the TrayStep to show; onBack, the header's Back; open, defaultOpen and onOpenChange, as on Drawer; trigger, a TrayTrigger if the tray opens from one inside it; origin, the button the tray grows out of (a ref or the element), such as a floating action button; relocate, a screen's primary button whose action the step repeats in its TrayFooter with the same label, which travels into the tray (use origin or relocate, not both)."
     },
     {
       "part": "header",
@@ -152,10 +152,10 @@
     {
       "id": "BHV-TRAY-012",
       "group": "state",
-      "text": "The opening button does not carry over into the tray as the tray's own button.",
-      "support": "differs",
-      "evidence": "registry/vois/tray/tray.tsx: no button relocation (motion-tray.md, Tray lifecycle item 5)",
-      "note": "When the tray's main action is the same as the button that opened it, label it the same. When it differs, the label morph in TextMorph covers the change.",
+      "text": "With relocate, the screen's button carries over into the tray as its own button: it travels from its place to its place in the step's TrayFooter and takes that size and look over --motion-duration-base, while the sheet's top edge rises from the button's row and the header, content and secondary action fade in over the second half. Closing carries it back.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: startRelocate and paintMove; the close effect reverses it; registry/scripts/motion-components.test.mjs \"Tray move\" tests",
+      "note": "The footer button is found by its label, so it must read the same as the screen's. When the tray's action differs, label it for what it does and use the label morph (TextMorph) instead.",
       "rules": []
     },
     {
@@ -206,6 +206,16 @@
       "rules": [
         "DS-ANIMATION-004"
       ]
+    },
+    {
+      "id": "BHV-TRAY-022",
+      "group": "state",
+      "text": "Under reduced motion the button does not travel: the tray fades in place and the screen's button stays where it is.",
+      "support": "native",
+      "evidence": "registry/vois/tray/tray.tsx: startRelocate returns early under reduced motion and data-grow is off",
+      "rules": [
+        "DS-ANIMATION-004"
+      ]
     }
   ],
   "mistakes": [
@@ -236,6 +246,13 @@
       "id": "BHV-TRAY-021",
       "group": "mistake",
       "text": "Do not pass an origin that moves or scrolls away while the tray is open. The tray shrinks back to where the button is when it closes.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-TRAY-023",
+      "group": "mistake",
+      "text": "Do not use relocate when the tray's button is a different action. Moving a button that then does something else misleads; label it for its action and morph the label instead.",
       "support": "supply",
       "rules": []
     }

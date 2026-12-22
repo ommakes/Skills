@@ -794,3 +794,86 @@ test("Tray grow: under reduced motion nothing grows; the tray fades in and the b
   for (const f of frames) if (f.open) assert.equal(f.fabHidden, false, "the button stays");
   await page.close();
 });
+
+// ---- vois-tray: the screen's button moving into the tray's footer --------------------------------
+
+const moveFrames = (page, frames = 40) => sample(page, `
+  const sheet = document.querySelector("[data-slot=tray]");
+  const send = document.querySelector("[data-testid=tray-move-send]");
+  const target = document.querySelector("[data-testid=tray-move-target]");
+  const edit = document.querySelector("[data-testid=tray-move-edit]");
+  const s = send.getBoundingClientRect();
+  const t = target ? target.getBoundingClientRect() : null;
+  const m = sheet ? /inset\\(([\\d.]+)px/.exec(sheet.style.clipPath) : null;
+  const rest = (el) => { let o = 1; for (let n = el; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
+  return {
+    open: !!sheet,
+    sendHidden: getComputedStyle(send).visibility === "hidden",
+    send: { left: s.left, top: s.top, width: s.width },
+    target: t ? { left: t.left, top: t.top, width: t.width } : null,
+    targetMoved: target ? (${MOVES})(target) : false,
+    editOpacity: edit ? rest(edit) : null,
+    clipTop: m ? Number(m[1]) : null,
+  };
+`, frames);
+
+test("Tray move: Send travels from the screen into the tray's footer and the Edit action fades in beside it", { skip }, async () => {
+  const page = await open("tray-move");
+  await page.getByRole("button", { name: "Send $42.00" }).click();
+  const frames = await moveFrames(page);
+  const first = frames.find((f) => f.open && f.target);
+  assert.ok(first, "the tray opens");
+  const end = frames[frames.length - 1];
+  const dist = (a, b) => Math.abs(a.left - b.left) + Math.abs(a.top - b.top) + Math.abs(a.width - b.width);
+  const travel = dist(end.target, first.send);
+  assert.ok(travel > 8, `the footer's place differs from the screen's: ${travel}`);
+  assert.ok(dist(first.target, first.send) < travel * 0.25,
+    `it starts in the screen button's place: ${JSON.stringify(first.target)} against ${JSON.stringify(first.send)}`);
+  assert.ok(first.editOpacity < 0.5, "Edit is not in yet");
+  assert.ok(frames.filter((f) => f.open).every((f) => f.sendHidden), "one Send button on screen in every frame");
+  const tops = frames.filter((f) => f.clipTop !== null).map((f) => f.clipTop);
+  assert.ok(tops.length > 2, "the sheet's top edge rises with a clip");
+  for (let i = 1; i < tops.length; i++) assert.ok(tops[i] <= tops[i - 1] + 0.5, "the top edge only rises");
+  assert.deepEqual({ moved: end.targetMoved, edit: end.editOpacity, clip: end.clipTop }, { moved: false, edit: 1, clip: null });
+  await page.close();
+});
+
+test("Tray move: Close carries Send back to its place on screen, which shows again with focus", { skip }, async () => {
+  const page = await open("tray-move");
+  await page.getByRole("button", { name: "Send $42.00" }).click();
+  await settle(page, 600);
+  await page.locator("[data-slot=tray] [data-slot=tray-header-action]").click();
+  const frames = await moveFrames(page, 30);
+  const moving = frames.filter((f) => f.open && f.target);
+  assert.ok(moving.length > 2, "the tray stays while Send moves back");
+  const gap = (f) => Math.abs(f.target.top - f.send.top) + Math.abs(f.target.left - f.send.left);
+  assert.ok(gap(moving[moving.length - 1]) < gap(moving[0]), "Send closes in on its place");
+  await settle(page, 500);
+  const end = (await moveFrames(page, 1))[0];
+  assert.deepEqual({ open: end.open, sendHidden: end.sendHidden }, { open: false, sendHidden: false });
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")), "tray-move-send");
+  await page.close();
+});
+
+test("Tray move: Escape carries it back too", { skip }, async () => {
+  const page = await open("tray-move");
+  await page.getByRole("button", { name: "Send $42.00" }).click();
+  await settle(page, 600);
+  await page.keyboard.press("Escape");
+  const frames = await moveFrames(page, 20);
+  assert.ok(frames.some((f) => f.open && f.targetMoved), "Send moves before the tray closes");
+  await settle(page, 500);
+  const end = (await moveFrames(page, 1))[0];
+  assert.deepEqual({ open: end.open, sendHidden: end.sendHidden }, { open: false, sendHidden: false });
+  await page.close();
+});
+
+test("Tray move: under reduced motion nothing travels; the tray fades in and the screen button stays", { skip }, async () => {
+  const page = await open("tray-move", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Send $42.00" }).click();
+  const frames = await moveFrames(page, 20);
+  for (const f of frames) assert.equal(f.targetMoved, false, "no travel");
+  for (const f of frames) assert.equal(f.clipTop, null, "no clip");
+  for (const f of frames) if (f.open) assert.equal(f.sendHidden, false, "the screen button stays");
+  await page.close();
+});

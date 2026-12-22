@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.71.0] - 2026-12-22
+
+### Changed
+- **Button relocation is built** (motion-tray.md, Tray lifecycle item 5): the registry's `vois-tray` takes `relocate`, a screen's primary button whose action the tray's step repeats with the same label. The button travels into the step's footer and takes its size, while the tray's top edge rises from the button's row and the rest fades in around it; closing carries it back. The item now says the hand-over can be done by moving the tray's own button, not only with `layoutId`.
+- **Reduced motion for a relocated button**: it stays in place on screen while the tray fades in, the same as a tray that would grow from a button. It said the button crossfades in place, which no component did.
+- Card `tray`: BHV-TRAY-012 is now native (it was the one row that differed), with new rows BHV-TRAY-022 (reduced motion) and BHV-TRAY-023 (mistake: relocating a button whose action changes). The Tray route and the Tray component note mention `relocate`.
+
 ## [1.70.0] - 2026-12-21
 
 ### Added
