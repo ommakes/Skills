@@ -322,6 +322,159 @@ export const trayMove: Story = {
   render: () => <TrayMoveDemo />,
 }
 
+// The send journey (step 3 of the persistent-element plan): one flow that shows the five motion priorities in order.
+//   1. The floating button grows the Quick actions tray out of itself (Tray `origin`, lifecycle item 2).
+//   2. Send money swaps to Choose who in the same sheet, its top edge moving (Tray steps).
+//   3. Picking a contact shrinks the tray back into the button, then the contact's row travels to the Send screen's
+//      header and changes size and state there (SharedElement).
+//   4. Continue grows the Review tray out of itself (Tray `origin`).
+//   5. Add a note expands Review to the full screen, and Done brings it back (TrayStep `full`, lifecycle item 4).
+function SendJourney({ id }: { id: (name: string) => string }) {
+  const fab = React.useRef<HTMLButtonElement | null>(null)
+  const cont = React.useRef<HTMLButtonElement | null>(null)
+  const heading = React.useRef<HTMLHeadingElement | null>(null)
+  const reduced = useReducedMotion() === true
+  const [screen, setScreen] = React.useState<"home" | "send">("home")
+  const [picked, setPicked] = React.useState<(typeof CONTACTS)[number]>(CONTACTS[0])
+  const [actions, setActions] = React.useState(false)
+  const [actionStep, setActionStep] = React.useState("actions")
+  const [review, setReview] = React.useState(false)
+  const [reviewStep, setReviewStep] = React.useState("review")
+  const [amount, setAmount] = React.useState("")
+  const [note, setNote] = React.useState("")
+  const [sent, setSent] = React.useState(false)
+  const value = amount === "" ? 0 : Number(amount)
+  const timer = React.useRef<number | undefined>(undefined)
+  React.useEffect(() => () => { window.clearTimeout(timer.current) }, [])
+  React.useEffect(() => { if (screen === "send") heading.current?.focus({ preventScroll: true }) }, [screen])
+
+  // The tray shrinks back into the floating button first; the screen changes once it has, so each move reads alone.
+  const pick = (c: (typeof CONTACTS)[number]) => {
+    setPicked(c)
+    setActions(false)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setScreen("send"), reduced ? 0 : motionDuration.base * 1000 + 50)
+  }
+  const back = () => {
+    setScreen("home")
+    setAmount("")
+    setNote("")
+    setSent(false)
+  }
+  const row = (c: (typeof CONTACTS)[number]) => (
+    <SharedElement id={`journey-${c.id}`} radius="radii-12" data-testid={`journey-row-${c.id}`} className="bg-[color:var(--bg-subtle)]">
+      <SharedElementContent state="row">
+        <span className="flex items-center gap-3 p-[var(--space-padding-small)]">
+          <Avatar size="sm"><AvatarFallback>{c.initials}</AvatarFallback></Avatar>
+          <span className="flex flex-col">
+            <span className="[font-weight:var(--font-weight-medium)]">{c.name}</span>
+            <span className="text-[length:var(--font-size-tiny)] text-[color:var(--text-secondary)]">{c.note}</span>
+          </span>
+        </span>
+      </SharedElementContent>
+    </SharedElement>
+  )
+
+  return (
+    <SharedElementGroup id={id("journey")}>
+      <div data-testid="journey" className="relative h-[560px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+        {screen === "home" ? (
+          <div data-testid="journey-home" className="flex flex-col gap-3 p-[var(--space-padding-large)]">
+            <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Activity</h2>
+            <ul aria-label="Recent" className="flex flex-col gap-2">
+              {CONTACTS.map((c) => <li key={c.id}>{row(c)}</li>)}
+            </ul>
+            <Button
+              ref={fab}
+              size="circular"
+              data-testid="journey-fab"
+              aria-label="Quick actions"
+              className="absolute right-[var(--space-24)] bottom-[var(--space-24)]"
+              onClick={() => { setActionStep("actions"); setActions(true) }}
+            >
+              <PlusIcon />
+            </Button>
+          </div>
+        ) : (
+          <div data-testid="journey-send" className="flex h-full flex-col gap-4 p-[var(--space-padding-large)]">
+            <Button variant="secondary" className="self-start" onClick={back}>Back to Activity</Button>
+            <SharedElement
+              id={`journey-${picked.id}`}
+              travel="large"
+              radius="radii-24"
+              data-testid="journey-header"
+              className="bg-[color:var(--bg-subtle)] p-[var(--space-padding-large)]"
+            >
+              <SharedElementContent state="header">
+                <div className="flex flex-col gap-3">
+                  <Avatar size="lg"><AvatarFallback>{picked.initials}</AvatarFallback></Avatar>
+                  <h2 ref={heading} tabIndex={-1} className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)] outline-none">{picked.name}</h2>
+                </div>
+              </SharedElementContent>
+            </SharedElement>
+            <label htmlFor={id("journey-amount")} className="sr-only">Amount to send</label>
+            <AmountField id={id("journey-amount")} data-testid="journey-amount" value={amount} onValueChange={setAmount} max={BALANCE} />
+            {sent ? (
+              <p role="status" data-testid="journey-sent" className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Sent {money(value)} to {picked.name}</p>
+            ) : null}
+            <Button ref={cont} data-testid="journey-continue" disabled={!(value > 0 && value <= BALANCE)} className="mt-auto w-full" onClick={() => { setReviewStep("review"); setReview(true) }}>
+              Continue
+            </Button>
+          </div>
+        )}
+        <Tray open={actions} onOpenChange={setActions} origin={fab} step={actionStep} onBack={() => setActionStep("actions")}>
+          <TrayStep value="actions" title="Quick actions">
+            <div className="flex flex-col gap-2 px-[var(--space-padding-medium)] pb-[var(--space-padding-medium)]">
+              <Button variant="secondary" onClick={() => setActionStep("who")}>Send money</Button>
+              <Button variant="secondary" onClick={() => setActions(false)}>Request money</Button>
+            </div>
+          </TrayStep>
+          <TrayStep value="who" title="Send to">
+            <ul aria-label="Contacts" className="flex flex-col gap-2 px-[var(--space-padding-medium)] pb-[var(--space-padding-medium)]">
+              {CONTACTS.map((c) => (
+                <li key={c.id}>
+                  <Button variant="ghost" data-testid={`journey-pick-${c.id}`} className="w-full justify-start" onClick={() => pick(c)}>
+                    <Avatar size="sm"><AvatarFallback>{c.initials}</AvatarFallback></Avatar>
+                    {c.name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </TrayStep>
+        </Tray>
+        <Tray open={review} onOpenChange={setReview} origin={cont} step={reviewStep} onBack={() => setReviewStep("review")}>
+          <TrayStep value="review" title="Review">
+            <dl className="flex flex-col gap-3 px-[var(--space-padding-medium)] py-[var(--space-padding-small)]">
+              <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">To</dt><dd>{picked.name}</dd></div>
+              <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">Amount</dt><dd>{money(value)}</dd></div>
+              <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">Note</dt><dd>{note === "" ? "None" : note}</dd></div>
+            </dl>
+            <TrayFooter>
+              <Button variant="secondary" data-testid="journey-add-note" onClick={() => setReviewStep("note")}>Add a note</Button>
+              <Button data-testid="journey-confirm" onClick={() => { setSent(true); setReview(false) }}>Send {money(value)}</Button>
+            </TrayFooter>
+          </TrayStep>
+          <TrayStep value="note" title="Add a note" full>
+            <div className="flex flex-1 flex-col gap-3 px-[var(--space-padding-medium)] pb-[var(--space-padding-medium)]">
+              <label htmlFor={id("journey-note")} className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Note for {picked.name}</label>
+              <Textarea id={id("journey-note")} value={note} onChange={(e) => setNote(e.target.value)} rows={6} />
+            </div>
+            <TrayFooter>
+              <Button data-testid="journey-note-done" onClick={() => setReviewStep("review")}>Done</Button>
+            </TrayFooter>
+          </TrayStep>
+        </Tray>
+      </div>
+    </SharedElementGroup>
+  )
+}
+
+export const sendJourney: Story = {
+  title: "Send journey",
+  items: ["vois-tray", "vois-shared-element", "vois-amount-field", "vois-button", "vois-textarea"],
+  render: ({ id }) => <SendJourney id={id} />,
+}
+
 // The indicator hand-off (motion-context.md sections 1 and 3): the collapsed button's spinner travels from where the
 // tray was to the Activity tab, keeping one identity, over --motion-duration-base. It lives in this flow, not the
 // registry, for now. Off screen or under reduced motion it does not travel: it fades in at the destination.

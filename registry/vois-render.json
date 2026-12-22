@@ -421,6 +421,10 @@
       "path": "/tray-move"
     },
     {
+      "id": "send-journey",
+      "path": "/send-journey"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },
