@@ -1025,10 +1025,13 @@ const stackFrames = (page, name, frames = 60) => sample(page, `
   };
 `, frames);
 
+// A card behind is covered except for the strip it shows above the next card, so press that strip, as a person does.
+const pressStrip = (page, name) => page.getByRole("button", { name }).click({ position: { x: 24, y: 12 } });
+
 test("Card stack: pressing a card behind brings it to the front, the others step back, and focus stays on it", { skip }, async () => {
   const page = await open("card-stack");
   assert.equal((await stackFrames(page, "savings", 1))[0].front, "everyday", "Everyday starts in front");
-  await page.getByRole("button", { name: /^Savings/ }).click();
+  await pressStrip(page, /^Savings/);
   const frames = await stackFrames(page, "savings", 40);
   assert.ok(frames.some((f) => f.copyMoved), "Savings rises to the front place");
   const end = frames[frames.length - 1];
@@ -1106,7 +1109,7 @@ test("Card stack: from the keyboard, Enter brings a card to the front and Enter 
 
 test("Card stack: under reduced motion nothing travels or scales; places change at once and the header fades in", { skip }, async () => {
   const page = await open("card-stack", { reducedMotion: "reduce" });
-  await page.getByRole("button", { name: /^Savings/ }).click();
+  await pressStrip(page, /^Savings/);
   for (const f of await stackFrames(page, "savings", 20)) assert.equal(f.anyMoved, false, "no travel on reorder");
   assert.equal((await stackFrames(page, "savings", 1))[0].front, "savings");
   await page.getByRole("button", { name: /^Savings/ }).click();
