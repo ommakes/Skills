@@ -31,7 +31,7 @@
     {
       "part": "CardStackHeader",
       "required": true,
-      "note": "The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, and any div prop. Give it the same box classes as the card."
+      "note": "The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card."
     }
   ],
   "behaviors": [
@@ -132,6 +132,33 @@
       "support": "native",
       "evidence": "registry/vois/card-stack/card-stack.tsx: aria-describedby points at a visually hidden hint on every card but the front one",
       "rules": []
+    },
+    {
+      "id": "BHV-CARD-STACK-014",
+      "group": "state",
+      "text": "With removing set, the open card folds away where it is: it shrinks to 90% and fades out over --motion-duration-base, then onRemoved is called. Under reduced motion it only fades, over --motion-duration-fast.",
+      "support": "native",
+      "evidence": "registry/vois/card-stack/card-stack.tsx: CardStackHeader's inner motion.div animates to scale 0.9 and opacity 0 while removing, and onAnimationComplete calls onRemoved",
+      "rules": [
+        "DS-MOTION-001",
+        "DS-ANIMATION-004"
+      ]
+    },
+    {
+      "id": "BHV-CARD-STACK-015",
+      "group": "focus",
+      "text": "When a card that was removed while open closes, focus goes to the new front card, and the cards behind come back to full strength.",
+      "support": "native",
+      "evidence": "registry/vois/card-stack/card-stack.tsx: a closed card that is no longer in cards sets focusFront, which focuses the front card's button",
+      "rules": []
+    },
+    {
+      "id": "BHV-CARD-STACK-016",
+      "group": "interaction",
+      "text": "Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin.",
+      "support": "supply",
+      "note": "The card-stack page shows Send and Remove card, each growing a tray out of its button. Escape closes the tray first, then the detail.",
+      "rules": []
     }
   ],
   "mistakes": [
@@ -155,6 +182,13 @@
       "id": "BHV-CARD-STACK-013",
       "group": "mistake",
       "text": "Do not add a stagger to the cards that step back. They land together.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-CARD-STACK-017",
+      "group": "mistake",
+      "text": "Do not remove a card on one press. Ask first, for example with a tray that grows out of Remove card, and fold the card away only once it is confirmed.",
       "support": "supply",
       "rules": []
     }

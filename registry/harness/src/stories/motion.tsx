@@ -223,7 +223,8 @@ export const sharedElementStory: Story = {
 
 // vois-card-stack (motion-morphs.md section 7, with section 2): a wallet. Cards peek out above each other, a press
 // brings one to the front, and the front card opens into the header of its detail as one element. Back or Escape
-// carries it home. The cards behind dim and drop back while it is open.
+// carries it home. The cards behind dim and drop back while it is open. In the detail, Send grows its tray out of the
+// Send button, and Remove card grows a confirm tray out of its button; confirming folds the card away.
 const WALLET = [
   { value: "travel", label: "Travel", last4: "7310", balance: "$860.25", activity: ["Hotel, $214.00", "Train, $48.50"] },
   { value: "savings", label: "Savings", last4: "5502", balance: "$12,400.00", activity: ["Transfer in, $500.00", "Interest, $18.20"] },
@@ -251,14 +252,38 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
   const stack = id("wallet")
   const [order, setOrder] = React.useState<string[]>(WALLET.map((c) => c.value))
   const [open, setOpen] = React.useState<string | null>(null)
+  const [sending, setSending] = React.useState(false)
+  const [confirming, setConfirming] = React.useState(false)
+  const [removing, setRemoving] = React.useState(false)
   const heading = React.useRef<HTMLHeadingElement | null>(null)
+  const sendButton = React.useRef<HTMLButtonElement | null>(null)
+  const removeButton = React.useRef<HTMLButtonElement | null>(null)
   React.useEffect(() => {
-    if (!open) return
-    heading.current?.focus({ preventScroll: true })
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null) }
+    if (open) heading.current?.focus({ preventScroll: true })
+  }, [open])
+  // Escape closes the detail, but not while a tray is up: the tray takes that Escape for itself. The tray closes
+  // during that same key press, so also skip an Escape the tray already handled or that started inside it.
+  const trayUp = sending || confirming || removing
+  React.useEffect(() => {
+    if (!open || trayUp) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return
+      if (e.target instanceof Element && e.target.closest("[data-slot=tray]")) return
+      setOpen(null)
+    }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [open])
+  }, [open, trayUp])
+  const confirmRemove = () => {
+    setConfirming(false)
+    // The card folds once the confirm tray has shrunk back into its button.
+    window.setTimeout(() => setRemoving(true), motionDuration.base * 1000 + 50)
+  }
+  const removed = () => {
+    setOrder((o) => o.filter((v) => v !== open))
+    setRemoving(false)
+    setOpen(null)
+  }
   const cards = order.map((v) => WALLET.find((c) => c.value === v)!).map((c) => ({ value: c.value, label: c.label }))
   const detail = WALLET.find((c) => c.value === open)
   return (
@@ -266,7 +291,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
       {detail ? (
         <section aria-labelledby={id("wallet-heading")} className="flex flex-col gap-4">
           <Button variant="secondary" className="self-start" onClick={() => setOpen(null)}>Back</Button>
-          <CardStackHeader stack={stack} value={detail.value} data-testid="wallet-header" className={walletCard(detail)}>
+          <CardStackHeader stack={stack} value={detail.value} removing={removing} onRemoved={removed} data-testid="wallet-header" className={walletCard(detail)}>
             <WalletFace card={detail} />
           </CardStackHeader>
           <div data-testid="wallet-detail" className="flex flex-col gap-2">
@@ -276,6 +301,30 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
               {detail.activity.map((a) => <li key={a}>{a}</li>)}
             </ul>
           </div>
+          <div className="flex gap-3">
+            <Button ref={sendButton} data-testid="wallet-send" disabled={removing} onClick={() => setSending(true)}>Send</Button>
+            <Button ref={removeButton} variant="destructive-soft" data-testid="wallet-remove" disabled={removing} onClick={() => setConfirming(true)}>Remove card</Button>
+          </div>
+          <Tray open={sending} onOpenChange={setSending} origin={sendButton} step="send">
+            <TrayStep value="send" title={`Send from ${detail.label}`}>
+              <dl data-testid="wallet-send-tray" className="flex flex-col gap-3 px-[var(--space-padding-medium)] py-[var(--space-padding-small)]">
+                <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">To</dt><dd>Alex Rivera</dd></div>
+                <div className="flex justify-between"><dt className="text-[color:var(--text-secondary)]">Amount</dt><dd>$50.00</dd></div>
+              </dl>
+              <TrayFooter>
+                <Button onClick={() => setSending(false)}>Send $50.00</Button>
+              </TrayFooter>
+            </TrayStep>
+          </Tray>
+          <Tray open={confirming} onOpenChange={setConfirming} origin={removeButton} step="remove">
+            <TrayStep value="remove" title={`Remove ${detail.label}?`}>
+              <p data-testid="wallet-remove-tray" className="px-[var(--space-padding-medium)] py-[var(--space-padding-small)] text-[color:var(--text-secondary)]">You can add it again later from your bank.</p>
+              <TrayFooter>
+                <Button variant="secondary" onClick={() => setConfirming(false)}>Keep card</Button>
+                <Button variant="destructive" onClick={confirmRemove}>Remove card</Button>
+              </TrayFooter>
+            </TrayStep>
+          </Tray>
         </section>
       ) : null}
       <CardStack
@@ -295,7 +344,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
 
 export const cardStack: Story = {
   title: "Card stack",
-  items: ["vois-card-stack", "vois-button"],
+  items: ["vois-card-stack", "vois-tray", "vois-button"],
   render: ({ id }) => <WalletDemo id={id} />,
 }
 

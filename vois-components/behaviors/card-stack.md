@@ -25,12 +25,17 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 | Part | Required | Note |
 |---|---|---|
 | CardStack | yes | The pile. Props: id (names the stack), cards (value and label, back to front; the last is in front), renderCard (draws a card's face), onOrderChange (the new order when a card is brought to the front), open and onOpenChange (the open card's value, or null), label (the stack's accessible name), radius (a radius token, radii-16 by default) and cardClassName (each card's box, a string or a function of the card). |
-| CardStackHeader | yes | The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, and any div prop. Give it the same box classes as the card. |
+| CardStackHeader | yes | The open card, drawn where the detail's header goes. Props: stack (the CardStack's id), value (the open card), radius, removing (folds the card away where it is), onRemoved (called when the fold ends), and any div prop. Give it the same box classes as the card. |
 
 ## Interaction
 
 - **BHV-CARD-STACK-002** `native` Pressing a card behind brings it to the front. It rises to the front place and the cards in between each step back one place, over --motion-duration-base. Enter and Space do the same, and focus stays on the card. (DS-MOTION-001)
 - **BHV-CARD-STACK-003** `native` Pressing the front card opens it: onOpenChange gets its value.
+- **BHV-CARD-STACK-016** `supply` Actions in the detail that open a tray, such as Send, grow the tray out of their own button with Tray's origin. The card-stack page shows Send and Remove card, each growing a tray out of its button. Escape closes the tray first, then the detail.
+
+## Focus
+
+- **BHV-CARD-STACK-015** `native` When a card that was removed while open closes, focus goes to the new front card, and the cards behind come back to full strength.
 
 ## State
 
@@ -40,6 +45,7 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 - **BHV-CARD-STACK-006** `native` Closing carries the card home to the front of the stack over --motion-duration-slow, and focus returns to it. (DS-A11Y-038)
 - **BHV-CARD-STACK-007** `native` A press during a move wins and continues from where the cards are on screen. (DS-MOTION-006)
 - **BHV-CARD-STACK-008** `native` Under reduced motion nothing travels or scales. A card that changes place fades in at its new place, the header fades in at its place, and the cards behind only dim, all over --motion-duration-fast. (DS-ANIMATION-004)
+- **BHV-CARD-STACK-014** `native` With removing set, the open card folds away where it is: it shrinks to 90% and fades out over --motion-duration-base, then onRemoved is called. Under reduced motion it only fades, over --motion-duration-fast. (DS-MOTION-001, DS-ANIMATION-004)
 
 ## Accessibility
 
@@ -51,3 +57,4 @@ Show a pile of cards, such as a wallet, where each card behind peeks out above t
 - **BHV-CARD-STACK-011** `supply` Do not render the open card in the stack and in the header at once. Render CardStackHeader only for the open value.
 - **BHV-CARD-STACK-012** `supply` Do not shrink the peek below --hit-area-min to fit more cards. Use a list when there are too many to stack. (DS-A11Y-001)
 - **BHV-CARD-STACK-013** `supply` Do not add a stagger to the cards that step back. They land together.
+- **BHV-CARD-STACK-017** `supply` Do not remove a card on one press. Ask first, for example with a tray that grows out of Remove card, and fold the card away only once it is confirmed.

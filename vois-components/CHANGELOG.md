@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.73.0] - 2026-12-22
+
+### Added
+- **CardStack card:** removing a card (`BHV-CARD-STACK-014`, the fold away), focus on the new front card (`015`), trays that grow out of the detail's buttons (`016`), and the mistake of removing on one press (`017`). Phase 2 of the card stack plan.
+- The `motion-morphs.md` section 7 line, the JOB-OVERLAY-INTERACTION route and the `component-names.json` entry mention the fold away.
+
 ## [1.72.0] - 2026-12-22
 
 ### Added

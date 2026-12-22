@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.57.0] - 2026-12-22
+
+Phase 2 of the card stack plan (vois-components 1.73.0). Stacks that do not set the new props behave as before.
+
+- **`vois-card-stack` removes a card:** `CardStackHeader` takes `removing` and `onRemoved`. With `removing`, the open card folds away where it is (it shrinks to 90% and fades over `--motion-duration-base`), then `onRemoved` fires so you take it out of `cards` and close it. The cards behind come back to full strength and focus goes to the new front card. Under reduced motion it only fades, over `--motion-duration-fast`. An empty stack no longer breaks.
+- The `card-stack` page's detail gets Send, which grows its tray out of the Send button, and Remove card, which grows a confirm tray out of its button and folds the card away once confirmed. Escape closes a tray before the detail.
+- `npm run motion-components:test` grows to 62 browser tests: Send growing its tray, Keep card, the fold away and the new front card, and the fold under reduced motion.
+
 ## [0.56.0] - 2026-12-22
 
 Phase 1 of the card stack plan (vois-components 1.72.0). Nothing that shipped before changes.
