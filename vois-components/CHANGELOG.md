@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.72.0] - 2026-12-22
+
+### Added
+- **CardStack card** (`behaviors/card-stack.json`) for the registry's new `vois-card-stack`: a pile of cards where a press brings a card to the front and the front card opens into its detail header as one element. Phase 1 of the card stack plan.
+- A route for it in JOB-OVERLAY-INTERACTION, lines in `motion-morphs.md` section 7 and `motion-context.md` section 1 naming the item, and a `component-names.json` entry.
+
 ## [1.71.0] - 2026-12-22
 
 ### Changed

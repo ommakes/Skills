@@ -1001,3 +1001,120 @@ test("Send journey: under reduced motion the whole journey works and nothing gro
   await page.close();
 });
 
+
+// ---- vois-card-stack: a wallet whose front card opens into its detail header ---------------
+
+const stackFrames = (page, name, frames = 60) => sample(page, `
+  const root = document.querySelector("[data-testid=wallet]");
+  const moved = (el) => { const t = el ? getComputedStyle(el).transform : "none"; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; };
+  const header = root.querySelector("[data-testid=wallet-header]");
+  const copies = [...root.querySelectorAll("[data-testid=wallet-stack] [data-slot=shared-element]")];
+  const copy = copies.find((el) => el.dataset.card === "${name}") || null;
+  const behind = copies.filter((el) => el.dataset.card !== "${name}");
+  const front = copies.find((el) => el.dataset.front === "true");
+  return {
+    header: !!header, inStack: !!copy,
+    both: !!header && !!copy,
+    headerMoved: moved(header), copyMoved: moved(copy),
+    headerOpacity: header ? Number(getComputedStyle(header).opacity) : null,
+    anyMoved: copies.some(moved),
+    front: front ? front.dataset.card : null,
+    behindOpacity: behind.map((el) => Number(getComputedStyle(el.firstElementChild).opacity)),
+    behindScaled: behind.some((el) => moved(el.firstElementChild)),
+    inert: root.querySelector("[data-testid=wallet-stack] ul")?.inert ?? null,
+  };
+`, frames);
+
+// A card behind is covered except for the strip it shows above the next card, so press that strip, as a person does.
+const pressStrip = (page, name) => page.getByRole("button", { name }).click({ position: { x: 24, y: 12 } });
+
+test("Card stack: pressing a card behind brings it to the front, the others step back, and focus stays on it", { skip }, async () => {
+  const page = await open("card-stack");
+  assert.equal((await stackFrames(page, "savings", 1))[0].front, "everyday", "Everyday starts in front");
+  await pressStrip(page, /^Savings/);
+  const frames = await stackFrames(page, "savings", 40);
+  assert.ok(frames.some((f) => f.copyMoved), "Savings rises to the front place");
+  const end = frames[frames.length - 1];
+  assert.deepEqual({ front: end.front, anyMoved: end.anyMoved }, { front: "savings", anyMoved: false }, "it settles in front");
+  assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /^Savings/);
+  await page.close();
+});
+
+test("Card stack: the front card opens into the detail header as one element, the others dim and drop back, then focus is on its name", { skip }, async () => {
+  const page = await open("card-stack");
+  await page.getByRole("button", { name: /^Everyday/ }).click();
+  const frames = await stackFrames(page, "everyday", 60);
+  assert.ok(frames.every((f) => !f.both), "one copy in every frame");
+  assert.ok(frames.some((f) => f.header && f.headerMoved), "the header travels from the card's place");
+  assert.ok(frames.every((f) => f.headerOpacity === null || f.headerOpacity === 1), "it travels, it does not fade");
+  const end = frames[frames.length - 1];
+  assert.equal(end.headerMoved, false, "it settles in place");
+  assert.ok(end.behindOpacity.length === 2 && end.behindOpacity.every((o) => o < 0.6), `the cards behind dim: ${end.behindOpacity}`);
+  assert.ok(end.behindScaled, "the cards behind drop back");
+  assert.equal(end.inert, true, "the cards behind cannot be pressed while it is open");
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Everyday");
+  await page.close();
+});
+
+test("Card stack: Back carries the card home to the front of the stack and returns focus to it", { skip }, async () => {
+  const page = await open("card-stack");
+  await page.getByRole("button", { name: /^Everyday/ }).click();
+  await settle(page, 800);
+  await page.getByRole("button", { name: "Back" }).click();
+  const frames = await stackFrames(page, "everyday", 60);
+  assert.ok(frames.every((f) => !f.both), "one copy in every frame");
+  assert.ok(frames.some((f) => f.inStack && f.copyMoved), "the card travels back from the header's place");
+  const end = frames[frames.length - 1];
+  assert.deepEqual({ front: end.front, anyMoved: end.anyMoved, inert: end.inert }, { front: "everyday", anyMoved: false, inert: false });
+  assert.ok(end.behindOpacity.every((o) => o === 1), "the cards behind are back to full strength");
+  assert.match(await page.evaluate(() => document.activeElement?.textContent ?? ""), /^Everyday/);
+  await page.close();
+});
+
+test("Card stack: Escape closes the detail too", { skip }, async () => {
+  const page = await open("card-stack");
+  await page.getByRole("button", { name: /^Everyday/ }).click();
+  await settle(page, 800);
+  await page.keyboard.press("Escape");
+  await settle(page, 800);
+  const end = (await stackFrames(page, "everyday", 1))[0];
+  assert.deepEqual({ header: end.header, inStack: end.inStack, front: end.front }, { header: false, inStack: true, front: "everyday" });
+  await page.close();
+});
+
+test("Card stack: Back during the opening move wins and the card settles home with no stuck frame", { skip }, async () => {
+  const page = await open("card-stack");
+  await page.getByRole("button", { name: /^Everyday/ }).click();
+  await page.waitForTimeout(100);
+  await page.getByRole("button", { name: "Back" }).click();
+  await settle(page, 1000);
+  const end = (await stackFrames(page, "everyday", 2))[1];
+  assert.deepEqual({ header: end.header, inStack: end.inStack, anyMoved: end.anyMoved, front: end.front }, { header: false, inStack: true, anyMoved: false, front: "everyday" });
+  assert.ok(end.behindOpacity.every((o) => o === 1));
+  await page.close();
+});
+
+test("Card stack: from the keyboard, Enter brings a card to the front and Enter again opens it", { skip }, async () => {
+  const page = await open("card-stack");
+  await page.getByRole("button", { name: /^Travel/ }).focus();
+  await page.keyboard.press("Enter");
+  await settle(page, 600);
+  assert.equal((await stackFrames(page, "travel", 1))[0].front, "travel");
+  await page.keyboard.press("Enter");
+  await settle(page, 800);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Travel");
+  assert.equal(await page.locator("[data-testid=wallet-header]").count(), 1);
+  await page.close();
+});
+
+test("Card stack: under reduced motion nothing travels or scales; places change at once and the header fades in", { skip }, async () => {
+  const page = await open("card-stack", { reducedMotion: "reduce" });
+  await pressStrip(page, /^Savings/);
+  for (const f of await stackFrames(page, "savings", 20)) assert.equal(f.anyMoved, false, "no travel on reorder");
+  assert.equal((await stackFrames(page, "savings", 1))[0].front, "savings");
+  await page.getByRole("button", { name: /^Savings/ }).click();
+  const frames = await stackFrames(page, "savings", 30);
+  for (const f of frames) assert.deepEqual({ headerMoved: f.headerMoved, behindScaled: f.behindScaled }, { headerMoved: false, behindScaled: false }, "no travel or scale");
+  assert.ok(frames.some((f) => f.header && f.headerOpacity < 1), "the header fades in");
+  await page.close();
+});

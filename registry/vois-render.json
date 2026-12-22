@@ -425,6 +425,10 @@
       "path": "/send-journey"
     },
     {
+      "id": "card-stack",
+      "path": "/card-stack"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },
