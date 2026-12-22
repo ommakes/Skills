@@ -351,6 +351,15 @@ function Tray({ step, onBack, trigger, origin, children, className, open, defaul
         data-step={current?.props.value}
         data-full={full ? "true" : undefined}
         data-grow={origin && !reduced ? "true" : undefined}
+        // The button is hidden before the dialog notes what had focus, so it would send focus to the page. Send it back
+        // to the button the tray came from instead.
+        onCloseAutoFocus={(event) => {
+          const button = originEl()
+          if (!button) return
+          event.preventDefault()
+          button.style.visibility = ""
+          button.focus({ preventScroll: true })
+        }}
         className={cn(
           "overflow-hidden",
           // Growing from a button replaces the Drawer's slide, in and out.
