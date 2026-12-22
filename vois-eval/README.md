@@ -128,6 +128,12 @@ The next full run of this model will be the first one the regression check can c
 
 It was first run through `run/subagent-harness.mjs prepare-quality` and `collect-quality`, with 3 fresh agents and the skills on, at `vois-components` 1.68.0. That run is not comparable with a `run.mjs` file, and it was not committed. **3 of 3 passed.** Each agent found the items through `vois-patterns/references/motion.md` and the `vois-components` Quick Reference, so motion rules that load only when a brief asks for motion did not stop them here. All three said they had to guess the items' props, because no card listed them all; `vois-components` 1.68.1 adds them. Two agents also looked for `vois-fields`, which the runner does not copy into the run directory. There was no skills-off arm, because stock shadcn has no amount field, tray or collapsing button to pick.
 
+## DT-08, the wallet card stack task (2026-12-22)
+
+`DT-08` asks for a wallet's cards screen in plain words and never mentions motion: three cards in a pile, tap one behind to bring it forward, tap the front one to open its page, Back, and Send or Remove from that page. It checks that an agent reaches `vois-card-stack` from the job alone, puts `CardStackHeader` on the card's page so the card travels there as one element, and opens Send in a `vois-tray`. A carousel fails it. The remove confirm is not checked.
+
+It was first run through `run/subagent-harness.mjs prepare-quality` and `collect-quality`, with 3 fresh agents and the skills on, at `vois-components` 1.73.0 and registry 0.57.0. That run is not comparable with a `run.mjs` file, and it was not committed. **3 of 3 passed.** Each agent found the item through the `vois-components` Quick Reference, `component-names.json` and the card-stack card. All three guessed what `onOrderChange` passes and where the card's page sits next to the pile. All three put `outline-none` on the heading they focus, which the detector flags as DS-A11Y-003. Two noticed that the card's tray confirm for Remove clashed with JOB-CONFIRM-DESTRUCTIVE; one used an AlertDialog anyway. `vois-components` 1.73.1 fixes all three. There was no skills-off arm, because stock shadcn has no card stack to pick.
+
 ## Using a run's results
 
 A scenario run tells you two different things, and it's worth keeping them separate:

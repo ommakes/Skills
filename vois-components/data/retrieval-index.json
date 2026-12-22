@@ -1791,6 +1791,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-003",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-038",
           "via": [
             "card"
@@ -5543,8 +5549,7 @@
         "id": "tray",
         "rows": 23,
         "support": {
-          "differs": 1,
-          "native": 17,
+          "native": 18,
           "supply": 5
         }
       },

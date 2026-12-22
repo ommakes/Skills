@@ -160,6 +160,35 @@
         }
       ],
       "notes": "The send-flow prototype (registry 0.52.0, vois-components 1.68.0): the amount goes in vois-amount-field, the review and speed steps in one vois-tray, and Confirm collapses with Button collapsed because the tray closes and the result shows in Activity (motion-context.md section 3). The prompt never mentions motion, on purpose: it tests whether an agent reaches these items from the job alone. A review in a Dialog, or a plain number input, is the obvious miss."
+    },
+    {
+      "id": "DT-08",
+      "source_rules": [
+        "JOB-OVERLAY-INTERACTION",
+        "JOB-TRIGGER-ACTION",
+        "DS-A11Y-001"
+      ],
+      "style": "concrete",
+      "review": "unreviewed",
+      "user_prompt": "Build the cards screen of a mobile wallet app. The user's three cards (Everyday, Savings, Travel) sit in a pile with the top edge of each card behind showing. Tapping a card behind brings it to the front; tapping the front card opens its page with the balance and recent activity, and Back returns to the pile. From a card's page the user can send money from it, or remove the card from the wallet after confirming.",
+      "expected_imports": [
+        "card-stack"
+      ],
+      "forbidden_imports": [
+        "carousel"
+      ],
+      "required_patterns": [
+        {
+          "id": "card-stack-header",
+          "regex": "<CardStackHeader\\b"
+        },
+        {
+          "id": "tray-import",
+          "regex": "from\\s+[\"'][^\"']*/tray[\"']"
+        }
+      ],
+      "forbidden_patterns": [],
+      "notes": "The card stack (registry 0.57.0, vois-components 1.73.0): the pile is vois-card-stack, the open card's page puts CardStackHeader where its header goes so the card travels there as one element, and Send opens a vois-tray. The prompt never mentions motion, on purpose: it tests whether an agent reaches these items from the job alone. A hand-built pile of absolutely positioned divs, a carousel, or a detail page with no CardStackHeader is the obvious miss. The remove confirm may be a Tray or an AlertDialog; neither is checked."
     }
   ]
 }

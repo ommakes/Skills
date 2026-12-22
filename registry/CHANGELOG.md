@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## [0.57.2] - 2026-12-22
+
+- **Fixed `vois-tray`:** the sheet's shadow and top edge no longer drop out while the height moves between steps or to a full screen. The clip that moves the top edge cut them off. Now a plate under the sheet, with no fill, draws the same shadow, 1px edge and corners at the moving top edge, and goes when the move ends. A close or a new step during the move takes it away too.
+- `npm run motion-components:test` grows to 63 browser tests: the plate follows the edge, carries the shadow and goes at the end.
+- The `card-stack` page opens its remove dialog from an `AlertDialogTrigger` on Remove card, so Keep card puts focus back on that button. Without a trigger the dialog sent focus to the page; the Skills browser run caught it.
+
+## [0.57.1] - 2026-12-22
+
+Phase 3 of the card stack plan, from a blind run of the new wallet design task (DT-08 in public Skills). No component changes.
+
+- The `card-stack` page asks before removing a card in an AlertDialog, as JOB-CONFIRM-DESTRUCTIVE says, in place of a one-step tray. The tray card calls a one-step tray a Drawer, and two of three agents noticed the clash. Send still grows its tray out of its button.
+- The detail's heading keeps a focus-visible ring in place of `outline-none` (DS-A11Y-003). All three agents copied `outline-none` onto the heading they focus.
+- The remove tests open the dialog by role, and one checks that Keep card puts focus back on Remove card.
+
 ## [0.57.0] - 2026-12-22
 
 Phase 2 of the card stack plan (vois-components 1.73.0). Stacks that do not set the new props behave as before.

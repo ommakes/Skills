@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { animate, useReducedMotion } from "motion/react"
 import { AmountField } from "@/components/ui/amount-field"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { CardStack, CardStackHeader, type CardStackCard } from "@/components/ui/card-stack"
 import { IconMorph } from "@/components/ui/icon-morph"
@@ -224,7 +225,7 @@ export const sharedElementStory: Story = {
 // vois-card-stack (motion-morphs.md section 7, with section 2): a wallet. Cards peek out above each other, a press
 // brings one to the front, and the front card opens into the header of its detail as one element. Back or Escape
 // carries it home. The cards behind dim and drop back while it is open. In the detail, Send grows its tray out of the
-// Send button, and Remove card grows a confirm tray out of its button; confirming folds the card away.
+// Send button, and Remove card asks in an AlertDialog (JOB-CONFIRM-DESTRUCTIVE); confirming folds the card away.
 const WALLET = [
   { value: "travel", label: "Travel", last4: "7310", balance: "$860.25", activity: ["Hotel, $214.00", "Train, $48.50"] },
   { value: "savings", label: "Savings", last4: "5502", balance: "$12,400.00", activity: ["Transfer in, $500.00", "Interest, $18.20"] },
@@ -257,7 +258,6 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
   const [removing, setRemoving] = React.useState(false)
   const heading = React.useRef<HTMLHeadingElement | null>(null)
   const sendButton = React.useRef<HTMLButtonElement | null>(null)
-  const removeButton = React.useRef<HTMLButtonElement | null>(null)
   React.useEffect(() => {
     if (open) heading.current?.focus({ preventScroll: true })
   }, [open])
@@ -268,7 +268,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
     if (!open || trayUp) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return
-      if (e.target instanceof Element && e.target.closest("[data-slot=tray]")) return
+      if (e.target instanceof Element && e.target.closest("[data-slot=tray], [role=alertdialog]")) return
       setOpen(null)
     }
     document.addEventListener("keydown", onKey)
@@ -276,7 +276,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
   }, [open, trayUp])
   const confirmRemove = () => {
     setConfirming(false)
-    // The card folds once the confirm tray has shrunk back into its button.
+    // The card folds once the dialog has closed.
     window.setTimeout(() => setRemoving(true), motionDuration.base * 1000 + 50)
   }
   const removed = () => {
@@ -295,7 +295,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
             <WalletFace card={detail} />
           </CardStackHeader>
           <div data-testid="wallet-detail" className="flex flex-col gap-2">
-            <h2 ref={heading} id={id("wallet-heading")} tabIndex={-1} className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)] outline-none">{detail.label}</h2>
+            <h2 ref={heading} id={id("wallet-heading")} tabIndex={-1} className="rounded-[var(--radii-4)] text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-[color:var(--border-state-focus)] focus-visible:outline-offset-[var(--focus-ring-offset)]">{detail.label}</h2>
             <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Balance {detail.balance}</p>
             <ul aria-label="Recent activity" className="flex flex-col gap-1 text-[length:var(--font-size-small)]">
               {detail.activity.map((a) => <li key={a}>{a}</li>)}
@@ -303,7 +303,22 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
           </div>
           <div className="flex gap-3">
             <Button ref={sendButton} data-testid="wallet-send" disabled={removing} onClick={() => setSending(true)}>Send</Button>
-            <Button ref={removeButton} variant="destructive-soft" data-testid="wallet-remove" disabled={removing} onClick={() => setConfirming(true)}>Remove card</Button>
+            {/* The trigger is what the dialog gives focus back to when it closes. */}
+            <AlertDialog open={confirming} onOpenChange={setConfirming}>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive-soft" data-testid="wallet-remove" disabled={removing}>Remove card</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent data-testid="wallet-remove-dialog">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remove {detail.label}?</AlertDialogTitle>
+                </AlertDialogHeader>
+                <AlertDialogDescription>It leaves this wallet. You can add it again later from your bank.</AlertDialogDescription>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep card</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive-soft" onClick={confirmRemove}>Remove card</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
           <Tray open={sending} onOpenChange={setSending} origin={sendButton} step="send">
             <TrayStep value="send" title={`Send from ${detail.label}`}>
@@ -316,15 +331,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
               </TrayFooter>
             </TrayStep>
           </Tray>
-          <Tray open={confirming} onOpenChange={setConfirming} origin={removeButton} step="remove">
-            <TrayStep value="remove" title={`Remove ${detail.label}?`}>
-              <p data-testid="wallet-remove-tray" className="px-[var(--space-padding-medium)] py-[var(--space-padding-small)] text-[color:var(--text-secondary)]">You can add it again later from your bank.</p>
-              <TrayFooter>
-                <Button variant="secondary" onClick={() => setConfirming(false)}>Keep card</Button>
-                <Button variant="destructive" onClick={confirmRemove}>Remove card</Button>
-              </TrayFooter>
-            </TrayStep>
-          </Tray>
+
         </section>
       ) : null}
       <CardStack
@@ -344,7 +351,7 @@ function WalletDemo({ id }: { id: (name: string) => string }) {
 
 export const cardStack: Story = {
   title: "Card stack",
-  items: ["vois-card-stack", "vois-tray", "vois-button"],
+  items: ["vois-card-stack", "vois-tray", "vois-alert-dialog", "vois-button"],
   render: ({ id }) => <WalletDemo id={id} />,
 }
 

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.73.2] - 2026-12-22
+
+### Changed
+- **Tray card:** `BHV-TRAY-011` is now native. The registry keeps the sheet's shadow and top edge while the height moves, so the `motion-tray.md` approach table says how instead of leaving it to you.
+
+## [1.73.1] - 2026-12-22
+
+### Changed
+- **CardStack card:** the root row lists every prop with its type, including that `onOrderChange` gets the values back to front, and where to import from. The header row says where the detail sits (above the stack, in the same column). `BHV-CARD-STACK-009` asks for a focus-visible ring on the focused heading. `016` and `017` send the remove confirm to an AlertDialog (JOB-CONFIRM-DESTRUCTIVE). In a blind run of the wallet task (DT-08 in public Skills), 3 of 3 agents passed, but all three guessed these.
+
 ## [1.73.0] - 2026-12-22
 
 ### Added
