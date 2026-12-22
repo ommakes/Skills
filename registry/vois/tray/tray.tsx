@@ -20,6 +20,16 @@
 //   - A step change made with the keyboard swaps at once, with no resize or fade (DS-ANIMATION-003).
 //   - Reduced motion: the height changes at once and the steps crossfade over --motion-duration-fast (DS-ANIMATION-004).
 //
+//   - Grow from a button (motion-tray.md, Tray lifecycle item 2): pass `origin`, the button that opens the tray, such
+//     as a floating action button. Instead of rising from the edge, the sheet starts as the button's box, corners and
+//     fill and grows to its own box over --motion-duration-base (an inset() clip, transform-free), while the step
+//     content fades in over the second half. The button is hidden while the tray is open. Closing it any way shrinks
+//     the sheet back into the button first, then the tray closes and the button shows again. Reduced motion, or a
+//     button that is not on screen, opens the usual way and leaves the button alone.
+//   - Expand to a full screen (Tray lifecycle item 4): a TrayStep with `full` fills the screen. Going to or from it
+//     uses the same clip, over --motion-duration-slow (DS-MOTION-002): the top edge travels to the top of the screen
+//     and the top corners flatten, and Back reverses it. The drag handle hides and the step scrolls inside.
+//
 // Adjacent steps should differ visibly in height so the change reads. That is the caller's content (motion-tray.md).
 import * as React from "react"
 import { animate, AnimatePresence, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react"
@@ -37,10 +47,12 @@ type TrayStepProps = React.ComponentProps<"div"> & {
   title: string
   /** An optional line under the title, read as the dialog's description. */
   description?: string
+  /** The step fills the screen. Moving to or from it expands or shrinks the tray. */
+  full?: boolean
 }
 
 /** One step. Its content goes inside; the Tray shows the step whose value is `step`. */
-function TrayStep({ className, value, title: _title, description: _description, ...props }: TrayStepProps) {
+function TrayStep({ className, value, title: _title, description: _description, full: _full, ...props }: TrayStepProps) {
   return <div data-slot="tray-step" data-value={value} className={cn("flex flex-col", className)} {...props} />
 }
 
@@ -54,6 +66,11 @@ type TrayProps = {
   onBack?: () => void
   /** The trigger, if the tray opens from one inside it. Pass a TrayTrigger. */
   trigger?: React.ReactNode
+  /**
+   * The button the tray grows out of, such as a floating action button: a ref to it or the element. It must stay in
+   * place on screen behind the tray. The Tray hides it while open and shows it again once the tray has shrunk back.
+   */
+  origin?: React.RefObject<HTMLElement | null> | HTMLElement | null
   /** TraySteps. */
   children: React.ReactNode
   className?: string
@@ -61,12 +78,39 @@ type TrayProps = {
 
 const CLIP_TOP = /inset\(\s*([\d.]+)px/
 
-function Tray({ step, onBack, trigger, children, className, open, defaultOpen, onOpenChange }: TrayProps) {
+const px = (value: string) => {
+  const n = parseFloat(value)
+  return Number.isFinite(n) ? n : 0
+}
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth
+/** --shape-rounded as pixels, for a clip radius that moves. */
+const roundedPx = () => px(getComputedStyle(document.documentElement).getPropertyValue("--shape-rounded"))
+
+// `lift`: how far the button's top sits above the sheet's. The sheet then holds itself that much taller (its content
+// pushed down by the same padding, so nothing in it moves) and its top edge travels down to its own place as it grows.
+type Grow = { inset: [number, number, number, number]; radius: number; fill: string; lift: number }
+
+function Tray({ step, onBack, trigger, origin, children, className, open, defaultOpen, onOpenChange }: TrayProps) {
   const reduced = useReducedMotion() === true
   const steps = React.Children.toArray(children).filter(React.isValidElement) as React.ReactElement<TrayStepProps>[]
   const index = Math.max(0, steps.findIndex((s) => s.props.value === step))
   const current = steps[index]
   const first = index === 0
+  const full = current?.props.full === true
+
+  // Open state. The Tray holds the Drawer open while it shrinks back into its origin, so it always controls it.
+  const [inner, setInner] = React.useState(defaultOpen ?? false)
+  const wanted = open ?? inner
+  const [drawerOpen, setDrawerOpen] = React.useState(wanted)
+  const setWanted = (next: boolean) => {
+    if (open === undefined) setInner(next)
+    onOpenChange?.(next)
+  }
+  const originEl = () => (origin && "current" in origin ? origin.current : origin) ?? null
+  // The grow in flight, and the box it grew from, so the close can shrink back to the same place.
+  const growing = React.useRef<AnimationPlaybackControls | null>(null)
+  const grownFrom = React.useRef<Grow | null>(null)
 
   const sheet = React.useRef<HTMLDivElement | null>(null)
   const title = React.useRef<HTMLHeadingElement | null>(null)
@@ -88,10 +132,141 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     watcher.current = null
     if (!el) return
     lastHeight.current = el.offsetHeight
+    startGrow.current(el)
     if (typeof ResizeObserver === "undefined") return
-    watcher.current = new ResizeObserver(() => { if (!running.current) lastHeight.current = el.offsetHeight })
+    watcher.current = new ResizeObserver(() => { if (!running.current && !growing.current) lastHeight.current = el.offsetHeight })
     watcher.current.observe(el)
   }, [])
+
+  // The clip that makes the sheet look like its origin at t = 0 and like itself at t = 1.
+  const paint = (el: HTMLDivElement, g: Grow, t: number, radius: number) => {
+    const [top, right, bottom, left] = g.inset
+    const r = lerp(g.radius, radius, t)
+    const rb = lerp(g.radius, 0, t)
+    el.style.clipPath = `inset(${lerp(top, g.lift, t)}px ${lerp(right, 0, t)}px ${lerp(bottom, 0, t)}px ${lerp(left, 0, t)}px round ${r}px ${r}px ${rb}px ${rb}px)`
+    const frame = el.querySelector<HTMLElement>("[data-slot=drawer-frame]")
+    if (frame) frame.style.opacity = String(Math.max(0, Math.min(1, (t - 0.5) / 0.5)))
+  }
+  // Hold the sheet `lift` taller, upward from its bottom edge, with its content where it was.
+  const hold = (el: HTMLDivElement, g: Grow, height: number) => {
+    if (g.lift <= 0) return
+    el.style.height = `${height + g.lift}px`
+    el.style.maxHeight = "none"
+    el.style.paddingTop = `${g.lift}px`
+    el.style.borderTopColor = "transparent"
+  }
+  const clearPaint = (el: HTMLDivElement) => {
+    el.style.height = ""
+    el.style.maxHeight = ""
+    el.style.paddingTop = ""
+    el.style.borderTopColor = ""
+    el.style.clipPath = ""
+    el.style.backgroundColor = ""
+    const frame = el.querySelector<HTMLElement>("[data-slot=drawer-frame]")
+    if (frame) frame.style.opacity = ""
+  }
+  // Measure the origin against the sheet. Null when there is nothing to grow from.
+  const measureGrow = (el: HTMLDivElement): Grow | null => {
+    const button = originEl()
+    if (!button || reduced) return null
+    const o = button.getBoundingClientRect()
+    const s = el.getBoundingClientRect()
+    if (!onScreen(o) || s.height <= 0) return null
+    // A button above the sheet's top edge is fine: the sheet holds itself taller while it grows (see `hold`).
+    const lift = Math.max(0, s.top - o.top)
+    const inset: Grow["inset"] = [o.top - s.top + lift, s.right - o.right, s.bottom - o.bottom, o.left - s.left]
+    // Otherwise the button has to sit inside the area the tray covers, or the sheet could not start as it.
+    if (inset.some((v) => v < 0)) return null
+    const style = getComputedStyle(button)
+    const radius = style.borderTopLeftRadius.endsWith("%") ? Math.min(o.width, o.height) / 2 : Math.min(px(style.borderTopLeftRadius), Math.min(o.width, o.height) / 2)
+    return { inset, radius, fill: style.backgroundColor, lift }
+  }
+  const startGrow = React.useRef<(el: HTMLDivElement) => void>(() => {})
+  startGrow.current = (el) => {
+    const g = measureGrow(el)
+    grownFrom.current = g
+    if (!g) {
+      // With an origin but nothing to grow from (off screen, or outside the tray's area), rise from the edge as usual.
+      // The Drawer's own slide is off whenever there is an origin, so the Tray slides it here.
+      if (origin && !reduced) {
+        growing.current?.stop()
+        const rise = animate(el, { y: ["100%", "0%"] }, { duration: motionDuration.base, ease: motionEase.standard })
+        rise.then(() => {
+          el.style.transform = ""
+          if (growing.current === rise) growing.current = null
+        })
+        growing.current = rise
+      }
+      return
+    }
+    const button = originEl()
+    if (button) button.style.visibility = "hidden"
+    const radius = roundedPx()
+    const sheetFill = getComputedStyle(el).backgroundColor
+    hold(el, g, el.offsetHeight)
+    paint(el, g, 0, radius)
+    el.style.backgroundColor = g.fill
+    growing.current?.stop()
+    const fill = animate(el, { backgroundColor: [g.fill, sheetFill] }, { duration: motionDuration.base, ease: motionEase.standard })
+    const controls = animate(0, 1, {
+      duration: motionDuration.base,
+      ease: motionEase.standard,
+      onUpdate: (t) => paint(el, g, t, radius),
+      onComplete: () => {
+        clearPaint(el)
+        growing.current = null
+        lastHeight.current = el.offsetHeight
+      },
+    })
+    growing.current = { ...controls, stop: () => { controls.stop(); fill.stop() } } as AnimationPlaybackControls
+  }
+
+  // Open follows `wanted`. A close with an origin shrinks back into it first; the Drawer closes when the shrink ends.
+  React.useEffect(() => {
+    if (wanted) {
+      setDrawerOpen(true)
+      return
+    }
+    const el = sheet.current
+    const g = grownFrom.current
+    const button = originEl()
+    const done = () => {
+      setDrawerOpen(false)
+      if (button) button.style.visibility = ""
+    }
+    if (!el || reduced || !origin) { done(); return }
+    if (!g) {
+      // It rose from the edge, so it slides back down.
+      growing.current?.stop()
+      const slide = animate(el, { y: ["0%", "100%"] }, { duration: motionDuration.base, ease: motionEase.standard })
+      slide.then(done)
+      return () => slide.stop()
+    }
+    // Shrink from the sheet as it is now, back to where the button is now.
+    // Let go of a grow or a step change in flight first, so the sheet is measured at its own size.
+    growing.current?.stop()
+    growing.current = null
+    running.current?.stop()
+    running.current = null
+    clearPaint(el)
+    el.style.borderRadius = ""
+    const now = measureGrow(el) ?? g
+    hold(el, now, el.offsetHeight)
+    const radius = roundedPx()
+    const sheetFill = getComputedStyle(el).backgroundColor
+    const fill = animate(el, { backgroundColor: [sheetFill, now.fill] }, { duration: motionDuration.base, ease: motionEase.standard })
+    const controls = animate(1, 0, {
+      duration: motionDuration.base,
+      ease: motionEase.standard,
+      onUpdate: (t) => paint(el, now, t, radius),
+      onComplete: done,
+    })
+    return () => { controls.stop(); fill.stop() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted])
+
+  // The button shows again if the Tray goes away while it is hidden.
+  React.useEffect(() => () => { const b = originEl(); if (b) b.style.visibility = "" }, [])
 
   React.useLayoutEffect(() => {
     const el = sheet.current
@@ -99,6 +274,14 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
     if (shown.current === value) return
     shown.current = value
     if (!el) return
+    if (growing.current) {
+      growing.current.stop()
+      growing.current = null
+      clearPaint(el)
+      el.style.transform = ""
+    }
+    const wasFull = el.dataset.wasFull === "true"
+    el.dataset.wasFull = String(full)
     // Where the top edge is now: the settled height, or what a swap in flight shows.
     let from = lastHeight.current
     if (running.current) {
@@ -109,26 +292,43 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
       running.current = null
     }
     el.style.height = ""
+    el.style.maxHeight = ""
+    el.style.borderRadius = ""
     el.style.clipPath = ""
     const to = el.offsetHeight
     const plan = instant.current ? { approach: "instant" as const } : trayPlan(from, to, { reduced })
+    const resizes = wasFull || full
     const focusTitle = () => title.current?.focus({ preventScroll: true })
     if (plan.approach !== "clip") {
       lastHeight.current = to
       // The new step is in place at once, or after its fade: focus follows the step, never during the swap.
-      const wait = instant.current ? 0 : (reduced ? motionDuration.fast : motionDuration.base) * 1000
+      const wait = instant.current ? 0 : (reduced ? motionDuration.fast : resizes ? motionDuration.slow : motionDuration.base) * 1000
       const timer = window.setTimeout(focusTitle, wait)
       return () => window.clearTimeout(timer)
     }
-    const radius = "round var(--shape-rounded) var(--shape-rounded) 0 0"
+    // The top corners: rounded on a tray, square on a full screen, and moving between the two when the size changes.
+    const rounded = roundedPx()
+    const rFrom = wasFull ? 0 : rounded
+    const rTo = full ? 0 : rounded
+    const corners = (v: number) => {
+      const t = plan.clipFrom === plan.clipTo ? 1 : (v - plan.clipFrom) / (plan.clipTo - plan.clipFrom)
+      const r = lerp(rFrom, rTo, t)
+      return `round ${r}px ${r}px 0 0`
+    }
     el.style.height = `${plan.hold}px`
-    el.style.clipPath = `inset(${plan.clipFrom}px 0 0 0 ${radius})`
+    if (resizes) {
+      el.style.maxHeight = "none"
+      el.style.borderRadius = "0"
+    }
+    el.style.clipPath = `inset(${plan.clipFrom}px 0 0 0 ${corners(plan.clipFrom)})`
     const controls = animate(plan.clipFrom, plan.clipTo, {
-      duration: motionDuration.base,
+      duration: resizes ? motionDuration.slow : motionDuration.base,
       ease: motionEase.standard,
-      onUpdate: (v) => { el.style.clipPath = `inset(${v}px 0 0 0 ${radius})` },
+      onUpdate: (v) => { el.style.clipPath = `inset(${v}px 0 0 0 ${corners(v)})` },
       onComplete: () => {
         el.style.height = ""
+        el.style.maxHeight = ""
+        el.style.borderRadius = ""
         el.style.clipPath = ""
         running.current = null
         lastHeight.current = el.offsetHeight
@@ -136,20 +336,45 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
       },
     })
     running.current = controls
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.props.value, reduced])
 
   const fade = { duration: instant.current ? 0 : reduced ? motionDuration.fast : motionDuration.base, ease: motionEase.standard }
 
   return (
-    <Drawer direction="bottom" open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <Drawer direction="bottom" open={drawerOpen} onOpenChange={setWanted}>
       {trigger}
-      <DrawerContent ref={setSheet} showCloseButton={false} data-slot="tray" data-step={current?.props.value} className={cn("overflow-hidden", className)}>
+      <DrawerContent
+        ref={setSheet}
+        showCloseButton={false}
+        data-slot="tray"
+        data-step={current?.props.value}
+        data-full={full ? "true" : undefined}
+        data-grow={origin && !reduced ? "true" : undefined}
+        // The button is hidden before the dialog notes what had focus, so it would send focus to the page. Send it back
+        // to the button the tray came from instead.
+        onCloseAutoFocus={(event) => {
+          const button = originEl()
+          if (!button) return
+          event.preventDefault()
+          button.style.visibility = ""
+          button.focus({ preventScroll: true })
+        }}
+        className={cn(
+          "overflow-hidden",
+          // Growing from a button replaces the Drawer's slide, in and out.
+          "data-[grow=true]:[animation-name:none]!",
+          // A full step fills the screen: square corners, the safe area on top, no handle.
+          "data-[full=true]:h-dvh data-[full=true]:max-h-dvh! data-[full=true]:rounded-none! data-[full=true]:pt-[env(safe-area-inset-top,0px)] data-[full=true]:[&>[data-slot=drawer-handle]]:hidden",
+          className
+        )}
+      >
         <div data-slot="tray-header" className="flex shrink-0 items-center gap-[var(--space-8)] px-[var(--space-padding-small)] pt-[var(--space-padding-small)] pb-[var(--space-padding-x-small)]">
           <button
             type="button"
             data-slot="tray-header-action"
             aria-label={first ? "Close" : "Back"}
-            onClick={() => (first ? onOpenChange?.(false) : onBack?.())}
+            onClick={() => (first ? setWanted(false) : onBack?.())}
             className="inline-flex size-[var(--size-action-large)] shrink-0 items-center justify-center rounded-full text-[color:var(--icon-primary)] text-[length:var(--size-icon-medium)] hover:bg-[color:var(--action-icon-soft-hover)] focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)] [@media(any-pointer:coarse)]:size-[var(--hit-area-coarse)]"
           >
             <IconMorph icon={first ? "close" : "back"} />
@@ -163,7 +388,7 @@ function Tray({ step, onBack, trigger, children, className, open, defaultOpen, o
         ) : (
           <DrawerDescription className="sr-only">{current?.props.title}</DrawerDescription>
         )}
-        <div data-slot="tray-steps" className="relative min-h-0">
+        <div data-slot="tray-steps" className={cn("relative min-h-0", full && "flex-1 overflow-y-auto overscroll-contain")}>
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div
               key={current?.props.value}

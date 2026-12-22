@@ -31,7 +31,7 @@ The test did not separate the approaches on missed frames. The order above comes
 
 Verify the chosen approach on a real iPhone and a mid-range Android before shipping. WebKit and Firefox were not benchmarked.
 
-The registry's `vois-tray` builds this section on `vois-drawer` with the clip-path approach (card `behaviors/tray.json`). It does not build the lifecycle's expand to full screen or button relocation yet.
+The registry's `vois-tray` builds this section on `vois-drawer` with the clip-path approach (card `behaviors/tray.json`). It also builds two parts of the lifecycle below: the grow from the button that opens it (`origin`) and the expand to a full screen (`full` on a `TrayStep`). Button relocation is not built yet.
 
 **Tokens:** swap and resize `--motion-duration-base`, easing `--motion-ease-standard`. A tray that covers most of the screen may use `--motion-duration-slow` while it enters (`DS-MOTION-002`).
 
@@ -44,15 +44,16 @@ Use with the Tray spec above for how a tray opens, hands over to a full screen, 
 **Behavior**
 
 1. **Open.** The backdrop dims first, then the tray rises from the trigger's edge. Grow-from-trigger rules still apply to the origin. A shipped wallet's visible travel on open is about 100 to 150ms, so `--motion-duration-base` is plenty and the slow token is not needed.
-2. **Context stays.** The tray overlays the current screen. It does not replace it. Choose a tray over a full screen when the user should still see where they came from, as with a swap approval that unfolds from the swap screen.
-3. **Tray or full screen.**
+2. **Grow from the button that opens it.** When a button on the screen opens the tray, the tray can grow out of that button instead of rising from the edge. A floating action button is the usual case: the circle becomes the sheet. The sheet starts as the button's box, corners and fill, and grows to its own box in one `--motion-duration-base` move, its top corners settling at `--shape-rounded`. The button's own content is gone as the move starts, and the step content fades in over the second half of the move, so there is one surface in every frame. The button hides while the tray is open. Closing it any way (the close control, the backdrop, Escape) shrinks the tray back into the button, which then shows again. Use it only when the button is on screen and stays where it is behind the tray. Otherwise the tray rises from the edge.
+3. **Context stays.** The tray overlays the current screen. It does not replace it. Choose a tray over a full screen when the user should still see where they came from, as with a swap approval that unfolds from the swap screen.
+4. **Tray or full screen.**
    - Tray: transient, one job per step, a confirmation, a warning, a short explainer.
    - Full screen: long content, its own URL, a task the user will stay in.
    - A tray may start a longer flow and expand into a full screen as the flow grows. When it does, rounded corners flatten, the container grows to the full height, and the step content crossfades. Persisting art, such as a header illustration, stays as one element. Back reverses it. The expand may use `--motion-duration-slow` `[DS-MOTION-002]`.
-4. **Button relocation.** When a screen's primary action opens a tray whose step has the same primary action, the button persists. It narrows to the tray's width and a secondary action fades in beside it. It is one element with one identity, handed over with `layoutId`. When the tray's button is a different action with different copy, use the label morph (Label and text morph in `motion-morphs.md`).
-5. **Dismiss.** A close control, a tap on the backdrop, and Escape. The tray reverses the open. Do not make a swipe the only way out.
+5. **Button relocation.** When a screen's primary action opens a tray whose step has the same primary action, the button persists. It narrows to the tray's width and a secondary action fades in beside it. It is one element with one identity, handed over with `layoutId`. When the tray's button is a different action with different copy, use the label morph (Label and text morph in `motion-morphs.md`).
+6. **Dismiss.** A close control, a tap on the backdrop, and Escape. The tray reverses the open. Do not make a swipe the only way out.
 
-**Tokens:** open, dismiss and relocation `--motion-duration-base`. Expand to full screen `--motion-duration-slow`. Easing `--motion-ease-standard`.
+**Tokens:** open, grow from a button, dismiss and relocation `--motion-duration-base`. Expand to full screen `--motion-duration-slow`. Easing `--motion-ease-standard`.
 
-**Reduced motion:** the tray and backdrop fade in and out with no rise. The relocated button crossfades in place, and the expand resizes at once while the step content crossfades. Every fade runs over `--motion-duration-fast`.
+**Reduced motion:** the tray and backdrop fade in and out with no rise, and a tray that would grow from a button fades in place while the button stays on screen. The relocated button crossfades in place, and the expand resizes at once while the step content crossfades. Every fade runs over `--motion-duration-fast`.
 

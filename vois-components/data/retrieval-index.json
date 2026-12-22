@@ -5460,17 +5460,23 @@
       "registry": "vois-tray",
       "card": {
         "id": "tray",
-        "rows": 15,
+        "rows": 21,
         "support": {
           "differs": 2,
-          "native": 10,
-          "supply": 3
+          "native": 15,
+          "supply": 4
         }
       },
       "jobs": [
         "JOB-OVERLAY-INTERACTION"
       ],
       "rules": [
+        {
+          "rule": "DS-A11Y-020",
+          "via": [
+            "card"
+          ]
+        },
         {
           "rule": "DS-ANIMATION-003",
           "via": [
@@ -5502,6 +5508,12 @@
           ]
         },
         {
+          "rule": "DS-MOTION-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-MOTION-003",
           "via": [
             "card"
@@ -5521,7 +5533,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "A bottom Drawer used as steps: one sheet, height follows each step, Close turns to Back (motion-tray.md). Animates with Motion. Added in registry 0.51.0."
+      "note": "A bottom Drawer used as steps: one sheet, height follows each step, Close turns to Back (motion-tray.md). Grows out of the button that opens it with origin, and expands to a full screen with full on a step (registry 0.54.0). Animates with Motion. Added in registry 0.51.0."
     },
     {
       "id": "Tree",
