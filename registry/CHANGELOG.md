@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.55.1] - 2026-12-22
+
+Step 3 of the persistent-element plan. No component changes.
+
+- New `send-journey` harness page: one flow with the five motion moves in order. The floating button grows the Quick actions tray out of itself (`origin`); Send money swaps to Send to in the same sheet; picking a contact shrinks the tray back into the button, then the contact's row travels to the Send screen's header and changes size and state there (`SharedElement`); Continue grows the Review tray out of itself; and Add a note expands Review to the full screen (`full`), Done bringing it back. Six real-browser tests cover each move and reduced motion.
+
 ## [0.55.0] - 2026-12-22
 
 Button relocation for `vois-tray` (vois-components 1.71.0). Trays without the new prop behave as before.

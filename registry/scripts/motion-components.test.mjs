@@ -877,3 +877,127 @@ test("Tray move: under reduced motion nothing travels; the tray fades in and the
   for (const f of frames) if (f.open) assert.equal(f.sendHidden, false, "the screen button stays");
   await page.close();
 });
+
+// ---- The send journey: all five motion priorities in one flow ------------------------------------
+
+const journeyFrames = (page, frames = 40) => sample(page, `
+  const sheet = document.querySelector("[data-slot=tray]");
+  const clip = sheet ? sheet.style.clipPath : "";
+  const body = /inset\\(([^)]*?)(?:\\s+round\\b[^)]*)?\\)/.exec(clip);
+  const v = body ? body[1].trim().split(/\\s+/).map((x) => parseFloat(x)) : [];
+  const header = document.querySelector("[data-testid=journey-header]");
+  const row = document.querySelector("[data-testid=journey-row-alex]");
+  const moves = (el) => { if (!el) return false; const t = getComputedStyle(el).transform; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; };
+  const fab = document.querySelector("[data-testid=journey-fab]");
+  const r = sheet ? sheet.getBoundingClientRect() : null;
+  return {
+    open: !!sheet, step: sheet ? sheet.dataset.step : null,
+    top: v.length ? v[0] : null, left: v.length ? (v[3] ?? v[1] ?? v[0]) : null,
+    fabHidden: fab ? getComputedStyle(fab).visibility === "hidden" : null,
+    header: !!header, row: !!row, headerMoved: moves(header),
+    sheetTop: r ? Math.round(r.top) : null, sheetHeight: r ? Math.round(r.height) : null,
+  };
+`, frames);
+
+async function journeyToWho(page) {
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Send money" }).click();
+  await settle(page, 600);
+}
+
+async function journeyToSend(page) {
+  await journeyToWho(page);
+  await page.locator("[data-testid=journey-pick-alex]").click();
+  await settle(page, 1200);
+  await page.getByLabel("Amount to send").focus();
+  await page.keyboard.type("42");
+  await settle(page, 300);
+}
+
+test("Send journey 1: the floating button grows Quick actions out of itself", { skip }, async () => {
+  const page = await open("send-journey");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  const frames = await journeyFrames(page);
+  const first = frames.find((f) => f.open);
+  assert.ok(first && first.left > 100, `it starts as the button at the right: clip left ${first?.left}`);
+  assert.ok(frames.filter((f) => f.open).every((f) => f.fabHidden), "the button hides while the tray is open");
+  assert.equal(frames[frames.length - 1].left, null, "it ends as the sheet");
+  await page.close();
+});
+
+test("Send journey 2: Send money swaps to Send to in the same sheet, its top edge moving with a clip", { skip }, async () => {
+  const page = await open("send-journey");
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  await settle(page, 600);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Send money" }).click();
+  const frames = await journeyFrames(page);
+  assert.ok(frames.every((f) => f.open), "one sheet stays open");
+  assert.ok(frames.some((f) => f.top !== null && f.top > 0), "the top edge moves with a clip");
+  assert.equal(frames[frames.length - 1].step, "who");
+  await page.close();
+});
+
+test("Send journey 3: picking Alex shrinks the tray into the button, then Alex travels from the row to the Send header", { skip }, async () => {
+  const page = await open("send-journey");
+  await journeyToWho(page);
+  await page.locator("[data-testid=journey-pick-alex]").click();
+  const frames = await journeyFrames(page, 60);
+  const lefts = frames.filter((f) => f.open && f.left !== null).map((f) => f.left);
+  assert.ok(lefts.length > 2 && lefts[lefts.length - 1] > lefts[0], `the tray closes in toward the button: ${lefts.join(",")}`);
+  const firstHeader = frames.findIndex((f) => f.header);
+  const lastShrink = frames.map((f) => f.open && f.left !== null).lastIndexOf(true);
+  assert.ok(firstHeader > lastShrink, `the screen changes after the shrink: header at frame ${firstHeader}, shrink until ${lastShrink}`);
+  assert.ok(frames.every((f) => !(f.header && f.row)), "one copy of Alex at a time");
+  assert.ok(frames.some((f) => f.headerMoved), "the header travels from the row's place");
+  await settle(page, 600);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Alex Rivera", "focus lands on the header's name");
+  await page.close();
+});
+
+test("Send journey 4: Continue grows the Review tray out of itself", { skip }, async () => {
+  const page = await open("send-journey");
+  await journeyToSend(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  const frames = await journeyFrames(page);
+  const first = frames.find((f) => f.open);
+  assert.ok(first && first.top > 0, `it starts as the button's box: clip top ${first?.top}`);
+  assert.equal(frames[frames.length - 1].top, null, "it ends as the sheet");
+  assert.equal(frames[frames.length - 1].step, "review");
+  await page.close();
+});
+
+test("Send journey 5: Add a note expands Review to the full screen, and Done brings it back", { skip }, async () => {
+  const page = await open("send-journey");
+  await journeyToSend(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await settle(page, 600);
+  const before = (await journeyFrames(page, 1))[0].sheetTop;
+  await page.locator("[data-testid=journey-add-note]").click();
+  const frames = await journeyFrames(page, 50);
+  assert.ok(frames.some((f) => f.top !== null && f.top > 0), "the top edge travels with a clip");
+  await settle(page, 300);
+  const full = (await journeyFrames(page, 1))[0];
+  const vh = await page.evaluate(() => window.innerHeight);
+  assert.deepEqual({ top: full.sheetTop, height: full.sheetHeight, step: full.step }, { top: 0, height: vh, step: "note" });
+  await page.locator("[data-testid=journey-note-done]").click();
+  await settle(page, 700);
+  const after = (await journeyFrames(page, 1))[0];
+  assert.ok(after.step === "review" && Math.abs(after.sheetTop - before) <= 2, `Done returns to Review's height: ${before} then ${after.sheetTop}`);
+  await page.close();
+});
+
+test("Send journey: under reduced motion the whole journey works and nothing grows or travels", { skip }, async () => {
+  const page = await open("send-journey", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Quick actions" }).click();
+  for (const f of await journeyFrames(page, 15)) assert.equal(f.left, null, "no grow");
+  await settle(page, 400);
+  await page.locator("[data-slot=tray]").getByRole("button", { name: "Send money" }).click();
+  await settle(page, 400);
+  await page.locator("[data-testid=journey-pick-alex]").click();
+  for (const f of await journeyFrames(page, 20)) assert.equal(f.headerMoved, false, "nothing travels");
+  await settle(page, 400);
+  assert.equal(await page.locator("[data-testid=journey-header]").count(), 1, "it reaches the Send screen");
+  await page.close();
+});
+
