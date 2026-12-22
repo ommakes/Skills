@@ -11,7 +11,7 @@ import { alertDialog, command, commandSeparator, dialog, drawer, dropdownMenu, h
 import { calendar, menubar, navigationMenu, pagination } from "./navigation"
 import { toast } from "./feedback"
 import { pageGrid, panel, panelLayout, resizable } from "./layout"
-import { amountField, buttonCollapse, iconMorph, sharedElementStory, trayGrow, trayMove, sendJourney, numberRoll, sendFlow, textMorph } from "./motion"
+import { amountField, buttonCollapse, cardStack, iconMorph, sharedElementStory, trayGrow, trayMove, sendJourney, numberRoll, sendFlow, textMorph } from "./motion"
 import { accordion, buttonGroup, card, cardDisabled, collapsible, inputGroup, scrollArea } from "./containers"
 
 /** Page id (the path) -> story. The id is also the surface id in vois-render.json, so keep it lowercase with dashes. */
@@ -71,6 +71,7 @@ export const STORIES: Record<string, Story> = {
   "tray-grow": trayGrow,
   "tray-move": trayMove,
   "send-journey": sendJourney,
+  "card-stack": cardStack,
   slider,
   progress,
   separator,

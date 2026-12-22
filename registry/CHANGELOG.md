@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## [0.56.0] - 2026-12-22
+
+Phase 1 of the card stack plan (vois-components 1.72.0). Nothing that shipped before changes.
+
+- **New `vois-card-stack`:** a pile of cards (`CardStack`, `CardStackHeader`). Each card behind peeks out a strip as tall as `--hit-area-min`, so the strip is a full-size tap target. Pressing a card behind brings it to the front while the others step back one place, over `--motion-duration-base`, and focus stays on it. Pressing the front card opens it: it travels into `CardStackHeader` as one element (built on `vois-shared-element`) over `--motion-duration-slow`, and the cards behind close the gap, dim and drop back 4%, and cannot be pressed. Closing carries it home to the front and returns focus to it. Under reduced motion nothing travels or scales: moved cards and the header fade in at their places over `--motion-duration-fast`.
+- `MOTION_ITEMS` adds it. New `card-stack` page: a wallet with Everyday, Savings and Travel cards; the open card's detail has Back and Escape, with focus on the card's name.
+- `npm run motion-components:test` grows to 58 browser tests: bring to front, open, Back, Escape, Back during the opening move, the keyboard, and reduced motion.
+
 ## [0.55.1] - 2026-12-22
 
 Step 3 of the persistent-element plan. No component changes.

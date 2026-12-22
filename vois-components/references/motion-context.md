@@ -19,6 +19,8 @@ Use with Shared element transfer in `motion-morphs.md` when an element travels b
 
 **Reduced motion:** crossfade in place over `--motion-duration-fast`. No blur and no shrink. The dim runs inside the same fade.
 
+The registry's `vois-card-stack` builds Container expansion for a stack of cards: the front card opens into the detail header, and the cards behind dim and drop back 4% (no blur). Symmetric Back returns focus to the card (card `behaviors/card-stack.json`).
+
 ## 2. Chart range change
 
 Use when the user changes what a chart shows: a range (1D, 1W, 1M, 1Y), a filter, a series. The user asked for the change, so the chart shows it. This is not a refetch. Refetch, polling and live appends stay as `DV-A11Y-008` says.

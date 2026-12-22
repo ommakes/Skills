@@ -4,6 +4,7 @@ import { animate, useReducedMotion } from "motion/react"
 import { AmountField } from "@/components/ui/amount-field"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { CardStack, CardStackHeader, type CardStackCard } from "@/components/ui/card-stack"
 import { IconMorph } from "@/components/ui/icon-morph"
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control"
 import { SharedElement, SharedElementContent, SharedElementGroup } from "@/components/ui/shared-element"
@@ -13,6 +14,7 @@ import { TextMorph } from "@/components/ui/text-morph"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { motionDuration, motionEase } from "@/lib/motion-tokens"
+import { cn } from "@/lib/utils"
 import { PlusIcon, Row, type Story } from "../frame"
 
 const PAIRS = [
@@ -217,6 +219,84 @@ export const sharedElementStory: Story = {
   title: "Shared element",
   items: ["vois-shared-element", "vois-button"],
   render: ({ id }) => <SharedElementDemo id={id} />,
+}
+
+// vois-card-stack (motion-morphs.md section 7, with section 2): a wallet. Cards peek out above each other, a press
+// brings one to the front, and the front card opens into the header of its detail as one element. Back or Escape
+// carries it home. The cards behind dim and drop back while it is open.
+const WALLET = [
+  { value: "travel", label: "Travel", last4: "7310", balance: "$860.25", activity: ["Hotel, $214.00", "Train, $48.50"] },
+  { value: "savings", label: "Savings", last4: "5502", balance: "$12,400.00", activity: ["Transfer in, $500.00", "Interest, $18.20"] },
+  { value: "everyday", label: "Everyday", last4: "4821", balance: "$1,284.60", activity: ["Groceries, $62.10", "Coffee, $4.75", "Rent, $1,450.00"] },
+] as const
+
+const walletCard = (c: CardStackCard) => cn(
+  "aspect-[1.586/1] w-full p-[var(--space-padding-large)]",
+  c.value === "everyday" && "bg-[color:var(--bg-always-dark)] text-[color:var(--text-on-dark)]",
+  c.value === "savings" && "bg-[color:var(--bg-subtle)] text-[color:var(--text-primary)]",
+  c.value === "travel" && "border border-[color:var(--border-default)] bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
+)
+
+function WalletFace({ card }: { card: CardStackCard }) {
+  const w = WALLET.find((x) => x.value === card.value)
+  return (
+    <span className="flex flex-col gap-1">
+      <span className="text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-semi-bold)]">{card.label}</span>
+      <span className="text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] opacity-80">•••• {w?.last4}</span>
+    </span>
+  )
+}
+
+function WalletDemo({ id }: { id: (name: string) => string }) {
+  const stack = id("wallet")
+  const [order, setOrder] = React.useState<string[]>(WALLET.map((c) => c.value))
+  const [open, setOpen] = React.useState<string | null>(null)
+  const heading = React.useRef<HTMLHeadingElement | null>(null)
+  React.useEffect(() => {
+    if (!open) return
+    heading.current?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null) }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [open])
+  const cards = order.map((v) => WALLET.find((c) => c.value === v)!).map((c) => ({ value: c.value, label: c.label }))
+  const detail = WALLET.find((c) => c.value === open)
+  return (
+    <div data-testid="wallet" className="flex w-full max-w-[390px] flex-col gap-4">
+      {detail ? (
+        <section aria-labelledby={id("wallet-heading")} className="flex flex-col gap-4">
+          <Button variant="secondary" className="self-start" onClick={() => setOpen(null)}>Back</Button>
+          <CardStackHeader stack={stack} value={detail.value} data-testid="wallet-header" className={walletCard(detail)}>
+            <WalletFace card={detail} />
+          </CardStackHeader>
+          <div data-testid="wallet-detail" className="flex flex-col gap-2">
+            <h2 ref={heading} id={id("wallet-heading")} tabIndex={-1} className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)] outline-none">{detail.label}</h2>
+            <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Balance {detail.balance}</p>
+            <ul aria-label="Recent activity" className="flex flex-col gap-1 text-[length:var(--font-size-small)]">
+              {detail.activity.map((a) => <li key={a}>{a}</li>)}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+      <CardStack
+        id={stack}
+        label="Cards"
+        cards={cards}
+        cardClassName={walletCard}
+        renderCard={(c) => <WalletFace card={c} />}
+        onOrderChange={setOrder}
+        open={open}
+        onOpenChange={setOpen}
+        data-testid="wallet-stack"
+      />
+    </div>
+  )
+}
+
+export const cardStack: Story = {
+  title: "Card stack",
+  items: ["vois-card-stack", "vois-button"],
+  render: ({ id }) => <WalletDemo id={id} />,
 }
 
 // vois-tray's lifecycle (motion-tray.md, Tray lifecycle items 2 and 4): a tray that grows out of the button that opens

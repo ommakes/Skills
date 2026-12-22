@@ -11,6 +11,7 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-text-morph`, `vois-number-roll` and `vois-amount-field`: a label whose shared letters travel, a live number whose changed digits roll, and a typed money amount whose digits rise into place. They animate with Motion. The harness's `send-flow` page puts the amount field and the number roll on one Send screen.
 - `vois-icon-morph` and `vois-tray`: an icon that turns or crossfades when its job changes, and a bottom Drawer used as steps whose height follows each step and whose header turns from Close to Back. On the Send screen, Continue opens the tray (Review, then Choose speed). With `origin` a tray grows out of the button that opens it, such as a floating action button, and a step with `full` expands it to a full screen (the `tray-grow` page). With `relocate` a screen's primary button travels into the tray's footer, where the same action waits (the `tray-move` page). The `send-journey` page puts them in one flow: a floating button grows Quick actions, the tray changes step, a contact travels to the Send screen's header, Continue grows Review, and a note step expands to the full screen.
 - `vois-shared-element`: one element in two places that keeps its identity while its position, size, corner radius and content change, such as a row that opens into a detail header. The `shared-element` page shows it.
+- `vois-card-stack`: a pile of cards, such as a wallet, where a press brings a card to the front and the front card opens into its detail header as one element. The `card-stack` page shows it.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
@@ -193,7 +194,7 @@ The `--motion-*` tokens go to their own generated file, because the vois-tokens 
 Motion is for new items only. The components that ship today keep their CSS transitions, so adding Motion changes none of them.
 
 - **Pinned.** `package.json` has `motion` as an exact dev dependency (15.0.3), so the harness and the type check run against one version.
-- **Only listed items may import it.** `check-registry` fails when an item imports `motion` (or `framer-motion`) and is not in `MOTION_ITEMS` in `scripts/check-registry.mjs`. Today the list is `vois-text-morph`, `vois-number-roll`, `vois-amount-field`, `vois-icon-morph`, `vois-tray` and `vois-shared-element`. An item on it must list `"motion@15.0.3"` in its `dependencies`, the same version as the dev dependency.
+- **Only listed items may import it.** `check-registry` fails when an item imports `motion` (or `framer-motion`) and is not in `MOTION_ITEMS` in `scripts/check-registry.mjs`. Today the list is `vois-text-morph`, `vois-number-roll`, `vois-amount-field`, `vois-icon-morph`, `vois-tray`, `vois-shared-element` and `vois-card-stack`. An item on it must list `"motion@15.0.3"` in its `dependencies`, the same version as the dev dependency.
 - **What it costs.** Measured with esbuild, minified, React left out: the `motion` component from `motion/react` adds about 54 KB gzipped to a page; `animate` from `motion/mini` adds about 3.3 KB. Pick the smallest import that does the job.
 
 ### `vois-glass`
