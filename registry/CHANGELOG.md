@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [0.55.0] - 2026-12-22
+
+Button relocation for `vois-tray` (vois-components 1.71.0). Trays without the new prop behave as before.
+
+- **`vois-tray` takes the screen's button into the tray:** pass `relocate`, a ref to (or the element of) a screen's primary button whose action the tray's step repeats in its `TrayFooter` with the same label. Instead of rising, the sheet's top edge rises from the button's row; the footer's button starts at the screen button's box, corners, fill and text color and moves to its own over `--motion-duration-base`, and the header, content and the secondary action fade in over the second half. The screen button is hidden while the tray is open. Closing it any way carries the button back to its place, then the tray closes, the screen button shows again and takes focus. If no footer button has the same label, the tray rises from the edge and logs a warning. Reduced motion fades the tray in and leaves the button alone. Use `origin` or `relocate`, not both.
+- New `tray-move` page: a Send button on a screen moves into the Review tray, where Edit fades in beside it.
+
 ## [0.54.1] - 2026-12-21
 
 Fixes from the first real-browser run of 0.54.0.

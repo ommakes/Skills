@@ -417,6 +417,10 @@
       "path": "/tray-grow"
     },
     {
+      "id": "tray-move",
+      "path": "/tray-move"
+    },
+    {
       "id": "slider",
       "path": "/slider"
     },

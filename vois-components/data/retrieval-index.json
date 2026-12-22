@@ -5460,11 +5460,11 @@
       "registry": "vois-tray",
       "card": {
         "id": "tray",
-        "rows": 21,
+        "rows": 23,
         "support": {
-          "differs": 2,
-          "native": 15,
-          "supply": 4
+          "differs": 1,
+          "native": 17,
+          "supply": 5
         }
       },
       "jobs": [
@@ -5533,7 +5533,7 @@
         }
       ],
       "lookalikes": [],
-      "note": "A bottom Drawer used as steps: one sheet, height follows each step, Close turns to Back (motion-tray.md). Grows out of the button that opens it with origin, and expands to a full screen with full on a step (registry 0.54.0). Animates with Motion. Added in registry 0.51.0."
+      "note": "A bottom Drawer used as steps: one sheet, height follows each step, Close turns to Back (motion-tray.md). Grows out of the button that opens it with origin, and expands to a full screen with full on a step (registry 0.54.0). With relocate, the screen's primary button travels into the step's footer (registry 0.55.0). Animates with Motion. Added in registry 0.51.0."
     },
     {
       "id": "Tree",
