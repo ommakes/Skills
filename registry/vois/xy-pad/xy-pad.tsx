@@ -3,7 +3,7 @@
 // together. When people know the numbers, or the values have nothing to do with each other, use two SliderFields.
 //
 //   Surface: --radius-selectors corners, --bg-hover fill. `grid` draws a dot (--icon-transparent) at each tenth and a
-//     stronger one in the middle. It is a guide for the eye only.
+//     stronger one in the middle, or two axis lines (--border-pretty) when the sides have words. It is a guide for the eye only.
 //   Point: 20 (--size-20) circle in --icon-primary with a 2px ring in --bg-card, so it reads on any fill under it.
 //   Hover: a 6px --bg-hover halo. Dragging: --bg-pressed. Focus: the 2px focus ring round the point.
 //   Edge labels: 12/16 --text-subtle, one in the middle of each side, for a pad whose axes are words and not numbers.
@@ -45,7 +45,7 @@ type XYPadProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" 
   defaultValue?: XYValue
   onValueChange?: (value: XYValue) => void
   onValueCommit?: (value: XYValue) => void
-  /** The dots behind the point. */
+  /** The dots behind the point, or the two axis lines when `edges` is set. */
   grid?: boolean
   /** Words on the four sides. */
   edges?: { top?: string; right?: string; bottom?: string; left?: string }
@@ -59,6 +59,8 @@ type XYPadProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange" 
 // the middle of a tile. A second, larger dot marks the middle of the pad.
 const gridClasses =
   "pointer-events-none absolute inset-[calc(var(--size-20)*0.55-5%)] [background-image:radial-gradient(circle,var(--icon-transparent)_1.5px,transparent_2px),radial-gradient(circle,var(--icon-transparent)_0.75px,transparent_1.25px)] [background-repeat:no-repeat,repeat] [background-size:100%_100%,calc(100%/11)_calc(100%/11)]"
+// With words on the sides, the two axes are drawn as lines that stop before the words. Dots would run through them.
+const axisClasses = "pointer-events-none absolute bg-[color:var(--border-pretty)]"
 const edgeClasses =
   "pointer-events-none absolute max-w-[60%] truncate text-[length:var(--font-size-tiny)] leading-[var(--line-height-tiny)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-subtle)] group-data-[disabled]/pad:text-[color:var(--text-state-disabled)]"
 
@@ -147,7 +149,13 @@ function XYPad({
       {...props}
       {...drag.handlers}
     >
-      {grid ? <span aria-hidden="true" className={gridClasses} /> : null}
+      {grid && !edges ? <span aria-hidden="true" className={gridClasses} /> : null}
+      {grid && edges ? (
+        <>
+          <span aria-hidden="true" className={cn(axisClasses, "inset-x-[var(--size-32)] top-1/2 h-px")} />
+          <span aria-hidden="true" className={cn(axisClasses, "inset-y-[var(--size-32)] left-1/2 w-px")} />
+        </>
+      ) : null}
       {edges?.top ? <span aria-hidden="true" className={cn(edgeClasses, "top-[var(--space-8)] left-1/2 -translate-x-1/2")}>{edges.top}</span> : null}
       {edges?.bottom ? <span aria-hidden="true" className={cn(edgeClasses, "bottom-[var(--space-8)] left-1/2 -translate-x-1/2")}>{edges.bottom}</span> : null}
       {edges?.left ? <span aria-hidden="true" className={cn(edgeClasses, "top-1/2 left-[var(--space-8)] -translate-y-1/2 rotate-180 [writing-mode:vertical-rl]")}>{edges.left}</span> : null}
@@ -160,7 +168,7 @@ function XYPad({
           "transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           "group-hover/pad:not-group-data-[disabled]/pad:[box-shadow:0_0_0_2px_var(--bg-card),0_0_0_8px_var(--bg-hover)]",
           "group-data-[dragging]/pad:[box-shadow:0_0_0_2px_var(--bg-card),0_0_0_8px_var(--bg-pressed)]",
-          "group-data-[disabled]/pad:bg-[color:var(--icon-state-disabled)]",
+          "group-data-[disabled]/pad:[background:linear-gradient(var(--icon-state-disabled),var(--icon-state-disabled)),var(--bg-card)]",
           thumbClassName
         )}
         style={{ ...thumbStyle, ...place }}

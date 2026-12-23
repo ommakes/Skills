@@ -36,7 +36,7 @@
     {
       "part": "Grid",
       "required": false,
-      "note": "Dots at each tenth and a stronger one in the middle."
+      "note": "Dots at each tenth and a stronger one in the middle, or two axis lines when the sides have words."
     },
     {
       "part": "Edges",

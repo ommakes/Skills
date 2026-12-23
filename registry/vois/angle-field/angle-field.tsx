@@ -3,7 +3,7 @@
 // AngleDial: the dial alone. AngleField: a NumberField in degrees with a small dial at its end, for a properties pane.
 //
 //   Dial: a circle, 32 (--size-field-compact), 36 (`size="default"`) or 72 (`size="large"`, --size-72), --bg-hover fill, with a
-//     hand from near the edge towards the middle: 2 wide (3 at 72), --icon-state-resting. Hover: --icon-state-hover. Dragging:
+//     hand from near the edge to the middle: 2 wide (3 at 72, where it stops short of the middle), --icon-state-resting. Hover: --icon-state-hover. Dragging:
 //     --icon-state-active on --bg-pressed. Focus: the 2px focus ring. Disabled: --input-disabled and --icon-state-disabled.
 //   Hit area: --hit-area-min, --hit-area-coarse on a coarse pointer (DS-A11Y-001).
 //
@@ -127,7 +127,7 @@ function AngleDial({ className, size = "default", step = 1, value: valueProp, de
           className={cn(
             "absolute left-1/2 -translate-x-1/2 rounded-[var(--radii-2)] bg-[color:var(--icon-state-resting)]",
             "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
-            size === "large" ? "top-[var(--space-8)] h-[var(--size-20)] w-[3px]" : "top-[var(--space-4)] h-[var(--size-8)] w-[2px]",
+            size === "large" ? "top-[var(--space-8)] h-[var(--size-20)] w-[3px]" : "top-[var(--space-4)] h-[var(--size-12)] w-[2px]",
             "group-hover/dial:bg-[color:var(--icon-state-hover)] group-data-[dragging]/dial:bg-[color:var(--icon-state-active)] group-data-[disabled]/dial:bg-[color:var(--icon-state-disabled)]"
           )}
         />

@@ -11,7 +11,7 @@
 //     while dragging. It carries the 3:1 contrast (WCAG 1.4.11), not the fill.
 //   Marks: 1px by 8 in --border-pretty (Figma Border-Subtle), one for each step up to 10 steps, otherwise one for each tenth. They are a guide
 //     for the eye, so `ticks={false}` hides them.
-//   Focus: a 2px ring outside the field. Disabled: --input-disabled fill, --text-state-disabled text, --icon-state-disabled handle.
+//   Focus: a 2px ring outside the field. Disabled: --input-disabled fill with --bg-hover for the filled part, --text-state-disabled text, --icon-state-disabled handle.
 //
 // The slider is a native range input over the scale: arrow keys, Page Up and Down, Home, End and touch come from the
 // browser. The value is a text field in the same row: click it and type, then press Enter or leave it. Escape puts the old
@@ -86,7 +86,7 @@ function Handle({ at, size }: { at: number; size: Size }) {
   )
 }
 
-const fillClasses = "absolute inset-y-0 bg-[color:var(--bg-pressed)] group-data-[disabled]/field:bg-[color:var(--input-disabled)]"
+const fillClasses = "absolute inset-y-0 bg-[color:var(--bg-pressed)] group-data-[disabled]/field:bg-[color:var(--bg-hover)]"
 
 const labelClasses =
   "relative col-start-1 row-start-1 min-w-0 max-w-[14ch] truncate text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-secondary)] group-data-[disabled]/field:text-[color:var(--text-state-disabled)]"

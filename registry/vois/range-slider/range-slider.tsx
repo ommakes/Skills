@@ -205,7 +205,8 @@ function RangeSlider({
             "group-hover/range:enabled:not-focus-visible:[box-shadow:0_0_0_2px_var(--switch-knob),0_0_0_8px_var(--bg-hover),var(--shadow-small)]",
             "group-data-[dragging]/range:enabled:not-focus-visible:[box-shadow:0_0_0_2px_var(--switch-knob),0_0_0_8px_var(--bg-pressed),var(--shadow-small)]",
             "focus-visible:z-10 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--control-focus)]",
-            "disabled:bg-[color:var(--control-disabled)]"
+            // --control-disabled is see-through, so it gets a base and the track does not show inside the thumb.
+            "disabled:[background:linear-gradient(var(--control-disabled),var(--control-disabled)),var(--bg-card)] disabled:[box-shadow:0_0_0_2px_var(--bg-card)]"
           )}
           style={{ insetInlineStart: x(range.at[end]) }}
         />

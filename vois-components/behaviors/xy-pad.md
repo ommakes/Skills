@@ -26,7 +26,7 @@ Set two values at once by dragging a point in a square, when the two are felt to
 |---|---|---|
 | Pad | yes | A square that fills its column. |
 | Point | yes | Two native range inputs in one place, one for each axis. |
-| Grid | no | Dots at each tenth and a stronger one in the middle. |
+| Grid | no | Dots at each tenth and a stronger one in the middle, or two axis lines when the sides have words. |
 | Edges | no | A word on each side, for axes that are words and not numbers. |
 
 ## Interaction
