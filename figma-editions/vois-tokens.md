@@ -1,50 +1,33 @@
 ---
 name: vois-tokens
-description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, elevation, shape, component architecture, overlays, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.48.6
+description: Rules and values for building UI against the Vois design tokens. Use when building components, pages or any UI that should follow the workspace design system. Covers spacing, typography, color, elevation, shape, icons, layout, grids and panels, tables, dates, motion and page transitions, accessibility, overlays and generic AI-looking defaults.
+version: 1.58.1
 ---
 
 # Vois Tokens Skill (Rules & Values Edition)
 
-> Full version & updates: https://github.com/ommakes/Skills/blob/main/vois-tokens/SKILL.md. The full version adds a live per-edit checker hook (`scripts/`) for Claude Code, Cursor, and Codex (including the elevation, shadow, icon-button name and glass detectors), a "Reviewing Existing UI" workflow, an element-to-elevation map, and the registry's `vois-theme.css`. Those are code-editing features with no Figma equivalent, so this edition gives the design rules and token values as a reference. Vois's Figma plugin syncs the tokens into your file as real variables.
+> Figma edition of vois-tokens 1.58.1. Full version: https://github.com/ommakes/Skills/blob/main/vois-tokens/SKILL.md. The full version adds code checkers and code recipes. Vois's Figma plugin syncs the tokens into your file as real variables.
 
-You are building UI for a design system that uses **shadcn/ui**, **Tailwind v4 or StyleX**, and **Motion**. Deviation produces inconsistent, unmaintainable UI. Find out which styling engine the project uses (`tailwindcss` or `@stylexjs/stylex` in `package.json`, or ask) before applying the Tailwind- or StyleX-specific sections. Everything else applies either way.
+You are building UI for a design system that uses **shadcn/ui**, **Tailwind v4 or StyleX**, and **Motion**. On the canvas, bind the Figma variable that a rule names. In code, use its CSS name. The Tailwind and StyleX rules matter only when you write code; everything else applies either way.
 
 ## Taste dials
 
-If your workspace defines **VARIANCE** (layout asymmetry), **MOTION** (animation richness) and **DENSITY** (information per screen) as 1 to 10 dials, use them to tune default choices. DENSITY biases spacing tighter or looser. MOTION biases how much animation to add. VARIANCE biases layout symmetry and gates `DS-SLOP-001`. **Dials never override hard rules**: animation caps, reduced motion, contrast, touch targets and the spacing scale hold at any dial value. With no dials, assume 5/4/5.
+If the workspace defines **VARIANCE** (layout asymmetry), **MOTION** (animation richness) and **DENSITY** (information per screen) as 1 to 10 dials, use them to tune default choices. DENSITY makes spacing tighter or looser. MOTION sets how much animation to add; at 1 to 3 nothing travels, and every change is a crossfade or an instant swap. VARIANCE sets layout symmetry and gates `DS-SLOP-001`. **Dials never override hard rules**: animation caps, reduced motion, contrast, touch targets and the spacing scale hold at any value. With no dials, assume 5 / 4 / 5.
 
 ## Before You Write Anything
 
-1. Check the component manifest. If a component exists, use it.
-2. Check the token tables below (spacing, type, color, elevation, shape, icon size, breakpoints). If a token exists, use it.
+1. Check what exists: the file's components and the workspace manifest. If a component exists, use it and build on it `[DS-COMPONENT-008]`.
+2. Check the token tables below. If a token exists, use it.
 3. If neither exists, flag it. Don't invent values or components.
+4. Before you call the work done, check it against every section below that it touches. Each `[DS-...]` id is one rule to check.
 
 ## Tokens `[DS-TOKEN]`
 
-Four layers: Global palettes, Base, System, Component. Use the most specific layer that fits, and never name a Global palette step in component code `[DS-TOKEN-001]`. A token's CSS name is its Web code syntax in Figma. Don't derive one by hand; if a variable has none, flag it `[DS-TOKEN-002]`. Define tokens in `:root` (light) and `.dark`, not in `@theme`, because Tailwind v4 reads `--text-*` in `@theme` as font sizes. Expose the names a utility or component library needs through `@theme inline` aliases `[DS-TOKEN-003]`.
+Four layers: Global palettes, Base, System, Component. Use the most specific layer that fits, and never name a Global palette step in component code `[DS-TOKEN-001]`. A token's CSS name is its Web code syntax in Figma. Don't derive one by hand; if a variable has none, flag it `[DS-TOKEN-002]`. In code, define tokens in `:root` (light) and `.dark`, not in `@theme`, because Tailwind v4 reads `--text-*` in `@theme` as font sizes. Expose the names a utility or component library needs through `@theme inline` aliases `[DS-TOKEN-003]`.
 
 The Base layer sets the brand: `--base-brand`, `--base-accent-solid`, `--base-accent-soft`. Because the primary action states and the accent System tokens point at palette steps, 13 color tokens carry the brand (those three, `--action-primary-resting|hover|focus|pressed|disabled|text`, `--bg-accent`, `--text-accent`, `--icon-accent`, `--border-accent`), plus four font families (`--font-family-brand|system|written|mono`). A brand theme overrides these 17 and nothing else `[DS-TOKEN-004]`.
 
 **shadcn/ui mapping** `[DS-TOKEN-005]`: `background` is `--bg-background`. `foreground`, `card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` are `--text-primary`. `card` is `--bg-card`. `popover` is `--elevation-surface-popup`, the popup fill, so a stock Popover matches the Vois menus (it needs the project's `@theme inline { --color-popover: var(--popover) }` alias). `primary` is `--action-primary-resting`, `primary-foreground` is `--action-primary-text`, `secondary` is `--action-secondary-resting`. `muted` is `--bg-subtle`, `muted-foreground` is `--text-secondary`, `accent` is `--bg-hover`. `destructive` is `--base-negative`. `border` is `--border-pretty`, `input` is `--input-border`, `ring` is `--border-state-focus`. `radius` is `--radii-8`, so shadcn's derived steps land on 6 (`md`), 8 (`lg`) and 12 (`xl`).
-
-## Pre-Submit Checklist
-
-Run this before calling anything done. Each ID is the rule in the section named by its prefix.
-
-- **Spacing:** values divisible by 4 or 8, no arbitrary values, consistent at every tested breakpoint `[DS-SPACING-001]` `[DS-SPACING-003]` `[DS-SPACING-004]`.
-- **Typography:** at most 3 text styles per component `[DS-TYPOGRAPHY-001]`; sequential headings `[DS-TYPOGRAPHY-002]`; numbers in mono with `tabular-nums` `[DS-TYPOGRAPHY-003]`; `text-wrap: balance` on headings and `pretty` on body `[DS-TYPOGRAPHY-006]` `[DS-TYPOGRAPHY-007]`; `65ch` text cap `[DS-TYPOGRAPHY-008]`; `…` not `...` `[DS-TYPOGRAPHY-009]`; curly quotes `[DS-TYPOGRAPHY-010]`.
-- **Color:** no hex `[DS-COLOR-001]`, no raw palette classes `[DS-COLOR-002]`; status uses the four role tokens `[DS-COLOR-008]`; color is never the only signal `[DS-COLOR-003]`; decorative icons `aria-hidden` `[DS-COLOR-005]`; both modes checked `[DS-COLOR-007]`; gradients name `in oklch` `[DS-COLOR-010]`.
-- **Components:** manifest checked first `[DS-COMPONENT-001]`; cva for variants `[DS-COMPONENT-002]`; semantic variants `[DS-COMPONENT-006]`; control heights from size tokens `[DS-COMPONENT-007]`; icon buttons 28 / 36 / 48 with a touch step-up, a named action, one style per row `[DS-ICON-003]` to `[DS-ICON-007]`; modals use `inert`, `overscroll-behavior: contain`, `scrollbar-gutter: stable` `[DS-MODAL-001]` `[DS-MODAL-002]` `[DS-MODAL-003]`; dialog body scrolls, at most two footer buttons, no nested modals, no modal for navigation `[DS-MODAL-004]` `[DS-MODAL-005]` `[DS-MODAL-006]` `[DS-MODAL-007]`.
-- **Surfaces:** concentric radius `[DS-SURFACE-001]`; optical alignment `[DS-SURFACE-003]`; shadows for depth, borders for dividers `[DS-SURFACE-007]`; black/white 0.1 image outlines `[DS-SURFACE-010]`; staged enters `[DS-SURFACE-011]`; softer exits `[DS-SURFACE-013]`; icon swaps scale 0.25 to 1 with blur `[DS-SURFACE-014]`.
-- **Elevation and shape:** the five tiers only, no raw shadows (a glass surface's `--glass-shadow-*` is allowed) `[DS-ELEVATION-002]` `[DS-ELEVATION-007]`; dark mode never shadow alone `[DS-ELEVATION-005]`; docked panels use the directional token `[DS-ELEVATION-006]`; a shape role before a number `[DS-SHAPE-001]` `[DS-SHAPE-005]`.
-- **Frosted glass (only when asked for):** chrome and floating layers only, at most 3 per viewport `[DS-GLASS-001]`; one of three tiers `[DS-GLASS-002]`; a `-webkit-` twin on every `backdrop-filter` `[DS-GLASS-003]`; blur from `--glass-blur-*` `[DS-GLASS-004]`; blur never animated `[DS-GLASS-005]`; no glass inside glass `[DS-GLASS-006]`; opaque fallback first `[DS-GLASS-007]`; contrast at the worst patch `[DS-GLASS-008]`.
-- **Animation:** under 300ms (500ms for large elements) `[DS-ANIMATION-001]` `[DS-ANIMATION-002]`; none keyboard-triggered `[DS-ANIMATION-003]`; reduced motion `[DS-ANIMATION-004]`; no `scale(0)` `[DS-ANIMATION-005]`; `transform-origin` at the trigger `[DS-ANIMATION-006]`; hover guarded for touch `[DS-ANIMATION-007]`; `will-change` only when stutter is seen `[DS-ANIMATION-009]`; no `transition: all` `[DS-TAILWIND-005]`; durations and curves from motion tokens `[DS-MOTION-001]`; morphs inside one token, trays stay mounted, blur capped, springs at `bounce: 0`, delight never gates the task `[DS-MOTION-003]` `[DS-MOTION-004]` `[DS-MOTION-005]` `[DS-MOTION-006]` `[DS-MOTION-007]`.
-- **Accessibility:** `:focus-visible` rings that follow the ring rule `[DS-A11Y-002]` `[DS-A11Y-003]` `[DS-A11Y-018]`; 44px hit area (48px on a coarse pointer) `[DS-A11Y-001]`; AA contrast `[DS-A11Y-004]`; real buttons and links `[DS-A11Y-005]`; `alt` on images `[DS-A11Y-010]`; `fieldset`/`legend` for groups `[DS-A11Y-016]`; lists as lists `[DS-A11Y-011]`; dialog rules `[DS-A11Y-019]` to `[DS-A11Y-023]`.
-- **Layout:** `svh`/`lvh`/`dvh`, never `vh` `[DS-LAYOUT-001]`; tested at 360, 600, 768 and 1024 `[DS-RESPONSIVE-002]`; primary content stays full size, secondary reflows first `[DS-RESPONSIVE-006]` `[DS-RESPONSIVE-007]`; grid class from region width, margins and gutters from tokens `[DS-GRID-001]` `[DS-GRID-004]` `[DS-GRID-007]`; panels follow the width rules `[DS-PANEL-002]` `[DS-PANEL-003]` `[DS-PANEL-006]` `[DS-PANEL-008]`; `gap` not sibling margins `[DS-LAYOUT-COMP-001]`; `min-width: 0` on text flex children `[DS-LAYOUT-COMP-003]`; `aspect-ratio` `[DS-LAYOUT-COMP-005]`; width tokens `[DS-LAYOUT-WIDTH-001]` to `[DS-LAYOUT-WIDTH-004]`; auto-growing textareas `[DS-LAYOUT-FIELD-001]` to `[DS-LAYOUT-FIELD-004]`.
-- **CSS:** no `#id` selectors `[DS-CSS-002]`; max 2 selector levels `[DS-CSS-003]`; `em` media queries `[DS-CSS-007]`; StyleX: plugin wired, tokens from `defineVars()` `[DS-STYLEX-001]` `[DS-STYLEX-002]`.
-- **Data tables, marketing surfaces, questionnaires:** every rule in those sections is part of this checklist when the work touches them. So is every `[DS-SLOP-001]` to `[DS-SLOP-011]` rule.
-
 
 ## Spacing `[DS-SPACING]`
 
@@ -55,8 +38,8 @@ All spacing is divisible by **4 or 8**. The one exception is `--grid-margin` and
 ## Typography `[DS-TYPOGRAPHY]`
 
 - No more than 3 text styles per component/section `[DS-TYPOGRAPHY-001]`. Never skip heading levels (h1→h2→h3, never h1→h3) `[DS-TYPOGRAPHY-002]`.
-- Monospace + `tabular-nums` for all numeric data (prices, counts, timestamps) `[DS-TYPOGRAPHY-003]`.
-- Font size communicates hierarchy, if two things feel equally important, deprioritize one `[DS-TYPOGRAPHY-004]`.
+- Monospace for all numeric data (prices, counts, timestamps), with `tabular-nums` where numbers align. A large display figure, such as the hero number on a KPI tile, uses the body sans with proportional figures `[DS-TYPOGRAPHY-003]`.
+- Font size communicates hierarchy: if two things feel equally important, deprioritize one `[DS-TYPOGRAPHY-004]`.
 
 **Type scale:**
 
@@ -72,7 +55,9 @@ All spacing is divisible by **4 or 8**. The one exception is `--grid-margin` and
 | Body | Body | 16px | 24px | normal | Long-form content, input field content |
 | Description | Description | 14px | 20px | normal | Toasts, alerts, dialogs, popovers |
 
-Fonts are workspace-specific via `--font-heading`, `--font-body`, `--font-mono`, reference the token, never a font name directly `[DS-TYPOGRAPHY-005]`. For headings that scale across viewports (hero/marketing), use `clamp(1rem, 2vw + 0.5rem, 2rem)` instead of fixed sizes; don't use it for application body text.
+Fonts are workspace-specific via `--font-heading`, `--font-body`, `--font-mono`. Reference the token, never a font name directly `[DS-TYPOGRAPHY-005]`.
+
+**Fluid type** `[DS-TYPOGRAPHY-015]`: only page titles, hero and display headings and marketing copy scale with the window, as `clamp(1rem, 0.5rem + 2vw, 2rem)`: minimum and maximum in `rem`, a `rem` part in the middle, the maximum at most 2.5 times the minimum, so zoom still works. Text in buttons, fields, menus, tables and tabs keeps its fixed size at every width, and so do icons, borders, radii and row heights.
 
 **Text wrapping:** `text-wrap: balance` on all headings H0–H3 `[DS-TYPOGRAPHY-006]`; `text-wrap: pretty` on body copy `[DS-TYPOGRAPHY-007]`; cap text containers at `max-width: 65ch` (not a fixed px width) `[DS-TYPOGRAPHY-008]`.
 
@@ -94,43 +79,29 @@ Tailwind v4 uses **OKLCH**, for example `--color-primary: oklch(0.637 0.237 259.
 
 ## Components `[DS-COMPONENT]`
 
-- Check the manifest first. If `<Button>`, `<AlertBanner>` or `<DataTable>` exists, use it `[DS-COMPONENT-001]`.
+- Check the manifest first. If Button, AlertBanner or DataTable exists, use it `[DS-COMPONENT-001]`. Build on top of it: use its props, variants and tokens, then wrap or combine it, then add the missing feature to the component itself. Do not copy or detach it to rewrite it. Build a new one only when none fits, and say why `[DS-COMPONENT-008]`.
 - Use **cva** for variants, no className ternaries `[DS-COMPONENT-002]`. Style internals with `data-slot`, not arbitrary child selectors `[DS-COMPONENT-003]`.
 - **New-York style** is the shadcn default `[DS-COMPONENT-004]`. Radix for structure and behavior, Tailwind for style. Don't collapse them `[DS-COMPONENT-005]`.
 - Pick the most semantic variant (`destructive`, `ghost`, `outline`) over `default` `[DS-COMPONENT-006]`.
 - **Control heights** come from size tokens. Button: 28 `--size-action-medium`, 36 `--size-action-large` (web default), 48 `--size-action-x-large` (native default). The circular action is 56 `--size-action-circular`, and no other control is 56. Input and Select are `--size-field-web` (36) or `--size-field-native` (48). `--size-field-compact` (32) is only for an inline field in a table or dense row. A Button next to a field matches its height `[DS-COMPONENT-007]`.
 
-```tsx
-const buttonVariants = cva("inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors", {
-  variants: {
-    variant: { default: "bg-primary text-primary-foreground hover:bg-primary/90", destructive: "bg-negative text-negative-foreground hover:bg-negative/90", outline: "border border-input bg-background hover:bg-accent", ghost: "hover:bg-accent hover:text-accent-foreground" },
-    size: { default: "h-9 px-4 py-2", sm: "h-8 px-3 text-xs", lg: "h-12 px-8" },
-  },
-  defaultVariants: { variant: "default", size: "default" },
-})
-```
-
-**Modals and dialogs:** use `inert` on background content (Radix Dialog does this) `[DS-MODAL-001]`, `overscroll-behavior: contain` on the scrollable container `[DS-MODAL-002]`, and `scrollbar-gutter: stable` on `html` `[DS-MODAL-003]`. The dialog body scrolls while the header and footer stay in view `[DS-MODAL-004]`. A footer has a primary action and a Cancel, both right-aligned. A third action is a ghost or link button on the left, and only when the dialog is wider than 400px `[DS-MODAL-005]`. Never nest modals: a second step replaces the content of the same dialog (a pushed view with Back) or becomes a page, and a destructive confirmation from inside a dialog does the same `[DS-MODAL-006]`. Never use a modal for navigation. A list of places is a menu or a page `[DS-MODAL-007]`. Dialog accessibility: every dialog has an accessible name (visually hidden if needed), and an AlertDialog also says what will happen `[DS-A11Y-019]`. First focus goes to Cancel in a destructive AlertDialog, the first field in a form dialog, or the primary action in a non-destructive confirmation `[DS-A11Y-020]`. Closing returns focus to the opener `[DS-A11Y-021]`. Escape closes a dialog, and a scrim click closes a Dialog but not an AlertDialog. Block them only while closing would lose money, data or a legal step, and keep a visible Cancel `[DS-A11Y-022]`. Anything done by dragging also works with a tap or the arrow keys `[DS-A11Y-023]`.
+**Modals and dialogs:** use `inert` on background content (Radix Dialog does this) `[DS-MODAL-001]`, `overscroll-behavior: contain` on the scrollable container `[DS-MODAL-002]`, and `scrollbar-gutter: stable` on `html` `[DS-MODAL-003]`. The dialog body scrolls while the header and footer stay in view `[DS-MODAL-004]`. A footer has a primary action and a Cancel, both right-aligned. A third action is a ghost or link button on the left, and only when the dialog is wider than 400px `[DS-MODAL-005]`. Never nest modals: a second step replaces the content of the same dialog (a pushed view with Back) or becomes a page, and a destructive confirmation from inside a dialog does the same `[DS-MODAL-006]`. Never use a modal for navigation. A list of places is a menu or a page `[DS-MODAL-007]`. Dialog accessibility: every dialog has an accessible name (visually hidden if needed), and an AlertDialog also says what will happen `[DS-A11Y-019]`. First focus in a destructive dialog goes to the close button if it has one, otherwise to Cancel, never to the destructive button. In a form dialog it goes to the first field, and in a non-destructive confirmation to the primary action `[DS-A11Y-020]`. Closing returns focus to the opener `[DS-A11Y-021]`. Escape closes a dialog, and a scrim click closes a Dialog but not an AlertDialog. Block them only while closing would lose money, data or a legal step, and keep a visible Cancel `[DS-A11Y-022]`. Anything done by dragging also works with a tap or the arrow keys `[DS-A11Y-023]`.
 
 **Accordions:** `interpolate-size: allow-keywords` animates height `0` to `auto` without JS measuring.
 
 ## Surfaces `[DS-SURFACE]`
 
-Detail-level rules for nested surfaces, optical alignment, image treatment, and animation choreography, the things that separate "functional" from "feels considered."
+**Nested corners:** for closely nested fixed-radius corners, inner radius = max(0, outer radius − outer border width − padding), so the gap stays even `[DS-SURFACE-001]`. A 12px popover with a 1px border and 4px padding gives its nested control 7px. At about 16px of total separation a nested control keeps its own radius, and other nested surfaces pick theirs independently past 24px of padding `[DS-SURFACE-002]`.
 
-**Concentric border radius:** when nesting rounded elements, `outerRadius = innerRadius + padding` `[DS-SURFACE-001]`. Mismatched radii on nested elements is one of the most common things that makes UI feel off. If the padding between two surfaces exceeds 24px, treat them as independent and pick each radius on its own `[DS-SURFACE-002]`. Example: `rounded-2xl p-2` (16px radius, 8px padding) outer → `rounded-lg` (8px = 16-8 ✓) inner.
+**Optical alignment:** when geometric centering looks wrong, align by eye `[DS-SURFACE-003]`. In a button with text and an icon, the label sits in its own frame and the icon sits outside it. The label inset is 4px (`--space-padding-2x-small`) at small and 8px (`--space-padding-x-small`) at default and large. The container padding is 8px at every size, so the text side is 12, 16 and 16, the icon side is 8, and the gap between them is the inset `[DS-SURFACE-004]`. Shift a play triangle right about 2px `[DS-SURFACE-005]`. Fix asymmetric icons (stars, arrows) in the vector itself `[DS-SURFACE-006]`.
 
-**Optical over geometric alignment**, when geometric centering looks wrong, align optically `[DS-SURFACE-003]`. Buttons with text + icon: icon-side padding = text-side padding − the label inset. The label sits in its own frame and the icon sits outside it. The inset is 4px (`--space-padding-2x-small`) at small and 8px (`--space-padding-x-small`) at default and large; the container padding is 8px at every size, so the text side is 12, 16 and 16, and the gap between icon and text is the inset `[DS-SURFACE-004]`. Play-button triangles: shift right ~2px, their geometric center isn't their visual center `[DS-SURFACE-005]`. Asymmetric icons (stars, arrows): fix the SVG viewBox/path directly if possible `[DS-SURFACE-006]`.
+**Shadow or border:** depth comes from a layered shadow, not a solid border, because a shadow adapts to any background: cards with depth, bordered buttons, menus, dialogs, elements over images `[DS-SURFACE-007]`. Dividers, table cell edges and input outlines stay borders `[DS-SURFACE-008]`.
 
-**Shadows over borders for depth:** cards/containers/bordered buttons that need depth should use a layered `box-shadow`, not a solid `border`, shadows adapt to any background, border colors don't `[DS-SURFACE-007]`. Don't apply this to dividers or layout-separation borders, those stay borders `[DS-SURFACE-008]`. Use shadows for: cards with depth, bordered buttons, elevated elements (dropdowns/modals), elements on varied/image backgrounds. Use borders for: list dividers, table cell boundaries, form input outlines, hairline separators.
+**Image outlines:** a subtle 1px outline `[DS-SURFACE-009]`, pure black at 10% in light mode and pure white at 10% in dark, never a tinted near-black or near-white, which reads as dirt on the edge `[DS-SURFACE-010]`. In code use `outline` with a -1px offset, not `border`.
 
-**Image outlines:** subtle 1px outline for consistent depth `[DS-SURFACE-009]`. Color is non-negotiable, light mode `rgba(0,0,0,0.1)`, dark mode `rgba(255,255,255,0.1)`; never a tinted near-black/near-white from the palette, it reads as dirt on the image edge `[DS-SURFACE-010]`. Use `outline` not `border` (doesn't affect layout) with `-outline-offset-1`.
+**Enter and exit:** split an entrance into meaningful chunks (title, description, actions) about 100ms apart, not one large container, and combine opacity, blur and a small rise `[DS-SURFACE-011]`. Skip the entrance on first load for elements already in their default state (`initial={false}`), but not for a staged hero `[DS-SURFACE-012]`. Exits are softer and shorter than enters: a small fixed move such as -12px and about 150ms. A full slide-out only when the place it goes matters `[DS-SURFACE-013]`.
 
-**Enter animations:** split into semantic chunks (title, description, actions) and stagger ~100ms between groups, rather than animating one large container `[DS-SURFACE-011]`. Combine `opacity` + `blur` + `translateY`, not opacity alone. Use `initial={false}` on `AnimatePresence` to skip enter animations on first load for elements already in their default state, but not on staged hero entrances that depend on `initial` firing `[DS-SURFACE-012]`.
-
-**Exit animations** should be softer/shorter than enters `[DS-SURFACE-013]`: small fixed `translateY` (e.g. -12px) not full container height; ~150ms vs ~300ms enter; keep a little directional movement so it doesn't just vanish; full slide-out only when spatial context matters (a card returning to a list).
-
-**Icon state transitions** (play→pause, like→liked): animate `opacity` + `scale` + `blur`, not visibility toggling `[DS-SURFACE-014]`. Exact values: scale `0.25`→`1` (never 0.5/0.6), opacity `0`→`1`, blur `4px`→`0px`, transition `motionSpring.standard` (`bounce` is always 0 and the duration is the base motion token, `[DS-MOTION-006]`). Without a Motion dependency, keep both icons in the DOM (one absolutely positioned) and cross-fade with CSS over `var(--motion-duration-base)` using `var(--motion-ease-standard)`. Animate icons appearing on hover, state-change icons, and contextual toolbar icons, not static navigation or decorative icons.
+**Icon swap** (play to pause, like to liked, icons that appear on hover): scale 0.25 to 1, opacity 0 to 1 and blur 4px to 0 together, over the base duration with no bounce. Never toggle visibility, and never use 0.5 or 0.6 as the start. Under reduced motion keep only the opacity fade, at the fast duration `[DS-SURFACE-014]`. Navigation and decorative icons do not animate.
 
 ## Elevation `[DS-ELEVATION]`
 
@@ -156,7 +127,7 @@ Five tiers plus "no shadow". Don't invent a sixth, and don't hand-write a shadow
 
 ## Frosted Glass `[DS-GLASS]`
 
-Glass is a translucent surface that blurs what sits behind it. It is **opt-in**: an opaque surface is the default. The values are a labelled synthesis, since Apple and Microsoft publish no numeric blur, saturation or tint values and Material 3 has no glass. Blur radii follow Tailwind v4's scale (8 / 16 / 24). Tints, edges and highlights are a first pass snapped to the White Alpha palette, so check them on real screens.
+Glass is a translucent surface that blurs what sits behind it. It is **opt-in**: an opaque surface is the default. Tints, edges and highlights are a first pass, so check them on real screens.
 
 - **Where** `[DS-GLASS-001]`: only chrome and floating layers: a sticky nav, tab bar or toolbar; a menu, popover or dropdown; a dialog, sheet or command palette; an icon button floating over an image, video or map. Never the content layer (body text, a data table, a form, a card in a list). At most 3 glass surfaces in one viewport.
 - **Three tiers, no more** `[DS-GLASS-002]`:
@@ -168,7 +139,7 @@ Glass is a translucent surface that blurs what sits behind it. It is **opt-in**:
 | Strong | Dialog, sheet, command palette, always over the scrim | `--glass-blur-strong` (24) | 180% | white 80% / 20% | `--glass-shadow-strong` (0 16 48) |
 
   Edge and top highlight come from `--glass-stroke-*` and `--glass-highlight-*` (white at an alpha, lighter in light mode and subtler in dark). **Dark tint is white at low alpha, never black.** Corners come from the shape roles.
-- **The `-webkit-` twin** `[DS-GLASS-003]`: every `backdrop-filter` has a `-webkit-backdrop-filter` with the same value (`WebkitBackdropFilter` in a style object). Tailwind's `backdrop-blur-*` writes both.
+- **The `-webkit-` twin** `[DS-GLASS-003]`: every `backdrop-filter` has a `-webkit-backdrop-filter` with the same value.
 - **Blur from tokens** `[DS-GLASS-004]`: `var(--glass-blur-*)`, never a literal (`blur(12px)`, `backdrop-blur-md`), never above 24 on a panel.
 - **Never animate the blur** `[DS-GLASS-005]`: no `backdrop-filter` in a transition, keyframes or motion prop. Fade opacity instead.
 - **No glass inside glass** `[DS-GLASS-006]`: a backdrop filter blurs only up to the nearest backdrop root (an ancestor with opacity under 1, a filter, mask, clip-path, mix-blend-mode or its own backdrop-filter).
@@ -180,11 +151,13 @@ Glass is a translucent surface that blurs what sits behind it. It is **opt-in**:
 
 ## Shape `[DS-SHAPE]`
 
-Choose a shape role before a number: `--shape-sharp`, `--shape-subtle`, `--shape-rounded`, `--shape-soft`, `--shape-pill`, `--shape-circle`, `--shape-responsive-soft`, `--shape-responsive-elliptical`. Decide from size, aspect ratio, prominence and content. Prefer the project's existing component, then a role, then a `--radius-*` token `[DS-SHAPE-001]`.
+Choose a shape role before a number: `--shape-sharp`, `--shape-subtle` (6), `--shape-rounded`, `--shape-soft`, `--shape-pill`, `--shape-circle`, `--shape-responsive-soft`, `--shape-responsive-elliptical`. Decide from size, aspect ratio, prominence and content. Prefer the project's existing component, then a role, then a `--radius-*` token `[DS-SHAPE-001]`.
 
-- Controls keep the fixed control radius `--shape-subtle`. Tags, chips, pill tabs, segmented controls and status indicators are `--shape-pill`. Avatars and round icon buttons are `--shape-circle`. Don't pill a button or input unless the project's component already is one `[DS-SHAPE-002]`.
-- Large visual surfaces that change size with the layout (hero media, image-led cards, promo tiles) use `--shape-responsive-soft`. The wrapper declares `container-type: inline-size`. Dialogs, menus and standard cards keep fixed radii `[DS-SHAPE-003]`. `--shape-responsive-elliptical` is for distinctive media only, and is round only on a 3:2 box `[DS-SHAPE-004]`.
-- Never write a one-off radius (`rounded-[19px]`). Use a role or a `--radius-*` token, or name the missing role `[DS-SHAPE-005]`. The concentric rule applies between fixed roles only `[DS-SHAPE-006]`. Squircle corners are an enhancement on soft and responsive roles only, behind `@supports (corner-shape: squircle)`. `squircle` is `superellipse(2)`. Tune it with `superellipse(n)`, `n` from 1 to 4, never below 1 or `infinity`. Never on controls, pills or circles `[DS-SHAPE-007]`.
+- Inputs and selects keep the fixed control radius `--shape-subtle`. Tags, chips, pill tabs, segmented controls and status indicators are `--shape-pill`. Avatars and round icon buttons are `--shape-circle`. Don't pill a button or input unless the project's component already is one `[DS-SHAPE-002]`.
+- **Button radius scales with visible height** `[DS-SHAPE-008]`: radius = `--shape-button-base` × visible height ÷ default Button height (36). The base is 6 unless the project sets it. A 12px base gives about 9.33 at 28px, 12 at 36 and 16 at 48. Icon buttons that are not round use the same ratio, with their larger touch height on touch. Leave out invisible hit areas. Circular buttons stay round, and joined ButtonGroup seams stay square. The focus ring follows the button's corners.
+- **Tabs attached to the panel below** `[DS-SHAPE-009]`: the selected tab has one radius for its rounded top corners and for the mirrored concave quarter circles at its base, scaled by tab height the same way and capped at half the tab's width and at its height. Its bottom is square, and its fill and edge join the panel with no line across. Keep room for the curves outside the hit area. Flush with a panel edge, drop that side's curve and square the panel corner. Pill and underline tabs keep their own shapes.
+- Large visual surfaces that change size with the layout (hero media, image-led cards, promo tiles) use `--shape-responsive-soft`. Dialogs, menus and standard cards keep fixed radii `[DS-SHAPE-003]`. `--shape-responsive-elliptical` is for distinctive media only, and is round only on a 3:2 box `[DS-SHAPE-004]`.
+- Never write a one-off radius. Use a role or a `--radius-*` token, or name the missing role `[DS-SHAPE-005]`. The nested corner rule applies to closely nested fixed corners only. Inside a proportional, elliptical or capsule parent, pick the child's role on its own `[DS-SHAPE-006]`. Squircle corners are an enhancement on soft and responsive roles only, behind `@supports (corner-shape: squircle)`; tune with `superellipse(n)`, `n` from 1 to 4. Never on controls, pills or circles `[DS-SHAPE-007]`.
 
 ## Iconography `[DS-ICON]`
 
@@ -195,7 +168,7 @@ Choose a shape role before a number: `--shape-sharp`, `--shape-subtle`, `--shape
 | 24px | `size-6` | The large icon button, nav items |
 | 32px | `size-8` | Empty states, feature callouts, large standalone icons |
 
-Tie icon size to the adjacent text size, never eyeball it. Single stroke width across the icon set, `1.5px` default (lucide-react/Radix Icons), don't mix weights on the same screen `[DS-ICON-001]`. If the surrounding text size doesn't map cleanly to a size above, round to the nearest one. The Button sets one more glyph size on its own, 28px for `icon-lg` on a coarse pointer. Never set 28 by hand `[DS-ICON-002]`.
+Tie icon size to the text beside it. One stroke width across the icon set, 1.5px by default (Lucide, Radix Icons); don't mix weights on a screen `[DS-ICON-001]`. If the surrounding text size doesn't map cleanly to a size above, round to the nearest one. The Button sets one more glyph size on its own, 28px for `icon-lg` on a coarse pointer. Never set 28 by hand `[DS-ICON-002]`.
 
 **Icon buttons** have three sizes: the visual (the box you draw), the target (the area you can tap or click) and the glyph (the icon inside). The visual can be smaller than the target. The extra area is invisible `[DS-A11Y-001]`.
 
@@ -221,64 +194,87 @@ Tie icon size to the adjacent text size, never eyeball it. Single stroke width a
 
 ## Layout & Responsive `[DS-LAYOUT]` `[DS-RESPONSIVE]`
 
-Stop using `vh`, mobile browser chrome changes available height as you scroll `[DS-LAYOUT-001]`. Use `svh` (small viewport, max chrome assumed, hero sections, modals, first-load fit), `lvh` (large viewport, min chrome, full-screen backgrounds), or `dvh` (dynamic, updates live, interfaces resizing with the mobile keyboard). Default to `svh`; reach for `dvh` only when layout must respond to chrome changes live.
+**Fitting the screen**
 
-For long pages, use `content-visibility: auto` with `contain-intrinsic-size` on sections far below the fold to skip rendering until they approach the viewport `[DS-LAYOUT-002]`, not on anything visible on initial load.
-**Responsive:** mobile-first, no prefix = baseline, `md:`/`lg:` are enhancements `[DS-RESPONSIVE-001]`. Test at the start of each grid class: narrow (360px), sm (600px), md (768px) and lg (1024px), before calling a component done `[DS-RESPONSIVE-002]`. Container queries for component-level responsiveness, breakpoints for layout-level `[DS-RESPONSIVE-003]`. Touch targets, font sizes, contrast must meet minimums at every breakpoint `[DS-RESPONSIVE-004]`. Don't build desktop-first and assume mobile will work `[DS-RESPONSIVE-005]`.
+- Never `vh` `[DS-LAYOUT-001]`. `svh` by default (heroes, modals, anything that must fit), `lvh` for full-screen backgrounds, `dvh` when the layout must follow the browser bars or the keyboard: an app shell with a bottom bar, a chat, a checkout, a bottom sheet, a full-screen form.
+- Skip rendering sections far below the fold with `content-visibility: auto` and `contain-intrinsic-size` `[DS-LAYOUT-002]`.
+- Mobile first `[DS-RESPONSIVE-001]`. Check each design at the start of every grid class: 360, 600, 768 and 1024px `[DS-RESPONSIVE-002]`. Components respond to their container, layouts to the window, and both are written in `em` `[DS-RESPONSIVE-003]`. Touch targets, type size and contrast hold at every width `[DS-RESPONSIVE-004]`. Don't design desktop first and assume the phone will work `[DS-RESPONSIVE-005]`.
+- **When it doesn't fit:** keep the primary content at a comfortable size and let secondary content (metadata, supporting stats, decoration) absorb the squeeze `[DS-RESPONSIVE-006]`. First reflow (grid to one column), then collapse (a filter bar into a Filters button and a panel), then hide what only helps at a glance. Shrinking text or spacing is the last resort `[DS-RESPONSIVE-007]`.
 
-**Judgment under constraint:** when content doesn't fit, the default move of shrinking everything proportionally is usually wrong. Preserve task hierarchy first, keep the primary content/task at a comfortable, legible size at every breakpoint, and let secondary/tertiary content (metadata, supporting stats, decorative elements) absorb the constraint `[DS-RESPONSIVE-006]`. When something doesn't fit, prefer reflow (grid to single column), then collapse (a filter bar into a "Filters" button + sheet), then hide (a column or hint that only matters at a glance on larger screens), shrinking text or spacing to cram the same layout into less room is the last resort, and never overrides the `[DS-RESPONSIVE-004]` minimums `[DS-RESPONSIVE-007]`.
+**Dialogs on a phone** (below 768px): a dialog that holds a choice (confirm, select, quantity, slider) is a bottom sheet, at most 90dvh, with a stacked footer, the primary button on top, and a visible Close or Cancel `[DS-RESPONSIVE-008]`. A dialog that takes text is a full-screen form: a 56px header, and the footer at the bottom of the scroll area so the keyboard cannot cover it `[DS-RESPONSIVE-009]`. Both pad their edges by the safe area `[DS-RESPONSIVE-010]`.
 
-**Component-level:** no `padding-bottom`/`margin-top` for sibling spacing, use `gap` on the parent `[DS-LAYOUT-COMP-001]`. No purposeless wrapper divs `[DS-LAYOUT-COMP-002]`. `min-width: 0` on flex children with text/overflow-prone content `[DS-LAYOUT-COMP-003]`. `object-fit` on images with set dimensions `[DS-LAYOUT-COMP-006]`. `aspect-ratio` instead of the padding-top percentage hack `[DS-LAYOUT-COMP-005]`.
+**Phone rules for every screen**
 
-**Responsive dialogs:** below `--breakpoint-md` (768) a dialog that holds a choice (confirm, select, stepper, slider) is a bottom sheet: at most 90dvh, a stacked footer with the primary button on top, a visible Close or Cancel `[DS-RESPONSIVE-008]`. A dialog that takes text is a full-screen form: a 56px header, with the footer at the bottom of the scroll area so the keyboard cannot cover it `[DS-RESPONSIVE-009]`. Both pad their edges with `env(safe-area-inset-*)` `[DS-RESPONSIVE-010]`.
+- People can always zoom: the viewport tag never sets `maximum-scale`, `minimum-scale` or `user-scalable=no`. Field text is 16px or more on touch, so iOS does not zoom in by itself `[DS-RESPONSIVE-014]`.
+- Backgrounds reach the edge of the screen. Content and controls stay inside the safe area. Every fixed bar and edge-to-edge screen pads by the larger of its token padding and `env(safe-area-inset-*)`, with `viewport-fit=cover` in the tag `[DS-RESPONSIVE-015]`.
+- Hover is an extra, never the only way. Anything shown on hover (row actions, a card's overlay, a More button) is visible at rest on touch, and shows on keyboard focus too. Menus open on click and tap. Width never tells you the input: an iPad is wide and has a finger `[DS-RESPONSIVE-016]`.
+- A bar pinned to the bottom (Pay, a chat composer, form actions) stays above the on-screen keyboard. The bottom nav hides while the keyboard is open, and the focused field scrolls into view with its label and error `[DS-RESPONSIVE-018]`.
 
-**Widths:** form, field and dialog widths are tokens, never hardcoded. Forms use `max-width: var(--width-form-max)` `[DS-LAYOUT-WIDTH-001]`. Single-line fields use `--width-field-max`, short fixed-format values use `--width-field-narrow`, and only textareas reach `--width-form-max` `[DS-LAYOUT-WIDTH-002]`. Layouts hold at `--width-viewport-min` with no horizontal scroll `[DS-LAYOUT-WIDTH-003]`. Desktop dialogs use `--width-dialog-sm` or `--width-dialog-lg`, chosen in `vois-patterns` (`PATH-D-SIZE`), and never exceed the viewport minus 16px each side `[DS-LAYOUT-WIDTH-004]`.
+**Building the layout**
 
-| Token | Value | Use |
+- Space siblings with `gap` (auto layout spacing), not margins `[DS-LAYOUT-COMP-001]`. No wrapper with no job `[DS-LAYOUT-COMP-002]`. In code: `min-width: 0` on flex children that hold text `[DS-LAYOUT-COMP-003]`, `aspect-ratio` for ratio boxes `[DS-LAYOUT-COMP-005]`, `object-fit` on images with set dimensions `[DS-LAYOUT-COMP-006]`, and `overflow-wrap: anywhere` plus `minmax(0, 1fr)` tracks for URLs, emails, file names and ids `[DS-LAYOUT-COMP-007]`.
+- A container query styles what is inside the container, never the container itself. A container in a shrink-to-fit parent collapses to zero, so give it a width. `container-type: size` only where the height is set `[DS-RESPONSIVE-017]`.
+
+**Widths:** form, field and dialog widths are tokens. Forms use `--width-form-max` `[DS-LAYOUT-WIDTH-001]`. Single-line fields use `--width-field-max`, short fixed-format values `--width-field-narrow`, and only textareas reach the form width `[DS-LAYOUT-WIDTH-002]`. Layouts hold at `--width-viewport-min` with no sideways scroll `[DS-LAYOUT-WIDTH-003]`. Desktop dialogs use `--width-dialog-sm` or `--width-dialog-lg` (chosen by `PATH-D-SIZE` in `vois-patterns`), never wider than the window minus 16px each side `[DS-LAYOUT-WIDTH-004]`.
+
+| Token | px | Use |
 |---|---|---|
-| `--width-form-max` | 48rem (768px) | Form container, and the ceiling for textareas |
-| `--width-field-max` | 25rem (400px) | Default ceiling for a single-line field |
-| `--width-field-narrow` | 15rem (240px) | Postal code, state code, expiry, security code |
-| `--width-viewport-min` | 22.5rem (360px) | Narrowest supported viewport |
-| `--width-dialog-sm` | 21.5rem (344px) | The standard Dialog: confirmations, AlertDialogs, single-column content |
-| `--width-dialog-lg` | 35rem (560px) | A textarea or content that needs the width. Proposed value, confirm on real screens. Always one column |
-| `--hit-area-min` | 2.75rem (44px) | Minimum click or tap area. Never sets visual size |
-| `--hit-area-coarse` | 3rem (48px) | Minimum tap area on a coarse pointer (`any-pointer: coarse`) |
+| `--width-form-max` | 768 | Form container, and the ceiling for textareas |
+| `--width-field-max` | 400 | A single-line field |
+| `--width-field-narrow` | 240 | Postal code, state, expiry, security code |
+| `--width-viewport-min` | 360 | Narrowest supported window |
+| `--width-dialog-sm` | 344 | The standard dialog: confirmations, one or a few fields |
+| `--width-dialog-lg` | 560 | A textarea or content that needs the width. Always one column |
+| `--hit-area-min` / `--hit-area-coarse` | 44 / 48 | Minimum tap area with a mouse / on touch. Never the visual size |
 
-Widths are in `rem` so they follow the browser font size.
+In code these are in `rem`, so they follow the browser font size.
 
-
-**Auto-growing textareas**, use `field-sizing: content` (Tailwind v4: `field-sizing-content`), never JavaScript autosizing (no `scrollHeight` measuring, `ResizeObserver`, or autosize libraries) `[DS-LAYOUT-FIELD-001]`. Always set an explicit `inline-size`, because content sizing also shrinks the width and an unset width collapses to a sliver `[DS-LAYOUT-FIELD-002]`. Set `min-block-size` and `max-block-size` from the line-count tokens using the `lh` unit plus the field's block padding; don't rely on `rows` for the minimum, because browsers ignore it under `field-sizing: content`; scroll inside with `overflow-y: auto` at the maximum `[DS-LAYOUT-FIELD-003]`. Wrap the styles in `@supports (field-sizing: content)` and keep `rows` and `resize: vertical` as the fallback `[DS-LAYOUT-FIELD-004]`. Line tokens (unitless, multiplied by `1lh`): `--textarea-min-lines` 3, `--textarea-max-lines` 12, `--chat-input-min-lines` 1, `--chat-input-max-lines` 8.
+**Textareas that grow:** `field-sizing: content`, never JavaScript `[DS-LAYOUT-FIELD-001]`, with an explicit width `[DS-LAYOUT-FIELD-002]`, a minimum and maximum in lines (`lh`) plus padding, scrolling inside at the maximum `[DS-LAYOUT-FIELD-003]`, and `rows` with `resize: vertical` as the fallback behind `@supports` `[DS-LAYOUT-FIELD-004]`. Textareas start at 3 lines and stop at 12 (`--textarea-min-lines`, `--textarea-max-lines`). Chat inputs run from 1 to 8 (`--chat-input-min-lines`, `--chat-input-max-lines`).
 
 ## Grid and Panels `[DS-GRID]` `[DS-PANEL]`
 
-How a page splits into columns, how a card grid decides its count, and how side panels behave. It works on web, Flutter and native. Every size is a token name, never a raw value. Default values are below. If your token source differs, use yours.
+How a page splits into columns, how a card grid picks its count, and how side panels behave. Sizes are token names. Default values are in the table below; if your token source differs, use yours.
 
-**Two widths.** Window width picks the navigation and the most columns a collection may have. Region width (window minus side navigation) picks the grid class.
+**Two widths.** Window width picks the navigation. Region width (window minus side navigation) picks the grid class.
 
-**Grid classes** `[DS-GRID-001]`, picked from region width: `narrow` from `--width-viewport-min` (360) with 4 columns, `sm` from `--breakpoint-sm` (600) with 8, `md` from `--breakpoint-md` (768) with 8, `lg` from `--breakpoint-lg` (1024) with 12. The names mean nothing on other platforms on purpose. `--breakpoint-expanded` (840) is the Android expanded window class, not a grid class.
-
-- **Navigation shell** `[DS-GRID-002]`: window width picks it. Below `--breakpoint-md` a bottom bar. From `md` to below `lg` a rail (`--nav-rail`). From `lg` a sidebar (`--nav-sidebar`). The site shell has a top bar only.
-- **Content max** `[DS-GRID-003]`: content stops at `--grid-content-max` and centers. A dense page opts out with `frame: fill`.
-- **Margin and gutter** `[DS-GRID-004]`: `--grid-margin` and `--grid-gutter` are lines between two anchor points on region width, flat outside them, generated from four numbers each (`-min`, `-max`, `-min-at`, `-max-at`) as one `clamp()` on web. The end values sit on the spacing scale. The values between do not, so `DS-SPACING-001` does not apply.
-- **Safe areas and direction** `[DS-GRID-005]`: the real margin is the larger of `--grid-margin` and the safe-area inset. Use start and end sides, never left and right.
-- **Measure the parent** `[DS-GRID-006]`: a component measures the space it is given, with a container query, `LayoutBuilder`, `BoxWithConstraints` or `GeometryReader`. Never branch on device, model or orientation.
-- **Collections** `[DS-GRID-007]`: `count = max(1, min(cap[windowClass], floor((inner + gutter) / (itemMin + gutter))))`. `cap` is from the page template, `inner` is region width minus both margins (held at content max), `gutter` is `--grid-gutter`, `itemMin` is `--item-min-icon-tile`, `-logo`, `-card`, `-plan` or `-story`. Never hard-code `grid-cols-3`.
-- In CSS the region is a size container (`container-type: inline-size`) and the collection is `grid-template-columns: repeat(auto-fill, minmax(max(min(100%, itemMin), (100% - (cap - 1) * gutter) / cap), 1fr))`. The fit needs no query. The cap comes from container queries at the region class widths (600, 768, 1024), which cannot read tokens. The registry item `vois-page-grid` ships this as `PageFrame` (the region, the content max, safe-area aware margins) and `CollectionGrid` `[DS-GRID-006]`.
-- **Text size** `[DS-GRID-008]`: larger text raises `itemMin`, so the count drops. It never changes the grid, margins or gutters.
-- **Regions** `[DS-GRID-009]`: a region is `fluid`, a fraction, `auto` or a token. Splits fit the class's columns: 8 columns split 4/4 or 5/3, never 6/6. A region that doesn't fit stacks or folds.
-- **Units** `[DS-GRID-010]`: one token unit is one CSS pixel, dp or point.
+- **Grid classes** `[DS-GRID-001]`: `narrow` from 360px with 4 columns, `sm` from 600 with 8, `md` from 768 with 8, `lg` from 1024 with 12.
+- **Navigation shell** `[DS-GRID-002]`: below 768px a bottom bar, from 768 a rail, from 1024 a labeled sidebar. A site shell has a top bar only.
+- **Bottom bar** `[DS-GRID-011]`: at most five destinations, each an icon with a short label. Places to go, never actions. It grows by the bottom safe area and hides while the keyboard is open. With more than five, or a tree, the app bar shows a menu button that opens a drawer from the start side.
+- **Room after a shell change** `[DS-GRID-012]`: where the rail or sidebar appears, the region left is at least 600px plus the smallest margin, so tables and forms don't flip to stacked rows and back.
+- **Content max** `[DS-GRID-003]`: content stops at `--grid-content-max` and centers. A dense page may fill the region instead.
+- **Margin and gutter** `[DS-GRID-004]`: the margin grows evenly from 16 (at 360px) to 32 (at 1024), the gutter from 16 (at 600) to 24 (at 768), flat outside those points. In code each is one `clamp()`. The values in between are exempt from the 4 and 8 scale.
+- **Safe areas and direction** `[DS-GRID-005]`: the real margin is the larger of the margin and the safe-area inset. Use start and end, never left and right.
+- **Measure the parent** `[DS-GRID-006]`: a component measures the space it is given, never the device, model or orientation.
+- **Card grids** `[DS-GRID-007]`: columns = max(1, min(cap, floor((inner + gutter) / (item minimum + gutter)))). The cap comes from the page template, `inner` is the region minus both margins, and the item minimum is an `--item-min-*` token. Never a fixed three columns at every width. In code, use a container and `auto-fill`.
+- Larger text raises the item minimum, so the count drops `[DS-GRID-008]`. A region is fluid, a fraction, auto or a token, and fits the class's columns: 8 split 4/4 or 5/3. A region that doesn't fit stacks or folds `[DS-GRID-009]`. One token unit is one CSS pixel, dp or point `[DS-GRID-010]`.
 
 **Panels** (a surface that opens at the side of a page)
 
-- **Push or overlay** `[DS-PANEL-001]`: push moves the content over, for looking at page and panel together. Overlay floats, for a task that ends.
-- Below `--breakpoint-md` every panel is full screen `[DS-PANEL-002]`. From `md`, a panel pushes only if window width minus `--nav-rail` minus panel width leaves `--main-min`. Otherwise it overlays `[DS-PANEL-003]`. The sidebar shows as the rail before a panel turns into an overlay `[DS-PANEL-004]`.
-- Push width is `--panel-push-default`, resizable between `--panel-push-min` and `--panel-push-max` `[DS-PANEL-005]`. Overlay width is a tier (`--panel-overlay-sm|md|lg`): the smallest of the tier and half the window rounded down to a multiple of 4, never under `--panel-overlay-min` `[DS-PANEL-006]`.
-- A list with a detail pane goes side by side only if each pane gets `--pane-min`. Otherwise the detail is its own screen with Back `[DS-PANEL-007]`. Panel and pane widths are token names, never raw numbers `[DS-PANEL-008]`.
+- Push moves the content over, for looking at page and panel together. Overlay floats, for a task that ends `[DS-PANEL-001]`. Below 768px every panel is full screen `[DS-PANEL-002]`. From 768px a panel pushes only if the window minus the rail minus the panel leaves `--main-min`; otherwise it overlays `[DS-PANEL-003]`. The sidebar folds to the rail before a panel turns into an overlay `[DS-PANEL-004]`.
+- Push width is `--panel-push-default`, resizable between its minimum and maximum `[DS-PANEL-005]`. Overlay width is the smaller of its tier and half the window (rounded down to a multiple of 4), never under `--panel-overlay-min` `[DS-PANEL-006]`.
+- A list and its detail sit side by side only if each pane gets `--pane-min`. Otherwise the detail is its own screen with Back `[DS-PANEL-007]`. Widths are token names, never raw numbers `[DS-PANEL-008]`.
 
-The registry item `vois-panel-layout` ships these rules: a push panel, a non-modal docked overlay with the Large side shadow (`--shadow-large-right|left`, on `--z-modal` so a menu opened from it stacks above), or full screen below `md`. `usePanelLayout` returns the mode and whether the shell shows a bottom bar, rail or sidebar. It reads every number from the token variables, and a missing token gives a full-screen panel, never a push panel.
+| Tokens | Default px |
+|---|---|
+| `--grid-content-max`, `--nav-rail`, `--nav-sidebar` | 1200, 80, 240 |
+| `--panel-push-min`, `-default`, `-max`; `--main-min` | 280, 320, 400; 480 |
+| `--panel-overlay-min`, `-sm`, `-md`, `-lg`; `--pane-min` | 320, 360, 480, 640; 360 |
+| `--item-min-icon-tile`, `-logo`, `-card`, `-plan`, `-story` | 64, 96, 152, 216, 264 |
+| `--region-subnav`, `-contents`, `-filters`, `-right-rail`, `-company-facts`, `-buy-box` | 200, 240, 280, 320, 320, 380 |
+| `--measure-onboarding`, `-feed`, `-settings`, `-article` | 560, 600, 640, 680 |
 
-Generate CSS, Dart, Swift and Kotlin constants from one token source. Never copy numbers by hand.
+## Resizable Panels `[DS-SPLIT]`
+
+For panes that share one box and a divider people drag.
+
+- **Divider** `[DS-SPLIT-001]`: a 1px `--border-default` line, never thicker to make it easier to grab. An invisible grab area sits on it, at least 10px across with a mouse and 20px on touch, along its full length. The line takes its active color after the pointer rests on it for 100ms, and at once on press and drag. Keyboard focus shows the focus ring.
+- **Sizes** `[DS-SPLIT-002]`: every pane has a minimum, and every pane but one a maximum. That one, the main content, fills the rest. Chrome (sidebar, inspector, terminal) is sized in pixels from the panel tokens, a content split (editor and preview) in percentages.
+- **Collapse** `[DS-SPLIT-003]`: to a rail or to zero, only after the drag goes past the minimum by a threshold. The content keeps its minimum width and is clipped, so nothing rewraps and rail icons don't move. Rail icons get tooltips. A pane reopens at the size it had, and a pane at zero has a toggle outside it.
+- **Reset and cancel** `[DS-SPLIT-004]`: a double click restores the default sizes. Escape during a drag puts the panes back.
+- **Keyboard and names** `[DS-SPLIT-005]`: the divider is a focusable `separator` named for what it moves ("Resize sidebar"). Arrows step it, Home and End go to the ends, Enter collapses or opens, F6 goes to the next divider. If a focused pane collapses, focus moves to its divider or toggle.
+- **Memory** `[DS-SPLIT-006]`: sizes are saved per layout and restored before the first paint.
+- **Motion** `[DS-SPLIT-007]`: a drag follows the pointer and a key step lands at once, with no transition. A collapse, open or reset from a button may take the base duration.
+- **Narrow** `[DS-SPLIT-008]`: below 768px, or when the panes don't fit, show one pane and make the others overlays or screens. No divider remains. **Right to left** `[DS-SPLIT-009]`: the divider moves the way the person sees it.
 
 ## Data Tables `[DS-TABLE]`
 
@@ -286,13 +282,23 @@ Generate CSS, Dart, Swift and Kotlin constants from one token source. Never copy
 - **Complex table:** the wrapper owns both axes (`overflow: auto`, bounded height, sticky header inside, `scrollbar-gutter: stable`, `overscroll-behavior-x: contain`, `scroll-padding-block-start` equal to the header height) `[DS-TABLE-002]`. **Simple table:** no overflow on the wrapper, the header sticks to the page, no sideways scroll `[DS-TABLE-003]`.
 - Don't use `overflow: auto clip` to keep a header sticky: `clip` computes to `hidden` beside `auto` `[DS-TABLE-004]`. Every flex or grid ancestor up to the app shell has `min-inline-size: 0` and `min-block-size: 0` `[DS-TABLE-005]`.
 - **Pinned first column:** `position: sticky`, `inset-inline-start: 0`, opaque background, local z-index (column 1, header 2, corner 3) inside `isolation: isolate`, plus `scroll-padding-inline-start` `[DS-TABLE-006]`. Sticky cells need `border-collapse: separate` and `border-spacing: 0` `[DS-TABLE-007]`.
-- Layout keys off the container: `container-type: inline-size` outside the wrapper, `@container (width < 37.5em)` for narrow `[DS-TABLE-008]`. Use `table-layout: fixed`, explicit widths, ellipsis, right-aligned `tabular-nums` numbers `[DS-TABLE-009]`.
+- Layout keys off the container: `container-type: inline-size` outside the wrapper, `@container (width < 37.5em)` for narrow `[DS-TABLE-008]`. Use `table-layout: fixed`, explicit widths, left-aligned text, right-aligned `tabular-nums` numbers, and long text cut in the middle so its start and end both show `[DS-TABLE-009]`.
 - **Scrollbars:** `scrollbar-width: thin`, a neutral `scrollbar-color`, no `::-webkit-scrollbar`, never hidden on a table that scrolls sideways `[DS-TABLE-010]`; `scrollbar-gutter: stable` `[DS-TABLE-011]`; `overscroll-behavior-x: contain` only `[DS-TABLE-012]`; `scroll-padding-block-start` so focused rows aren't hidden `[DS-TABLE-013]`.
 - **Wheel lock:** a complex table scrolls one axis per gesture (a non-passive wheel handler, `ctrlKey` passes through, one shared hook with an opt-out). Simple tables skip it. Leave touch alone `[DS-TABLE-014]`.
 - **Accessibility:** the scroll owner has `tabindex="0"`, `role="region"` and an `aria-label`. Keep real table elements, a button in a sortable `th`, `aria-sort`. `role="grid"` only with arrow-key navigation `[DS-TABLE-015]`.
 - Paginate by default. Virtualize only for thousands of rows `[DS-TABLE-016]`. Row highlights and scroll shadows respect reduced motion `[DS-TABLE-017]`. A sideways-scrolling table shows a cue `[DS-TABLE-018]`.
 - **Sizes** `[DS-TABLE-019]`: `--table-header-h` 2.5rem (40), `--table-row-h-dense` 2rem (32, pointer devices only), `--table-row-h-regular` 2.75rem (44), `--table-row-h-comfortable` 3.5rem (56). If a size is missing, propose it.
 
+## Dates and Times `[DS-DATE]`
+
+- **Write the month as a word** in the reader's locale: `Mar 4, 2026`, or `4 Mar 2026`. Never `03/04/2026`. ISO dates are for data only `[DS-DATE-001]`.
+- **Leave the year out in the current year**, and show it otherwise. Keep it where any date in the list needs it, and on records people return to much later (contracts, invoices) `[DS-DATE-002]`.
+- **Ranges** show each shared part once: `Mar 4–9`, `Mar 28 – Apr 3`, `Dec 28, 2026 – Jan 3, 2027`. A stated length counts both ends `[DS-DATE-003]`.
+- A plain day (due date, birthday, all-day event) never shows `12:00 AM` and never moves with a time zone `[DS-DATE-004]`. Today, yesterday and "Last 7 days" are counted in the reader's own zone `[DS-DATE-005]`. A time that people elsewhere may read shows its zone, and marks `+1 day` or `−1 day` when the day changes `[DS-DATE-006]`.
+- **Relative labels:** `now` under a minute, then minutes, then hours on the same day, then calendar days (`yesterday`, `in 3 days`) under a week, then the date. The full date, time and zone are one step away in the detail view or a Tooltip, never only in the Tooltip `[DS-DATE-010]`. They all update from one timer, without animation `[DS-DATE-011]`.
+- **One format per table column.** If any row needs the year, every row shows it. Don't mix relative and absolute. Sort by the stored value `[DS-DATE-012]`.
+- A field for a typed date shows an example of the format in visible hint text, not only in the placeholder `[DS-DATE-013]`.
+- **In code:** keep a day as `YYYY-MM-DD` text and never pass it to `new Date()` `[DS-DATE-007]`. Store instants in UTC, with the place's zone for an event tied to a place `[DS-DATE-008]`. Add days and months by the calendar, not in milliseconds, and stop at the end of a shorter month `[DS-DATE-009]`.
 
 ## Marketing Type & Spacing `[DS-MKT]`
 
@@ -303,122 +309,108 @@ Marketing surfaces only (landing pages, product marketing, public site pages). P
 - Cap marketing body text at `56ch`, replacing the 65ch cap on marketing surfaces. Headings may run narrower `[DS-MKT-005]`.
 - The gap between sections is about 4x the gap between a section heading and its content, and 12 to 15x the gap between a heading and its body text. If the page feels cramped, widen the section gap first, then cut content; don't add dividers to compensate `[DS-MKT-006]`. Keep the gap inside a block smaller than the gap between blocks, or the page reads as one pile `[DS-MKT-007]`.
 - Section-to-section gaps may exceed 128px, up to 240px, in steps of 8, using a spacing token. This is an exception to the allowed-values list; divisible by 4 or 8 still holds `[DS-MKT-008]`.
+- **Feature media:** screenshots and product media may span the full content width, with copy beside or above them still at 56ch, and never scaled past their capture size `[DS-MKT-009]`. Browser, app and phone frames have a 12px radius on a phone and 16px on desktop, unless a frame token says otherwise `[DS-MKT-010]`. A frame has at most one shadow step, the same as a marketing card on that page `[DS-MKT-011]`.
 
-## Tailwind v4 `[DS-TAILWIND]`
+## Motion `[DS-ANIMATION]` `[DS-MOTION]`
 
-Replace `@layer base` with `@theme` for the names Tailwind makes utilities from. The Vois tokens themselves live in `:root` and `.dark`, with `@theme inline` aliases `[DS-TAILWIND-001]`; use `@import "tailwindcss"` instead of the separate base/components/utilities imports `[DS-TAILWIND-002]`. Container queries are built in, use `@container` and `@min-`/`@max-` variants. `hover:` only applies on hover-capable devices in v4, but verify on touch anyway. Arbitrary values (`w-[237px]`) are a smell, round to the scale or flag a missing token `[DS-TAILWIND-003]`. No `!important` except explicitly-owned, documented overrides `[DS-TAILWIND-004]`. Never `transition: all`, list properties explicitly `[DS-TAILWIND-005]`.
+`vois-patterns` decides what should move and why. `vois-components` has the build spec for each move. This section has the values and the limits.
 
-## StyleX `[DS-STYLEX]`
+**Tokens.** Timing and easing come from motion tokens, never a literal in a component `[DS-MOTION-001]`. Starting values, to tune in your product:
 
-Alternative to Tailwind: a compile-time CSS-in-JS system, styles authored as typed JS objects and compiled by a Babel/SWC/bundler plugin into static atomic CSS. A workspace uses one engine or the other, not both. Everything above except the Tailwind v4 section applies identically under StyleX.
+| Token | Value | Use |
+|---|---|---|
+| `--motion-duration-instant` | 100ms | Micro feedback, the exit half of a page change |
+| `--motion-duration-fast` | 150ms | Icon morphs, rolling digits, tab moves, small crossfades, every reduced-motion fade |
+| `--motion-duration-base` | 250ms | Label morphs, trays opening and resizing, a tray growing out of its button, list reorder |
+| `--motion-duration-slow` | 400ms | Large elements only: a tray expanding to a full page, a card becoming a header |
+| `--motion-duration-spin` | 800ms | One turn of a spinner |
+| `--motion-duration-shake`, `--motion-distance-shake` | 280ms, 6px | The error shake |
+| `--motion-ease-standard` | cubic-bezier(.165, .84, .44, 1) | The default for every move |
+| `--motion-ease-emphasized` | cubic-bezier(.23, 1, .32, 1) | A stronger ease-out |
+| `--motion-distance-short` | 12px | How far a label or a page slides. One value per project, 8 to 16 |
 
-Confirm the build plugin is wired in before writing any StyleX styles, they're inert without it `[DS-STYLEX-001]`. Define tokens with `stylex.defineVars()` and reference them from `stylex.create()`; never a literal value where a token exists `[DS-STYLEX-002]`. Use `stylex.createTheme()` to override a `defineVars()` group for theme variants (dark mode, brand variants) rather than a second token set `[DS-STYLEX-003]`. Compose variants from multiple `stylex.create()` keys merged in `stylex.props()`, most-specific override last, the StyleX equivalent of `cva` `[DS-STYLEX-004]`. Don't use an inline `style={{}}` prop where a `stylex.create()` key already covers the value, inline styles win the cascade over any StyleX class `[DS-STYLEX-005]`. Use `stylex.defineConsts()` for breakpoints and other compile-time constants, in `em` not `px` `[DS-STYLEX-006]`.
+Named easings: `ease-out` for taps, `ease-in-out` for changes that stay on screen (progress, toggles), `linear` only for constant loops, `ease` for quiet ambient motion such as a toast.
 
-```ts
-import * as stylex from "@stylexjs/stylex";
-const colors = stylex.defineVars({ primary: "oklch(0.637 0.237 259.4)" });
-const styles = stylex.create({ button: { backgroundColor: colors.primary, borderRadius: 6 } });
-```
+**Limits**
 
-Full version and code examples: `references/stylex.md` in the main skill.
+- UI animation stays under 300ms `[DS-ANIMATION-001]`. Large elements entering may take up to 500ms `[DS-ANIMATION-002]`, and only they use the slow token `[DS-MOTION-002]`.
+- A morph runs inside one duration token. Old leaves while new arrives, never out and then in `[DS-MOTION-003]`.
+- Don't animate what the keyboard repeats, such as arrow-key moves. Enter on a link is one action and moves as a click does `[DS-ANIMATION-003]`.
+- Never grow from scale 0. Start at 0.9 or more; the icon swap in `DS-SURFACE-014` is the one exception `[DS-ANIMATION-005]`. Grow from the control that opened it, not from the center `[DS-ANIMATION-006]`.
+- Hover effects only where there is a real pointer `[DS-ANIMATION-007]`. A pressed button scales to 0.96, never below 0.95, and can turn it off `[DS-ANIMATION-008]`. In code, add `will-change` only after you see a stutter `[DS-ANIMATION-009]`.
+- Springs only with no bounce and a token duration. A move that is interrupted continues from where it is, at its current speed `[DS-MOTION-006]`.
+- **Error shake** `[DS-ANIMATION-010]`: only after a rejected submit, never while typing or on blur. Shake only the first invalid field, once, and give it focus. The error stays until the value is fixed. No shake under reduced motion.
 
-## Animation and Motion `[DS-ANIMATION]` `[DS-MOTION]`
+**Trays, travel and delight**
 
-UI animations stay under 300ms `[DS-ANIMATION-001]`. Large elements (drawers, bottom sheets, modals entering) may run up to 500ms `[DS-ANIMATION-002]`. Never animate keyboard-triggered interactions `[DS-ANIMATION-003]`. Always respect `prefers-reduced-motion`, with `useReducedMotion()` in Motion `[DS-ANIMATION-004]`. Never animate from `scale(0)`: start at 0.9 or higher. The one exception is an icon swap, which follows `DS-SURFACE-014` `[DS-ANIMATION-005]`. Set `transform-origin` to the trigger point, not center `[DS-ANIMATION-006]`. Guard hover with `@media (hover: hover) and (pointer: fine)` `[DS-ANIMATION-007]`. Button press is `scale(0.96)` on `:active`, never below 0.95, with a `static` prop to turn it off `[DS-ANIMATION-008]`. `will-change` helps only `transform`, `opacity`, `filter` and `clip-path`. Add it only after you see first-frame stutter `[DS-ANIMATION-009]`.
+- A tray is one container that stays mounted while its steps swap, and its height follows the step `[DS-MOTION-004]`.
+- When an element travels between views, what it leaves behind may dim and blur, up to 4px. The traveller itself is never blurred `[DS-MOTION-005]`.
+- Delight (confetti, a shimmer, an easter egg) never blocks the task or carries meaning alone. Loops pause under reduced motion and while the page is hidden. Nothing flashes more than three times a second. One-off effects play once and can be skipped. Humor never appears in an error `[DS-MOTION-007]`.
 
-**Easing:** `ease-out` for taps and interactions, `ease-in-out` for on-screen state changes, `linear` only for constant loops, `ease` for subtle ambient motion.
+**Page transitions**
 
-**Tokens:** timing and easing come from motion tokens. Component code never holds a literal duration, `cubic-bezier(...)` or numeric easing array `[DS-MOTION-001]`. Names: `--motion-duration-instant` (100ms), `-fast` (150), `-base` (250), `-slow` (400, large elements only), `-spin` (loops), `--motion-ease-standard` (`cubic-bezier(.165,.84,.44,1)`), `--motion-ease-emphasized` (`cubic-bezier(.23,1,.32,1)`), `--motion-distance-short` (12px, how far a morph travels; use one value per project, 8 to 16px). Starting values to tune. They may be literal only in `motion-tokens.css`, `.scss`, `.ts` or `.js`. Use `transition-duration: var(--motion-duration-fast)` in CSS, `duration-[var(--motion-duration-fast)]` in Tailwind (there is no `duration-*` namespace, and `duration-fast` silently generates nothing), and `"var(--motion-duration-fast)"` in StyleX. In Motion JS, keep a `motion-tokens.ts` with the same values in seconds, and a spring `{ type: "spring", bounce: 0, duration: motionDuration.base }`.
+- Only the content area moves. The header, sidebar, tab bar and other chrome stay still `[DS-MOTION-008]`.
+- **Direction comes from the destination** `[DS-MOTION-009]`. Forward enters from the end side (the right in a left-to-right language), and back mirrors it. Peers such as route tabs move by their order. A view that opens over its parent enters the way its container does, while the parent stays still. An unrelated destination crossfades. The page slides 12px and fades in over 250ms while the old one fades out in 100ms; a route tab takes 150ms. A page never scales or blurs.
+- Slide only to a page that is ready within about 100ms. Otherwise fade, and show its loading state at once. Never hold the old page while the network answers `[DS-MOTION-010]`.
+- One shared element travels per page change, two if they are a pair, and at most three named elements change. Every name is unique on the page `[DS-MOTION-011]`.
+- Every page change resets the scroll (back restores it), moves focus to the new page's heading, except after a route tab, and updates the title `[DS-MOTION-012]`.
 
-- The slow token is for large elements only. Everything else stays under 300ms `[DS-MOTION-002]`.
-- A morph runs inside one duration token. Old content leaves while new arrives, never out then in `[DS-MOTION-003]`.
-- A tray (a persistent container showing one step at a time) is one element. Steps swap inside it and it never unmounts between steps `[DS-MOTION-004]`.
-- When a shared element travels, the content it leaves may dim and blur, never more than the `DS-SURFACE-014` value, and the traveller is never blurred. Under reduced motion there is no blur or dim ramp `[DS-MOTION-005]`.
-- Springs are allowed only at `bounce: 0` with a token duration, and no bounce, ever. A transition retargeted mid-flight continues from its current position and velocity `[DS-MOTION-006]`.
-- Delight (easter eggs, particle bursts, looping shimmer) never gates the task or carries meaning alone. Loops pause under reduced motion and while the page is hidden. Nothing flashes more than three times a second. One-off effects play once and can be skipped. Humor never appears in an error `[DS-MOTION-007]`.
+**Reduced motion** `[DS-ANIMATION-004]`: nothing moves and nothing cuts. No slide, travel, scale, rotation, parallax or blur ramp. What would have moved crossfades in place, opacity only, over 150ms. Opacity and color changes keep their timing. Drags, keyboard moves, values that update faster than the fade, a switch thumb and a disclosure chevron change at once. Loops stop, and a loading indicator stays visible and still with its label. Never a global switch that sets every duration to 0.01ms, because that turns the fade into a cut.
 
 ## Accessibility `[DS-A11Y]`
 
 These are not optional.
 
-- Every interactive element has a hit area of at least `var(--hit-area-min)` (44px) both ways, and `var(--hit-area-coarse)` (48px) on a coarse pointer. The token never sets visual size. If the visible element is smaller, extend the hit area with a centered pseudo-element `[DS-A11Y-001]`.
+- Every interactive element has a hit area of at least 44px both ways (`--hit-area-min`), and 48px on touch (`--hit-area-coarse`). The visible element can be smaller; the extra area is invisible. The divider between resizable panes is the one exception (`DS-SPLIT-001`) `[DS-A11Y-001]`.
 - **Focus:** `:focus-visible` for rings (keyboard and assistive tech, not mouse) `[DS-A11Y-002]`. Never remove `outline` without a `:focus-visible` replacement `[DS-A11Y-003]`.
 - **Focus ring geometry** `[DS-A11Y-018]`: the ring is an external outline, `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size. Never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws the outline at the control's radius plus the offset. Where a ring would be clipped (an item in a scrolling or `overflow` container), draw it inside with a negative offset in the same color. Keep the ring when the field is in error. `--border-state-focus` is Blue-10 in light and Blue-8 in dark, and meets 3:1 on every surface in both themes.
 - **Contrast:** normal text 4.5:1, large text (18px+ regular or 14px+ bold) 3:1, UI components and graphics 3:1 `[DS-A11Y-004]`.
 - **Semantics:** `<button>` for actions, `<a>` for navigation `[DS-A11Y-005]`. Labeled inputs, not placeholder-only `[DS-A11Y-006]`. `aria-label` on icon-only buttons `[DS-A11Y-007]`. `aria-hidden` on decorative icons `[DS-A11Y-008]`. `aria-live="polite"` or `role="alert"` on errors `[DS-A11Y-009]`. `alt` on all images, `alt=""` if decorative `[DS-A11Y-010]`. `ul`/`ol` for lists `[DS-A11Y-011]`. `<br>` only for in-content breaks `[DS-A11Y-012]`. `loading="lazy"` below the fold only `[DS-A11Y-013]`. `<time datetime>` for dates `[DS-A11Y-014]`. Heading elements for structure, not size `[DS-A11Y-015]`. `fieldset`/`legend` for radio and checkbox groups `[DS-A11Y-016]`. Color is never the only state signal `[DS-A11Y-017]`.
+- **Page changes:** after navigation inside an app, move focus to the new page's main heading and update the title. Not on the first load, and not after a route tab, where focus stays on the tab `[DS-A11Y-038]`.
 - **Dialogs** follow `DS-A11Y-019` to `DS-A11Y-023` under Components.
 - **What the caller must supply** (Radix and native elements handle roles and keys, not names): a tooltip trigger can take focus, the tooltip opens on focus and hover, never holds the only copy of information, and is not put on a disabled control `[DS-A11Y-029]`. A Select, Combobox or Command input is named by its visible label (`aria-label` only if there is none) `[DS-A11Y-030]`. Helper and error text is linked with `aria-describedby`, and a failed input has `aria-invalid` `[DS-A11Y-031]`. Every tab has a text name, and each tab list its own `aria-label` when there is more than one `[DS-A11Y-032]`. A data table has a name (`caption`, `aria-label`) and `th` cells with `scope` `[DS-A11Y-033]`. A toast is announced politely (assertive only for an urgent error), stays while hovered or focused, and never holds the only copy of a result or action `[DS-A11Y-034]`. A Switch, Checkbox or Radio has a visible label tied to the control, and a Switch label names the setting and does not change with state `[DS-A11Y-035]`. A menu or popover closes on Escape and returns focus to its trigger, and is built from Radix, not a positioned `div` `[DS-A11Y-036]`. A loading Spinner or Skeleton has a text name in a polite live region, or `aria-busy` on the region `[DS-A11Y-037]`.
 
 **Questionnaires** (one-question-per-screen flows, polls, quizzes; the pattern is `PATH-H` in `vois-patterns`):
 
 - Mark every question Required or Optional in words, not an asterisk alone. Set `aria-required`. After a failed check set `aria-invalid`, put a specific error under the question and move focus to the first error `[DS-A11Y-024]`. Moving between questions moves focus to the new title and announces it, for Next and for Back `[DS-A11Y-025]`.
-- Honour `prefers-reduced-motion` and also offer a visible Reduce motion control. Between questions use no slide or scale. An instant swap or a fade of 150ms or less is fine `[DS-A11Y-026]`.
-- Poll and quiz results never rely on color alone. The correct option has a check icon and the words "Correct answer". The respondent's pick has "Your answer". Each row reads as text (label, percent, count). Bars are `aria-hidden` and the fill has 3:1 against its track `[DS-A11Y-027]`. Announce one short summary in a polite live region and move focus to the results heading. Bars may animate up to 400ms, and not at all with reduced motion `[DS-A11Y-028]`.
+- Honour `prefers-reduced-motion` and also offer a visible Reduce motion control, which starts from the device setting and never starts on by itself. Between questions use no slide or scale: fade the old question out and the new one in over 150ms `[DS-A11Y-026]`.
+- Poll and quiz results never rely on color alone. The correct option has a check icon and the words "Correct answer". The respondent's pick has "Your answer". Each row reads as text (label, percent, count). Bars are `aria-hidden` and the fill has 3:1 against its track `[DS-A11Y-027]`. Announce one short summary in a polite live region and move focus to the results heading. Bars that grow stay under 300ms, and crossfade under reduced motion `[DS-A11Y-028]`.
 - Primary action in a sticky bar inside the scrolling container, never `position: fixed`, because the keyboard covers it. Add `padding-bottom: calc(12px + env(safe-area-inset-bottom))`. Errors go above the input `[DS-RESPONSIVE-011]`. Below 360px a 5-point Likert goes vertical if a point is under 44px, rank keeps 44px drag handles and arrow buttons, text stays 16px, and nothing scrolls sideways at 320px `[DS-RESPONSIVE-012]`. Option rows (radio, checkbox, poll results) are 56px minimum at every width, an accepted exception to compact density that applies inside `PATH-H` only `[DS-RESPONSIVE-013]`.
 
-## CSS Architecture `[DS-CSS]`
+## Code Rules `[DS-CSS]` `[DS-TAILWIND]` `[DS-STYLEX]`
 
-```css
-@import "tailwindcss";
-:root { /* Vois tokens live here, and in .dark (DS-TOKEN-003) */ }
-@theme inline { --color-popover: var(--popover); /* aliases for names utilities need */ }
-html { color-scheme: light dark; scrollbar-gutter: stable; }
-@custom-variant dark (&:is(.dark *));
-```
+Only when you write code. Check which styling engine the project uses. A workspace uses one, not both.
 
-An alias is needed in `@theme inline` for a shadcn color class (such as `bg-popover`) to resolve to the token `[DS-TAILWIND-001]`. No inline styles where a token equivalent exists `[DS-CSS-001]`.
-
-**Selectors:** never `#id` for styling `[DS-CSS-002]`. At most 2 levels of nesting `[DS-CSS-003]`. `:is()` groups without raising specificity `[DS-CSS-004]`. `:where()` for zero-specificity base styles `[DS-CSS-005]`. Keep layout properties apart from visual ones in hand-authored CSS `[DS-CSS-006]`.
-
-**Media queries:** use `em`, not `px`, so they follow browser font size and zoom `[DS-CSS-007]` (Tailwind's built-in breakpoints use px internally and are unaffected): `sm` 37.5em (600), `md` 48em (768), `lg` 64em (1024), `expanded` 52.5em (840), `xl` 80em (1280). `sm`, `md` and `lg` are the grid window classes. `sm` is also the container width for narrow tables and forms. `expanded` and `xl` are not grid classes.
-
+- **CSS:** no inline styles where a token exists `[DS-CSS-001]`. Never `#id` for styling `[DS-CSS-002]`, at most 2 levels of nesting `[DS-CSS-003]`, `:is()` to group `[DS-CSS-004]`, `:where()` for zero-specificity base styles `[DS-CSS-005]`, and layout properties kept apart from visual ones `[DS-CSS-006]`. Breakpoints in `em`, in media and container queries `[DS-CSS-007]`: `sm` 37.5 (600px), `md` 48 (768), `expanded` 52.5 (840, Android only), `lg` 64 (1024), `xl` 80 (1280).
+- **Tailwind v4:** tokens live in `:root` and `.dark`, with `@theme inline` aliases for the names utilities need, such as `--color-popover: var(--popover)` `[DS-TAILWIND-001]`. `@import "tailwindcss"`, not separate layers `[DS-TAILWIND-002]`. An arbitrary value (`w-[237px]`) means round to the scale or flag a missing token `[DS-TAILWIND-003]`. No undocumented `!important` `[DS-TAILWIND-004]`. Never `transition: all` `[DS-TAILWIND-005]`. Write `duration-[var(--motion-duration-fast)]`, because `duration-fast` silently does nothing.
+- **StyleX:** confirm the build plugin first `[DS-STYLEX-001]`. Tokens from `stylex.defineVars()`, never literals `[DS-STYLEX-002]`. Themes with `createTheme()` `[DS-STYLEX-003]`. Variants are `create()` keys merged in `stylex.props()`, most specific last `[DS-STYLEX-004]`. No inline `style` for a value a key covers `[DS-STYLEX-005]`. Breakpoints in `defineConsts()`, in `em` `[DS-STYLEX-006]`.
 
 ## Anti-Slop `[DS-SLOP]`
 
-The rest of this skill checks whether UI is *correct*. This section checks whether it's *generic* . the layout and styling defaults that make AI-generated work instantly recognizable even when every token rule passes. A centered hero over a purple-to-blue gradient with three identical feature cards violates no spacing or color token. It violates taste.
+The rest of this skill checks whether UI is *correct*. This section checks whether it is *generic*: the defaults that make AI-made work easy to spot even when every token is right. Most are judgment calls. Read VARIANCE first: a deliberately symmetric product screen is fine, a marketing page that *defaults* to centered everything is not.
 
-Several rules are dial-gated . read VARIANCE before flagging; a deliberately symmetric low-variance product UI isn't slop, a marketing page that *defaults* to centered-everything is. Most of these are judgment calls, not mechanically detectable.
+- **Centered everything** `[DS-SLOP-001]`: above VARIANCE 4, a centered headline, subtext and one button is the most common AI layout. Use a split, asymmetric or offset structure, and center only on purpose.
+- **The AI gradient** `[DS-SLOP-002]`: purple or indigo to blue or cyan, in backgrounds or text. Use the workspace's accent tokens.
+- **Three equal feature cards** `[DS-SLOP-003]`: vary the sizes, promote the primary one, or use a bento grid. On marketing pages three blocks is the ceiling, not the target.
+- **Eyebrow overuse** `[DS-SLOP-004]`: about one uppercase label per three sections.
+- **Emoji as icons** `[DS-SLOP-005]`: use the icon set. Emoji in content people write is fine.
+- **Zigzag repetition** `[DS-SLOP-006]`: at most two alternating image and text rows, then break the pattern.
+- **Spec-sheet tables in marketing** `[DS-SLOP-007]`: use grouped cards or stats. Real product data tables are fine.
+- **Symmetry as the only rhythm** `[DS-SLOP-008]`: a page needs some change of pace, even at low VARIANCE.
+- **No em dashes in copy** `[DS-SLOP-009]`: use a period, comma or colon, or rewrite the sentence.
+- **Cards around everything** `[DS-SLOP-010]`: a static section needs no border or shadow. Keep shadows for things people pick up, hover or act on.
+- **Over-styled active states** `[DS-SLOP-011]`: a colored left border with rounded corners on a nav item. A quiet background or text color is enough.
 
-- **`[DS-SLOP-001]` Centered-everything as a default** . above VARIANCE 4, a centered hero (centered headline + subtext + single CTA) is the most common AI layout default. Reach for split-screen, asymmetric, or offset structures instead; centered should be a deliberate choice, not the thing you land on by default.
-- **`[DS-SLOP-002]` The AI gradient** . purple/violet/indigo → blue/cyan gradients (backgrounds, gradient text, `linear-gradient()`) are template-output's visual signature. Use the workspace's own accent tokens instead.
-- **`[DS-SLOP-003]` Three equal feature cards** . the identical `grid-cols-3` card row is a tell. Vary sizes, promote the primary one, or use an asymmetric/bento grid. On marketing pages a row or stack has at most three blocks: three is the ceiling, not the target, and the blocks should still differ in size, emphasis, or content.
-- **`[DS-SLOP-004]` Eyebrow overuse** . the uppercase label above a heading is fine once; cap it at roughly 1 per 3 sections.
-- **`[DS-SLOP-005]` Emoji as UI iconography** . use the real icon set for interface chrome; emoji in user-authored content is fine.
-- **`[DS-SLOP-006]` Zigzag repetition** . alternating image-left/image-right sections are fine up to 2 in a row; a third must break the pattern.
-- **`[DS-SLOP-007]` Spec-sheet tables for marketing** . a label/value table for features or plans on a marketing surface is boilerplate; use grouped cards or clustered stats instead (genuine product data tables are unaffected).
-- **`[DS-SLOP-008]` Symmetry as the only rhythm** . even at low VARIANCE, a page needs some change in pace, not identical width/padding/alignment top to bottom.
-- **`[DS-SLOP-009]` No em dashes in copy** . a well-known AI writing tell that reads as a hedge in short copy. Don't use them in UI copy, marketing copy, or any text the product or page ships; use a period, comma, or colon, and rewrite a sentence that needs a dash to hold together. Judgment-only (the detector doesn't check it); route copy through Righter (`no-em-dashes`).
-- **`[DS-SLOP-010]` Card-ifying everything** . wrapping every static section in a bordered/shadowed card is unearned structure. Reserve drop shadows for things a user picks up, hovers, or acts on.
-- **`[DS-SLOP-011]` Over-styled active states** . a colored left border plus corner radius (worse with a shadow on top) on active nav/sidebar items gets uglier as it compounds. A subtle background or text-color shift usually reads clearly enough on its own.
 ## Quick Reference
 
 | Situation | What to do |
-|-----------|------------|
-| Nesting rounded elements | `outerRadius = innerRadius + padding` |
-| Icon or button looks off-center | Align optically, not geometrically |
+|---|---|
 | Card needs depth | A tier token (`--shadow-base` to `--shadow-xlarge`), not a border or a raw shadow |
-| Dark mode depth | Lighter fill step plus `--elevation-hairline`, not shadow alone |
-| Panel docked to an edge | `--shadow-large-right|left|bottom|top` |
+| Dark mode depth | A lighter fill step plus `--elevation-hairline`, not shadow alone |
 | Radius you want to hand-write | Pick a shape role, or name the missing one |
-| Image needs a subtle edge | 1px outline, pure black or white at 0.1 opacity |
-| Icon swapping state | scale 0.25 to 1 + opacity + blur |
-| Icon-only button | `icon-sm` 28 / `icon` 36 / `icon-lg` 48, a step up on touch, gaps so targets never overlap, `aria-label` names the action, `ghost` or `soft` |
-| Asked for frosted glass | One of three tiers, opaque fallback first, `-webkit-` twin, chrome only |
-| Full-screen height | `svh`, not `vh` |
-| Two colors switching with theme | `light-dark()` |
-| Focus ring | 2px outline, 2px offset, `--border-state-focus`, no `border-radius` change |
+| Icon-only button | 28 / 36 / 48, a step up on touch, targets never overlap, a name for the action |
+| Focus ring | 2px outline, 2px offset, `--border-state-focus` |
 | Status color | `info`, `positive`, `negative` or `notice` tokens |
-| Building a modal | `inert` + `overscroll-behavior` + `scrollbar-gutter`, one level only |
 | Popup opened from a dialog | Its own layer and fill (`--elevation-surface-popup`), above the modal |
+| Something moves | A duration token, the standard easing, and a crossfade for reduced motion |
 | Value not in tokens | Flag it, don't invent it |
-| Hover on touch | `@media (hover: hover) and (pointer: fine)` |
-| Space between siblings | `gap` on the parent |
-| Flex text not truncating | `min-width: 0` on the flex child |
-| Group of radio or checkbox inputs | `<fieldset>` with `<legend>` |
-| Textarea that grows | `field-sizing: content`, explicit width, `lh` min and max |
-| Control smaller than its click area | Extend the hit area to `var(--hit-area-min)` |
-| Form, field or dialog width | Width tokens |
-| Sticky table header doesn't stick | One scroll owner. Bound the wrapper height or remove its overflow |
-| Table scrolls diagonally | Wheel lock on complex tables |
-| Layout keeps landing on a centered hero | Above VARIANCE 4, go split, asymmetric or offset |
-| Purple to blue gradient | Use accent tokens instead |

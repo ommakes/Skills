@@ -1,425 +1,442 @@
 ---
 name: vois-components
-description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.29.0
+description: Picks the right UI component for a job, and gives the motion specs for how components change state. Use after vois-patterns sets the structure and before vois-tokens applies values. Use when choosing between similar components (Dialog or Drawer, Toast or Banner, Select or Combobox, a chart or a table), or when a button, sheet, tray, card or label should move between two states.
+version: 1.73.2
 ---
 
 # Vois Component Selection Skill
 
-> Full version & updates: https://github.com/ommakes/Skills/blob/main/vois-components/SKILL.md — the full version adds the machine-readable decision trees (`data/components-rules.json`), the Stepper spec as its own file, and the motion specs (`references/motion-morphs.md`, `motion-tray.md`, `motion-context.md`, `motion-logic.md`: label and text morph, shared element transfer, number ticker, icon morph, status button, chart range change and more). This edition inlines the Stepper and the Tray, and leaves the other motion specs out. The full repo also has `registry/`: Vois versions of many components named here (Button, IconButton, ButtonGroup, Input, Select, SwatchPicker, ScrollArea, Checkbox, Switch, RadioGroup, Tabs, Dialog, Card, Tooltip, Badge, Avatar, Stepper and more). Where a job says "the registry's `vois-x` item", use it when the project has no component of that name.
+> Figma edition of vois-components 1.73.2. Full version: https://github.com/ommakes/Skills/blob/main/vois-components/SKILL.md. The full version adds keyboard and state behavior cards for each component, and code helpers for the motion.
 
-You are picking specific components from the workspace manifest. This skill answers **"which component for this job"** — not what structure (that's `vois-patterns`) and not how to style it (that's `vois-tokens`).
-
-Read this skill after `vois-patterns` has determined the container type.
-
-The Quick Reference table below resolves most cases on its own. When it doesn't — ambiguous case, need the full decision tree, or need to justify the choice — read the matching Job Detail section.
-
----
+This skill answers **"which component for this job"**, and how it moves between states. It does not decide the page structure (that is `vois-patterns`) or the values (that is `vois-tokens`). If those skills aren't installed, a rule id such as `DS-A11Y-020` or `PATH-D-4` tells you only where the full rule lives.
 
 ## Before You Pick a Component
 
-1. Identify the **job-to-be-done** — phrase it as a verb plus object: "confirm a destructive action", "show transient feedback", "group related controls"
-2. Find the matching row in Quick Reference, or the matching job in Job Details below
-3. If ambiguous, read the matching job's decision tree and rationale
-4. If no job matches, note the gap in your own output and proceed with the closest match
+1. Name the **job** as a verb and an object: "confirm a destructive action", "show transient feedback".
+2. **Look at what exists first.** Search the file and its libraries for the component, under its own name and any local name (`Banner` for Alert, `DataTable` for Table). Use it as it is, then wrap or combine it, then propose adding a missing feature to it. Don't draw or detach a copy. Build a new one only when none fits, and say which you checked and why each did not fit (`DS-COMPONENT-008`).
+3. Find the job in Quick Reference. If it is unclear, read the job below.
+4. If no job matches, say so and use the closest one.
 
-> **Note on workspace manifests.** These rubrics use standard shadcn/ui component names. Your workspace may extend or rename them — e.g. `Banner` instead of `Alert`, `DataTable` instead of `Table`. Check your workspace manifest for the exact name; use the rubric logic to make the selection, then record the workspace-specific name.
-
----
+The names are standard shadcn/ui names. Vois builds most of them for code at `https://registry.voisdesign.com`. Pick a component by its job, not by how the request says it looks ("a red × in the corner", "a pill with a circle"), then style it.
 
 ## Quick Reference
 
 | Job | Use | Not |
-|-----|-----|-----|
-| Confirm destructive action | AlertDialog | Dialog, Toast |
-| Transient feedback, no action needed | Toast | Alert, Banner |
-| Transient feedback, action required | Alert (persistent) | Toast |
-| Focused overlay, exactly one field anchored to a row/item | Popover | Sheet, Dialog |
-| Focused overlay, short task | Dialog | Drawer, Sheet |
-| Focused overlay, a handful of fields or more, contextual to a list item | Sheet | Dialog, Popover |
-| Group content, interactive item | Card | div, Surface |
-| Switch between major content areas | Tabs | Segmented Control |
-| Filter a list, 2–4 options | Segmented Control | Tabs |
-| Choose from short list | Select | Combobox |
-| Choose from long list / search | Combobox | Select |
-| Fixed-length one-time code | InputOTP | Input |
-| Search + trigger actions | Command | Select, Combobox |
-| Short label, no interaction | Tooltip | Popover |
-| Rich content, triggered by click | Popover | Tooltip |
-| Immediate-effect binary setting | Switch | Checkbox |
-| Form field binary / consent | Checkbox | Switch |
-| Page load or content fetch | Skeleton | Spinner |
-| Action in progress | Spinner (inline) | Skeleton |
-| Measurable long operation | Progress | Spinner |
-| True zero state | EmptyState with CTA | Blank space |
-| Filtered to zero results | Inline message + clear | EmptyState |
-| Table first load | Skeleton rows under real headers | Spinner |
-| Row-level actions | DropdownMenu | ContextMenu, Command |
-| Icon-only action | IconButton (required `label`) | Button with an icon size and no name, a bare icon |
-| A few related actions as one control | ButtonGroup | Separate Buttons with gaps, SegmentedControl |
-| Pick one color from a fixed set | SwatchPicker | Select with colored dots, a hex input |
-| Content taller than a fixed region (panel, menu, list) | ScrollArea | `overflow: auto` with the browser scrollbar |
-| Right-click enhancement | ContextMenu | DropdownMenu |
-| 2–5 sequential required steps, each fits a page container | Stepper (spec below) | Progress, Tabs, Wizard |
-| 6+ steps, or a step that needs its own full page | Wizard | Stepper |
-| 3+ levels deep, counting Home | Breadcrumb | Back link |
-| 2 levels deep, counting Home | Back link | Breadcrumb |
-| Simple collection, no sorting | List | Table |
-| Comparable attributes, < 100 rows | Table | DataTable |
-| 100+ rows, sortable, bulk actions | DataTable | Table |
-| Open a record from a table row | Sheet (full page if the record is big) | Dialog |
-| One headline number | Stat tile in a Card (see vois-dataviz) | A one-bar chart |
-| Trend, comparison, share, distribution | Chart: walk the vois-dataviz decision tree | A table of raw rows |
-| One or several options in a questionnaire | RadioGroup or Checkbox as whole-row cards (`JOB-ANSWER-CHOICE-QUESTION`) | Select |
-| Rate on a scale, or rank items | ToggleGroup, RadioGroup or Slider by scale; a drag-sort list with buttons to rank (`JOB-ANSWER-SCALE-OR-RANK`) | A matrix grid |
-| Show how others answered a choice question | Poll or quiz result rows, after the answer (`JOB-SHOW-POLL-RESULTS`) | A chart |
+|---|---|---|
+| Confirm a destructive action | AlertDialog | Dialog, Toast |
+| Transient feedback, no action needed | Toast | Alert |
+| Message the person must act on | Alert (stays) | Toast |
+| Edit exactly one field on a row or item | Popover | Sheet, Dialog |
+| Short self-contained task, 1 to 4 fields | Dialog | Drawer, Sheet |
+| Several fields, tied to a list item | Sheet | Dialog, Popover |
+| A short sequence of steps over the current screen | Tray | A new Drawer per step |
+| Floating action button that opens quick actions | Tray that grows out of the button | A menu beside it, a full page |
+| One element in two states (row to header, button to panel) | SharedElement | Two copies that crossfade |
+| A pile of cards, such as a wallet | CardStack | A list, when people don't compare |
+| Group interactive content | Card | A plain box around everything |
+| Equal cards, tiles or logos | PageGrid with a column cap | A fixed 3 columns, Table |
+| Switch between major content areas | Tabs | Segmented control |
+| Filter a list, 2 to 4 options | Segmented control | Tabs |
+| Short list of choices | Select | Combobox |
+| Long list or search | Combobox | Select |
+| Pick any of a few short labels | ToggleChip | Checkbox list |
+| Options that each need a line of explanation | ChoiceList (rows), ChoiceCard (tiles) | RadioGroup, Select |
+| Search and run actions | Command | Select, Combobox |
+| One color from a fixed set | SwatchPicker | Select with dots, a hex input |
+| A minimum and a maximum | RangeSlider | Two inputs |
+| One-time code | InputOTP | Input |
+| A money amount that is the screen's job | AmountField | An Input with big type |
+| A calendar date | DateInput (typed, with a calendar) | Calendar only |
+| Icon, prefix, unit or button inside a field | InputGroup | An icon placed over an Input |
+| Setting applied at once | Switch | Checkbox |
+| Choice or consent in a form | Checkbox | Switch |
+| Short label for a control | Tooltip | Popover |
+| Rich content on click | Popover | Tooltip |
+| Page or content loading | Skeleton in the real layout | Spinner |
+| Action in progress | Spinner in the trigger | Skeleton |
+| Long, measurable work | Progress | Spinner |
+| Nothing created yet | EmptyState with an action | Blank space |
+| Filters found nothing | Inline message and Clear filters | EmptyState |
+| Actions on a row | DropdownMenu | ContextMenu, Command |
+| Icon-only action | IconButton with a name | A bare icon |
+| A few actions as one control | ButtonGroup | Loose Buttons, Segmented control |
+| 2 to 5 ordered steps in a page container | Stepper | Tabs, Progress |
+| 6 or more steps, or full-page steps | Wizard | Stepper |
+| 3 or more levels deep, counting Home | Breadcrumb | Back link |
+| 2 levels deep | Back link | Breadcrumb |
+| Simple collection | List | Table |
+| Comparable attributes, under 100 rows | Table | DataTable |
+| 100 or more rows, sorting, bulk actions | DataTable | Table |
+| Open a record from a table row | Sheet, or a full page if it is big | Dialog |
+| One headline number | Stat tile in a Card | A one-bar chart |
+| One live number people watch | NumberRoll | Animating the whole number |
+| Trend, comparison, share | Chart (`vois-dataviz`) | A table of raw rows |
+| Status or category label | Badge | Button, colored text |
+| A person's picture | Avatar | A round image |
+| Set your own picture or a logo | AvatarUpload | A round box and a + badge |
 | Persistent app navigation | Sidebar | Drawer |
-| Contextual tools for selected item | Sheet or Panel | Sidebar, Drawer |
-
----
+| Tools for the selected item | Sheet, or Panel if always visible | Sidebar |
+| Properties applied as you edit | Inspector in a Panel | A form with Save |
+| Two panes with a draggable divider | Resizable | Panel, Tabs |
+| A site's top links and panels of links | NavigationMenu | Menubar, Tabs |
+| File, Edit, View menus | Menubar | NavigationMenu |
+| One block of detail most people skip | Collapsible | Accordion |
+| Slides one at a time | Carousel | Tabs, Stepper |
+| Content taller than a fixed region | ScrollArea | A hidden browser scrollbar |
 
 ## Job Details
 
 ### Feedback & Confirmation
 
 **Confirm a destructive or consequential action** `JOB-CONFIRM-DESTRUCTIVE`
-*The user is about to do something hard or impossible to undo.*
-- Reversible, affects only current user (archive, move) → Toast with undo action
-- Not reversible, affects only current user (delete, disconnect) → AlertDialog
-- Affects other users (revoke access, cancel shared resource) → AlertDialog + post-action notification
-- Has external consequences (publish, send email, charge) → AlertDialog with explicit consequence text in body
+- Can be undone and affects only this person (archive, move) → Toast with Undo, open for at least 5 seconds
+- Cannot be undone, affects only this person (delete, disconnect) → AlertDialog
+- Affects other people (revoke access, cancel something shared) → AlertDialog, then notify them
+- Has effects outside the product (publish, send, charge) → AlertDialog that states the consequence
 
-Why not Dialog? AlertDialog enforces `role="alertdialog"`, which screen readers announce with higher urgency — use it whenever consequences exist. Why not Toast for irreversible actions? Toasts auto-dismiss; if the user looks away, they miss confirmation. Reserve Toast-with-undo for actions with at least a 5-second undo window. Where does focus start in an AlertDialog? On Cancel, never on the destructive button (`DS-A11Y-020`), so a reflex Enter cannot confirm a delete.
+AlertDialog, not Dialog, because screen readers announce it with more urgency. Focus starts on Cancel, never on the destructive button (`DS-A11Y-020`), so a reflex Enter can't delete anything.
 
-**Show transient feedback after a user action** `JOB-TRANSIENT-FEEDBACK`
-*The user did something and the UI needs to acknowledge it.*
-- Pure acknowledgment, no action required (saved, copied, sent) → Toast
-- User needs to act before continuing → Alert (inline, persistent until dismissed)
-- Error tied to a specific input/field/section → Alert inline, positioned adjacent to the source
-- System-wide announcement (maintenance, outage) → Alert, sticky to top, not dismissible until resolved
+**Give feedback after an action, or show a message that stays** `JOB-TRANSIENT-FEEDBACK`
+- Saved, copied, sent → Toast
+- The person must act before going on → Alert, inline, until dismissed
+- An error on one field → helper text under it, with the field in its error state
+- Several errors in one section, or an error about the section → Alert at the top of the section, plus helper text under each field
+- An outage or maintenance → a slim banner above the header, pinned, with one short sentence and an action if there is a next step. It cannot be dismissed until it is resolved
+- News or a promotion for every visitor → the same banner with a dismiss control and one action
 
-Why not Toast for actionable messages? It can disappear before the user reads or acts. Why not Toast for field errors? It's far from the source — inline Alert removes the mapping step.
+A toast can vanish before it is read, and it is far from the field it talks about. Never use it for anything that needs an action.
 
-**Communicate loading state** `JOB-LOADING-STATE`
-*Something is being fetched or processed.*
-- Fetching content that fills a known layout (page/list/card load) → Skeleton matching the shape of incoming content
-- Short in-place action (button submitting, search running) → Spinner inside/replacing the trigger, disable the trigger. With the registry Button, set its `loading` prop: it shows the Vois spinner, keeps the width and ignores clicks
-- Long operation with measurable progress (upload, multi-step processing) → Progress bar with percentage/step count
-- A table is loading: first load → Skeleton rows under the real column headers, matching the loaded column widths; filter, sort, or page change reloading data → keep the stale rows and show a small Spinner, don't blank the table
+**Show that something is loading** `JOB-LOADING-STATE`
+- Content that fills a known layout → Skeleton with the exact size of the real content, so nothing jumps when it arrives. Skeleton only what waits, and keep real headers
+- A short action → Spinner in the trigger. The button locks at once and keeps its width. The spinner shows only after 400ms and then stays at least 500ms, so a quick action never flashes. Hide the label and icon while it shows
+- Long work you can measure → Progress with a percentage or a step count. With no real percentage, use a Spinner
+- A table → first load: skeleton rows under the real headers. Filter, sort or page change: keep the old rows with a small Spinner
 
-Why not Spinner for page loads? No structure = no prediction of what's coming; Skeleton reduces perceived load time and prevents layout shift. Why not Skeleton for action feedback? Wrong location — Spinner keeps feedback local to the trigger. Why not Progress for unknown duration? An indeterminate bar is just a spinner in a different shape — use Progress only with a real percentage.
-
-**Handle missing or empty content** `JOB-EMPTY-CONTENT`
-*A list, table, or view has no data to show.*
-- True zero state, user can create from this screen → EmptyState with primary CTA
-- True zero state, user can't create from here → EmptyState with explanation, no CTA
-- Filtered/searched to zero (not true zero) → Inline message + "clear filters" action, not a full EmptyState
-- Feature not yet set up/unlocked → EmptyState with onboarding copy, no CTA if action lives elsewhere
-- Zero rows is normal and good (no live calls, no open issues) → plain statement, no CTA
-- The user's role cannot see any rows → EmptyState that says access is the reason and who can grant it, no create CTA
-- A plan limit hides some rows → Alert above the table with the upgrade action, not a footer note
-
-Why not skip the empty state? A blank area with no explanation looks broken. Why not full EmptyState for filtered results? Disproportionate and feels like an error — use a lightweight inline message instead.
+**Handle empty content** `JOB-EMPTY-CONTENT`
+- Nothing created yet, and they can create it here → EmptyState with the primary action. If they can't create it here → EmptyState with an explanation only
+- Filters or search removed everything → inline message with Clear filters
+- Not set up or unlocked yet → EmptyState that says what this section will do
+- Zero is normal and good (no open issues) → say so plainly, no action
+- Their role can't see the rows → EmptyState that says access is the reason and who can grant it
+- A plan limit hides rows → Alert above the table with the upgrade action
 
 ### Overlays & Containers
 
-**Contain a focused overlay interaction** `JOB-OVERLAY-INTERACTION`
-*The user needs to complete an interaction without leaving the current context.*
-- Editing exactly one field/value, anchored to the specific row/item that triggered it → Popover (anchored to the trigger, no Dialog/Sheet/Drawer chrome)
-- Short, self-contained task, 1–4 fields or a single decision → Dialog
-- Short, self-contained, destructive/consequential → AlertDialog (see `JOB-CONFIRM-DESTRUCTIVE`)
-- Task touches a handful of fields or more, needs more screen space, or otherwise relates to a list item, user will want to see the page behind it → Sheet (right-anchored, partial overlap). When the user must keep working in the page behind it (compare, copy a value, pick rows), use it as a peek: no scrim, no inert background and no focus trap (`PATH-D-4`). The modal rules `DS-MODAL-001` and `DS-MODAL-002` do not apply to a peek
-- Longer task needing full attention → Drawer (full-height, slides from bottom on mobile)
-- Simple contextual input on mobile (quick select, number entry, confirmation) → Drawer (the bottom sheet pattern)
-- A transient mobile flow of two or more steps, one job per step (explain, then confirm, then a final check), where the user should keep seeing the screen behind it → Drawer used as a tray: one container that stays mounted while the steps swap inside it (see Tray Spec below)
-- Filters or sort controls for a list or table on a mobile layout → Drawer (slides from the bottom, closes when done). This takes precedence over the Sheet branches above: on a narrow screen a right-anchored Sheet covers most of the list, so its reason for being there is gone
-- The user opens a record from a table row: 8 or fewer fields and no related records → Sheet (right-anchored, table stays visible), view first with an Edit action or edit directly; tabs, a timeline, related records, or a long form → full page, reached from an Open action in the Sheet; only a confirmation, not a record → AlertDialog or Dialog
+**Contain a focused interaction** `JOB-OVERLAY-INTERACTION`
+- Exactly one field or value, tied to the row or item that opened it → Popover at the trigger
+- Short and self-contained, 1 to 4 fields or one decision → Dialog. Destructive → AlertDialog
+- Several fields, or tied to a list item, with the page still useful behind it → Sheet from the right. If people must keep working in the page (compare, copy, pick rows), use it as a peek with no scrim (`PATH-D-4`)
+- Needs full attention → Drawer (full height; from the bottom on a phone)
+- A record opened from a table row: 8 or fewer fields and no related records → Sheet. Tabs, a timeline, related records or a long form → full page, reached from Open in the Sheet
+- A quick pick, number or confirmation on a phone → Drawer as a bottom sheet
+- Filters or sort on a phone → a full-screen Drawer, because filters take text. A Sheet would cover the list anyway
+- A short sequence of steps over the current screen, one job per step → **Tray**: one sheet that stays open while its steps swap. Let it grow out of the button that opens it. If that button's action is also the step's main action with the same label, carry the button into the tray's footer. Let a step that needs the whole screen expand the tray to fill it. See Tray below
+- A floating action button that opens a few actions or a quick task → a Tray that grows out of the button, not a menu beside it and not a full page
+- The same element in two states or views (a row into a detail header, a button into a panel) → **SharedElement**. If the two only share a shape, crossfade
+- A pile of cards where a press brings one to the front → **CardStack**. A list, when people compare or scan many
 
-Why not Sheet for filters on mobile, when the user wants to see the list? On a phone a right-anchored Sheet leaves little of the list showing, so the reason to prefer it over a Drawer does not hold. Filters are a temporary task that opens and closes, which is what the Drawer is for. On wider layouts the Sheet branch still applies. Why not Dialog for table row detail? A centered Dialog hides the table and breaks the sense that the record belongs to the row; a right-anchored Sheet keeps the list visible, lets users step to the next row, and can escalate to a full page. Why not Dialog for longer tasks? Centered dialogs feel disconnected from the data they relate to — Sheet keeps spatial proximity. Why not Drawer on desktop for simple tasks? Takes up too much screen real estate; Dialog is faster to close. Why not Sheet for a single-field inline edit (e.g. one row's status)? Sheet's own header/footer chrome is more than one field needs and visually detaches the edit from the exact cell it changes — anchor it as a Popover instead. Why not Popover once more than one field is involved? Labels, inputs, and validation for multiple fields don't fit a small anchored panel — move to Sheet.
-*At a glance:* Popover = exactly one field, anchored to the trigger. Dialog = task is self-contained (1-4 fields). Sheet = a handful of fields or more, contextual, user may want to reference the triggering item. Drawer = a task on mobile, or filters and sort on a narrow screen. A tray is a Drawer used as a sequence of steps.
-
-*Panel roles* (full rules in `vois-tokens`, `DS-PANEL-*`): Sheet is an `overlay-panel`, right-anchored, and becomes a push-panel only if the page template says so and `DS-PANEL-003` passes. Drawer is an `overlay-panel`, full-height, and full screen below `--breakpoint-md` (`DS-PANEL-002`). Drawer here means the shadcn Drawer, not a side panel.
+*At a glance:* Popover = one field. Dialog = self-contained. Sheet = several fields, in context. Drawer = a task on a phone. Tray = a short sequence of steps. Sheet and Drawer are overlay panels, full screen below 768px (`DS-PANEL-002`).
 
 **Contain a unit of content** `JOB-CONTAIN-CONTENT`
-*You need a surface to group related content into a discrete visual block.*
-- Interactive, standard container for items → Card (header, body, optional footer)
-- Interactive, whole card is the primary action target → make the whole Card clickable
-- Named section of a larger page, not a standalone item → semantic HTML `section` + heading, not a Card
-- Workspace panel, tool pane, persistent sidebar section → Surface / Panel (workspace-specific)
-- Content taller or wider than a fixed-size region inside the page (a panel body, a menu or command list, a code block, a sidebar) → ScrollArea (the registry's `vois-scroll-area`): a scrollbar that meets 3:1 and a viewport the keyboard can scroll. Use `type="always"` where the scrollbar is the only sign there is more. Not for the page itself: let the page scroll natively, and do not nest a ScrollArea inside another that scrolls the same way
+- An item people act on → Card. If the whole card is the target, one link or button covers it
+- A named section of a page → a heading and spacing, not a Card. Cards around everything flatten the page
+- A tool pane or persistent side section → Panel
+- Taller or wider than a fixed region inside the page → ScrollArea with a scrollbar that meets 3:1, always visible where it is the only sign of more. Not for the page itself, and never nested in the same direction
+- One block of detail most people skip → Collapsible. Several blocks → Accordion. Detail that floats → Popover
+- Slides one at a time → Carousel with Previous and Next, arrow keys and swipe
+- Groups that must read as separate → Separator, sparingly. Often spacing is enough
 
-Why not wrap everything in a Card? It implies a discrete, interactive item — using it for every content group flattens visual hierarchy. Use semantic sections with headings instead. Why not `overflow: auto` on a div? It is right for the page. Inside a fixed region it gets the browser's scrollbar, which on some systems hides until you scroll, so nothing says there is more, and a box with no focusable children cannot be scrolled from the keyboard. ScrollArea fixes both and matches the Figma scrollbar.
-
-**Host secondary content or persistent navigation** `JOB-SECONDARY-CONTENT`
-*A surface for secondary content, tools, or navigation outside the main content area.*
-- Persistent, always-visible app-level navigation → Sidebar (collapsible)
-- Contextual detail/tools for a selected item, user triggered it explicitly → Sheet
-- Contextual detail/tools, always visible when an item is selected → Panel (persistent secondary pane)
-- Temporary overlay for a task (mobile nav, filters, multi-step task) → Drawer
-
-Why not Drawer for persistent navigation? Drawer is temporary; navigation the user returns to shouldn't require reopening — use Sidebar. Why not Sidebar for contextual tools? Sidebar is structural/layout; Sheet or Panel is contextual to a selection.
-*At a glance:* Sheet slides from the right edge with partial overlap; Drawer typically comes from the bottom on mobile and conveys a distinct task mode.
-
-*Panel roles:* Sheet and Drawer are `overlay-panel` (widths and phone behavior follow `DS-PANEL-006` and `DS-PANEL-002`). Panel is a `push-panel`: a persistent secondary pane that pushes the main content when `DS-PANEL-003` passes, and is an overlay-panel otherwise.
+**Host secondary content or navigation** `JOB-SECONDARY-CONTENT`
+- App navigation → Sidebar on desktop, a rail on tablet, bottom links on a phone (`PATH-PAGE-NAV`). Every rail icon keeps an accessible name and a tooltip
+- Tools for a selected item, opened on purpose → Sheet. Always visible when something is selected → Panel, which pushes the page aside when it fits and floats when it doesn't (`DS-PANEL-003`). For properties, fill it with an Inspector: collapsible sections of label and control rows, each edit applied at once
+- A temporary task (phone menu, filters) → Drawer
+- Two parts whose sizes people drag → Resizable (`DS-SPLIT` rules). If nobody drags, use a Panel
+- A site's top navigation → NavigationMenu. Its items change the page; commands belong in a Menubar
 
 ### Navigation & Switching
 
-**Switch between views or filter to a subset** `JOB-SWITCH-VIEWS`
-*Navigate between distinct views, or filter content into categories.*
-- Switching between distinct pages/major content areas (Settings: Profile, Billing, Members) → Tabs (the registry's `vois-tabs` is pill by default, underline with `variant="underline"`). A settings page with 4 or more sections uses sidebar navigation instead
-- Filtering to a category, 2–4 mutually exclusive options → Segmented Control (or pill-styled Tabs)
-- Filtering, 5+ options or options that change dynamically → Select or Combobox (see `JOB-CHOOSE-FROM-LIST`)
-- Applying non-exclusive labels/types (tagging, multi-select filter) → Checkbox group or Badge filters, not Tabs
+**Switch views or filter to a subset** `JOB-SWITCH-VIEWS`
+- Distinct content areas → Tabs. A settings page with 4 or more sections uses a section list instead
+- Filter to one of 2 to 4 categories → Segmented control, or pill Tabs
+- 5 or more options, or options that change → Select or Combobox. Never tabs that scroll
+- Several labels at once → Checkbox group or Badge filters
 
-Why not Segmented Control for major navigation? It communicates narrowing a view, not going somewhere new — use Tabs for distinct content areas. Why not Tabs/Pills for many options? Scrolling tabs are a bad pattern past 5–6 options — switch to Select/Combobox. Why not a ButtonGroup for switching views? A ButtonGroup holds actions: each Button does something when pressed and none stays chosen. Switching views is a choice of one that stays visible, which is a SegmentedControl or Tabs, with a selected state that screen readers announce.
+A Segmented control narrows a view and always has one choice. A ButtonGroup holds actions and keeps nothing chosen.
 
-**Indicate position in a hierarchy and enable backtracking** `JOB-NAVIGATION-POSITION`
-*The user has navigated into a nested view and needs to know where they are.*
-- 3+ levels deep, counting Home (Home > Invoices > Invoice) → Breadcrumb, full path, every item a link
-- 2 levels deep, counting Home (Home > Settings), came from a specific list/context → Back link (arrow + parent page name; just "Back" when the parent is Home)
-- Top-level page with sibling pages → Navigation (sidebar/top nav) — no breadcrumb needed
+**Show position and the way back** `JOB-NAVIGATION-POSITION`
+- 3 or more levels, counting Home (Home > Invoices > Invoice) → Breadcrumb, every item a link
+- 2 levels (Home > Settings) → a Back link with the parent's name, or just "Back" when the parent is Home
+- Top level → the navigation itself
 
-Why not Breadcrumb for 2 levels deep? "Home > Current Page" is almost always unnecessary noise — use it with 3 or more levels, counting Home. A record page opened from its list is 3 levels, so it gets a Breadcrumb. Why not browser back? The destination changes depending on navigation history — an explicit back link always goes to the correct parent.
+A back link always goes to the parent, whatever the browser history says.
 
 ### Selection & Input
 
-**Let the user choose from a known list** `JOB-CHOOSE-FROM-LIST`
-*Select one or more items from a predefined set.*
-- Short list (under 8), no search needed, single select → Select (dropdown; the registry's `vois-select` is 36px on web, 48px native, 32px compact only inline in a table: `DS-COMPONENT-007`)
-- Long list (8+) or user might not know the exact option name → Combobox (Select + search)
-- User needs to search across data types or trigger actions, not just pick a value → Command (palette-style)
-- Only 2 options → Radio buttons or Segmented Control, not Select. Full-width rows or cards instead of bare radios: the registry's `vois-choice-list` or `vois-choice-card`
-- The options are colors from a fixed set (a theme palette, neutrals, status colors), such as a label color or a chart series color → SwatchPicker (the registry's `vois-swatch-picker`): one color, an optional None, and the color's name in the trigger, so nobody has to tell colors apart by hue alone. Not a Select with colored dots, and not a free color picker with a hue wheel or hex input: a design system's surfaces take a token, not any color
+**Choose from a known list** `JOB-CHOOSE-FROM-LIST`
+- Under 8 options, one choice → Select
+- 8 or more, or the exact name may be unknown → Combobox
+- Search across types, or run actions → Command
+- 2 options → radio buttons or a Segmented control. Options that need explaining → ChoiceList (rows) or ChoiceCard (tiles, such as a plan or a delivery speed)
+- Any number of short one or two word labels (topics, interests) → ToggleChip: pills in a wrapping row, with a check as well as a fill when selected. Over 6, add Select all and Clear. State any limit first
+- A color from a fixed set → SwatchPicker: every swatch at once, an optional None, and the color's name in the trigger
+- A minimum and maximum (price, age) → RangeSlider: one track, two thumbs, the chosen values beside it. A single value → Slider
 
-Why not Combobox for short lists? Adds a search affordance where none is needed — Select is simpler with less friction. Why not Command for standard selection? It's a power-user tool; using it for a plain form field pick adds cognitive overhead. Why not a Select with a colored dot per option? A Select lists names in a column, so comparing colors means reading down the list, and it cannot show the set as a grid. The SwatchPicker shows every swatch at once, keeps one tab stop with the arrow keys moving across the grid, previews as you move, and names each swatch for screen readers.
+**Accept text** `JOB-ACCEPT-TEXT`
+- One line → Input. 36px on web, 48 on native, 32 only inline in a table. With an icon, prefix, clear or show-password button → InputGroup. For an email, phone, web address, ZIP code or name, set the matching keyboard and autofill
+- A one-time code → InputOTP, one cell per character, one field. Paste fills every cell. A wrong code shakes once and the error stays
+- Several lines → Textarea that starts at the expected number of lines and grows. 4 or more lines → grow with a maximum, then scroll
+- Formatting matters → a rich text editor, only then
+- A date → DateInput: a field that takes a typed date, plus a calendar button. A date far in the past, such as a birth date, is typed only, and stays out of URLs and analytics
+- A money amount as the main job (send, pay, top up) → AmountField: a large centered figure, with the limit in a helper line under it. In a longer form, an Input with a currency prefix
 
-**Accept text input from the user** `JOB-ACCEPT-TEXT`
-*The user needs to enter text as part of a form or interaction.*
-- Single line (name, email, search, number, URL) → Input (the registry's `vois-input` is 36px on web, 48px native, 32px compact only inline in a table; with an icon, prefix, clear or show-password button use `vois-input-group`; a label, description and error around any field is `vois-field`)
-- Fixed-length one-time code (email or SMS verification code, authenticator code) → InputOTP (one cell per character, behaves as a single field)
-- Multi-line, unformatted, 1–3 lines expected → Textarea sized with the line-count tokens; keep a `rows` attribute as the fallback for browsers without `field-sizing` support
-- Multi-line, unformatted, 4+ lines expected → Textarea with `field-sizing: content`, or fixed height + scroll
-- Formatted text where formatting matters to the user → RichTextEditor (workspace-specific, typically Tiptap)
+**Capture yes or no** `JOB-BINARY-PREFERENCE`
+- Applies at once → Switch
+- Part of a form → Checkbox, for one of a group or for a single consent
+- Two options that exclude each other → radio buttons, or ChoiceList and ChoiceCard with descriptions
 
-Why not Textarea for everything? Single-line inputs set a clear expectation — "Email address" in a Textarea implies more content than it needs. Why not RichTextEditor by default? Heavy, harder to validate, produces HTML/markdown to handle — only use when formatting is meaningful to the task. Why not a plain Input for a one-time code? Cells show how many characters are expected, and paste or autofill fills every character at once; a plain Input hides the length and invites typos in the middle.
-
-**Capture a binary preference** `JOB-BINARY-PREFERENCE`
-*Turn something on/off, or agree/disagree.*
-- Takes effect immediately, no save button → Switch (or Toggle; the registry's `vois-switch` is 32 x 20 on web, 52 x 32 native)
-- Part of a form submitted later, one option in a group → Checkbox
-- Part of a form submitted later, single standalone consent → Checkbox, not Switch
-- Mutually exclusive choice between two options in a form → Radio buttons, not Checkbox
-
-Why not Switch for form fields? Switch implies immediate effect; in a form with a submit button, nothing should change until submit. Why not Checkbox for settings toggles? Settings that apply in real time (dark mode, notifications) need the immediacy Switch communicates.
+A Switch inside a form with a Save button sends a mixed signal.
 
 ### Display & Identity
 
-**Label or categorize a piece of content** `JOB-LABEL-CONTENT`
-*Communicate metadata, status, or category attached to an item.*
-- Status/category label, read-only, decorative → Badge (inline, non-interactive)
-- User-created label that can be applied and removed (tags, labels on an issue) → Badge with dismiss (Chip/Tag)
-- Selected filter or active facet in a search/filter UI → Badge with dismiss
+**Label something** `JOB-LABEL-CONTENT`
+- Status or category, read only → Badge
+- A tag or a filter people can remove → Badge with a dismiss control, not a Button
 
-Why not a Button for dismissible labels? A dismissible label says "this is an attribute you can remove"; a Button says "click me to do something" — different visual weight and meaning. Why not plain text? Can't carry color-coding, contrast, or truncation the way Badge can.
+**Show a person or group** `JOB-REPRESENT-USER`
+- One person → Avatar with a photo, or initials
+- They set or change their own picture, or a logo → AvatarUpload. The picture is the button: 48px by default, 64 or 88. A circle for a person, a rounded square for a logo. Empty shows a plus at the bottom right, filled shows an edit mark that opens Upload and Remove. Removing offers Undo
+- Several people where the count matters → AvatarGroup with "+4"
+- Online or away → Avatar with a presence mark
 
-**Represent a user or group** `JOB-REPRESENT-USER`
-*Show who's involved — who owns a record, who's in a conversation, who's online.*
-- Single user with a profile photo → Avatar (image)
-- Single user, no photo → Avatar (initials fallback)
-- Multiple users where count matters → AvatarGroup (stacked, overflow shown as "+4")
-- Real-time presence (online/offline/away) → Avatar + Presence indicator (workspace-specific)
+**Show structured data** `JOB-DISPLAY-DATA`
+- Simple items → List
+- Comparable attributes, under 100 rows → Table. 100 or more, sorting, bulk actions → DataTable with pages of 25, 50 or 100. Virtualize only for thousands of rows
+- Editing in a table: one low-risk value in the cell, several fields in a Sheet, the same change on many rows in a bulk action bar
+- Cards in a grid → PageGrid, whose column count comes from the item width and a cap
+- One number that updates while people watch → NumberRoll. Other numbers → plain text
 
-Why not AvatarGroup when count doesn't matter? A single Avatar with initials or a "Team" label may be cleaner — AvatarGroup implies the count itself is meaningful.
+Pages, not infinite scroll: people keep their place, and the total and links to a row stay stable.
 
-**Display structured data** `JOB-DISPLAY-DATA`
-*Show a collection of items with shared attributes.*
-- Simple items, no sorting/filtering/bulk actions (notifications, activity feed) → List (semantic `ul`/`li`)
-- Multiple comparable attributes, under 100 rows, no freezing/virtualization → Table
-- Multiple comparable attributes, 100+ rows, sortable, bulk actions → DataTable (typically TanStack Table based)
-- Cards in a grid (products, projects, media) → Grid of Cards, not a Table
-- Paging a DataTable → Pagination at 25, 50, or 100 per page; virtualize only for database-style grids with thousands of rows
-- Editing values inside a table: one atomic, low-risk value → edit in the cell; a handful of fields → Sheet form; the same change on many rows → bulk action bar
-
-Why not Table for simple lists? Table implies columns are meaningful for comparison — an activity feed isn't about comparison; List is lighter and more correct. Why not DataTable for small data sets? Pagination and bulk-action infrastructure is overhead for 20 rows — start with Table and add only what you need. Why not infinite scroll for a DataTable? Users lose their place, the footer count disappears, and a row's position stops being stable for stepping through records or sharing a link; pagination keeps all three.
-
-**Visualize data: chart, KPI tile, sparkline, or dashboard** `JOB-VISUALIZE-DATA`
-*The reader needs to see a number, a trend, a comparison, a share or a distribution, not read a list of records.*
-- One current value, with or without a change → Card containing a stat tile: value, delta against a named period, optional sparkline. Not a chart.
-- Shape over time, comparison, parts of a whole, relationship, distribution, or flow → hand off to `vois-dataviz` (full repo): walk its decision tree to pick the form, then build with the workspace chart primitives (typically shadcn Chart over Recharts)
-- Exact lookup, or many attributes at once → Table or DataTable (`JOB-DISPLAY-DATA`), with inline sparklines for trend
-- A dashboard of several visualizations → each widget a Card with a header (title, scope, actions), the plot, and a footer link; sections or secondary views in Tabs; date range, comparison and dimension filters in one filter row above the cards; Skeleton in the final geometry while loading, an EmptyState per empty case, an inline error with retry inside the card
-
-Why not a Table for a trend? A table gives exact values but hides shape; use a chart and keep the table as its accessible twin. Why not a one-bar chart or a 2-slice pie for a single value? The number is the chart; a stat tile with a delta says it faster. Why hand off to `vois-dataviz`? Chart choice depends on the viewer's job, audience, series count and honesty rules (baseline, axes, partial periods) that this skill doesn't cover.
+**Visualize data** `JOB-VISUALIZE-DATA`
+- One value → a stat tile in a Card: value, change against a named period, optional sparkline
+- Trend, comparison, share, distribution, flow → a chart. `vois-dataviz` picks the form
+- Exact lookup → Table, with inline sparklines for trend
+- A dashboard → one Card per widget with a title, scope and footer link. One filter row above the cards. Tabs for secondary views. Skeleton, empty and error states inside each card
 
 ### Contextual Info & Actions
 
-**Provide additional context without cluttering the UI** `JOB-CONTEXTUAL-INFO`
-*Something on screen needs a label or explanation that shouldn't always be visible.*
-- Short label for an icon/control/abbreviated text (≤25 words) → Tooltip (hover/focus, disappears on move)
-- Rich content (links, images, interactive elements), triggered by click → Popover
-- Rich content, triggered by hover (passive preview) → HoverCard
-- Contextual preview of a linked entity (profile, link preview) → HoverCard
-
-Why not Popover for tooltips? Requires a click to open/close — more friction than a passive label needs. Why not Tooltip for interactive content? WCAG requires tooltip content be keyboard-accessible; interactive elements inside a Tooltip aren't reliably reachable — use Popover instead.
+**Explain without clutter** `JOB-CONTEXTUAL-INFO`
+- A short label, 25 words or fewer → Tooltip, on hover and focus. Nothing interactive inside
+- Rich content on click → Popover
+- A preview of a linked thing on hover → HoverCard. Touch never shows it, so everything in it is also on the page it leads to
 
 **Trigger an action** `JOB-TRIGGER-ACTION`
-*The user needs a target to tap or click.*
-- Has a text label, primary/secondary/destructive/outline/ghost → Button (variant handles it; the registry's `vois-button` is 36px on web, 48px native: `DS-COMPONENT-007`)
-- Has a text label, opens a menu of related choices → Button + DropdownMenu (see `JOB-EXPOSE-ACTIONS`)
-- Has a text label, a few related actions that read as one control (formatting actions, a split button, a count with actions beside it) → ButtonGroup of outline or secondary Buttons (the registry's `vois-button-group`): joined edges, one border between neighbors, the focus ring kept visible. ButtonGroupSeparator splits two sets that still read as one control, ButtonGroupText holds a count or unit. It is for actions: choosing one view or mode is a SegmentedControl (`JOB-SWITCH-VIEWS`)
-- Icon-only, single action → IconButton (the registry's `vois-icon-button`) with a `label` that names the action, not the icon ("Add to favorites", not "Heart"). The label is required, so the name cannot be left out; it is the accessible name and the tooltip, which shows on hover and focus and is dropped while the button is disabled. Ghost by default, `variant="soft"` (light gray) when it must read as a button at rest. Sizes `icon-sm` 28, `icon` 36 and `icon-lg` 48, each one step up on a coarse pointer, and `circular` 56, which stays 56. No IconButton in the project and none can be added: Button with an icon size and an `aria-label`. Size, spacing, placement and style: Iconography in the Vois Tokens skill (`DS-ICON-003` to `DS-ICON-007`)
-- Icon-only, grouped with other icon actions → Toggle (on/off) or IconButton (one-shot). Several one-shot icon actions on the same thing that should read as one control: IconButtons with `variant="outline"` in a ButtonGroup
-- Removable selection or filter the user created → Badge with dismiss (Chip pattern), not a Button
+- Has a label → Button. 36px on web, 48 on native. Opens related choices → Button with a DropdownMenu
+- A few related actions as one control (formatting, a split button) → ButtonGroup with joined edges
+- Icon only → IconButton, named for the action ("Add to favorites", not "Heart"). No background by default, Soft when it must read as a button at rest. Sizes 28, 36 and 48, one step up on touch, and a circular 56. On and off → Toggle
+- A filter or tag the person can remove → Badge with dismiss
+- **Does a labeled button need an icon?** Default: no. Take the first that fits. It opens a menu or leaves the page → a trailing icon (chevron, external arrow). Its symbol is on this list → a leading icon: plus, download, upload, share, trash, copy, edit, search, filter. Otherwise none. One icon per button. In a group, every button has an icon or none does
+- The action needs more input first → end the label with an ellipsis ("Rename…"). A Delete that goes to a confirmation doesn't need one
+- The label changes in place and keeps part of its text (Save to Saved) → TextMorph in the Button
+- The icon's action changes in place (close to back) → IconMorph, and change the button's name with it
+- The button commits and its surface closes next (Confirm in a payment) → collapse the button to a spinner that travels to where the result appears. If the surface stays, use the status button
 
-Why not a custom div/span? Buttons handle keyboard focus, Enter/Space activation, disabled state, and `role="button"` automatically — never fake a button. Why Button for icon-only instead of a bare icon? Button provides a hit area of at least the `--hit-area-min` token (`--hit-area-coarse` on a coarse pointer), a focus ring, and an accessible label. Why IconButton instead of Button with an icon size? IconButton makes the name a required prop, so an icon button cannot ship without one, and it adds the tooltip the icon-button rules ask for. Button keeps its loose types on purpose (shadcn's own components name icon buttons with visually hidden text, which TypeScript cannot see), so with Button the name is checked only by the `DS-ICON-005` detector in the full repo.
+**Offer several actions** `JOB-EXPOSE-ACTIONS`
+- On one item → DropdownMenu. Right-click → ContextMenu, only as an extra
+- On the page → DropdownMenu from a trigger button
+- Found by typing → Command
+- A desktop-style tool with File, Edit, View → Menubar
 
-**Expose a set of actions** `JOB-EXPOSE-ACTIONS`
-*Give access to multiple actions without cluttering the primary UI.*
-- Item-specific actions (table row, selected card), triggered by button → DropdownMenu
-- Item-specific actions, triggered by right-click → ContextMenu
-- Global or page-level actions (header, toolbar) → DropdownMenu anchored to a trigger button
-- Actions searched/navigated by keyboard (power users) → Command (see `JOB-CHOOSE-FROM-LIST`)
-
-Why not a flat list of buttons? Two visible actions is the target and three is the ceiling; group everything else, including secondary and destructive actions, in a DropdownMenu. Why not ContextMenu as the primary interface? Only discoverable by users who know to right-click — it's an enhancement, not a primary surface. Why not Command for row-level actions? Command is global; row actions are local — DropdownMenu keeps scope clear.
+Two visible actions is the target and three is the most. The rest go in the menu.
 
 ### Forms & Process
 
-**Guide through a multi-step process** `JOB-MULTISTEP-GUIDE`
-*The user needs to complete multiple steps in sequence.*
-- All required, in order, progress visible, 2 to 5 steps, each step's content fits in a page container (a form, a short list) → Stepper (spec below)
-- All required, in order, progress visible, 6 or more steps, or any number where a step needs its own full-screen layout → Wizard
-- Phases of an ongoing process the user checks back on → Progress component (read-only tracker)
-- Any order, none blocking → Checklist/task list, not a Stepper
+**Guide through steps** `JOB-MULTISTEP-GUIDE`
+- 2 to 5 required steps, each fitting a page container → Stepper
+- 6 or more, or a step that needs its own full page → Wizard
+- Phases people check back on → Progress, read only
+- Any order → a checklist
 
-Why not Progress for onboarding flows? Progress just displays how far along something is — it provides no navigation or form state. Stepper/Wizard provide that scaffolding; Progress can live inside it as a visual indicator. Why not Tabs for steps? Tabs let the user jump to any panel and gate nothing; steps are ordered and each validates before the next opens. Why 5 and 6 as the boundary? Past five markers the labels don't fit in one row at form width (judgment, not observed); the old wording said 2 to 5 and 5 or more, so exactly 5 fit both. Is a plus and minus control a Stepper? No, that is a quantity control. Stepper only means the step indicator.
+**Stepper spec.** Marker (32px circle with the number, a check when complete), a one or two word label, and a 2px connector that fills when the step before it is complete. An optional line of description on the current step only. States: upcoming (neutral border, muted label), current (filled with `--base-positive`), complete (filled, check), error (alert icon, negative color). Each carries more than color. Back and Next move between steps; the indicator does not. A completed step is clickable only if nothing typed is lost. Each step validates before the next opens, and Back keeps what was typed. Focus moves to the new step's heading. The last button finishes the flow (Create, Verify). A closing "Done" step is optional and counts toward the 5. On a phone keep the markers and show "Step 2 of 3: Team". It is not a quantity control.
 
-**Build a data entry surface** `JOB-DATA-ENTRY`
-*A structured container for form fields.*
-- Simple form, all fields in one place, one submit action → Form (shadcn Form wrapper for validation)
-- Complex form with grouped sections (billing vs. shipping address) → Form with multiple FormSection/Fieldset groups
-- Single field outside a full form (inline edit, quick update) → Standalone Field with its own validation state
-
-Why not FormProvider for everything? Excess infrastructure for a single controlled field — use it at 3+ fields with cross-field validation. Why not nested Forms? HTML doesn't allow nested `<form>` elements — use sibling forms for independent submission targets.
+**Collect data** `JOB-DATA-ENTRY`
+- One submit → Form. Grouped sections → fieldsets inside one Form. One field alone → a Field with its own state
 
 ### Surveys & Questionnaires
 
-One question per screen, answered on a phone. `vois-patterns` `PATH-H` has the structure around these jobs.
+One question per screen, answered on a phone. The structure is `PATH-H` in `vois-patterns`.
 
-**Let a respondent choose from options** `JOB-ANSWER-CHOICE-QUESTION`
-*The question has a fixed set of answers.*
-- One answer: 7 options or fewer → RadioGroup as whole-row cards; 8 to 12 → RadioGroup as rows in a scrolling list; more than 12 → a searchable list with an announced result count
-- More than one answer: 12 options or fewer → Checkbox as whole-row cards, with the min and max stated before the answer, and at the max the rest disabled with a reason; more than 12 → a searchable checkbox list
-- The respondent needs a free answer too → "Other" as the last option, opening a short field inline in the same question
+**Choose from options** `JOB-ANSWER-CHOICE-QUESTION`
+- One answer: up to 7 → whole-row radio cards. 8 to 12 → rows in a scrolling list. More → a searchable list that announces its result count
+- Several: up to 12 → whole-row checkbox cards, with the limits stated first. At the maximum, disable the rest and say why. More → a searchable checkbox list
+- A free answer → "Other" last, opening a short field in place
 
-Why not a Select? On mobile the respondent taps and scrolls to see the options; a vertical list shows them all. Why disable at the max and not drop an earlier pick? Dropping a pick silently changes the answer. Why no auto-advance? A mis-tap cannot be corrected; Next is explicit and a Review screen follows.
+Never a Select, never auto-advance, and never drop an earlier pick.
 
-**Let a respondent rate or rank** `JOB-ANSWER-SCALE-OR-RANK`
-*The answer is a position on a scale, or an order.*
-- Rate one statement: 5 points → ToggleGroup as a Likert row, 48px points, every point labelled (vertical if a point would drop below 44px); 7 points → RadioGroup as full-width Likert rows, every point labelled; 11 points (0 to 10) → Slider (native range) with word labels on both ends and `aria-valuetext`
-- Rate several statements on one scale → an Accordion, one statement at a time, 5 per group at most; no grid below 1024px
-- Put items in order: 6 or fewer → a drag-sort list, rank all; 7 to 12 → drag-sort, top 3 count; more than 12 → do not rank, ask for a top 3 pick or use MaxDiff. Press and hold to drag, and always give up and down buttons
+**Rate or rank** `JOB-ANSWER-SCALE-OR-RANK`
+- One statement: 5 points → a row of 48px points, all labeled, vertical if a point would fall under 44px. 7 points → full-width rows. 0 to 10 → a slider with words at both ends
+- Several statements → an accordion, one at a time, at most 5 per group. No grid below 1024px
+- Order: up to 6 → drag to rank all. 7 to 12 → rank the top 3. More → ask for a top 3 pick. Always include up and down buttons
 
-Why is there no ranking component in shadcn? Build one on a sortable list library; the up and down buttons let a person rank without dragging (WCAG 2.5.7). Why 5 points by default? It is the lowest burden that still separates opinions; never mix 5 and 7 for one construct. Why not a matrix grid? On a phone it forces horizontal scroll or tiny targets.
+**Show how others answered** `JOB-SHOW-POLL-RESULTS`
+- A right answer exists → a check icon with "Correct answer", and "Your answer" on their pick
+- No right answer → mark their pick and stress the most chosen
+- Under 10 votes → no percents or counts, because they can point at one person. Several answers allowed → each row is its own share, and one line says rows add up to more than 100%
+- Scales and rankings → a distribution chart
 
-**Show how others answered a choice question** `JOB-SHOW-POLL-RESULTS`
-*After the answer, the respondent sees the crowd.*
-- The question has a right answer → quiz mode: result rows with a check icon and the words "Correct answer" on the right option, and "Your answer" on the respondent's pick
-- No right answer → poll mode: the respondent's pick marked and the most chosen option emphasised
-- Fewer than 10 votes → no percents and no counts; say there are too few votes yet (still mark the correct answer in a quiz)
-- Multi-select → each row is its share of respondents; rows add up to more than 100%, and one line says so
-- A scale or a ranking → out of scope here; use a distribution chart (`vois-dataviz`)
-
-Why reveal only after the answer? Seeing the crowd first changes what people pick. Why keep the option order? Rows that re-sort by votes make people lose their place. Why an icon and words for the correct answer? Colour alone fails for colour blind users and screen readers. Why hide numbers under 10 votes? A percent or a count can point at one person.
+Show results only after the answer, and keep the option order.
 
 ---
 
-## Stepper Spec
+## Motion: How Components Move
 
-shadcn/ui ships no Stepper. Build it once per workspace and reuse it; don't rebuild it per screen. Basis: judgment.
+`vois-patterns` has the test for whether something should move. This section says how. The values are the `vois-tokens` motion tokens: **fast** 150ms, **base** 250ms, **slow** 400ms, easing `cubic-bezier(.165, .84, .44, 1)`, short distance 12px.
 
-- **What it is:** a step indicator for a sequential, required flow of 2 to 5 steps, shown above the step content. Not a quantity control (minus, number, plus), not Tabs, not Progress, not a Breadcrumb. One step is not a flow.
-- **Anatomy:** a `nav` with an `aria-label` that names the flow, holding an `ol`. Each `li` has a marker (a circle with the step number, or a check when complete), a one or two word noun label, and a connector line that fills when the step before it is complete. An optional one-line description shows on the current step only.
-- **States** (each carries more than color): Upcoming = number, neutral border, muted label. Current = filled with `--base-positive`, `aria-current="step"`. Complete = filled with `--base-positive`, check icon, "Completed" in visually hidden text. Error = alert icon in the `negative` status role, "Needs attention" in visually hidden text.
-- **Behavior:** Back and Next move between steps; the indicator is not in the tab order. A completed step is clickable only when going back loses nothing the user typed. Each step validates before the next opens. Back keeps what the user typed. On a step change, move focus to the new step's heading. The last step is a result ("Done") with no Next.
-- **Layout:** top of the form container, above the step content. One Stepper per flow. Below the `sm` breakpoint, show only the current label and a line such as "Step 2 of 3: Team", and keep the markers. Markers are 32px; connectors are 2px lines in `--border-default`, and `--border-state-focus` after a complete step.
-- **Motion and contrast:** color changes take 200ms or less and respect `prefers-reduced-motion`. Label on its background is normal text (4.5:1); the marker border against the page is a UI component (3:1).
+### Pick the move
 
----
+| What happens | Move | Time | Under reduced motion |
+|---|---|---|---|
+| A label changes and keeps some letters | Label morph | base | Crossfade the whole label |
+| The next step in a sheet | Tray step swap | base | Height changes at once, content crossfades |
+| Next tab, segment or step | Directional slide, 12px | fast for tabs, base for a stepper | Crossfade |
+| A sheet opens from a button | Tray grows out of the button | base | Fade in place, the button stays |
+| A sheet opens from a floating action button | The same: the circle becomes the sheet | base | Fade in place, the button stays |
+| The step's main button is the button they pressed | The button travels into the tray's footer | base | The button stays, the tray fades in |
+| A sheet needs the whole screen | Tray expands to a full page | slow | Resizes at once, content crossfades |
+| The same element in the next state | Shared element | slow if large, base if small | Crossfade in place |
+| A card opens from a pile | Card stack | slow | Crossfade in place |
+| A button shows its own result | Status button | base | States crossfade |
+| A button commits and its screen closes | Collapse to a spinner, then travel | fast, then base | Crossfade in place, fade in at the destination |
+| An icon's action changes | Icon morph | fast | Crossfade |
+| A live number changes | Rolling digits | fast | Crossfade the changed digits |
+| A number is typed | The new digit rises in | fast | Crossfade the digit |
+| A single small panel opens from a control | Grow from the trigger | base | Fade in place |
+| A list is sorted, grouped or filtered | Items travel | base | Crossfade to the new order |
+| A chart changes range | The line morphs | fast | Crossfade the plot |
 
-## Tray Spec
+### Rules for every move
 
-A tray is a transient bottom surface that walks the user through steps, one job at a time, over the screen they came from. It is a Drawer used as a sequence of steps (`JOB-OVERLAY-INTERACTION`). It keeps the screen behind it visible, which is its reason to exist. Long content, content with its own URL, or a task the user will stay in belongs on a full screen. Every timing and easing value comes from a motion token (`vois-tokens`).
+- One duration token per move. Old and new overlap, never out and then in (`DS-MOTION-003`).
+- Something that exists before and after is **one element**. Never show two copies of it in one frame.
+- The newest state wins. A tap during a move is honored at once, and the move continues from where it is (`DS-MOTION-006`). People can always type, tap and leave.
+- Move position, scale and opacity. Never grow from zero: start at 0.9 or more. No bounce.
+- The final frame says everything without the motion.
+- Reduced motion never cuts. What would have moved crossfades in place over 150ms (`DS-ANIMATION-004`). Only what follows a finger or a key swaps at once.
+- A change made with the keyboard swaps at once, with no slide or resize (`DS-ANIMATION-003`).
 
-- **One container, one identity.** A step change never unmounts the container (`DS-MOTION-004`).
-- **Bottom edge pinned.** The top edge moves to fit the new step. The old step fades out and the new step fades in during the same move, inside one duration token (`--motion-duration-base`, easing `--motion-ease-standard`).
-- **Adjacent steps differ visibly in height.** That is a content rule. If two steps would be the same height, change the content. Do not fake it with motion.
-- **One job per step:** one piece of content, or one primary action. A header icon does two jobs: close on the first step, back on later steps.
-- **Newest wins.** A tap, keypress or back action during a swap is honoured at once and the swap continues from where it is (`DS-MOTION-006`).
-- **Focus** moves to the new step's heading or first control after the swap ends, never during it. The tray is a dialog. Focus returns to the trigger when it closes.
-- **Theme** follows the context. Inside a dark flow the tray is dark.
-- **How the height changes**, in order of preference: (1) `clip-path` with the larger height held and the top edge animated by `inset()` (put any shadow on a wrapper outside the clipped element); (2) a transform that lays out at the final height and animates `scaleY`, if the project already uses Motion layout; (3) instant resize with a crossfade, always acceptable and the choice for reduced motion; (4) animating `height`, for content that cannot be measured before the swap. Test the chosen approach on a real iPhone and a mid-range Android before shipping.
-- **Open:** the backdrop dims first, then the tray rises from the trigger's edge, in `--motion-duration-base`. **Dismiss:** a close control, a tap on the backdrop, and Escape. Never make a swipe the only way out.
-- **Expand to a full screen** when the flow grows: rounded corners flatten, the container grows to full height, the step content crossfades, and back reverses it. This may use `--motion-duration-slow` (`DS-MOTION-002`).
-- **Button relocation.** When a screen's primary action opens a tray whose step has the same primary action, the button persists: it narrows to the tray's width and a secondary action fades in beside it.
-- **Reduced motion:** the tray fades in, the button swaps in place, the expand is an instant swap, and a resize happens at once with the content crossfaded.
+### Persistent elements: position, size and state
 
----
+**Shared element** (a row's avatar into a profile header, a card into a detail, a button into a panel).
+- One element with one identity in both states. It travels from its old box to its new one, and position, size and corner radius change together. Text and icons inside keep their shape. Content that differs crossfades inside the moving box.
+- Slow for cards, sheets and headers. Base for small things such as an avatar or a spinner.
+- **What surrounds it:** everything it leaves behind dims, and may blur up to 4px. The traveller is never blurred (`DS-MOTION-005`). The new page's content fades in under it as it settles.
+- **Going deeper:** the element that persists can scale back to 0.9 or more and fade behind the new step. Never scale a whole page.
+- **Back carries it home** along the same path. If its old place is gone, crossfade.
+- One traveller at a time, or two that are a pair, such as an amount and its unit.
+- If the target isn't there, or the two only share a shape, crossfade. Move focus to the new state's heading.
+
+**Card stack** (a wallet). Each card behind shows a strip at least 44px tall, so it can be pressed. Pressing one brings it to the front while the cards between step back one place, over base. Pressing the front card opens it into the detail header as one element, and the others dim and drop back 4%. Back, Escape or a press on the header closes it. Removing a card asks in an AlertDialog, then folds the card away where it is, and focus goes to the new front card. Buttons in the detail, such as Send, open a tray that grows out of them.
+
+**Status button** (Book now, a spinner, a check). Three states crossfade in the same spot and the button keeps its size. On success the fill blends to the success color as the check fades in, scaling from 0.9. The check holds at most 500ms, then the next screen comes. A failure returns to the label at once, with no success color. The button is never disabled while it works, because that loses focus: it ignores presses. Its accessible name follows the state (Book now, Booking…, Booked).
+
+**Collapse to a spinner** (Confirm in a payment, when the surface is about to close). In one fast move the button eases to its disabled look and narrows to a circle holding a spinner. When the surface closes, the spinner travels to where the result will show, such as the Activity tab, over base. The person never waits for that second move. A failure returns the button at once. If the surface stays, or the spinner has nowhere to go, use the status button.
+
+### Step-to-step changes
+
+**Label morph** (Review order to Submit order, Save to Saved). Letters in both texts stay and slide to their new places. Letters that leave fade out and rise 12px. New ones fade in from 12px below. It is all one base move. An icon that joins scales in from 0.9 and the text makes room.
+- **Crossfade the whole label instead** when fewer than half of the shorter text's letters stay, when no two stay side by side, when either text is over 48 characters, or for a title over about six words. "Continue" to "Pay $42" crossfades.
+- A number in the label rolls only the digit that changed ("Add 1 wallet" to "Add 2 wallets").
+- Righter approves the pair of labels. Never change words only so the morph looks better.
+
+**Directional slide.** A later peer enters from the end side, an earlier one from the start, 12px and a fade, never the full width. Busy tab bars take fast or less. A stepper takes base. Right-to-left flips it. A segmented control's pill slides to its new segment over fast.
+
+**Icon morph.** Only for a declared pair, such as menu to close or close to back: one icon turns from 90 degrees to rest. Any other pair crossfades.
+
+**Numbers.** Live data rolls only the digits that changed. If it updates more than twice a second, show the value with no roll. In a typed amount, each new digit rises in from below and a deleted one drops out. Separators glide, the figure stays centered and shrinks to fit the field. Screen readers hear the final value once. A drag on a chart moves the digits with the finger.
+
+**Chart range.** The line morphs between real points, the range pill slides, the header digits roll and the axis labels fade. A background refresh does none of this.
+
+**Small changes.** A control that becomes available eases its tint over fast. A progress segment slides its fill. A placeholder crossfades to its value, with the space kept first. A toast drops in and leaves by itself.
+
+### Tray
+
+One sheet at the bottom of the screen that walks through a few steps, one job at a time, over the screen people came from. That screen stays visible, which is its reason to exist. One step is a Drawer. Long content, its own URL, or a place people stay needs a full page.
+
+**Anatomy.** A header with one icon button and the title. The button is Close on the first step and Back on later ones, and it turns between the two. Then the step's content. Then a footer with stacked actions, the primary on top.
+
+**Step to step**
+1. The sheet stays; only the step inside it changes (`DS-MOTION-004`).
+2. The bottom edge stays put. The top edge moves to fit the new step.
+3. The old step fades out as the new one fades in, in the same base move. The title morphs.
+4. Two steps in a row differ visibly in height, so the change reads. If they don't, change the content, not the motion.
+5. One piece of content, or one primary action, per step. Never open a second sheet or dialog from a step: add a step.
+6. A tray opened inside a dark flow is dark.
+
+**A sheet that grows out of its button.** When a button on screen opens the tray, start the sheet as that button: its box, its corners, its fill. It grows to the tray's own box in one base move, and its top corners settle at the rounded role. The button's own label or icon is gone as the move starts, and the step's content fades in over the second half, so there is one surface in every frame. The button is hidden while the tray is open. Closing any way shrinks the tray back into the button, which then shows again and takes focus.
+
+**A tray out of a floating action button** is the same move, and the usual case: the circle becomes the sheet. Use either only when the button is on screen, inside the area the tray will cover, and stays where it is. Otherwise the backdrop dims and the tray rises from the bottom edge over base.
+
+**The button that carries over.** If the step's main action is the one the person just pressed, with the same label, that button travels from the screen into the tray's footer and takes its size there. The tray's top edge rises from the button's row, and the header, content and second action fade in around it over the second half. Closing carries it back. If the tray's button does something else, don't carry it: label it for what it does.
+
+**Sheet to full page.** When a step needs the whole screen, the same tray expands: its top edge rises to the top of the screen, the top corners flatten, the drag handle goes and the step content crossfades, over slow. Art that persists, such as a header illustration, stays one element. Back reverses it.
+
+**Closing.** A close control, a tap on the backdrop, and Escape. A swipe is only an extra. Focus moves to the new step's title after each swap ends, and back to the trigger at the end.
+
+### Other moves
+
+- **Grow from the trigger** (one small panel, such as "Remove seat?"): it scales from 0.9 with a fade, from the point where the control sits, and has a clear way out.
+- **Reorder and regroup:** items travel to their new places, new group headers fade in, and items that leave fade out. No stagger. Several selected rows gather into one stack under the pointer when dragged and fan out on drop. Live data that changes the order by itself does not animate.
+
+### Showing these in a Figma prototype
+
+- Make one frame, or one component variant, per state, and connect them with **Smart animate**. It matches layers by name and by place in the layer tree. Give the persistent element the same name and the same parent in both frames, and keep one layer with that name in each. Duplicating the frame is the easiest way. A layer that doesn't match dissolves, which is the crossfade you want for everything else.
+- Set the duration (150, 250 or 400ms) and a **Custom bezier** of 0.165, 0.84, 0.44, 1.
+- A button that grows into a tray: name the button's background and the sheet's background the same. In the first frame that layer has the button's box, corners and fill, and in the second the tray's.
+- Opening an overlay can't Smart animate from the screen. Draw the tray inside the screen's own frames. Swapping one overlay for another with matching layers does work.
+- Smart animate doesn't support shadows, so check a moving card's shadow by eye.
+- Add a reduced-motion version of the flow with Dissolve at 150ms.
 
 ## Lookalikes: Don't Hand-Build These
 
-Agents often write markup that looks like a component but isn't one. A screen can follow every rule above and still contain one. Before you write markup for any of these, use the component.
+A screen can follow every rule and still hold a drawing of a component. Use the real one.
 
-**Seen in blind builds** (40 builds):
-
-| If you are about to write | Use instead |
+| If you are about to make | Use |
 |---|---|
-| A raw `<button>` with your own focus ring, as a text link, an icon in an input, or a Tooltip or Popover trigger `[LOOKALIKE-001]` | Button: `variant="link"` for text, `asChild` as a trigger. For an icon, IconButton with its required `label` (the registry's `vois-icon-button`); inside a field, InputGroupButton (`DS-ICON-006` in `vois-tokens`) |
-| `Loader2` with `animate-spin` `[LOOKALIKE-002]` | Spinner |
-| Buttons with `role="radio"` `[LOOKALIKE-003]` | RadioGroup, or ToggleGroup (single) for a segmented control |
-| Numbered circles joined by lines `[LOOKALIKE-004]` | The shared Stepper (spec above) |
-
-**Not seen, but already forbidden by a rule:**
-
-| If you are about to write | Use instead |
-|---|---|
-| `div` or `span` with `onClick` `[LOOKALIKE-005]` | Button, or a link for navigation |
-| `fixed inset-0` backdrop and a centered box `[LOOKALIKE-006]` | Dialog, AlertDialog or Sheet |
-| `setTimeout` that hides a message `[LOOKALIKE-007]` | Sonner toast |
-| "x" or "×" text as a close `[LOOKALIKE-008]` | The Dialog or Sheet close, or a ghost icon Button with `aria-label` |
-| `window.confirm`, `alert` or `prompt` `[LOOKALIKE-009]` | AlertDialog, or Sonner |
-| A colored `border-l-4` box with an icon and text `[LOOKALIKE-010]` | Alert with a status role (`info`, `positive`, `negative`, `notice`; not `warning`) |
-| A round `div` or `span` holding an image, or one or two capital letters, as a person's picture `[LOOKALIKE-012]` | Avatar with AvatarImage and AvatarFallback |
-| `title="..."` as a tooltip `[LOOKALIKE-011]` | Tooltip |
-
-When the prompt describes how something looks ("a red × in the corner", "a pill with a circle"), pick the component by its job, then style it. The look in a prompt is not the component.
-
----
+| A plain box or raw button with its own focus ring, as a text link, an icon in a field or a tooltip trigger `[LOOKALIKE-001]` | Button (link style for text), IconButton, or a button in an InputGroup |
+| A spinning loader icon `[LOOKALIKE-002]` | Spinner, or the Button's loading state |
+| Buttons acting as radio options `[LOOKALIKE-003]` | RadioGroup, or a Segmented control |
+| Numbered circles joined by lines `[LOOKALIKE-004]` | Stepper |
+| A clickable box or text `[LOOKALIKE-005]` | Button for an action, a link for navigation |
+| A dimmed backdrop with a centered box `[LOOKALIKE-006]` | Dialog, AlertDialog or Sheet |
+| A message on a timer `[LOOKALIKE-007]` | Toast |
+| "x" or "×" typed as a close control `[LOOKALIKE-008]` | The close that comes with the Dialog or Sheet, or an IconButton |
+| A browser confirm or alert `[LOOKALIKE-009]` | AlertDialog or Toast |
+| A box with a thick colored left border, an icon and text `[LOOKALIKE-010]` | Alert with `info`, `positive`, `negative` or `notice` |
+| A browser title as a tooltip `[LOOKALIKE-011]` | Tooltip |
+| A circle with a photo or initials `[LOOKALIKE-012]` | Avatar |
+| Raw green or red for a status `[LOOKALIKE-013]` | The status tokens: a dot reads the token, a label is a Badge, a message is an Alert |
+| A rounded pill with small text as a tag or label `[LOOKALIKE-014]` | Badge |
 
 ## What You Must Supply
 
-Radix and native elements give roles and keyboard behavior. These parts are the caller's job (the rules are `DS-A11Y-029` to `DS-A11Y-037` in `vois-tokens`).
+The component gives the role and the keys. You give the rest. Note these in the handoff.
 
-| Component | You supply | Rule |
-|-----------|------------|------|
-| Tooltip | A focusable trigger. Nothing essential only in the tooltip. Not on a disabled control | `DS-A11Y-029` |
-| Select, Combobox, Command | A name from the visible label, not the chosen value | `DS-A11Y-030` |
-| Input, Textarea | `aria-describedby` to helper and error text, `aria-invalid` on failure | `DS-A11Y-031` |
-| Tabs | A text name per tab (`aria-label` if an icon). A name per tab list if there are several | `DS-A11Y-032` |
-| Table | A caption or name. `<th>` with `scope` | `DS-A11Y-033` |
-| Toast | A polite live region. No sole copy of a result or action | `DS-A11Y-034` |
-| Switch, Checkbox, Radio | A tied visible label. A switch label names the setting | `DS-A11Y-035` |
-| DropdownMenu, Popover | Radix, so Escape and focus return work | `DS-A11Y-036` |
-| Spinner, Skeleton | A text name in a live region, or `aria-busy` | `DS-A11Y-037` |
-| Icon Button, Dialog | `aria-label` (IconButton requires it as `label`, so it cannot be left out); a Dialog title | `DS-A11Y-007`, `DS-A11Y-019` |
+| Component | You supply |
+|---|---|
+| Tooltip | A trigger that takes focus. Nothing essential only in the tooltip. Not on a disabled control (`DS-A11Y-029`) |
+| Select, Combobox, Command | A name from the visible label, not the chosen value (`DS-A11Y-030`) |
+| Input, Textarea | Helper and error text tied to the field (`DS-A11Y-031`) |
+| Tabs | A text name per tab, and per tab list if there are several (`DS-A11Y-032`) |
+| Table | A name, and real header cells (`DS-A11Y-033`) |
+| Toast | A polite announcement. Never the only copy of a result (`DS-A11Y-034`) |
+| Switch, Checkbox, Radio | A visible label. A switch label names the setting, not the state (`DS-A11Y-035`) |
+| Menu, Popover | Escape closes it and focus returns (`DS-A11Y-036`) |
+| Spinner, Skeleton | A text name such as "Loading orders" (`DS-A11Y-037`) |
+| IconButton, Dialog, Tray | A name for the action, and a title for the dialog (`DS-A11Y-007`, `DS-A11Y-019`) |
 
 ## Relationship to Other Skills
 
-**Read `vois-patterns` first.** That skill determines the container type — settings page, form, table, dialog. Once you know the structure, come here to pick the specific components that fill it.
-
-**Read `vois-tokens` after.** Once components are selected, `vois-tokens` handles tokens, spacing, animation, and accessibility implementation.
-
-**`vois-dataviz` for charts.** `JOB-VISUALIZE-DATA` picks the container (Card, Tabs, filter row, states). The chart form, chart colors, honesty rules and dashboard structure come from `vois-dataviz` in the full repo.
-
-**`vois-fields` for specialized inputs.** `JOB-ACCEPT-TEXT` picks the component (Input, Textarea, InputOTP). For an email, phone, URL, postal code, name, VIN, driver's license, SSN, money, percent, date or one-time code value, a prefilled value or a record picker, `vois-fields` (full repo) gives the input type, keyboard, autofill, check timing and privacy handling. A one-time code input must take a pasted or autofilled whole code.
-
-**Righter for all copy.** Component labels, empty state messages, button text, error copy — all of it goes through `righter`. This skill says nothing about words.
+- **`vois-patterns` first**, for the structure, and for whether something should move.
+- **`vois-tokens` after**, for spacing, color, motion values and accessibility.
+- **`vois-dataviz`** picks chart forms and **`vois-fields`** has rules per field type, both in the full repo.
+- **`righter`** writes every label, message and button.
