@@ -304,7 +304,7 @@ function ColorField({
           ...fieldClasses,
           "flex cursor-pointer items-center gap-[var(--space-8)] text-start whitespace-nowrap",
           size === "compact" ? "h-[var(--size-field-compact)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)]" : "h-[var(--size-field-web)]",
-          "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)]",
+          "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
           className
         )}
         {...props}

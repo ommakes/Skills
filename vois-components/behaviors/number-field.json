@@ -142,7 +142,7 @@
     {
       "id": "BHV-NUMBER-FIELD-011",
       "group": "focus",
-      "text": "The ring goes round the whole box.",
+      "text": "The ring goes round the whole box, and the 1px edge takes the active color.",
       "support": "native",
       "evidence": "registry/vois/number-field/number-field.tsx: has-[input:focus-visible] on the root",
       "rules": [

@@ -479,3 +479,103 @@ for (const theme of ["light", "dark"]) {
     }
   });
 }
+
+// ---- Field looks: empty, in use, filled ----------------------------------------------------
+
+// The fill and edge an element is drawn with, against the tokens they should come from.
+async function look(page, target, fill, edge, message) {
+  await page.waitForTimeout(250); // the color transition
+  const [got, want] = await target.evaluate((el, [fill, edge]) => {
+    const color = (token) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = token.startsWith("--") ? `var(${token})` : token;
+      el.parentElement.append(probe);
+      const c = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return c;
+    };
+    const s = getComputedStyle(el);
+    return [[s.backgroundColor, s.borderTopColor, s.borderTopWidth], [color(fill), color(edge), "1px"]];
+  }, [fill, edge]);
+  assert.deepEqual(got, want, message);
+}
+const EMPTY = ["--input-resting", "--input-border"], IN_USE = ["--input-focus", "--border-state-active"], FILLED = ["--input-active", "--input-border"];
+const away = (page) => page.mouse.move(990, 1090);
+
+test("text fields: soft gray when empty, white with the active edge in use, white with the light edge once filled", { skip }, async () => {
+  for (const [name, box, control] of [["input", "[data-slot=input]", "[data-slot=input]"], ["textarea", "[data-slot=textarea]", "[data-slot=textarea]"], ["input-group", "[data-slot=input-group]", "[data-slot=input-group-control]"]]) {
+    const { page, errors } = await open(name);
+    const target = page.locator(box).first(), input = page.locator(control).first();
+    await input.fill("");
+    await input.blur();
+    await away(page);
+    await look(page, target, ...EMPTY, `${name}: empty`);
+    await input.click(); // the pointer stays on it, so this also says that in use beats hover
+    await look(page, target, ...IN_USE, `${name}: in use`);
+    await input.fill("Ada");
+    await look(page, target, ...IN_USE, `${name}: in use with a value`);
+    await input.blur();
+    await away(page);
+    await look(page, target, ...FILLED, `${name}: filled`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
+
+test("text fields: error, disabled and read-only beat filled, and focus beats prefill", { skip }, async () => {
+  const { page } = await open("input");
+  const at = (label) => page.getByLabel(label);
+  await look(page, at("Email"), "--input-negative", "--border-negative", "error");
+  await look(page, at("City (disabled)"), "--input-disabled", "--border-state-disabled", "disabled");
+  await look(page, at("Reference (read-only)"), "transparent", "transparent", "read-only");
+  await look(page, at("Company (filled in for you)"), "--input-prefill", "--border-info", "prefill");
+  await at("Company (filled in for you)").focus();
+  await look(page, at("Company (filled in for you)"), ...IN_USE, "prefill in use");
+  await at("Email").focus();
+  await look(page, at("Email"), "--input-negative", "--border-negative", "a focused error keeps its red edge");
+  // A field with no placeholder of its own still knows it is empty.
+  await page.goto(`${ctx.base}/inspector?theme=light`);
+  const width = page.locator("[data-slot=input]").first();
+  await width.fill("");
+  await width.blur();
+  await away(page);
+  await look(page, width, ...EMPTY, "no placeholder, empty");
+  await page.close();
+});
+
+test("triggers: a chosen value is white, a placeholder is soft gray, and open takes the active edge", { skip }, async () => {
+  for (const [name, slot, rest] of [["select-placeholder", "select-trigger", EMPTY], ["select", "select-trigger", FILLED], ["combobox", "combobox-trigger", FILLED], ["swatch-picker", "swatch-picker-trigger", EMPTY], ["color-picker", "color-field", EMPTY]]) {
+    const { page } = await open(name);
+    const trigger = page.locator(`[data-slot=${slot}]`).first();
+    await away(page);
+    await look(page, trigger, ...rest, `${name}: at rest`);
+    await trigger.click();
+    assert.equal(await trigger.getAttribute("data-state"), "open", name);
+    await look(page, trigger, ...IN_USE, `${name}: open`);
+    await page.close();
+  }
+});
+
+test("NumberField: soft gray at rest, and the active edge in use, also under the pointer", { skip }, async () => {
+  const { page } = await open("number-field");
+  const input = page.getByRole("spinbutton").first();
+  const box = page.locator("[data-slot=number-field]").first();
+  await away(page);
+  await look(page, box, ...EMPTY, "at rest");
+  await input.focus();
+  await look(page, box, ...IN_USE, "in use");
+  await input.hover();
+  await page.waitForTimeout(250);
+  const [edge, active] = await box.evaluate((el) => { const p = document.createElement("i"); p.style.color = "var(--border-state-active)"; el.append(p); const c = getComputedStyle(p).color; p.remove(); return [getComputedStyle(el).borderTopColor, c]; });
+  assert.equal(edge, active);
+  await page.close();
+});
+
+test("prefers-contrast: more puts the 3:1 edge back in light and leaves dark alone", { skip }, async () => {
+  for (const [theme, contrast, gray] of [["light", "no-preference", "--gray-4"], ["light", "more", "--gray-5-5"], ["dark", "no-preference", "--gray-5"], ["dark", "more", "--gray-5"]]) {
+    const { page } = await open("input", { theme, contrast });
+    await away(page);
+    await look(page, page.locator("[data-slot=input]").first(), "--input-resting", gray, `${theme}, contrast ${contrast}`);
+    await page.close();
+  }
+});

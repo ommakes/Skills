@@ -108,9 +108,9 @@
     {
       "id": "BHV-INPUT-GROUP-007",
       "group": "focus",
-      "text": "The box shows the focus ring while its input has focus. A focused button draws its own ring instead.",
+      "text": "The box shows the focus ring and the active edge while its input has focus. A focused button draws its own ring instead.",
       "support": "native",
-      "evidence": "registry/vois/input-group/input-group.tsx: the box draws the outline under :has(input:focus-visible), and InputGroupButton has its own focus-visible outline",
+      "evidence": "registry/vois/input-group/input-group.tsx: the box draws the outline and a --border-state-active edge under :has(input:focus-visible), and InputGroupButton has its own focus-visible outline",
       "rules": [
         "DS-A11Y-018"
       ]

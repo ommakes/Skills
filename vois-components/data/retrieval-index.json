@@ -2128,6 +2128,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-004",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
           "rule": "DS-A11Y-016",
           "via": [
             "card"
@@ -3388,9 +3394,9 @@
       "registry": "vois-input",
       "card": {
         "id": "input",
-        "rows": 17,
+        "rows": 18,
         "support": {
-          "native": 6,
+          "native": 7,
           "supply": 11
         }
       },
@@ -3411,6 +3417,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-004",
+          "via": [
+            "card"
+          ]
+        },
+        {
           "rule": "DS-A11Y-006",
           "via": [
             "card"
@@ -3424,6 +3436,12 @@
         },
         {
           "rule": "DS-A11Y-017",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-018",
           "via": [
             "card"
           ]
@@ -4457,6 +4475,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-004",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
           "rule": "DS-A11Y-016",
           "via": [
             "card"
@@ -5405,6 +5429,12 @@
           ]
         },
         {
+          "rule": "DS-A11Y-004",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
           "rule": "DS-A11Y-017",
           "via": [
             "card"
@@ -6171,7 +6201,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "rendered",
-      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for UI components and graphical objects."
+      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for UI components and graphical objects. One exception: the resting edge of a text field, textarea or select trigger (`--input-border`) may be lighter when the field has a visible label that stays visible, because the label shows where the field is (WCAG 1.4.11). A placeholder is not a label. A field with no visible label needs a 3:1 edge (`--control-border`), and `prefers-contrast: more` brings the 3:1 edge back everywhere. The exception covers nothing else: the placeholder, the focus ring, the active and error edges, and the outline of a Checkbox, Radio or Switch keep their minimums."
     },
     "DS-A11Y-005": {
       "category": "DS-A11Y",
@@ -6243,7 +6273,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "judgment",
-      "rule": "Focus indicators inherit component geometry. A focus indicator is an external ring: `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size: never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws an outline at the control's radius plus the offset. Where the ring would be clipped (an item in a scrolling or `overflow` container) draw it inside with a negative offset in the same color. Keep the ring when the field is in error. The ring color meets 3:1 on every surface in both themes."
+      "rule": "Focus indicators inherit component geometry. A focus indicator is an external ring: `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size: a text field's edge takes the active color (`--border-state-active`) while it is in use, but never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws an outline at the control's radius plus the offset. Where the ring would be clipped (an item in a scrolling or `overflow` container) draw it inside with a negative offset in the same color. Keep the ring when the field is in error. The ring color meets 3:1 on every surface in both themes."
     },
     "DS-A11Y-019": {
       "category": "DS-A11Y",

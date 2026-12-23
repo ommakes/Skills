@@ -41,10 +41,16 @@ export const PRIMARY_STORY = { "vois-field": "input" };
 
 const COLOR_PREFIXES = ["action-", "text-", "bg-", "border-", "base-", "elevation-", "icon-", "status-"];
 
+/**
+ * A token file's text without comments and without its `@media (prefers-contrast: more) { :root { ... } }` block: the
+ * pages list the normal light and dark values. Only that exact shape is dropped, so any other @media block still fails.
+ */
+const plainText = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "");
+
 /** Custom properties set in `selector { ... }` blocks of a CSS file. Comments are removed first. */
 export function declarations(css, selector) {
   const out = new Map();
-  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const text = plainText(css);
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   for (const block of text.matchAll(new RegExp(`(?:^|[\\s,}])${esc}\\s*\\{([^}]*)\\}`, "g"))) {
     for (const [, name, value] of block[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out.set(name, value.trim());
@@ -68,7 +74,7 @@ export function resolve(value, table, fallback = new Map(), seen = new Set()) {
 export function tokenFileProblems(files) {
   const out = [];
   for (const { name, css } of files) {
-    const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const text = plainText(css);
     for (const m of text.matchAll(/([^{}]*)\{/g)) {
       const selector = m[1].trim();
       if (selector !== ":root" && selector !== ".dark") out.push(`${name}: the block "${selector}" is not plain :root or .dark, so the component pages can't read its tokens`);

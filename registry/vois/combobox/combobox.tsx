@@ -235,8 +235,9 @@ function Combobox(props: ComboboxProps) {
             ...fieldClasses,
             SIZE[size],
             "flex items-center justify-between gap-[var(--space-padding-x-small)] whitespace-nowrap text-left",
+            "not-data-[placeholder]:bg-[color:var(--input-active)]",
             "data-[placeholder]:not-disabled:text-[color:var(--text-state-instruction)]",
-            "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)]",
+            "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
             "[&_svg]:pointer-events-none [&_svg]:shrink-0",
             "[&:disabled_[data-slot=combobox-icon]]:text-[color:var(--icon-state-disabled)]",
             className

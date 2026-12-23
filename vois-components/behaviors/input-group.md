@@ -45,7 +45,7 @@ Put an icon, a prefix, a unit or a button inside the same box as an input, such 
 
 ## Focus
 
-- **BHV-INPUT-GROUP-007** `native` The box shows the focus ring while its input has focus. A focused button draws its own ring instead. (DS-A11Y-018)
+- **BHV-INPUT-GROUP-007** `native` The box shows the focus ring and the active edge while its input has focus. A focused button draws its own ring instead. (DS-A11Y-018)
 
 ## State
 

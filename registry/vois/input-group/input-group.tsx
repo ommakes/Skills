@@ -12,7 +12,8 @@
 // - error: the inner input has aria-invalid="true".
 // - disabled: the inner input is disabled.
 // - prefill: InputGroupInput takes `prefill`, as the Input does.
-// Which state wins, as in the Input: disabled, then error, then focus, then prefill, then hover. Prefill
+// - filled: the inner input has a value, so its placeholder is not showing (InputGroupInput always sets one).
+// Which state wins, as in the Input: disabled, then error, then focus, then prefill, then hover, then filled. Prefill
 // and error exclude the states above them with :not(:has()), and error's rule outranks focus on
 // specificity, so the result never depends on how Tailwind sorts the rules. All of them beat hover.
 //
@@ -33,7 +34,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { fieldClasses } from "@/components/ui/input"
+import { fieldClasses, fieldPlaceholder } from "@/components/ui/input"
 
 type IconProps = React.ComponentProps<"svg">
 const iconBase = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, focusable: false } as const
@@ -63,9 +64,11 @@ const inputGroupVariants = cva(
     // a div, so the :has() rules below carry those states.
     ...fieldClasses,
     "relative flex items-center gap-[var(--space-8)]",
-    // Focus: the 1px edge stays and a ring (an outline) sits 2px outside it. A focused invalid field keeps its red
-    // edge and shows the ring as well.
-    "[&:has([data-slot=input-group-control]:focus-visible)]:outline-[length:var(--focus-ring-width)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-offset-[var(--focus-ring-offset)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-[color:var(--border-state-focus)] [&:has([data-slot=input-group-control]:focus-visible)]:bg-[color:var(--input-focus)]",
+    // Filled: a white box, as in the Input. It skips a disabled or focused input, so those rules never compete with it.
+    "[&:has([data-slot=input-group-control][placeholder]:not(:placeholder-shown,:disabled,:focus-visible))]:bg-[color:var(--input-active)]",
+    // Focus: the 1px edge takes the active color and a ring (an outline) sits 2px outside it. A focused invalid field
+    // keeps its red edge and shows the ring as well.
+    "[&:has([data-slot=input-group-control]:focus-visible)]:outline-[length:var(--focus-ring-width)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-offset-[var(--focus-ring-offset)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-[color:var(--border-state-focus)] [&:has([data-slot=input-group-control]:focus-visible)]:border-[color:var(--border-state-active)] [&:has([data-slot=input-group-control]:focus-visible)]:bg-[color:var(--input-focus)]",
     // Prefill: loses to disabled, error and focus.
     "[&:has([data-slot=input-group-control][data-prefill=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true],[data-slot=input-group-control]:focus-visible))]:border-[color:var(--border-info)] [&:has([data-slot=input-group-control][data-prefill=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true],[data-slot=input-group-control]:focus-visible))]:bg-[color:var(--input-prefill)]",
     // Error: loses only to disabled. Focused with an error keeps the red border, with a red inner ring.
@@ -206,9 +209,11 @@ function InputGroupText({ className, segment = false, ...props }: React.Componen
   )
 }
 
-function InputGroupInput({ className, prefill = false, ...props }: React.ComponentProps<"input"> & { prefill?: boolean }) {
+function InputGroupInput({ className, prefill = false, type, placeholder, ...props }: React.ComponentProps<"input"> & { prefill?: boolean }) {
   return (
     <input
+      type={type}
+      placeholder={fieldPlaceholder(placeholder, type)}
       data-slot="input-group-control"
       data-prefill={prefill ? "true" : undefined}
       className={cn(

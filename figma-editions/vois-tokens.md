@@ -1,12 +1,12 @@
 ---
 name: vois-tokens
 description: Rules and values for building UI against the Vois design tokens. Use when building components, pages or any UI that should follow the workspace design system. Covers spacing, typography, color, elevation, shape, icons, layout, grids and panels, tables, dates, motion and page transitions, accessibility, overlays and generic AI-looking defaults.
-version: 1.58.1
+version: 1.59.0
 ---
 
 # Vois Tokens Skill (Rules & Values Edition)
 
-> Figma edition of vois-tokens 1.58.1. Full version: https://github.com/ommakes/Skills/blob/main/vois-tokens/SKILL.md. The full version adds code checkers and code recipes. Vois's Figma plugin syncs the tokens into your file as real variables.
+> Figma edition of vois-tokens 1.59.0. Full version: https://github.com/ommakes/Skills/blob/main/vois-tokens/SKILL.md. The full version adds code checkers and code recipes. Vois's Figma plugin syncs the tokens into your file as real variables.
 
 You are building UI for a design system that uses **shadcn/ui**, **Tailwind v4 or StyleX**, and **Motion**. On the canvas, bind the Figma variable that a rule names. In code, use its CSS name. The Tailwind and StyleX rules matter only when you write code; everything else applies either way.
 
@@ -363,8 +363,9 @@ These are not optional.
 
 - Every interactive element has a hit area of at least 44px both ways (`--hit-area-min`), and 48px on touch (`--hit-area-coarse`). The visible element can be smaller; the extra area is invisible. The divider between resizable panes is the one exception (`DS-SPLIT-001`) `[DS-A11Y-001]`.
 - **Focus:** `:focus-visible` for rings (keyboard and assistive tech, not mouse) `[DS-A11Y-002]`. Never remove `outline` without a `:focus-visible` replacement `[DS-A11Y-003]`.
-- **Focus ring geometry** `[DS-A11Y-018]`: the ring is an external outline, `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size. Never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws the outline at the control's radius plus the offset. Where a ring would be clipped (an item in a scrolling or `overflow` container), draw it inside with a negative offset in the same color. Keep the ring when the field is in error. `--border-state-focus` is Blue-10 in light and Blue-8 in dark, and meets 3:1 on every surface in both themes.
-- **Contrast:** normal text 4.5:1, large text (18px+ regular or 14px+ bold) 3:1, UI components and graphics 3:1 `[DS-A11Y-004]`.
+- **Focus ring geometry** `[DS-A11Y-018]`: the ring is an external outline, `outline: var(--focus-ring-width) solid var(--border-state-focus)` with `outline-offset: var(--focus-ring-offset)` (2px and 2px). Keep the control's own 1px border and its size. A text field's edge takes the active color (`--border-state-active`) while it is in use, but never swap the border for a thicker one, and never set `border-radius` on focus, because the browser draws the outline at the control's radius plus the offset. Where a ring would be clipped (an item in a scrolling or `overflow` container), draw it inside with a negative offset in the same color. Keep the ring when the field is in error. `--border-state-focus` is Blue-10 in light and Blue-8 in dark, and meets 3:1 on every surface in both themes.
+- **Contrast:** normal text 4.5:1, large text (18px+ regular or 14px+ bold) 3:1, UI components and graphics 3:1 `[DS-A11Y-004]`. One exception: the resting edge of a text field, textarea or select trigger (`--input-border`, Gray-4 in light) may be lighter when the field has a visible label that stays visible, because the label shows where the field is (WCAG 1.4.11). A placeholder is not a label. A field with no visible label needs a 3:1 edge (`--control-border`). In code, `prefers-contrast: more` brings the 3:1 edge back. The placeholder, the focus ring, the active and error edges, and the outline of a Checkbox, Radio or Switch keep their minimums.
+- **Field states show in the fill and the edge:** empty is soft gray (`--input-resting`) with the light edge, in use is white with `--border-state-active` inside the focus ring, and filled is white with the light edge.
 - **Semantics:** `<button>` for actions, `<a>` for navigation `[DS-A11Y-005]`. Labeled inputs, not placeholder-only `[DS-A11Y-006]`. `aria-label` on icon-only buttons `[DS-A11Y-007]`. `aria-hidden` on decorative icons `[DS-A11Y-008]`. `aria-live="polite"` or `role="alert"` on errors `[DS-A11Y-009]`. `alt` on all images, `alt=""` if decorative `[DS-A11Y-010]`. `ul`/`ol` for lists `[DS-A11Y-011]`. `<br>` only for in-content breaks `[DS-A11Y-012]`. `loading="lazy"` below the fold only `[DS-A11Y-013]`. `<time datetime>` for dates `[DS-A11Y-014]`. Heading elements for structure, not size `[DS-A11Y-015]`. `fieldset`/`legend` for radio and checkbox groups `[DS-A11Y-016]`. Color is never the only state signal `[DS-A11Y-017]`.
 - **Page changes:** after navigation inside an app, move focus to the new page's main heading and update the title. Not on the first load, and not after a route tab, where focus stays on the tab `[DS-A11Y-038]`.
 - **Dialogs** follow `DS-A11Y-019` to `DS-A11Y-023` under Components.

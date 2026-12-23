@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "about": "Light values for a person whose device asks for more contrast (prefers-contrast: more). Figma has no mode for this, so they live here. build-tokens.mjs writes them in vois-tokens.css between :root and .dark, so dark mode keeps its own values.",
+  "light": {
+    "--input-border": "=--gray-5-5",
+    "--border-state-filled": "=--gray-5-5"
+  }
+}

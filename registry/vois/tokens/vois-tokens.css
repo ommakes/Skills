@@ -5,6 +5,7 @@
   Plus registry/source/figma-pending.json: decided, not yet in Figma (registry/FIGMA-TODO.md).
   Names are each variable's Web code syntax in Figma (vois-tokens DS-TOKEN-002).
   Light values in :root, dark values in .dark (DS-TOKEN-003). Motion tokens are in motion-tokens.css.
+  The prefers-contrast block is from registry/source/more-contrast.json. It comes before .dark, so dark mode wins over it.
 */
 :root {
   --action-auxiliary-disabled: var(--gray-8);
@@ -174,7 +175,7 @@
   --border-pretty: var(--gray-3);
   --border-state-active: var(--blue-10);
   --border-state-disabled: var(--gray-4);
-  --border-state-filled: var(--gray-6);
+  --border-state-filled: var(--gray-4);
   --border-state-focus: var(--blue-10);
   --border-state-hover: var(--gray-7);
   --border-transparent: var(--black-a1);
@@ -367,7 +368,7 @@
   --icon-subtle: var(--gray-7);
   --icon-transparent: var(--black-a6);
   --input-active: var(--white);
-  --input-border: var(--gray-5-5);
+  --input-border: var(--gray-4);
   --input-disabled: var(--gray-2);
   --input-focus: var(--white);
   --input-hover: var(--white);
@@ -925,6 +926,12 @@
   --glass-shadow-subtle: 0 2px 8px 0 oklch(0 0 0 / 0.078);
   --glass-shadow-standard: 0 8px 32px 0 oklch(0 0 0 / 0.122);
   --glass-shadow-strong: 0 16px 48px 0 oklch(0 0 0 / 0.18);
+}
+@media (prefers-contrast: more) {
+  :root {
+    --border-state-filled: var(--gray-5-5);
+    --input-border: var(--gray-5-5);
+  }
 }
 .dark {
   --action-auxiliary-disabled: var(--white-a6);

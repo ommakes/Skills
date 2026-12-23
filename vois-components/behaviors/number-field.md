@@ -47,7 +47,7 @@ A number you type, step with buttons or drag. VectorField puts two to four toget
 ## Focus
 
 - **BHV-NUMBER-FIELD-010** `native` Each field is one tab stop. The buttons are left out of the tab order, because the arrow keys do their job.
-- **BHV-NUMBER-FIELD-011** `native` The ring goes round the whole box. (DS-A11Y-002, DS-A11Y-003)
+- **BHV-NUMBER-FIELD-011** `native` The ring goes round the whole box, and the 1px edge takes the active color. (DS-A11Y-002, DS-A11Y-003)
 
 ## State
 

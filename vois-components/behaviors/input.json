@@ -91,12 +91,13 @@
     {
       "id": "BHV-INPUT-005",
       "group": "focus",
-      "text": "Keyboard and pointer focus show the focus ring outside the edge, and the size does not change.",
+      "text": "Keyboard and pointer focus show the focus ring outside the edge, the 1px edge takes the active color, and the size does not change.",
       "support": "native",
-      "evidence": "registry/vois/input/input.tsx: focus-visible outline with --focus-ring-width and --focus-ring-offset, no border-radius change",
+      "evidence": "registry/vois/input/input.tsx: focus-visible outline with --focus-ring-width and --focus-ring-offset and a --border-state-active edge, no border-radius change",
       "rules": [
         "DS-A11Y-002",
-        "DS-A11Y-003"
+        "DS-A11Y-003",
+        "DS-A11Y-018"
       ]
     },
     {
@@ -158,13 +159,23 @@
       "rules": []
     },
     {
+      "id": "BHV-INPUT-018",
+      "group": "state",
+      "text": "An empty field, a field in use and a filled field look different: soft gray, white with the active edge, and white with the light edge.",
+      "support": "native",
+      "evidence": "registry/vois/input/input.tsx: --input-resting when the placeholder shows, --input-focus with --border-state-active on focus-visible, --input-active when it does not",
+      "note": "A text field with no placeholder gets a blank one, because CSS reads a value from the placeholder not showing. A date, time or file input stays soft gray.",
+      "rules": []
+    },
+    {
       "id": "BHV-INPUT-012",
       "group": "accessibility",
-      "text": "The field is named by a visible label. A placeholder is not a label.",
+      "text": "The field is named by a visible label that stays visible. A placeholder is not a label.",
       "support": "supply",
-      "note": "Use FieldLabel inside Field, with the input in FieldControl.",
+      "note": "Use FieldLabel inside Field, with the input in FieldControl. The resting edge is light because the label shows where the field is. With no visible label, draw the edge with --control-border.",
       "rules": [
-        "DS-A11Y-006"
+        "DS-A11Y-006",
+        "DS-A11Y-004"
       ]
     },
     {

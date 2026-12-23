@@ -67,12 +67,13 @@ A focus indicator is an external ring, not a change to the control's border. Use
 ```css
 .input { border: 1px solid var(--input-border); border-radius: var(--radius-input); }
 .input:focus-visible {
+  border-color: var(--border-state-active);
   outline: var(--focus-ring-width) solid var(--border-state-focus);
   outline-offset: var(--focus-ring-offset);
 }
 ```
 
-- **The border stays.** Do not change it to a 2px blue border on focus. That moves the content and loses the resting edge.
+- **The border stays 1px.** Do not change it to a 2px border on focus, because that moves the content. A text field's edge takes the active color (`--border-state-active`) while it is in use. The ring is still the focus indicator.
 - **No `border-radius` on focus.** A browser draws an outline at the control's radius plus the offset, so a 6px field gets an 8px inner ring edge without any extra CSS. Setting a radius on `:focus-visible` changes the control's own corners.
 - **Inside a clipped container** (a menu item, a list row, a scroll area viewport) use `outline-offset: -2px`, so the ring is not cut off. Same color token.
 - **Errors keep the ring.** A focused invalid field shows its red edge and the blue ring.
@@ -87,6 +88,15 @@ A focus indicator is an external ring, not a change to the control's border. Use
 | UI components and graphical objects | 3:1 |
 
 `[DS-A11Y-004]`
+
+**One exception: a labeled text field's resting edge.** `--input-border` is a light gray in light mode (Gray-4, 1.6:1 on a card). WCAG 1.4.11 asks for 3:1 on what a person needs to find the control, and a visible label does that job, so the edge of a text field, textarea or select trigger may be lighter.
+
+- **The label must be visible and stay visible.** A placeholder is not a label: it goes away when someone types.
+- **No visible label, no light edge.** Add a label, or draw the edge with `--control-border`, which is 3:1.
+- **More contrast on request.** Under `prefers-contrast: more` the edge goes back to 3:1. The registry's `vois-tokens` does this. With your own tokens, add it yourself.
+- **Nothing else is exempt.** The placeholder text (4.5:1), the focus ring, the active and error edges, and the outline of a Checkbox, Radio or Switch keep their minimums. Those controls have no other visible shape.
+
+A field also shows its state by its fill: soft gray when empty, white with the active edge while in use, white with the light edge once it has a value.
 
 ## Semantic HTML
 

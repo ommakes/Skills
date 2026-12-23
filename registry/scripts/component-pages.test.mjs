@@ -114,6 +114,11 @@ test("a PRIMARY_STORY entry that points at a page without the item is a problem"
 
 test("a token file with any block but plain :root or .dark is a problem, so values are never misread", () => {
   assert.deepEqual(tokenFileProblems([{ name: "a.css", css: "/* x { } */ :root { --a: 1; }\n.dark { --a: 2; }" }]), []);
+  // The one @media block the token file has. Its values are not the page's light values.
+  const more = ":root { --a: 1; }\n@media (prefers-contrast: more) {\n  :root {\n    --a: 9;\n  }\n}\n.dark { --a: 2; }";
+  assert.deepEqual(tokenFileProblems([{ name: "a.css", css: more }]), []);
+  assert.deepEqual([declarations(more, ":root").get("--a"), declarations(more, ".dark").get("--a")], ["1", "2"]);
+  assert.equal(tokenFileProblems([{ name: "a.css", css: ":root { --a: 1; } @media (prefers-contrast: more) { .dark { --a: 9; } }" }]).length > 0, true);
   for (const css of [":root:root { --a: 1; }", ":root, .light { --a: 1; }", "@media (min-width: 1px) { :root { --a: 1; } }", ".dark.dark { --a: 2; }"]) {
     assert.equal(tokenFileProblems([{ name: "a.css", css }]).length > 0, true, css);
   }

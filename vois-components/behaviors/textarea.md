@@ -43,7 +43,7 @@ Take free text over more than one line, such as notes, a description or feedback
 ## Focus
 
 - **BHV-TEXTAREA-009** `native` Clicking the field's label focuses the textarea. (DS-A11Y-006)
-- **BHV-TEXTAREA-010** `native` The focused field shows the field focus ring outside its edge. (DS-A11Y-018)
+- **BHV-TEXTAREA-010** `native` The focused field shows the field focus ring outside its edge, and the 1px edge takes the active color. (DS-A11Y-018)
 
 ## State
 

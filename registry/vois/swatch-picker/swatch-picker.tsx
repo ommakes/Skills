@@ -5,7 +5,7 @@
 // Trigger: a field like the Vois Select (fieldClasses from vois-input), compact by default (32, for an
 //   inspector row) or `size="default"` (36). It shows a 16 swatch (--size-16, --shape-circle, a 1px
 //   --border-overlap edge so a white swatch shows on a white field), the color's name and a chevron. Open
-//   gets the field focus ring, as the Select does.
+//   gets the field's in-use look (white fill, active edge, focus ring), as the Select does.
 // Popup: a Radix Popover on --elevation-surface-popup with a --border-pretty edge, --radius-small-container,
 //   --shadow-medium and --space-padding-small padding, on --z-dropdown (vois-tokens elevation.md). Each group
 //   has a 14/20 medium --text-secondary heading. Swatches are 32 squares (--size-32, --radii-6) in rows of
@@ -43,7 +43,7 @@ const triggerVariants = cva(
   [
     ...fieldClasses,
     "flex cursor-pointer items-center gap-[var(--space-8)] text-left whitespace-nowrap",
-    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)]",
+    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
   ],
   {
     variants: {

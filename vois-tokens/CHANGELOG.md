@@ -4,6 +4,15 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.59.0] - 2026-12-23
+
+### Changed
+- `DS-A11Y-004`: one exception to 3:1. The resting edge of a text field, textarea or select trigger may be lighter when the field has a visible label that stays visible (WCAG 1.4.11). A field with no visible label needs a 3:1 edge, and `prefers-contrast: more` brings it back everywhere. Checkbox, Radio, Switch, focus, active and error edges and the placeholder keep their minimums. The registry's `--input-border` is Gray-4 in light, was Gray-5-5.
+- `DS-A11Y-018`: a text field's 1px edge takes `--border-state-active` while it is in use, inside the focus ring. It still never gets thicker.
+- `references/accessibility.md` says how the fill shows a field's state: soft gray when empty, white while in use and once it has a value.
+
+---
+
 ## [1.58.2] - 2026-12-22
 
 ### Fixed

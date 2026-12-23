@@ -415,7 +415,7 @@ export function checkRegistry(registryDir) {
   try {
     pending = readPending(readFileSync(join(registryDir, "source/figma-pending.json"), "utf8"));
     const exportJson = src("figma-export.json");
-    ({ tokens: generated, motion: generatedMotion, motionTs: generatedMotionTs } = buildFiles(exportJson, src("brand-default.json"), { pending }));
+    ({ tokens: generated, motion: generatedMotion, motionTs: generatedMotionTs } = buildFiles(exportJson, src("brand-default.json"), { pending, moreContrast: src("more-contrast.json") }));
     try { generatedShape = buildShape(src("shape.json"), applyPending(exportJson.tokens, exportJson.brandSlots, pending)); } catch (e) { problems.push(`shape build: ${e.message}`); }
   } catch (e) { problems.push(`token build: ${e.message}`); }
   let names = null;
