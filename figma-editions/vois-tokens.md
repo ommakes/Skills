@@ -257,11 +257,11 @@ How a page splits into columns, how a card grid picks its count, and how side pa
 | Tokens | Default px |
 |---|---|
 | `--grid-content-max`, `--nav-rail`, `--nav-sidebar` | 1200, 80, 240 |
-| `--panel-push-min`, `-default`, `-max`; `--main-min` | 280, 320, 400; 480 |
-| `--panel-overlay-min`, `-sm`, `-md`, `-lg`; `--pane-min` | 320, 360, 480, 640; 360 |
-| `--item-min-icon-tile`, `-logo`, `-card`, `-plan`, `-story` | 64, 96, 152, 216, 264 |
-| `--region-subnav`, `-contents`, `-filters`, `-right-rail`, `-company-facts`, `-buy-box` | 200, 240, 280, 320, 320, 380 |
-| `--measure-onboarding`, `-feed`, `-settings`, `-article` | 560, 600, 640, 680 |
+| `--panel-push-min`, `--panel-push-default`, `--panel-push-max`; `--main-min` | 280, 320, 400; 480 |
+| `--panel-overlay-min`, `--panel-overlay-sm`, `--panel-overlay-md`, `--panel-overlay-lg`; `--pane-min` | 320, 360, 480, 640; 360 |
+| `--item-min-icon-tile`, `--item-min-logo`, `--item-min-card`, `--item-min-plan`, `--item-min-story` | 64, 96, 152, 216, 264 |
+| `--region-subnav`, `--region-contents`, `--region-filters`, `--region-right-rail`, `--region-company-facts`, `--region-buy-box` | 200, 240, 280, 320, 320, 380 |
+| `--measure-onboarding`, `--measure-feed`, `--measure-settings`, `--measure-article` | 560, 600, 640, 680 |
 
 ## Resizable Panels `[DS-SPLIT]`
 
