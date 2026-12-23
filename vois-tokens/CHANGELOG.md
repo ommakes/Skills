@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.58.2] - 2026-12-22
+
+### Fixed
+- `data/tokens.json`: `--width-dialog-sm` is 21.5rem (344px) and `--width-dialog-lg` is 35rem (560px, proposed). The file still said 520px and 720px, so an agent that read it built dialogs too wide. The Figma variables, the registry and `references/layout-and-responsive.md` already had 344 and 560. The `use` text now matches `PATH-D-SIZE`. No rule changed.
+
+---
+
 ## [1.58.1] - 2026-12-21
 
 ### Changed
