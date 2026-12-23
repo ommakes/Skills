@@ -1206,6 +1206,198 @@
       ]
     },
     {
+      "name": "vois-control-logic",
+      "type": "registry:lib",
+      "title": "Vois control logic",
+      "description": "The number and pointer helpers the direct-manipulation controls share: snapping to a step, reading typed numbers, moving a range, keeping axes in proportion, pointer dragging and the native change event. Plain TypeScript and React hooks with no dependency.",
+      "files": [
+        {
+          "path": "vois/control-logic/control-logic.ts",
+          "type": "registry:lib",
+          "target": "lib/control-logic.ts"
+        }
+      ]
+    },
+    {
+      "name": "vois-range-slider",
+      "type": "registry:ui",
+      "title": "Vois Range Slider",
+      "description": "One track with two thumbs for a minimum and a maximum, on two native range inputs. The thumbs never pass each other, and dragging between them moves both. Commit callback, form names and a least distance.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/range-slider/range-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/range-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-slider-field",
+      "type": "registry:ui",
+      "title": "Vois Slider Field",
+      "description": "A slider with its label and a typed value inside the track, from the Figma Slider Field set: SliderField for one number and RangeSliderField for a start and an end. 40 tall, or 32 for a properties pane.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-range-slider.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/slider-field/slider-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/slider-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-number-field",
+      "type": "registry:ui",
+      "title": "Vois Number Field",
+      "description": "A number to type, step or scrub: NumberField with minus and plus buttons, a unit and hold to repeat, and VectorField for two to four axes with a toggle that keeps their proportions.",
+      "dependencies": [
+        "class-variance-authority",
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/number-field/number-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/number-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-xy-pad",
+      "type": "registry:ui",
+      "title": "Vois XY Pad",
+      "description": "A square with one point that sets two values at once, on two native range inputs. The arrow keys move the point the way they point, Shift holds an axis, and words can name the four sides.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-range-slider.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/xy-pad/xy-pad.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/xy-pad.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-angle-field",
+      "type": "registry:ui",
+      "title": "Vois Angle Field",
+      "description": "A direction or rotation in degrees: AngleDial, a dial to turn, and AngleField, a number field with the dial at its end. 0 points up and it goes round past 359.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-number-field.json",
+        "https://registry.voisdesign.com/r/vois-range-slider.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/angle-field/angle-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/angle-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-anchor-picker",
+      "type": "registry:ui",
+      "title": "Vois Anchor Picker",
+      "description": "One of nine points on a box, as a radio group on a three by three grid. The value is a CSS position for transform-origin or object-position.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/anchor-picker/anchor-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/anchor-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-color-picker",
+      "type": "registry:ui",
+      "title": "Vois Color Picker",
+      "description": "Any color, for something a person makes: ColorPicker (a saturation and brightness plane, hue, opacity, hex and saved colors) and ColorField, a field that opens it. Not for product surfaces, which take tokens; for a fixed set use vois-swatch-picker.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-input.json",
+        "https://registry.voisdesign.com/r/vois-number-field.json",
+        "https://registry.voisdesign.com/r/vois-xy-pad.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/color-picker/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/color-picker.tsx"
+        },
+        {
+          "path": "vois/color-picker/color-logic.ts",
+          "type": "registry:lib",
+          "target": "lib/color-logic.ts"
+        }
+      ]
+    },
+    {
+      "name": "vois-gradient-editor",
+      "type": "registry:ui",
+      "title": "Vois Gradient Editor",
+      "description": "Edits a CSS gradient: linear, radial or conic, its angle, and color stops you add, drag and recolor. Each stop is a slider, so it works from the keyboard.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
+        "https://registry.voisdesign.com/r/vois-angle-field.json",
+        "https://registry.voisdesign.com/r/vois-color-picker.json",
+        "https://registry.voisdesign.com/r/vois-icon-button.json",
+        "https://registry.voisdesign.com/r/vois-range-slider.json",
+        "https://registry.voisdesign.com/r/vois-segmented-control.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/gradient-editor/gradient-editor.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/gradient-editor.tsx"
+        }
+      ]
+    },
+    {
       "name": "vois-questionnaire",
       "type": "registry:ui",
       "title": "Vois Questionnaire",

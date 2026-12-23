@@ -43,6 +43,14 @@
       "path": "/amount-field"
     },
     {
+      "id": "anchor-picker",
+      "path": "/anchor-picker"
+    },
+    {
+      "id": "angle-field",
+      "path": "/angle-field"
+    },
+    {
       "id": "avatar",
       "path": "/avatar"
     },
@@ -113,6 +121,26 @@
           "expect": "[data-slot=collapsible-content][data-state=open]"
         }
       ]
+    },
+    {
+      "id": "color-picker",
+      "path": "/color-picker",
+      "states": [
+        {
+          "id": "open",
+          "path": "/color-picker?state=open&theme=light",
+          "expect": "[data-slot=color-field-content][data-state=open]"
+        },
+        {
+          "id": "open-dark",
+          "path": "/color-picker?state=open&theme=dark",
+          "expect": "[data-slot=color-field-content][data-state=open]"
+        }
+      ]
+    },
+    {
+      "id": "control-panel",
+      "path": "/control-panel"
     },
     {
       "id": "command",
@@ -209,6 +237,10 @@
       ]
     },
     {
+      "id": "gradient-editor",
+      "path": "/gradient-editor"
+    },
+    {
       "id": "hover-card",
       "path": "/hover-card",
       "states": [
@@ -297,6 +329,10 @@
       ]
     },
     {
+      "id": "number-field",
+      "path": "/number-field"
+    },
+    {
       "id": "number-roll",
       "path": "/number-roll"
     },
@@ -369,6 +405,10 @@
       "path": "/radio-group"
     },
     {
+      "id": "range-slider",
+      "path": "/range-slider"
+    },
+    {
       "id": "resizable",
       "path": "/resizable"
     },
@@ -433,6 +473,10 @@
       "path": "/slider"
     },
     {
+      "id": "slider-field",
+      "path": "/slider-field"
+    },
+    {
       "id": "progress",
       "path": "/progress"
     },
@@ -495,6 +539,10 @@
           "expect": "[data-slot=tooltip-content]"
         }
       ]
+    },
+    {
+      "id": "xy-pad",
+      "path": "/xy-pad"
     }
   ]
 }

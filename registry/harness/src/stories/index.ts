@@ -5,7 +5,7 @@ import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
 import { avatar, avatarUpload, badge, carousel, progress, separator, spinner, tooltip } from "./display"
 import { choiceCard, choiceCardDisabled, choiceList, combobox, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
-import { inspector, slider, stepSlider, swatchPicker } from "./controls"
+import { anchorPicker, angleField, colorPicker, controlPanel, gradientEditor, inspector, numberField, rangeSlider, slider, sliderField, stepSlider, swatchPicker, xyPad } from "./controls"
 import { questionnaire, questionnaireNps } from "./questionnaire"
 import { alertDialog, command, commandSeparator, dialog, drawer, dropdownMenu, hoverCard, popover } from "./overlays"
 import { calendar, menubar, navigationMenu, pagination } from "./navigation"
@@ -20,6 +20,8 @@ export const STORIES: Record<string, Story> = {
   "data-table": dataTable,
   "alert-dialog": alertDialog,
   "amount-field": amountField,
+  "anchor-picker": anchorPicker,
+  "angle-field": angleField,
   avatar,
   "avatar-upload": avatarUpload,
   badge,
@@ -35,12 +37,15 @@ export const STORIES: Record<string, Story> = {
   "choice-list": choiceList,
   checkbox,
   collapsible,
+  "color-picker": colorPicker,
+  "control-panel": controlPanel,
   command,
   combobox,
   "command-separator": commandSeparator,
   dialog,
   drawer,
   "dropdown-menu": dropdownMenu,
+  "gradient-editor": gradientEditor,
   "hover-card": hoverCard,
   "icon-button": iconButton,
   "icon-morph": iconMorph,
@@ -51,6 +56,7 @@ export const STORIES: Record<string, Story> = {
   "input-otp": inputOtp,
   menubar,
   "navigation-menu": navigationMenu,
+  "number-field": numberField,
   "number-roll": numberRoll,
   "page-grid": pageGrid,
   pagination,
@@ -60,6 +66,7 @@ export const STORIES: Record<string, Story> = {
   questionnaire,
   "questionnaire-nps": questionnaireNps,
   "radio-group": radioGroup,
+  "range-slider": rangeSlider,
   resizable,
   "scroll-area": scrollArea,
   "segmented-control": segmentedControl,
@@ -73,6 +80,7 @@ export const STORIES: Record<string, Story> = {
   "send-journey": sendJourney,
   "card-stack": cardStack,
   slider,
+  "slider-field": sliderField,
   progress,
   separator,
   spinner,
@@ -86,4 +94,5 @@ export const STORIES: Record<string, Story> = {
   textarea,
   toast,
   tooltip,
+  "xy-pad": xyPad,
 }

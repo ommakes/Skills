@@ -33,6 +33,7 @@
     "resizable:test": "node scripts/resizable.test.mjs",
     "behavior-cards:test": "node scripts/behavior-cards.test.mjs",
     "component-pages:test": "node scripts/component-pages.test.mjs",
+    "controls:test": "node scripts/controls.test.mjs",
     "combobox:test": "node scripts/combobox.test.mjs",
     "reduced-motion:test": "node scripts/reduced-motion.test.mjs",
     "build": "shadcn build registry.json -o public/r && node scripts/build-site.mjs",
