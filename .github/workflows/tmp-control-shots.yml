@@ -1,0 +1,57 @@
+name: tmp control shots
+on:
+  pull_request:
+    paths: ["registry/**", ".github/workflows/tmp-control-shots.yml"]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: registry
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - working-directory: .
+        run: npm i --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Take pictures
+        run: |
+          cat > scripts/tmp-shots.mjs <<'JS'
+          import { mkdirSync } from "node:fs";
+          import { start } from "./harness-browser.mjs";
+          mkdirSync("shots", { recursive: true });
+          const { base, browser, stop } = await start();
+          const pages = ["control-panel", "range-slider", "slider-field", "number-field", "xy-pad", "angle-field", "anchor-picker", "color-picker", "gradient-editor"];
+          const one = async (name, theme, opts, act, url = name) => {
+            const p = await browser.newPage({ viewport: { width: 760, height: 900 }, deviceScaleFactor: 2, ...opts });
+            await p.goto(`${base}/${url}${url.includes("?") ? "&" : "?"}theme=${theme}`);
+            await p.locator("[data-slot]").first().waitFor();
+            await p.waitForTimeout(400);
+            try { await act?.(p); await p.waitForTimeout(350); } catch (e) { console.log("ACT", name, theme, e.message); }
+            await p.screenshot({ path: `shots/${name.replace(/\W/g, "-")}-${opts?.tag ?? "rest"}-${theme}.png`, fullPage: true });
+            await p.close();
+          };
+          const jobs = [];
+          for (const t of ["light", "dark"]) {
+            for (const n of pages) jobs.push(() => one(n, t));
+            jobs.push(() => one("color-picker", t, { tag: "open" }, null, "color-picker?state=open"));
+            jobs.push(() => one("control-panel", t, { tag: "phone", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }));
+            const focus = { "range-slider": "input", "slider-field": "[data-control]", "number-field": "input", "xy-pad": "input", "angle-field": "[data-slot=angle-dial-control]", "anchor-picker": "[role=radio][data-state=on]", "color-picker": "[data-slot=color-picker-track]", "gradient-editor": "[data-slot=gradient-editor-stop]" };
+            for (const [n, s] of Object.entries(focus)) jobs.push(() => one(n, t, { tag: "focus" }, async (p) => { await p.locator(s).first().focus(); await p.keyboard.press("ArrowRight"); }));
+            jobs.push(() => one("slider-field", t, { tag: "hover" }, (p) => p.locator("[data-slot=slider-field]").first().hover()));
+          }
+          const queue = [...jobs];
+          await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await queue.shift()(); }));
+          await stop();
+          JS
+          node scripts/tmp-shots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: registry/shots
+          retention-days: 1
