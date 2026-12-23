@@ -258,6 +258,10 @@ test("SliderField: the drawn handle is under the pointer, and the value can be t
   const box = await field.boundingBox();
   assert.ok(scale.height >= 44, "the slider's own hit area is taller than its 40 field");
   assert.equal(box.height, 40);
+  for (const f of await page.locator('[data-slot="slider-field"], [data-slot="range-slider-field"]').all()) {
+    const [paint, control] = await Promise.all([f.locator("> span").first().boundingBox(), f.boundingBox()]);
+    assert.deepEqual(paint, control, "the paint covers the whole field");
+  }
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -333,11 +337,11 @@ test("AngleDial: the hand points at the pointer, and the keys go past 0", { skip
   assert.equal(await dial.inputValue(), "0");
   await page.keyboard.press("PageUp");
   assert.equal(await dial.inputValue(), "15");
-  const field = page.getByRole("spinbutton", { name: "Tilt, degrees" });
+  const field = page.getByRole("spinbutton", { name: "Tilt, degrees", exact: true });
   await field.fill("370");
   await field.press("Enter");
   assert.equal(await field.inputValue(), "10");
-  assert.equal(await page.getByRole("slider", { name: "Tilt, dial" }).inputValue(), "10");
+  assert.equal(await page.getByRole("slider", { name: "Tilt, dial", exact: true }).inputValue(), "10");
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -378,7 +382,7 @@ test("ColorPicker: hex, hue, plane, opacity and saved colors stay in step", { sk
   assert.ok(turned > 0);
   const plane = picker.getByRole("group", { name: "Saturation and brightness" });
   const box = await plane.boundingBox();
-  await page.mouse.click(box.x + 12, box.y + box.height / 2);
+  await page.mouse.click(box.x + 10, box.y + box.height / 2);
   assert.equal(await picker.getByRole("slider", { name: "Saturation" }).inputValue(), "0");
   assert.equal(Number(await hue.inputValue()), turned, "a gray does not send the hue back to 0");
   await picker.getByRole("button", { name: "Smoke, half see-through" }).click();

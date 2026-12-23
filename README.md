@@ -36,7 +36,7 @@ Component selection rubrics organized by job-to-be-done. Covers the high-ambigui
 
 **Use when:** you need to decide between similar components — which one actually fits what you're building? Optionally calls `vois_record_component_choice` after selecting, if that tool is available.
 
-Ships as `SKILL.md` (the quick-reference table, the job index and the lookalike rules), `data/components-rules.json` (the decision trees and "why not X" answers for all 24 jobs), behavior cards in `behaviors/`, component specs in `references/` (Stepper and the motion morphs), and `scripts/query.mjs`, which answers one component, job or rule id with a small packet so an agent never reads the whole rule file.
+Ships as `SKILL.md` (the quick-reference table, the job index and the lookalike rules), `data/components-rules.json` (the decision trees and "why not X" answers for all 25 jobs), behavior cards in `behaviors/`, component specs in `references/` (Stepper and the motion morphs), and `scripts/query.mjs`, which answers one component, job or rule id with a small packet so an agent never reads the whole rule file.
 
 → [`vois-components/`](./vois-components)
 

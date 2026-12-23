@@ -434,11 +434,13 @@ test("a lookalike row reaches the components it lists, not only the one it names
   for (const name of ["Table", "Checkbox", "List"]) assert.match(main([name], all).out, /LOOKALIKE-012/, `${name} packet carries the avatar lookalike`);
 });
 
-test("query: --jobs ends with every lookalike row in one line each, and stays under 41 lines", () => {
+test("query: --jobs ends with every lookalike row in one line each, and takes one line for each job", () => {
   const all = loadAll();
   const out = main(["--jobs"], all).out;
   const lines = out.split("\n");
-  assert.ok(lines.length <= 40, `--jobs: ${lines.length} lines`);
+  // One line for each job and each row, and three of its own. A new job may add its line; nothing may wrap.
+  const most = JSON.parse(main(["--jobs", "--json"], all).out).jobs.length + Object.keys(all.index.lookalikes).length + 3;
+  assert.ok(lines.length <= most, `--jobs: ${lines.length} lines, at most ${most}`);
   for (const id of Object.keys(all.index.lookalikes)) assert.ok(lines.some((l) => l.startsWith(`  ${id.replace("LOOKALIKE-", "")}  `)), id);
   assert.match(out, /Landing, marketing, pricing[^\n]*run --patterns/);
   assert.match(out, /Before you write markup for any of the shortcuts below[^\n]*\n {2}001 {2}/, "the strip header sits directly above the first row");

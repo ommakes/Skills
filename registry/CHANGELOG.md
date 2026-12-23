@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## [0.58.0] - 2026-12-23
+
+Controls for tuning a value by hand, in light and dark. No new dependency.
+
+- **New `vois-range-slider`:** one track with two thumbs. Dragging between them moves both, and `minGap` keeps them apart.
+- **New `vois-slider-field`:** the Figma Slider Field in code. Label, scale and a value you can type in one row, 40 or 32 tall. `RangeSliderField` has two ends.
+- **New `vois-number-field`:** type, step with buttons (hold to repeat) or drag a mark. `VectorField` groups two to four axes and can keep their proportion.
+- **New `vois-xy-pad`**, **`vois-angle-field`** (with `AngleDial`) and **`vois-anchor-picker`:** two values at once, a direction, and one of nine points.
+- **New `vois-color-picker`** (with `ColorField`) and **`vois-gradient-editor`:** for colors a person makes. A product's own surfaces still take tokens.
+- **New lib `vois-control-logic`:** the number and drag helpers under them. The color and gradient helpers are `lib/color-logic.ts`, in `vois-color-picker`.
+- Every slider part is a native range input. `onValueCommit` on each control runs once when a change ends.
+- `npm run controls:test`: unit, server and browser tests, with the 3:1 contrast of each handle measured in both modes. The `control-panel` harness page shows them together.
+
 ## [0.57.2] - 2026-12-22
 
 - **Fixed `vois-tray`:** the sheet's shadow and top edge no longer drop out while the height moves between steps or to a full screen. The clip that moves the top edge cut them off. Now a plate under the sheet, with no fill, draws the same shadow, 1px edge and corners at the moving top edge, and goes when the move ends. A close or a new step during the move takes it away too.

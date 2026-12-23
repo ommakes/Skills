@@ -9,8 +9,10 @@ Set a number along a scale by dragging a thumb or using the keyboard. StepSlider
 - Input: The exact value matters. Pair a Slider with a number Input.
 - SegmentedControl: There are 2 to 5 choices with no order.
 - Select: The values are a long list of names.
+- RangeSlider: There is a minimum and a maximum.
+- SliderField: It is a row in a properties pane, with its label and value on one line.
 
-**Basis:** native input, checked 2026-12-19. Behaviors come from the Slider page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Vois source on the checked date. Native rows rest on standard browser behavior of the range input and were not tested in a browser. Vois has no range (two thumb) slider.
+**Basis:** native input, checked 2026-12-19. Behaviors come from the Slider page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Vois source on the checked date. Native rows rest on standard browser behavior of the range input and were not tested in a browser. A range with two thumbs is a separate item, vois-range-slider.
 
 **Support tags**
 
@@ -31,7 +33,7 @@ Set a number along a scale by dragging a thumb or using the keyboard. StepSlider
 ## Interaction
 
 - **BHV-SLIDER-001** `native` Dragging the thumb changes the value, and pressing the track moves the thumb there and starts a drag.
-- **BHV-SLIDER-002** `supply` Two thumbs can set a range, and they never pass each other. Vois has no range slider.
+- **BHV-SLIDER-002** `supply` Two thumbs can set a range, and they never pass each other. Use RangeSlider (vois-range-slider), or RangeSliderField in a properties pane.
 - **BHV-SLIDER-003** `supply` Values are reported on each step of a drag, and once more when the drag ends, which is the moment to save. onValueChange runs on each step, and there is no commit callback. Save on pointerup and keyup, or wait for a pause.
 - **BHV-SLIDER-004** `differs` A value set from outside is kept inside the bounds and snapped to the step. Clamp and snap the value before you pass it.
 - **BHV-SLIDER-005** `native` The value keeps its type: a number for Slider, a step's value for StepSlider.

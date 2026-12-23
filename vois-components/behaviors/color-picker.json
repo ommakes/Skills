@@ -1,0 +1,186 @@
+{
+  "id": "color-picker",
+  "name": "Color picker",
+  "purpose": "Choose any color, for something a person makes: a brand color in a theme editor, a drawing, a label. ColorField is a field that opens it in a popover.",
+  "notFor": [
+    {
+      "use": "SwatchPicker",
+      "when": "The choice comes from a fixed set, such as a theme's palette."
+    },
+    {
+      "use": "GradientEditor",
+      "when": "The fill has more than one color."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/color-picker/color-picker.tsx, registry/vois/color-picker/color-logic.ts and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Plane",
+      "required": true,
+      "note": "An XYPad: saturation across, brightness up."
+    },
+    {
+      "part": "Hue",
+      "required": true,
+      "note": "A slider over the rainbow."
+    },
+    {
+      "part": "Opacity",
+      "required": false,
+      "note": "alpha adds a slider and a percent field."
+    },
+    {
+      "part": "Hex",
+      "required": true,
+      "note": "The color as text."
+    },
+    {
+      "part": "Swatches",
+      "required": false,
+      "note": "Saved colors, each with a name."
+    },
+    {
+      "part": "Field",
+      "required": false,
+      "note": "ColorField: a swatch and the hex in a 32 tall field."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-COLOR-PICKER-001",
+      "group": "interaction",
+      "text": "The plane, the sliders, the hex and the swatches all change the one color and stay in step.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: one Hsva state",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-002",
+      "group": "interaction",
+      "text": "Going through gray or black keeps the hue, so the sliders do not jump to red.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-logic.ts: hsvaFor",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-003",
+      "group": "interaction",
+      "text": "The hex takes 3, 4, 6 or 8 digits, with or without the #. Other text shows the error state, changes nothing and goes when you leave the field.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: parseHex and the draft state",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-004",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, at the end of a drag, after a key or when a typed value is applied, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-005",
+      "group": "interaction",
+      "text": "ColorField opens the picker in a popover. Escape or a press outside closes it and focus goes back to the field.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: Radix Popover",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-006",
+      "group": "state",
+      "text": "The value is hex text, with two more digits only when the color is not fully opaque.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-logic.ts: toHex",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-007",
+      "group": "state",
+      "text": "A disabled picker cannot be focused or changed.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: disabled on every part",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-008",
+      "group": "keyboard",
+      "text": "Every part works from the keyboard. The arrow keys move the point on the plane in both directions.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: native range inputs and the XYPad's keys",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-COLOR-PICKER-009",
+      "group": "focus",
+      "text": "The thumbs keep a white ring and a dark line, and focus adds the focus ring outside them, so both show on every color in both modes.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: thumbEdge",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-COLOR-PICKER-010",
+      "group": "accessibility",
+      "text": "Each slider says its value in words, such as Hue 210°.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: aria-valuetext",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-011",
+      "group": "accessibility",
+      "text": "The color is written as hex text, so it does not rest on seeing the color.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: the hex input and the hex in ColorField",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-COLOR-PICKER-012",
+      "group": "accessibility",
+      "text": "ColorField has a name that also says the color.",
+      "support": "supply",
+      "note": "The button's text is the hex. Point aria-labelledby at the label and the button itself, and pass panelLabel for the popover.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-COLOR-PICKER-013",
+      "group": "accessibility",
+      "text": "Text on a color someone picked still has enough contrast.",
+      "support": "supply",
+      "note": "Check it when the color is saved, and offer the nearest color that passes.",
+      "rules": [
+        "DS-A11Y-004"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-COLOR-PICKER-014",
+      "group": "mistake",
+      "text": "Do not use it to style the product's own surfaces. Those take a token.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-COLOR-PICKER-015",
+      "group": "mistake",
+      "text": "Do not offer it where a set of swatches would do. Any color means nobody checked the contrast.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

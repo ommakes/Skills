@@ -88,7 +88,7 @@ If the tool isn't available, this skill still works standalone — just make the
 
 ```
 node vois-components/scripts/query.mjs Dialog          # rules, behavior card, lookalikes and registry item for one component
-node vois-components/scripts/query.mjs --jobs          # the 24 jobs, one line each, to pick from
+node vois-components/scripts/query.mjs --jobs          # the 25 jobs, one line each, to pick from
 node vois-components/scripts/query.mjs --job JOB-CONFIRM-DESTRUCTIVE --job JOB-TRANSIENT-FEEDBACK
 node vois-components/scripts/query.mjs --id DS-MODAL-004   # also any PATH-* node or FIELD-* rule
 node vois-components/scripts/query.mjs --patterns      # the 9 page and form patterns, and every pattern file with its node count
@@ -109,7 +109,7 @@ The packet reads `data/retrieval-index.json`, which `scripts/retrieval.mjs --wri
 
 ## Version
 
-**v1.73.2** — Works standalone; MCP telemetry calls (`vois_record_component_choice`, `vois_report_pattern_gap`) are optional.
+**v1.74.0** — Works standalone; MCP telemetry calls (`vois_record_component_choice`, `vois_report_pattern_gap`) are optional.
 
 ## Questions?
 

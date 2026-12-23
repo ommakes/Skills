@@ -14,13 +14,21 @@
     {
       "use": "Select",
       "when": "The values are a long list of names."
+    },
+    {
+      "use": "RangeSlider",
+      "when": "There is a minimum and a maximum."
+    },
+    {
+      "use": "SliderField",
+      "when": "It is a row in a properties pane, with its label and value on one line."
     }
   ],
   "basis": {
     "library": "native input",
     "checkedAt": "2026-12-19",
     "source": "registry/vois/slider/slider.tsx (Slider and StepSlider, both on <input type=\"range\">)",
-    "note": "Behaviors come from the Slider page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Vois source on the checked date. Native rows rest on standard browser behavior of the range input and were not tested in a browser. Vois has no range (two thumb) slider."
+    "note": "Behaviors come from the Slider page of the Notion UI SDK inventory (2026-11-21). The support tag on each one was checked against the Vois source on the checked date. Native rows rest on standard browser behavior of the range input and were not tested in a browser. A range with two thumbs is a separate item, vois-range-slider."
   },
   "anatomy": [
     {
@@ -53,7 +61,7 @@
       "group": "interaction",
       "text": "Two thumbs can set a range, and they never pass each other.",
       "support": "supply",
-      "note": "Vois has no range slider.",
+      "note": "Use RangeSlider (vois-range-slider), or RangeSliderField in a properties pane.",
       "rules": []
     },
     {

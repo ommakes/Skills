@@ -1,12 +1,12 @@
 ---
 name: vois-components
 description: Picks the right UI component for a job, and gives the motion specs for how components change state. Use after vois-patterns sets the structure and before vois-tokens applies values. Use when choosing between similar components (Dialog or Drawer, Toast or Banner, Select or Combobox, a chart or a table), or when a button, sheet, tray, card or label should move between two states.
-version: 1.73.2
+version: 1.74.0
 ---
 
 # Vois Component Selection Skill
 
-> Figma edition of vois-components 1.73.2. Full version: https://github.com/ommakes/Skills/blob/main/vois-components/SKILL.md. The full version adds keyboard and state behavior cards for each component, and code helpers for the motion.
+> Figma edition of vois-components 1.74.0. Full version: https://github.com/ommakes/Skills/blob/main/vois-components/SKILL.md. The full version adds keyboard and state behavior cards for each component, and code helpers for the motion.
 
 This skill answers **"which component for this job"**, and how it moves between states. It does not decide the page structure (that is `vois-patterns`) or the values (that is `vois-tokens`). If those skills aren't installed, a rule id such as `DS-A11Y-020` or `PATH-D-4` tells you only where the full rule lives.
 
@@ -44,6 +44,9 @@ The names are standard shadcn/ui names. Vois builds most of them for code at `ht
 | Search and run actions | Command | Select, Combobox |
 | One color from a fixed set | SwatchPicker | Select with dots, a hex input |
 | A minimum and a maximum | RangeSlider | Two inputs |
+| Any color, for something the person makes | ColorField, ColorPicker | A picker for the product's own surfaces |
+| Tune one number in a pane | SliderField | A Slider with a label row and an input |
+| Type or step a number | NumberField, VectorField for two to four axes | A plain input |
 | One-time code | InputOTP | Input |
 | A money amount that is the screen's job | AmountField | An Input with big type |
 | A calendar date | DateInput (typed, with a calendar) | Calendar only |
@@ -180,6 +183,20 @@ A back link always goes to the parent, whatever the browser history says.
 - Any number of short one or two word labels (topics, interests) → ToggleChip: pills in a wrapping row, with a check as well as a fill when selected. Over 6, add Select all and Clear. State any limit first
 - A color from a fixed set → SwatchPicker: every swatch at once, an optional None, and the color's name in the trigger
 - A minimum and maximum (price, age) → RangeSlider: one track, two thumbs, the chosen values beside it. A single value → Slider
+
+**Tune a value by hand** `JOB-TUNE-VALUE`
+- One number with two clear ends → SliderField in a pane: label, scale and a typed value in one row. In a form or a settings page → Slider, with its label above. Named steps → StepSlider
+- One number people type or nudge, or with no useful ends → NumberField, with minus and plus buttons. In a dense pane, no buttons and a short mark to drag
+- A minimum and a maximum → RangeSliderField in a pane, RangeSlider in a form or a filter
+- Two to four numbers for one property (a scale, a padding) → VectorField, with a link that keeps the proportion
+- Two values felt together → XYPad. Show both values as text when the numbers matter
+- An angle that goes round → AngleField: degrees and a dial. A tilt with two ends → SliderField
+- One of nine points on a box → AnchorPicker
+- Any color, for something the person makes → ColorField or ColorPicker. From a set → SwatchPicker. The product's own surfaces take a token
+- A gradient the person makes → GradientEditor
+- Several of these for one selected object → an Inspector in a Panel, all rows compact, with Undo and a way back to the defaults
+
+Every one of these needs a name, a focus ring, a disabled state, a value people can read and a way to set it from the keyboard. A handle has 3:1 contrast against its track in light and dark. Motion comes from tokens, so there is no curve or spring editor.
 
 **Accept text** `JOB-ACCEPT-TEXT`
 - One line → Input. 36px on web, 48 on native, 32 only inline in a table. With an icon, prefix, clear or show-password button → InputGroup. For an email, phone, web address, ZIP code or name, set the matching keyboard and autofill

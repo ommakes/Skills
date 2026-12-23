@@ -9,7 +9,7 @@
 //     The scale runs between the label and the value, so the handle never slides under either one.
 //   Handle: 4 wide, 20 tall (16 compact), --radii-2. --icon-state-resting, --icon-state-hover on hover, --icon-state-active
 //     while dragging. It carries the 3:1 contrast (WCAG 1.4.11), not the fill.
-//   Marks: 1px by 8 in --icon-transparent, one for each step up to 10 steps, otherwise one for each tenth. They are a guide
+//   Marks: 1px by 8 in --border-pretty (Figma Border-Subtle), one for each step up to 10 steps, otherwise one for each tenth. They are a guide
 //     for the eye, so `ticks={false}` hides them.
 //   Focus: a 2px ring outside the field. Disabled: --input-disabled fill, --text-state-disabled text, --icon-state-disabled handle.
 //
@@ -45,18 +45,19 @@ const fieldVariants = cva(
 type Size = NonNullable<VariantProps<typeof fieldVariants>["size"]>
 
 // The paint sits in a layer of its own, on the row's columns (subgrid), so it can be cut at the field's corners while the
-// range input over it keeps a hit area taller than the field.
+// range input over it keeps a hit area taller than the field. It is a grid item that covers the row, not an absolute box:
+// an absolute box cannot take a subgrid.
 function Paint({ children, ticks }: { children: React.ReactNode; ticks: number[] }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 col-span-full grid grid-cols-subgrid overflow-hidden rounded-[inherit] bg-[color:var(--bg-hover)] px-[var(--space-12)] group-data-[disabled]/field:bg-[color:var(--input-disabled)]"
+      className="pointer-events-none col-[1/-1] row-start-1 -mx-[var(--space-12)] grid grid-cols-subgrid self-stretch overflow-hidden rounded-[inherit] bg-[color:var(--bg-hover)] px-[var(--space-12)] group-data-[disabled]/field:bg-[color:var(--input-disabled)]"
     >
       <span className="relative col-start-2 h-full">
         {ticks.map((t) => (
           <span
             key={t}
-            className="absolute top-1/2 h-[var(--space-8)] w-px -translate-y-1/2 bg-[color:var(--icon-transparent)] opacity-40"
+            className="absolute top-1/2 h-[var(--space-8)] w-px -translate-y-1/2 bg-[color:var(--border-pretty)]"
             style={{ insetInlineStart: along(t) }}
           />
         ))}
@@ -88,7 +89,7 @@ function Handle({ at, size }: { at: number; size: Size }) {
 const fillClasses = "absolute inset-y-0 bg-[color:var(--bg-pressed)] group-data-[disabled]/field:bg-[color:var(--input-disabled)]"
 
 const labelClasses =
-  "relative min-w-0 max-w-[14ch] truncate text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-secondary)] group-data-[disabled]/field:text-[color:var(--text-state-disabled)]"
+  "relative col-start-1 row-start-1 min-w-0 max-w-[14ch] truncate text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-secondary)] group-data-[disabled]/field:text-[color:var(--text-state-disabled)]"
 
 const valueText = (size: Size) =>
   cn(
@@ -121,7 +122,7 @@ function ValueInput({ label, value, text, unit, chars, step, size, disabled, onT
     if (n !== null && n !== value) onType(n)
   }
   return (
-    <span className={cn("relative inline-flex items-center", valueText(size))}>
+    <span className={cn("relative col-start-3 row-start-1 inline-flex items-center", valueText(size))}>
       <input
         data-slot="slider-field-value"
         type="text"
@@ -226,7 +227,7 @@ function SliderField({
       <label htmlFor={id} className={labelClasses} title={label}>
         {label}
       </label>
-      <span className="relative h-full min-w-0">
+      <span className="relative col-start-2 row-start-1 h-full min-w-0">
         <input
           {...props}
           ref={input}
@@ -325,7 +326,7 @@ function RangeSliderField({
       <span id={labelId} className={labelClasses} title={label}>
         {label}
       </span>
-      <span className="relative h-full min-w-0">
+      <span className="relative col-start-2 row-start-1 h-full min-w-0">
         <span
           className="absolute inset-x-0 top-1/2 h-[var(--hit-area-min)] [@media(any-pointer:coarse)]:h-[var(--hit-area-coarse)] -translate-y-1/2 cursor-pointer touch-pan-y group-data-[disabled]/field:cursor-not-allowed"
           {...range.drag.handlers}
@@ -349,7 +350,7 @@ function RangeSliderField({
           />
         ))}
       </span>
-      <output aria-hidden="true" className={cn("relative text-end whitespace-nowrap", valueText(size))} style={{ minWidth: `${chars}ch` }}>
+      <output aria-hidden="true" className={cn("relative col-start-3 row-start-1 text-end whitespace-nowrap", valueText(size))} style={{ minWidth: `${chars}ch` }}>
         {formatNumber(a, step)}–{formatNumber(b, step)}
         {unit}
       </output>
