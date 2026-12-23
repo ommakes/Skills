@@ -409,6 +409,13 @@ test("edges: a field in use reads apart from one at rest: a blue edge at 3:1 and
   assert.ok(worst(grayOf("--input-border"), surfaces(0).field).ratio < 3, "if this passes 3:1 the edge is no longer the light one; update DS-A11Y-004");
 });
 
+test("edges: the divider inside a field uses the field's own edge, so it is never darker than the box around it", () => {
+  const src = read("vois/input-group/input-group.tsx");
+  assert.match(src, /border-l border-\[color:var\(--input-border\)\]/, "the segment button");
+  assert.match(src, /border-r border-\[color:var\(--input-border\)\]/, "the segment prefix");
+  assert.doesNotMatch(src, /--border-default/);
+});
+
 test("more contrast: written between :root and .dark, so dark mode keeps its own values", () => {
   const css = read("vois/tokens/vois-tokens.css");
   const at = css.indexOf("@media (prefers-contrast: more) {");
