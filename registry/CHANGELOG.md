@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.59.1] - 2026-12-23
+
+### Changed
+
+- **Dividers inside fields.** The line beside an InputGroup segment (a button or a prefix such as "https://") uses `--input-border`, was `--border-default`. After 0.59.0 it was darker than the box around it. Dark mode looks the same, since both tokens are Gray-5 there.
+
 ## [0.59.0] - 2026-12-23
 
 Lighter field edges in light mode, and field states that read apart. The heavy gray edge looked wrong next to everything else.

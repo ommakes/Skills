@@ -18,6 +18,7 @@ A version was saved first: "Before the lighter input borders (Dec 22)".
 - **In use:** every Focus variant's field edge moved from `Input-Border` to `Border-State-Active`, and the Open variants of `Swatch Picker Trigger` and `Color Field` too, with the white `Input-Focus` fill.
 - **Empty:** the Resting fields of Inline Stepper, URL, Input Field with Button and Format were bound to `Border-Opaque`, a deleted variable, and Inline Input to a raw color. All five now use `Input-Border`.
 - **Filled:** Text Box, the Date of Birth inputs and Password Creation's "Filled - Excellent" now have the white fill and the `Border-State-Filled` edge, like the others. "Filling - Excellent" has the active edge.
+- **Dividers (registry 0.59.1):** the lines inside Inline Stepper, URL, Format, Input Field with Button and Inline Input Button moved from `Border-Default` to `Input-Border`, so they are not darker than the box. This replaces the "Left on Border-Default on purpose" note under registry 0.8.2.
 - Seen, not changed: in dark, Figma has `Input-Border` at `Gray-6` and the export has `Gray-5`. `Gray-6` itself is `#8f8f8f` in Figma and `#7e7e7e` in the export. They belong to the re-export above.
 - Only the two light values were edited in `source/figma-export.json`, by hand, so a full re-export will differ (see above).
 - Open: publish the library.

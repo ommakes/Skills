@@ -24,7 +24,7 @@
 // --icon-negative on error and --icon-state-disabled when disabled. `shape="pill"` is the Search Field:
 // --shape-pill corners and 16px (--space-padding-medium) on the right.
 // The Inline Input Button (InputGroupButton size="segment") fills the box's height at the end edge,
-// with a 1px --border-default divider and the Secondary button colors. InputGroupText with `segment` is
+// with a 1px --input-border divider and the Secondary button colors. InputGroupText with `segment` is
 // the URL Input Field's "https://" prefix, with the divider on its right.
 // Every icon is decorative (aria-hidden) and never takes focus. Icon buttons need an aria-label.
 // InputGroupPasswordToggle is a real button whose name says what it does next ("Show password" or
@@ -156,7 +156,7 @@ const inputGroupButtonVariants = cva(
         // The Figma Inline Input Button: full height at the box's edge, Secondary colors, 14px medium text.
         segment: [
           "self-stretch rounded-[inherit] px-[var(--space-padding-x-small)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)]",
-          "border-l border-[color:var(--border-default)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)]",
+          "border-l border-[color:var(--input-border)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)]",
           "hover:bg-[color:var(--action-secondary-hover)] hover:text-[color:var(--text-state-hover)] active:border-[color:var(--border-transparent)] active:bg-[color:var(--action-secondary-pressed)]",
           "disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
         ],
@@ -201,7 +201,7 @@ function InputGroupText({ className, segment = false, ...props }: React.Componen
       className={cn(
         "flex items-center gap-[var(--space-8)] text-[color:var(--text-state-resting)] text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
         // The URL Input Field's prefix: full height, a divider on the right, padding as in Figma.
-        segment && "self-stretch border-r border-[color:var(--border-default)] pr-[var(--space-padding-small)] pl-[var(--space-padding-x-small)]",
+        segment && "self-stretch border-r border-[color:var(--input-border)] pr-[var(--space-padding-small)] pl-[var(--space-padding-x-small)]",
         className
       )}
       {...props}
