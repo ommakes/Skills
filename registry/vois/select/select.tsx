@@ -41,10 +41,12 @@ const selectTriggerVariants = cva(
     // The same box and states as the Vois Input, in the same order of which state wins.
     ...fieldClasses,
     "flex items-center justify-between gap-[var(--space-padding-x-small)] whitespace-nowrap",
+    // Filled: a chosen value turns the box white, as in the Input. not-* rules come first, so every other state wins.
+    "not-data-[placeholder]:bg-[color:var(--input-active)]",
     // data-* variants are written after disabled and aria-*, so each one here is guarded so that disabled
     // and error still win: the placeholder color skips a disabled trigger, and open skips an invalid one.
     "data-[placeholder]:not-disabled:text-[color:var(--text-state-instruction)]",
-    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)]",
+    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
     "[&>span]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0",
     "[&:disabled_[data-slot=select-icon]]:text-[color:var(--icon-state-disabled)]",
   ],

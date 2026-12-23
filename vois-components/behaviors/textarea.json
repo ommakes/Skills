@@ -114,9 +114,9 @@
     {
       "id": "BHV-TEXTAREA-010",
       "group": "focus",
-      "text": "The focused field shows the field focus ring outside its edge.",
+      "text": "The focused field shows the field focus ring outside its edge, and the 1px edge takes the active color.",
       "support": "native",
-      "evidence": "registry/vois/input/input.tsx: fieldClasses draws a --focus-ring-width --border-state-focus outline at --focus-ring-offset on focus-visible",
+      "evidence": "registry/vois/input/input.tsx: fieldClasses draws a --focus-ring-width --border-state-focus outline at --focus-ring-offset and a --border-state-active edge on focus-visible",
       "rules": [
         "DS-A11Y-018"
       ]

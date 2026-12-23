@@ -7,8 +7,8 @@
 // VectorField: two to four NumberFields with one name each, for one property with several axes (a scale, an offset, the
 //   four sides of a padding). `linkable` adds a toggle that keeps the axes in proportion.
 //
-// The box is the Vois Input's: --input-resting, 1px --input-border, --radius-input, the same hover, focus ring, error and
-//   disabled colors. 36 tall by default, `size="native"` 48, `size="compact"` 32 for a dense row (DS-COMPONENT-007).
+// The box is the Vois Input's: --input-resting, 1px --input-border, --radius-input, the same hover, in-use look (white
+//   fill, --border-state-active edge, focus ring), error and disabled colors. It always has a value, so at rest it keeps the soft gray fill. 36 tall by default, `size="native"` 48, `size="compact"` 32 for a dense row (DS-COMPONENT-007).
 //   Value: 16/24 (14/20 compact) --text-primary with tabular figures, so digits do not shift while it changes.
 //   Buttons: --icon-state-resting, --icon-state-hover and a --bg-hover fill on hover, --bg-pressed while held. At a bound the
 //   button that can go no further is disabled.
@@ -53,6 +53,8 @@ const numberFieldVariants = cva(
     "transition-[color,background-color,border-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "hover:not-data-[disabled]:border-[color:var(--border-state-hover)] hover:not-data-[disabled]:bg-[color:var(--input-hover)]",
     "has-[input:focus-visible]:bg-[color:var(--input-focus)] has-[input:focus-visible]:outline-[length:var(--focus-ring-width)] has-[input:focus-visible]:outline-offset-[var(--focus-ring-offset)] has-[input:focus-visible]:outline-[color:var(--border-state-focus)]",
+    // The edge while typing. It skips an invalid input, so the red edge stays, and not-data-[disabled] puts it over hover.
+    "has-[input:focus-visible:not([aria-invalid=true])]:not-data-[disabled]:border-[color:var(--border-state-active)]",
     "has-[input[aria-invalid=true]]:not-data-[disabled]:border-[color:var(--border-negative)] has-[input[aria-invalid=true]]:not-data-[disabled]:bg-[color:var(--input-negative)] has-[input[aria-invalid=true]]:not-data-[disabled]:text-[color:var(--text-negative)]",
     "data-[disabled]:border-[color:var(--border-state-disabled)] data-[disabled]:bg-[color:var(--input-disabled)] data-[disabled]:text-[color:var(--text-state-disabled)]",
   ],

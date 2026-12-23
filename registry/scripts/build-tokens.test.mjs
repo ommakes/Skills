@@ -13,13 +13,14 @@ const read = (p) => readFileSync(join(registryDir, p), "utf8");
 const realExport = JSON.parse(read("source/figma-export.json"));
 const realBrand = JSON.parse(read("source/brand-default.json"));
 const realPending = JSON.parse(read("source/figma-pending.json"));
+const realContrast = JSON.parse(read("source/more-contrast.json"));
 
 // A tiny export with one brand slot, used to try each guard.
 const mini = (over = {}) => ({ format: 1, brandSlots: ["--base-brand"], tokens: { "--white": "#ffffff", "--blue-9": "#1d88ff", "--base-brand": null, "--bg-card": ["=--white", "=--blue-9"], ...over.tokens }, shadows: over.shadows ?? {}, ...(over.top ?? {}) });
 const brand = (tokens = { "--base-brand": "=--blue-9" }) => ({ name: "test", file: "brand-test.json", tokens });
 
 test("the committed CSS is exactly what the generator writes", () => {
-  const files = buildFiles(realExport, realBrand, { pending: realPending });
+  const files = buildFiles(realExport, realBrand, { pending: realPending, moreContrast: realContrast });
   assert.equal(files.tokens, read("vois/tokens/vois-tokens.css"));
   assert.equal(files.motion, read("vois/tokens/motion-tokens.css"));
   assert.equal(files.motionTs, read("vois/tokens/motion-tokens.ts"));
@@ -308,11 +309,11 @@ test("pending: the committed figma-pending.json has no duplicate names", () => {
   assert.deepEqual(pendingDuplicates(read("source/figma-pending.json")), []);
 });
 
-// ---- Form control edges: the lightest gray that still meets 3:1 (WCAG 1.4.11) in light mode, and 3:1 in dark ----
-// The field edge (--input-border) has to meet 3:1 against the surface outside it and against the resting fill inside it.
-// --control-border (Checkbox, Radio) and --switch-outline (off Switch) share the same gray in light. A lighter edge fails
-// 3:1, a darker one is heavier than it needs to be, so the test derives the lightest passing gray from the export itself.
-// Dark mode is not tuned to the minimum, but it has to meet 3:1 too.
+// ---- Form control edges ----
+// The Checkbox, Radio and Switch have no other outline, so their edge meets 3:1 (WCAG 1.4.11) in both modes.
+// A text field is different. In light mode its edge (--input-border, and --border-state-filled once it has a value) is
+// light on purpose: the visible label shows where the field is, which WCAG 1.4.11 allows (vois-tokens DS-A11Y-004). A
+// person whose device asks for more contrast gets the 3:1 gray back (source/more-contrast.json). Dark stays at 3:1.
 const edgeColors = (() => {
   const parse = (hex) => {
     const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i.exec(hex);
@@ -349,20 +350,33 @@ const edgeColors = (() => {
   return { grayOf, worst, lightestPassing, surfaces, value, parse, ratio };
 })();
 
-test("edges: --input-border is the lightest gray that meets 3:1 on every surface and on the resting fill (light)", () => {
-  const { grayOf, worst, lightestPassing, surfaces } = edgeColors;
-  const list = surfaces(0).field, g = grayOf("--input-border");
-  const w = worst(g, list);
-  assert.ok(w.ratio >= 3, `--input-border is ${g}, which is ${w.ratio.toFixed(3)}:1 on ${w.name}, under 3:1`);
-  const best = lightestPassing(list);
-  assert.equal(g, best, `--input-border is ${g}; the lightest gray that still meets 3:1 is ${best}, and ${g} is ${w.ratio.toFixed(3)}:1 on ${w.name}. If a surface or the resting fill changed, re-pick the gray.`);
+test("edges: a field's light mode edge is light, still visible, and the same whether the field is empty or filled", () => {
+  const { grayOf, worst, surfaces } = edgeColors;
+  const g = grayOf("--input-border");
+  assert.equal(g, grayOf("--gray-4"));
+  assert.equal(grayOf("--border-state-filled"), g, "an empty and a filled field share one edge");
+  assert.ok(g > grayOf("--control-border"), "lighter than a Checkbox or Radio edge");
+  // Not a WCAG number: a floor, so a change to a surface or a fill cannot make the edge disappear without a test failing.
+  const w = worst(g, surfaces(0).field);
+  assert.ok(w.ratio >= 1.3, `--input-border is ${w.ratio.toFixed(3)}:1 on ${w.name}, too faint to see`);
 });
 
-test("edges: the Checkbox, Radio and Switch edges use the same gray and meet 3:1 on their own surfaces (light)", () => {
+test("edges: with prefers-contrast: more both field edges are the lightest gray that meets 3:1 everywhere", () => {
+  const { grayOf, worst, lightestPassing, surfaces } = edgeColors;
+  const list = surfaces(0).field;
+  assert.deepEqual(Object.keys(realContrast.light).sort(), ["--border-state-filled", "--input-border"]);
+  for (const [token, alias] of Object.entries(realContrast.light)) {
+    const g = grayOf(alias.slice(1)), w = worst(g, list);
+    assert.ok(w.ratio >= 3, `${token} is ${w.ratio.toFixed(3)}:1 on ${w.name} with more contrast, under 3:1`);
+    assert.equal(g, lightestPassing(list), `${token}: if a surface or the resting fill changed, re-pick the gray`);
+  }
+});
+
+test("edges: the Checkbox, Radio and Switch edges share one gray and meet 3:1 on their own surfaces (light)", () => {
   const { grayOf, worst, surfaces } = edgeColors;
-  const g = grayOf("--input-border"), s = surfaces(0);
-  assert.equal(grayOf("--control-border"), g, "--control-border should be the same gray as --input-border in light mode");
-  assert.equal(grayOf("--switch-outline"), g, "--switch-outline should be the same gray as --input-border in light mode");
+  const g = grayOf("--control-border"), s = surfaces(0);
+  assert.equal(g, grayOf("--gray-5-5"));
+  assert.equal(grayOf("--switch-outline"), g, "--switch-outline should be the same gray as --control-border in light mode");
   const c = worst(g, s.control), w = worst(g, s.switch);
   assert.ok(c.ratio >= 3, `control edge is ${c.ratio.toFixed(3)}:1 on ${c.name}`);
   assert.ok(w.ratio >= 3, `switch edge is ${w.ratio.toFixed(3)}:1 on ${w.name}`);
@@ -381,10 +395,40 @@ test("edges: in dark mode the field and control edges meet 3:1 on every surface,
   assert.equal(grayOf("--switch-outline", 1), grayOf("--gray-6"), "--switch-outline in dark is --gray-6");
 });
 
-test("edges: the gray is darker than the border steps below it and the hover edge stays darker than resting", () => {
-  const { grayOf } = edgeColors;
-  assert.ok(grayOf("--input-border") < grayOf("--gray-5"), "--input-border should be darker than --gray-5");
+test("edges: a field in use reads apart from one at rest: a blue edge at 3:1 and a white fill against the soft gray one", () => {
+  const { grayOf, value, parse, ratio, worst, surfaces } = edgeColors;
   assert.ok(grayOf("--border-state-hover") < grayOf("--input-border"), "the hover edge should be darker than the resting edge");
+  for (const mode of [0, 1]) {
+    const active = value("--border-state-active", mode);
+    assert.ok(hexToOklch(active).C >= 0.12, "the active edge is a color, not a gray");
+    for (const s of surfaces(mode).control) assert.ok(ratio(s.rgb, parse(active).c) >= 3, `active edge (${mode ? "dark" : "light"}) on ${s.name}`);
+  }
+  assert.equal(value("--input-focus", 0), "#ffffff");
+  assert.equal(value("--input-active", 0), "#ffffff", "a filled field is white too");
+  assert.ok(parse(value("--input-resting", 0)).a > 0, "an empty field is not white");
+  assert.ok(worst(grayOf("--input-border"), surfaces(0).field).ratio < 3, "if this passes 3:1 the edge is no longer the light one; update DS-A11Y-004");
+});
+
+test("more contrast: written between :root and .dark, so dark mode keeps its own values", () => {
+  const css = read("vois/tokens/vois-tokens.css");
+  const at = css.indexOf("@media (prefers-contrast: more) {");
+  assert.ok(at > css.indexOf(":root {") && at < css.indexOf(".dark {"));
+  assert.match(css, /@media \(prefers-contrast: more\) \{\n  :root \{\n    --border-state-filled: var\(--gray-5-5\);\n    --input-border: var\(--gray-5-5\);\n  \}\n\}\n\.dark \{/);
+  for (const t of Object.keys(realContrast.light)) assert.match(css.slice(css.indexOf(".dark {")), new RegExp(`${t}: `), `${t} must be set in .dark, or the light value would show there`);
+});
+
+test("more contrast: a value that would do nothing or point nowhere fails the build", () => {
+  const ok = { format: 1, light: { "--bg-card": "=--blue-9" } };
+  assert.match(build(mini(), brand(), { moreContrast: ok }), /@media \(prefers-contrast: more\) \{\n  :root \{\n    --bg-card: var\(--blue-9\);/);
+  assert.doesNotMatch(build(mini(), brand()), /prefers-contrast/, "no file, no block");
+  const bad = (light, re, over = {}) => assert.throws(() => build(mini(), brand(), { moreContrast: { format: 1, light, ...over } }), re);
+  bad({ "--bg-card": "=--blue-9" }, /format must be 1/, { format: 2 });
+  for (const empty of [{}, [], null, undefined, "x"]) bad(empty, /non-empty object/);
+  bad({ "--nope": "=--blue-9" }, /--nope is not a token/);
+  bad({ "--bg-card": "=--nope" }, /unknown token/);
+  bad({ "--bg-card": "=--bg-card" }, /points at itself/);
+  bad({ "--bg-card": "=--white" }, /does nothing/);
+  for (const v of ["#000000", 4, null, ["=--white", "=--blue-9"]]) bad({ "--bg-card": v }, /must be an alias/);
 });
 
 // ---- Focus ring: one color token, 3:1 on every surface in both modes, and a fixed width and offset ----

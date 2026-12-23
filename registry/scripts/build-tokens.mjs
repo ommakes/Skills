@@ -12,7 +12,8 @@
 //
 // Source: source/figma-export.json (from scripts/figma-export.js, run in Figma) and
 // source/brand-default.json, plus source/figma-pending.json: tokens decided but not yet in Figma
-// (FIGMA-TODO.md lists them). They are build inputs, not shipped files, so they live outside vois/. The export holds the seventeen brand slots (DS-TOKEN-004) as null;
+// (FIGMA-TODO.md lists them), and source/more-contrast.json: the light values used when the device asks for
+// more contrast (prefers-contrast: more), which Figma has no mode for. They are build inputs, not shipped files, so they live outside vois/. The export holds the seventeen brand slots (DS-TOKEN-004) as null;
 // the brand file fills them. Colors become OKLCH, numbers px (ms for --motion-duration-*, unitless for
 // --font-weight-* and the --z-* layers), font-family lists as written, aliases
 // var(--name). Light values go in :root, dark values in .dark (only where they differ), as DS-TOKEN-003
@@ -215,11 +216,29 @@ export function applyPending(tokens, slots, pending) {
   return out;
 }
 
+// The light values for prefers-contrast: more, as CSS lines. Each must be a color token the build has, given a new value
+// that is an alias, so a typo or a token that is gone fails instead of writing a line that does nothing.
+export function moreContrastLines(moreContrast, merged) {
+  if (moreContrast === undefined || moreContrast === null) return [];
+  if (moreContrast.format !== 1) throw new Error("more-contrast.json: format must be 1");
+  const values = moreContrast.light;
+  if (!values || typeof values !== "object" || Array.isArray(values) || !Object.keys(values).length) throw new Error("more-contrast.json: light must be a non-empty object");
+  const names = new Set(Object.keys(merged));
+  return Object.keys(values).sort().map((k) => {
+    const v = values[k];
+    if (!names.has(k)) throw new Error(`more-contrast.json: ${k} is not a token`);
+    if (typeof v !== "string" || !ALIAS.test(v)) throw new Error(`more-contrast.json: ${k} must be an alias to a token (=--name)`);
+    if (v === `=${k}`) throw new Error(`more-contrast.json: ${k} points at itself`);
+    if (modes(merged[k])[0] === v) throw new Error(`more-contrast.json: ${k} already has this value in light, so the line does nothing`);
+    return `    ${k}: ${cssValue(v, names, k)};`;
+  });
+}
+
 export function build(exportJson, brandJson, opts = {}) {
   return buildFiles(exportJson, brandJson, opts).tokens;
 }
 
-export function buildFiles(exportJson, brandJson, { brandLabel = "registry/source/brand-default.json", pending } = {}) {
+export function buildFiles(exportJson, brandJson, { brandLabel = "registry/source/brand-default.json", pending, moreContrast } = {}) {
   if (exportJson?.format !== 1) throw new Error("figma-export.json: format must be 1");
   const slots = exportJson.brandSlots;
   if (!Array.isArray(slots) || slots.length === 0) throw new Error("figma-export.json: brandSlots must be a non-empty list");
@@ -331,6 +350,7 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
     }
   }
 
+  const contrast = moreContrastLines(moreContrast, merged);
   const pendingCount = Object.keys(pending?.add ?? {}).length + Object.keys(pending?.change ?? {}).length;
   const pendingLine = pendingCount ? ["  Plus registry/source/figma-pending.json: decided, not yet in Figma (registry/FIGMA-TODO.md)."] : [];
   const tokensCss = [
@@ -341,10 +361,12 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
     ...pendingLine,
     "  Names are each variable's Web code syntax in Figma (vois-tokens DS-TOKEN-002).",
     "  Light values in :root, dark values in .dark (DS-TOKEN-003). Motion tokens are in motion-tokens.css.",
+    ...(contrast.length ? ["  The prefers-contrast block is from registry/source/more-contrast.json. It comes before .dark, so dark mode wins over it."] : []),
     "*/",
     ":root {",
     ...light,
     "}",
+    ...(contrast.length ? ["@media (prefers-contrast: more) {", "  :root {", ...contrast, "  }", "}"] : []),
     ".dark {",
     ...dark,
     "}",
@@ -552,8 +574,9 @@ function main(argv) {
   const bi = args.indexOf("--brand");
   const brandPath = bi !== -1 ? resolve(args[bi + 1] ?? "") : join(SOURCE, "brand-default.json");
   const pending = readPending(readFileSync(join(SOURCE, "figma-pending.json"), "utf8"));
+  const moreContrast = JSON.parse(readFileSync(join(SOURCE, "more-contrast.json"), "utf8"));
   const exportJson = JSON.parse(exportText);
-  const files = buildFiles(exportJson, JSON.parse(readFileSync(brandPath, "utf8")), { pending, ...(bi !== -1 ? { brandLabel: args[bi + 1] } : {}) });
+  const files = buildFiles(exportJson, JSON.parse(readFileSync(brandPath, "utf8")), { pending, moreContrast, ...(bi !== -1 ? { brandLabel: args[bi + 1] } : {}) });
   // A brand build writes only vois-tokens.css (to stdout); motion does not depend on the brand.
   if (bi !== -1) { process.stdout.write(files.tokens); return; }
   // Shape aliases resolve against the same tokens vois-tokens.css is built from, pending ones included.

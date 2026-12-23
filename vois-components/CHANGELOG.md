@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.75.0] - 2026-12-23
+
+### Added
+- Input card, `BHV-INPUT-018`: an empty field, one in use and a filled one look different (soft gray, white with the active edge, white with the light edge).
+
+### Changed
+- Input card: `BHV-INPUT-005` names the active edge, and `BHV-INPUT-012` says the label must stay visible because the resting edge is light (vois-tokens `DS-A11Y-004`).
+- Textarea, Input group and Number field cards: the focus row (`BHV-TEXTAREA-010`, `BHV-INPUT-GROUP-007`, `BHV-NUMBER-FIELD-011`) names the active edge.
+
 ## [1.74.0] - 2026-12-23
 
 ### Added

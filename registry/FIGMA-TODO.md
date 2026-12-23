@@ -10,6 +10,18 @@ Read in the file on 2026-12-22: the overlay scales and `Border-Subtle` are newer
 - `Border-Subtle` (`--border-pretty`) is `Black-A3` in light and `White-A3` in dark. The export has `Gray-3` and `Gray-9`.
 - Re-export, then look at every component in both modes, because these values are used in most of them.
 
+## Done on 2026-12-22 (lighter field edges, registry 0.59.0)
+
+A version was saved first: "Before the lighter input borders (Dec 22)".
+
+- **Variables, light value only:** `Component/Input/Input-Border` is `Gray-4` (was `Gray-5-5`) and `System/Border/Border-State-Filled` is `Gray-4` (was `Gray-6`). Only field sets on the Inputs, Components and Selectors pages use them. Both have a new description.
+- **In use:** every Focus variant's field edge moved from `Input-Border` to `Border-State-Active`, and the Open variants of `Swatch Picker Trigger` and `Color Field` too, with the white `Input-Focus` fill.
+- **Empty:** the Resting fields of Inline Stepper, URL, Input Field with Button and Format were bound to `Border-Opaque`, a deleted variable, and Inline Input to a raw color. All five now use `Input-Border`.
+- **Filled:** Text Box, the Date of Birth inputs and Password Creation's "Filled - Excellent" now have the white fill and the `Border-State-Filled` edge, like the others. "Filling - Excellent" has the active edge.
+- Seen, not changed: in dark, Figma has `Input-Border` at `Gray-6` and the export has `Gray-5`. `Gray-6` itself is `#8f8f8f` in Figma and `#7e7e7e` in the export. They belong to the re-export above.
+- Only the two light values were edited in `source/figma-export.json`, by hand, so a full re-export will differ (see above).
+- Open: publish the library.
+
 ## Done on 2026-12-22 (value controls, registry 0.58.0)
 
 - **Value controls (registry)** (`8569:3526`, Selectors page, under Sliders): new sets, each with the states the code draws. Colors, radii, padding and gaps are bound to existing variables, apart from the sample colors and some small geometry. No new variables, and nothing that was there is changed.

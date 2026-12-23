@@ -102,13 +102,14 @@ The defaults use a **generic blue brand**. The Base layer sets the brand (`DS-TO
 - Dimensions are px, and aliases stay `var()`, so the layers survive: `--bg-card: var(--white)`, `--radius-input: var(--radii-6)`.
 - `--grid-margin` and `--grid-gutter` are generated as one `clamp()` each from their four line tokens (`DS-GRID-004`), the same line as `vois-tokens/scripts/grid-logic.mjs`.
 
-It is built from three files in `source/`:
+It is built from four files in `source/`:
 
 | File | What it is |
 |---|---|
 | `source/figma-export.json` | Every Figma variable with code syntax, with its values (`#rrggbb[aa]`, a number, or an alias `=--name`, as `[light, dark]` where they differ), plus the elevation shadows. **The seventeen brand slots are `null`:** thirteen colors and four font families. Brand values never leave Figma through the export. |
 | `source/brand-default.json` | The seventeen brand slots for the default: primary and accent both blue, white text on a `blue-10` primary fill (white on `blue-9` fails 4.5:1), and generic system font stacks. |
 | `source/figma-pending.json` | Tokens decided but not yet in Figma (see below). Empty today. |
+| `source/more-contrast.json` | Light values for a person whose device asks for more contrast. Figma has no mode for it. They go in an `@media (prefers-contrast: more)` block between `:root` and `.dark`, so dark mode keeps its own values. Today: the two field edges, back at 3:1. |
 
 **Refreshing from Figma.** Run `scripts/figma-export.js` in the Vois Figma file through the Figma MCP's `use_figma` tool. It is read-only and returns `{ checksum, json }`. Save `json` byte for byte as `source/figma-export.json`, then:
 
@@ -296,16 +297,21 @@ Motion is for new items only. The components that ship today keep their CSS tran
 
 | State | Fill | Border | Text |
 |---|---|---|---|
-| Resting | `--input-resting` | `--input-border` | placeholder `--text-state-instruction` |
+| Empty | `--input-resting`, a soft gray | `--input-border` | placeholder `--text-state-instruction` |
 | Hover | `--input-hover` | `--border-state-hover` | |
-| Focus | `--input-focus` | The 1px edge stays. A 2px `--border-state-focus` ring sits 2px outside it (an outline, so the size and corners never change; the browser draws it at the control's radius plus the offset) | |
+| In use (focus, or an open Select) | `--input-focus`, white | `--border-state-active`, still 1px. A 2px `--border-state-focus` ring sits 2px outside it (an outline, so the size and corners never change; the browser draws it at the control's radius plus the offset) | |
+| Filled, not in use | `--input-active`, white | `--input-border` | `--text-primary` |
 | Error (`aria-invalid`) | `--input-negative` | `--border-negative` | `--text-negative` |
 | Disabled | `--input-disabled` | `--border-state-disabled` | `--text-state-disabled` |
 | Prefill (`prefill`) | `--input-prefill` | `--border-info` | |
 
 **Read-only** shows the value as plain text, as in Figma.
 
-**When two states apply**, the first in this list wins: disabled, read-only, error, focus (or an open Select), prefill, hover. So a focused field with an error keeps its red border, with a red inner ring, and a disabled field never shows hover. The Select trigger imports the same classes from the Input (`fieldClasses`), so install `vois-input` with `vois-select`.
+**When two states apply**, the first in this list wins: disabled, read-only, error, focus (or an open Select), prefill, hover, filled. So a focused field with an error keeps its red border inside the blue ring, and a disabled field never shows hover. The Select trigger imports the same classes from the Input (`fieldClasses`), so install `vois-input` with `vois-select`.
+
+**A light edge needs a visible label.** In light mode `--input-border` is Gray-4 (#cbcbcb): 1.6:1 on a card and 1.5:1 on the page, under the 3:1 of WCAG 1.4.11. That is on purpose. The criterion asks for 3:1 on what a person needs to find the control, and a visible label does that job. So keep a label on every field, never only a placeholder. If a design has no label, draw the edge with `--control-border`. Under `prefers-contrast: more` the edge is Gray-5-5 (3:1) again. The placeholder, the focus ring, the error edge and the active edge keep their minimums.
+
+**Filled** is read from the placeholder: CSS can only tell that a text field has a value when its placeholder is not showing. So the Input, the Textarea and `InputGroupInput` set a blank placeholder when you give none. A date, time or file input has no placeholder and keeps the soft gray fill. Controls that always have a value (`vois-number-field`, `ColorField`, `vois-swatch-picker`) keep it too, as in Figma.
 
 **The Select list** follows the Figma Dropdown Menu:
 - `--bg-card`, a `--border-pretty` border, `--radius-small-container` and `--shadow-medium`.
@@ -343,7 +349,7 @@ Both have a hit area of at least `--hit-area-min`, and disabled wins over on. La
 
 Space toggles the Switch, and Enter never does. As in a native checkbox, Enter submits the form the Switch is in, the way the browser does it: through the first submit button, nothing if that button is disabled, and with no submit button only when the form has at most one text field.
 
-**Contrast.** The unchecked checkbox and radio border (`--control-border`) and the off Switch edge (`--switch-outline`) are `--gray-5-5` (#858585) in light, the same gray as the field edge (`--input-border`). It is the lightest gray that meets the 3:1 of WCAG 1.4.11 on the page (3.33:1), a card (3.69:1), the Switch track (3.24:1) and the resting input fill over the page (3.04:1, the tightest case). One step lighter fails. In dark, `--control-border` and `--input-border` are gray-5 and `--switch-outline` is gray-6, all three at 3:1 or more on the dark page and card. The dark Switch edge is about 2:1 against its own dark track, as before: the boundary that counts is the edge against the page. The Switch fill alone (`--switch-off`) is about 1.1:1, which is why the edge is there. `--border-default` is unchanged (gray-6 in light) and stays the edge for cards, dividers, panels, the InputGroup segment dividers and the secondary and outline Buttons. `build-tokens.test.mjs` derives the lightest passing gray from the export and fails if any of the three edges is darker, lighter or under 3:1.
+**Contrast.** The unchecked checkbox and radio border (`--control-border`) and the off Switch edge (`--switch-outline`) are `--gray-5-5` (#858585) in light. It meets the 3:1 of WCAG 1.4.11 on the page (3.33:1), a card (3.69:1) and the Switch track (3.24:1). These controls need it, because the outline is all there is to see. A text field has a label and a lighter edge (see `vois-input`). In dark, `--control-border` and `--input-border` are gray-5 and `--switch-outline` is gray-6, all three at 3:1 or more on the dark page and card. The dark Switch edge is about 2:1 against its own dark track, as before: the boundary that counts is the edge against the page. The Switch fill alone (`--switch-off`) is about 1.1:1, which is why the edge is there. `--border-default` is unchanged (gray-6 in light) and stays the edge for cards, dividers, panels, the InputGroup segment dividers and the secondary and outline Buttons. `build-tokens.test.mjs` fails if either edge is under 3:1.
 
 ### `vois-radio-group`
 

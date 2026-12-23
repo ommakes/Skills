@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [0.59.0] - 2026-12-23
+
+Lighter field edges in light mode, and field states that read apart. The heavy gray edge looked wrong next to everything else.
+
+- **The field edge is Gray-4 in light, was Gray-5-5.** `--input-border` for an empty field and `--border-state-filled` (was Gray-6) for a filled code slot. It is 1.6:1 on a card, under 3:1 on purpose: the visible label shows where the field is (WCAG 1.4.11, vois-tokens `DS-A11Y-004`). A field with no visible label should use `--control-border`. Dark values, and the Checkbox, Radio and Switch edges, are unchanged.
+- **More contrast on request.** `vois-tokens.css` has a `prefers-contrast: more` block that puts both edges back at Gray-5-5 (3:1). It is built from the new `source/more-contrast.json`.
+- **In use:** a focused field, or an open Select, Combobox, SwatchPicker or ColorField, has a white fill and a 1px `--border-state-active` edge inside the focus ring. The edge used to stay gray.
+- **Filled:** an Input, Textarea, InputGroup, Select or Combobox with a value is white (`--input-active`), as in Figma. Only an empty one is soft gray. To detect it, a text field with no placeholder now gets a blank one.
+- **Fixed:** a focused prefilled field kept its blue fill, although focus should win over prefill.
+- `build-tokens.test.mjs` checks the light edge and its floor, the 3:1 values under more contrast, and the in-use look.
+
 ## [0.58.0] - 2026-12-23
 
 Controls for tuning a value by hand, in light and dark. No new dependency.

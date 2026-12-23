@@ -2,7 +2,7 @@
 //
 // The box and its states are the Vois Input's (fieldClasses), so the two fields can't drift. Which
 // state wins when two apply is the Input's order: disabled, then read-only, then error, then focus, then
-// prefill, then hover. Text is 16/24 like the Input and the Figma Text Box (Inputs page, 4739:3554),
+// prefill, then hover, then filled. Text is 16/24 like the Input and the Figma Text Box (Inputs page, 4739:3554),
 // with --radius-input. Sizes: default uses the Input's 12px inline padding and 8px block padding, so
 // its text lines up with the Inputs in the same form; native uses the Figma Text Box padding, 16 on
 // every side.
@@ -19,11 +19,12 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { fieldClasses } from "@/components/ui/input"
+import { fieldClasses, fieldPlaceholder, filledClass } from "@/components/ui/input"
 
 const textareaVariants = cva(
   [
     ...fieldClasses,
+    filledClass,
     "block py-[var(--textarea-pad)] placeholder:text-[color:var(--text-state-instruction)]",
     "[--textarea-min-lines:3] [--textarea-max-lines:12]",
     // Fallback for browsers without field-sizing: rows sets the height and the user can drag it taller.
@@ -55,13 +56,14 @@ type TextareaProps = React.ComponentProps<"textarea"> &
     prefill?: boolean
   }
 
-function Textarea({ className, size = "default", prefill = false, rows = 3, ...props }: TextareaProps) {
+function Textarea({ className, size = "default", prefill = false, rows = 3, placeholder, ...props }: TextareaProps) {
   return (
     <textarea
       data-slot="textarea"
       data-size={size}
       data-prefill={prefill ? "true" : undefined}
       rows={rows}
+      placeholder={fieldPlaceholder(placeholder)}
       className={cn(textareaVariants({ size }), className)}
       {...props}
     />
