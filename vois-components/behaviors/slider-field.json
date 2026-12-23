@@ -1,0 +1,185 @@
+{
+  "id": "slider-field",
+  "name": "Slider field",
+  "purpose": "A slider with its label and its value in one 40 or 32 tall row, for a properties pane or a control panel. RangeSliderField has a start and an end.",
+  "notFor": [
+    {
+      "use": "Slider",
+      "when": "The slider stands alone in a form or a settings page. Its label goes above it."
+    },
+    {
+      "use": "NumberField",
+      "when": "The scale has no useful ends, or people mostly type the number."
+    },
+    {
+      "use": "StepSlider",
+      "when": "The steps have names."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/slider-field/slider-field.tsx, registry/vois/range-slider/range-slider.tsx and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Label",
+      "required": true,
+      "note": "Inside the track, at the start. It names the slider."
+    },
+    {
+      "part": "Scale",
+      "required": true,
+      "note": "Runs between the label and the value, so the handle never slides under either."
+    },
+    {
+      "part": "Handle",
+      "required": true,
+      "note": "4 wide. It carries the 3:1 contrast, not the fill."
+    },
+    {
+      "part": "Marks",
+      "required": false,
+      "note": "One for each step up to 10, otherwise tenths. ticks={false} hides them."
+    },
+    {
+      "part": "Value",
+      "required": true,
+      "note": "A text field you can type in. A RangeSliderField shows its two values as text only."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-SLIDER-FIELD-001",
+      "group": "interaction",
+      "text": "Pressing or dragging on the scale moves the handle to the pointer.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: a native range input over the scale, with a 20 wide thumb under the drawn handle",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-002",
+      "group": "interaction",
+      "text": "The value can be typed. Enter or leaving the field applies it, and Escape puts the old value back without closing a dialog around it.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: ValueInput keeps a draft until then",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-003",
+      "group": "interaction",
+      "text": "A typed value outside the bounds goes to the nearest end, and text that is no number changes nothing.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: parseNumber and snap in control-logic",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-004",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, at the end of a drag, after a key or when a typed value is applied, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-005",
+      "group": "state",
+      "text": "A disabled field cannot be focused or moved, and its label, value and handle turn to the disabled colors.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: disabled on both inputs and data-disabled on the root",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-006",
+      "group": "keyboard",
+      "text": "On the slider, the arrow keys move one step, Page Up and Page Down a larger one, Home and End go to the ends.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: a native range input",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-007",
+      "group": "keyboard",
+      "text": "In the value, Up and Down move one step, with Shift ten.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: onKeyDown on the value",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-008",
+      "group": "focus",
+      "text": "Tab reaches the slider, then the value. The ring goes round the whole field for the slider and round the number for the value.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: has-[[data-control]:focus-visible] on the root",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-009",
+      "group": "focus",
+      "text": "In a RangeSliderField the ring goes round the handle that has focus, because two controls share the row.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: focus-visible on each input",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-010",
+      "group": "accessibility",
+      "text": "The visible label names the slider, and the value field is named after it.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: label for, and aria-label on the value input",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-011",
+      "group": "accessibility",
+      "text": "The unit is said with the value.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: unit goes into aria-valuetext",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-012",
+      "group": "accessibility",
+      "text": "The handle has 3:1 contrast against the field in light and dark.",
+      "support": "native",
+      "evidence": "registry/scripts/controls.test.mjs: computes it from the drawn colors in both modes",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-013",
+      "group": "accessibility",
+      "text": "The hit area on the scale is 44 tall, 48 on a touch screen, though the field is 40 or 32.",
+      "support": "native",
+      "evidence": "registry/vois/slider-field/slider-field.tsx: the range input is taller than the field",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-SLIDER-FIELD-014",
+      "group": "mistake",
+      "text": "Do not mix 40 and 32 tall fields in one pane.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-SLIDER-FIELD-015",
+      "group": "mistake",
+      "text": "Do not stack compact fields closer than 8 apart on a touch screen. Their 48 tall hit areas overlap.",
+      "support": "supply",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ]
+}

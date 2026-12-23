@@ -1,0 +1,207 @@
+{
+  "id": "number-field",
+  "name": "Number field",
+  "purpose": "A number you type, step with buttons or drag. VectorField puts two to four together for one property with several axes.",
+  "notFor": [
+    {
+      "use": "AmountField",
+      "when": "The number is money and the screen's main job."
+    },
+    {
+      "use": "Input",
+      "when": "The digits are not an amount: a phone number, a postal code, a card number."
+    },
+    {
+      "use": "Stepper",
+      "when": "You want to show progress through the steps of a flow."
+    },
+    {
+      "use": "SliderField",
+      "when": "The scale has two clear ends and the feel matters more than the number."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/number-field/number-field.tsx, registry/vois/control-logic/control-logic.ts and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Value",
+      "required": true,
+      "note": "A text input with the spinbutton role."
+    },
+    {
+      "part": "Minus and plus buttons",
+      "required": false,
+      "note": "buttons={false} leaves them out in a dense row."
+    },
+    {
+      "part": "Prefix",
+      "required": false,
+      "note": "A short mark such as X or W, or an icon. A pointer drags it sideways."
+    },
+    {
+      "part": "Unit",
+      "required": false,
+      "note": "px, %, ° after the value."
+    },
+    {
+      "part": "Link",
+      "required": false,
+      "note": "On a VectorField with linkable: keeps the axes in proportion."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-NUMBER-FIELD-001",
+      "group": "interaction",
+      "text": "A button press changes the value by one step. Holding it repeats after 400ms and stops at the bound.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: REPEAT_AFTER and REPEAT_EVERY",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-002",
+      "group": "interaction",
+      "text": "Dragging the prefix sideways changes the value, one step for each 4px, with Shift ten.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: usePointerDrag on the prefix",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-003",
+      "group": "interaction",
+      "text": "Typing is free until Enter or leaving the field. Then the value is clamped and put on the step. Escape undoes the edit.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: the draft state and snap",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-004",
+      "group": "interaction",
+      "text": "The scroll wheel over the field never changes the number.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: a text input, not type=number",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-005",
+      "group": "interaction",
+      "text": "Linked axes keep the ratio they had, and rounding does not add up over a long drag.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: scaleLinked from the values before the first linked change",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-006",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, when a press, a hold, a drag or a typed value ends, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-007",
+      "group": "state",
+      "text": "At a bound, the button that can go no further is disabled.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: atEnd on each button",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-008",
+      "group": "state",
+      "text": "aria-invalid shows the error colors on the box.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: has-[input[aria-invalid=true]] on the root",
+      "note": "Put the reason in a FieldError and point aria-describedby at it.",
+      "rules": [
+        "DS-A11Y-009"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-009",
+      "group": "keyboard",
+      "text": "Up and Down move one step, with Shift ten. Page Up and Page Down move ten.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: onKeyDown on the input",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-010",
+      "group": "focus",
+      "text": "Each field is one tab stop. The buttons are left out of the tab order, because the arrow keys do their job.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: tabIndex -1 on the buttons",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-011",
+      "group": "focus",
+      "text": "The ring goes round the whole box.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: has-[input:focus-visible] on the root",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-012",
+      "group": "accessibility",
+      "text": "The field is a spinbutton with its value, unit and the bounds it has.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: role, aria-valuenow, aria-valuetext, aria-valuemin and aria-valuemax",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-013",
+      "group": "accessibility",
+      "text": "The field has a name, and so does each axis.",
+      "support": "supply",
+      "note": "Point a label at its id or pass aria-label. A VectorField takes a name for the group and one for each axis.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-014",
+      "group": "accessibility",
+      "text": "The buttons say what they change.",
+      "support": "supply",
+      "note": "decreaseLabel and increaseLabel start as Decrease and Increase. Write Fewer guests where that is clearer.",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-015",
+      "group": "accessibility",
+      "text": "The buttons' hit area is 44 tall, 48 on a touch screen.",
+      "support": "native",
+      "evidence": "registry/vois/number-field/number-field.tsx: the after layer on each button",
+      "note": "In a compact field they are 28 wide, which meets the 24 minimum and no more.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-NUMBER-FIELD-016",
+      "group": "mistake",
+      "text": "Do not make the drag on the prefix the only way to change a value.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-017",
+      "group": "mistake",
+      "text": "Do not use a unit in the label and again after the value.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

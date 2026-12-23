@@ -1,0 +1,174 @@
+{
+  "id": "range-slider",
+  "name": "Range slider",
+  "purpose": "Set a minimum and a maximum on one track with two thumbs, such as a price or an age range.",
+  "notFor": [
+    {
+      "use": "Slider",
+      "when": "There is one value."
+    },
+    {
+      "use": "NumberField",
+      "when": "People know the exact numbers. Use a VectorField with the axes Min and Max, under the slider or in its place."
+    },
+    {
+      "use": "RangeSliderField",
+      "when": "The range sits in a properties pane where each row is one line."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/range-slider/range-slider.tsx, registry/vois/control-logic/control-logic.ts and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Track",
+      "required": true,
+      "note": "4 tall. The part between the thumbs has the control color."
+    },
+    {
+      "part": "Thumb",
+      "required": true,
+      "note": "Two native range inputs, each 20 round with its own name."
+    },
+    {
+      "part": "Values",
+      "required": true,
+      "note": "The two values as text beside the track. You supply it."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-RANGE-SLIDER-001",
+      "group": "interaction",
+      "text": "Dragging a thumb moves that end. Pressing the track moves the nearest thumb there and starts a drag.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: useRange picks the nearest end on press",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-002",
+      "group": "interaction",
+      "text": "Dragging between the thumbs moves both ends and keeps the distance.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: moveBand in control-logic",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-003",
+      "group": "interaction",
+      "text": "The thumbs never pass each other, and minGap keeps a least distance.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: moveEnd in control-logic clamps each end to the other",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-004",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, at the end of a drag or after a key, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-005",
+      "group": "state",
+      "text": "A disabled range cannot be focused or moved, and is not submitted.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: disabled goes to both native inputs",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-006",
+      "group": "state",
+      "text": "With startName and endName, the form gets both values.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: the names go to the two native inputs",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-007",
+      "group": "keyboard",
+      "text": "Tab reaches the low thumb, then the high one. Arrow keys move one step, Page Up and Page Down a larger one, Home and End go to the limits.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: two native range inputs, so the browser handles the keys",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-008",
+      "group": "keyboard",
+      "text": "In right-to-left text the low end is on the right, and the keys and the drag follow.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: inset-inline-start places the thumbs and isRtl flips the drag",
+      "note": "Not covered by a test.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-009",
+      "group": "focus",
+      "text": "A focus ring shows round the thumb that has focus. A dragged thumb takes focus, so the arrow keys go on from there.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: focus-visible on the input, which is the drawn thumb",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-010",
+      "group": "accessibility",
+      "text": "Each thumb has its own name, such as Lowest price and Highest price.",
+      "support": "supply",
+      "note": "startLabel and endLabel are required props. Write them for the value, not Start and End.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-011",
+      "group": "accessibility",
+      "text": "Each thumb reports the values it can really take, so a screen reader hears that the low end stops at the high one.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: min and max on each input follow the other value",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-012",
+      "group": "accessibility",
+      "text": "The value is said with its unit where the number alone is unclear.",
+      "support": "supply",
+      "note": "Pass getValueText.",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-013",
+      "group": "accessibility",
+      "text": "The hit area is 44 tall, 48 on a touch screen, while the track stays thin.",
+      "support": "native",
+      "evidence": "registry/vois/range-slider/range-slider.tsx: --hit-area-min and --hit-area-coarse on the root",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-RANGE-SLIDER-014",
+      "group": "mistake",
+      "text": "Do not show the thumbs without the two values as text beside them.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-RANGE-SLIDER-015",
+      "group": "mistake",
+      "text": "Do not filter a list on every step of a drag. Wait for onValueCommit.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

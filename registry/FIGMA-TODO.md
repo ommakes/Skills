@@ -2,6 +2,23 @@
 
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
+## To do in Figma (re-export the color variables)
+
+Read in the file on 2026-12-22: the overlay scales and `Border-Subtle` are newer in Figma than in `source/figma-export.json`. The registry follows the export, so its hover and pressed fills are stronger than the Figma ones, and the marks on a dark Slider Field are fainter.
+
+- `Black-A1` to `Black-A12` and `White-A1` to `White-A12` have new values, for example `Black-A1` 2.2% (export 4%), `Black-A2` 5.7% (8%), dark `White-A2` 2.8% (8%) and dark `White-A3` 7.2% (12%).
+- `Border-Subtle` (`--border-pretty`) is `Black-A3` in light and `White-A3` in dark. The export has `Gray-3` and `Gray-9`.
+- Re-export, then look at every component in both modes, because these values are used in most of them.
+
+## Done on 2026-12-22 (value controls, registry 0.58.0)
+
+- **Value controls (registry)** (`8569:3526`, Selectors page, under Sliders): new sets, each with the states the code draws. Colors, radii, padding and gaps are bound to existing variables, apart from the sample colors and some small geometry. No new variables, and nothing that was there is changed.
+  - `Range Slider` (`8574:4433`), `Slider Field Compact` (`8574:4525`), `Range Slider Field` (`8574:4726`), `Number Field` (`8570:3588`), `Vector Field Link` (`8570:3615`), `Vector Field` (`8570:3664`), `XY Pad` (`8574:5437`), `Angle Dial` (`8574:5486`), `Angle Field` (`8575:3937`), `Anchor Point` (`8570:4425`), `Anchor Picker` (`8570:4464`), `Color Field` (`8575:3965`), `Color Track` (`8575:4076`), `Color Picker` (`8575:4159`), `Gradient Stop` (`8575:4176`), `Gradient Editor` (`8575:4403`).
+  - An instance can't move a nested layer, so the value of a control is a variant of a nested part: `Position` on sliders, pads and color tracks, `Hand Position` on dials. The part sets are under the "Parts" heading.
+  - `Examples` (`8575:4404`): two panels built from instances, one with the Light mode and one with the Dark mode.
+  - The 40 tall `Slider Field` (`8176:3615`) stays as drawn.
+- Open: publish the library.
+
 ## To do in Figma (avatar upload, registry 0.45.0)
 
 The Upload Profile and Logo set (`5911:1978`) has no variants yet for two things the code added on request:
@@ -57,7 +74,7 @@ The five variables below were changed in the Vois Figma file (variable aliases o
   - `Inspector Toggle` (`8167:794`): Pressed Off or On by Resting, Hover, Focus, Disabled. `Inspector Section Header` (`8167:801`): Open by Resting, Hover, Focus. `Swatch Picker Trigger` (`8167:839`): Resting, Hover, Focus, Open, Disabled.
   - Every Focus Ring's stroke width is bound to `Focus Ring/Width`.
 - **The old draft slider is rebuilt on variables** as `Slider Field` (`8176:3615`, the original `7720:3355` is its Resting variant, so its instances still work) with `Slider Field Handle` (`8176:3522`, from `7722:14238`): Resting, Hover, Dragging, Focus, Disabled. The field fill is `Bg-Hover` and the handle `Bg-Pressed` (the draft used `Bg-Overlay-Aux` and `Black-A2` at a reduced paint opacity, which vanished in dark). `Frame 1` (`7722:14274`) is renamed `Slider Field Example`, without its separate handle, which the field now contains.
-  - Open: `Slider Field` has no registry part. It is Figma only until one is built.
+  - Closed in registry 0.58.0: the code is `vois-slider-field`.
 - Left unbound on purpose: the Step Slider's 2px inset (`(32 - 28) / 2`, as in the Segments set; there is no 2px spacing variable), focus and selected ring radii of 10 and 14 (control radius + 4 or + 8, no variable), and icon geometry (the toggle icon, the None icon).
 
 ## Done on 2026-11-15 (frosted glass, registry 0.17.0)

@@ -2,7 +2,8 @@
 // ("Slider (native range)"): the browser gives the keyboard (arrows, Page Up and Down, Home, End), touch, form
 // submission and the slider role for free. shadcn/ui's Slider is Radix Slider; this replaces its look and keeps
 // the props a single-thumb slider uses (min, max, step, value, defaultValue, onValueChange, disabled), with
-// value as a number, not an array. There is no range (two-thumb) slider.
+// value as a number, not an array. A range with two thumbs is vois-range-slider, and a slider in a pane's
+// row, with its label and value on one line, is vois-slider-field.
 //
 // Slider: a continuous value (opacity, volume, a 0 to 10 rating).
 //   Track: 4 tall (--space-4), --shape-pill, --control-off. The part before the thumb fills with --control-on,

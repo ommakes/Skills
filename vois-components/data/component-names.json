@@ -1,6 +1,6 @@
 {
   "source": "vois-components/SKILL.md",
-  "note": "One row per component in the UI SDK Component Behavior Inventory (Notion, 55 pages). `id` is the canonical name an agent uses and matches shadcn/ui's PascalCase export where one exists. `inventory` is the page title in the Notion inventory. `shadcn` is the file name under shadcn/ui's radix base, or null when shadcn ships nothing for it. `registry` is the Vois registry item that already themes it, or null. Checked against shadcn-ui/ui at commit 055aa6b (2026-11-23) and registry/registry.json (52 items). `card` names the component's behavior card (behaviors/<card>.json) where one exists.",
+  "note": "One row per component in the UI SDK Component Behavior Inventory (Notion, 55 pages). `id` is the canonical name an agent uses and matches shadcn/ui's PascalCase export where one exists. `inventory` is the page title in the Notion inventory. `shadcn` is the file name under shadcn/ui's radix base, or null when shadcn ships nothing for it. `registry` is the Vois registry item that already themes it, or null. Checked against shadcn-ui/ui at commit 055aa6b (2026-11-23) and registry/registry.json (75 items). `card` names the component's behavior card (behaviors/<card>.json) where one exists.",
   "statuses": {
     "have": "A vois-* registry item already exists.",
     "covered": "No item of its own: another vois-* item does the job. `coveredBy` names it.",
@@ -19,7 +19,7 @@
     { "id": "Carousel", "card": "carousel", "inventory": "Carousel", "shadcn": "carousel", "registry": "vois-carousel", "status": "have", "note": "Built on Embla. Arrow keys skip a text field. The end button is aria-disabled so it keeps focus. Pass aria-label on the root and on each slide." },
     { "id": "Checkbox", "card": "checkbox", "inventory": "Checkbox", "shadcn": "checkbox", "registry": "vois-checkbox", "status": "have" },
     { "id": "Collapsible", "card": "collapsible", "inventory": "Collapsible", "shadcn": "collapsible", "registry": "vois-collapsible", "status": "have" },
-    { "id": "ColorPicker", "inventory": "Color Picker", "shadcn": null, "registry": null, "status": "defer", "note": "SwatchPicker (vois-swatch-picker) covers a fixed set only, not a free color picker." },
+    { "id": "ColorPicker", "card": "color-picker", "inventory": "Color Picker", "shadcn": null, "registry": "vois-color-picker", "status": "have", "note": "Any color, for something a person makes. ColorField opens it in a popover. SwatchPicker (vois-swatch-picker) is for a fixed set." },
     { "id": "Combobox", "card": "combobox", "inventory": "Combobox", "shadcn": "combobox", "registry": "vois-combobox", "status": "have", "note": "Added in registry 0.41.0, built from vois-popover and vois-command (the shadcn recipe), not Base UI." },
     { "id": "Command", "card": "command", "inventory": "Command", "shadcn": "command", "registry": "vois-command", "status": "have" },
     { "id": "DateInput", "inventory": "Date Input", "shadcn": null, "registry": null, "status": "compose", "composedFrom": ["Popover", "Calendar", "Input"], "note": "The same recipe as DatePicker: a text Input that accepts a typed date, plus a calendar button that opens a Popover with the Calendar. Typing and picking write one value. The value rules are the `date` field type in vois-fields. A date of birth is typed only, and stays out of URLs and analytics events (FIELD-SENSITIVE-STORAGE). A date range uses the same recipe, as a range variant. Rules: JOB-ACCEPT-TEXT." },
@@ -62,7 +62,7 @@
     { "id": "Toggle", "card": "toggle-group", "inventory": "Toggle", "shadcn": "toggle", "registry": "vois-toggle-group", "status": "have", "note": "The item is the group (ToggleGroup, from the Figma Toggle Group Button set). A single Toggle, one pressed button on its own, has no item yet." },
     { "id": "ToggleChip", "inventory": "Toggle Chip", "shadcn": null, "registry": null, "status": "build", "note": "A pill that toggles on and off, laid out as a wrapping row. Not the joined bar of vois-toggle-group, which is for a few formatting or view options. Rules: JOB-CHOOSE-FROM-LIST." },
         { "id": "PreheaderBanner", "inventory": "Preheader Banner", "shadcn": null, "registry": null, "status": "build", "note": "A slim bar above the header with a bold highlight, one short sentence, an action and an optional dismiss control. Variants in the Figma source (Personify Design System file, Banner): Layout is Sticky (full width, pinned to the top) or Floating (rounded, inset). Style is Accent (light) or Aux (dark). The action is a labelled button or an arrow icon. The dismiss control is shown for a promotion and left out for an outage or account issue, which stays until resolved. Not the Alert Banner that righter writes copy for. Rules: JOB-TRANSIENT-FEEDBACK." },
-    { "id": "RangeSlider", "inventory": "Range Slider", "shadcn": null, "registry": null, "status": "build", "note": "One track with two thumbs, one at each end, that move along discrete steps, for a minimum and a maximum. The single-value Slider is vois-slider. Rules: JOB-CHOOSE-FROM-LIST. The Figma source is pending." },
+    { "id": "RangeSlider", "card": "range-slider", "inventory": "Range Slider", "shadcn": null, "registry": "vois-range-slider", "status": "have", "note": "One track with two thumbs, for a minimum and a maximum. The single-value Slider is vois-slider; the one-row version for a pane is RangeSliderField (vois-slider-field). Rules: JOB-CHOOSE-FROM-LIST, JOB-TUNE-VALUE." },
     { "id": "TokenInput", "inventory": "Token Input", "shadcn": null, "registry": null, "status": "defer" },
     { "id": "Toolbar", "inventory": "Toolbar", "shadcn": null, "registry": null, "status": "defer", "note": "Radix has a Toolbar primitive. shadcn ships no wrapper." },
     { "id": "Tooltip", "card": "tooltip", "inventory": "Tooltip", "shadcn": "tooltip", "registry": "vois-tooltip", "status": "have" },
@@ -128,7 +128,13 @@
       { "id": "PageGrid", "shadcn": null, "registry": "vois-page-grid", "card": "page-grid", "note": "PageFrame and CollectionGrid: the page grid of vois-tokens references/grid.md." },
       { "id": "PanelLayout", "shadcn": null, "registry": "vois-panel-layout", "card": "panel-layout", "note": "Places a Panel beside the main area by the DS-PANEL rules: push when it fits, a docked overlay when it does not." },
       { "id": "Inspector", "shadcn": null, "registry": "vois-inspector", "card": "inspector", "note": "The inside of a properties pane: collapsible sections of label and control rows. Put it in a Panel." },
-      { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it." }
+      { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it." },
+      { "id": "SliderField", "shadcn": null, "registry": "vois-slider-field", "card": "slider-field", "note": "A slider with its label and its value in one row, for a properties pane. RangeSliderField has two ends." },
+      { "id": "NumberField", "shadcn": null, "registry": "vois-number-field", "card": "number-field", "note": "A typed number with minus and plus buttons or a mark to drag. VectorField groups two to four axes." },
+      { "id": "XYPad", "shadcn": null, "registry": "vois-xy-pad", "card": "xy-pad", "note": "Two values set at once by dragging a point in a square." },
+      { "id": "AngleField", "shadcn": null, "registry": "vois-angle-field", "card": "angle-field", "note": "Degrees with a dial. AngleDial is the dial alone." },
+      { "id": "AnchorPicker", "shadcn": null, "registry": "vois-anchor-picker", "card": "anchor-picker", "note": "One of nine points on a box, as a CSS position." },
+      { "id": "GradientEditor", "shadcn": null, "registry": "vois-gradient-editor", "card": "gradient-editor", "note": "Type, angle and color stops of a CSS gradient." }
     ]
   }
 }

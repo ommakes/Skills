@@ -1,0 +1,169 @@
+{
+  "id": "xy-pad",
+  "name": "XY pad",
+  "purpose": "Set two values at once by dragging a point in a square, when the two are felt together: an offset, a tone, saturation and brightness.",
+  "notFor": [
+    {
+      "use": "SliderField",
+      "when": "The two values have nothing to do with each other. Use two of them."
+    },
+    {
+      "use": "VectorField",
+      "when": "People know the numbers."
+    },
+    {
+      "use": "AnchorPicker",
+      "when": "Only nine positions make sense."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/xy-pad/xy-pad.tsx, registry/vois/control-logic/control-logic.ts and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Pad",
+      "required": true,
+      "note": "A square that fills its column."
+    },
+    {
+      "part": "Point",
+      "required": true,
+      "note": "Two native range inputs in one place, one for each axis."
+    },
+    {
+      "part": "Grid",
+      "required": false,
+      "note": "Dots at each tenth and a stronger one in the middle, or two axis lines when the sides have words."
+    },
+    {
+      "part": "Edges",
+      "required": false,
+      "note": "A word on each side, for axes that are words and not numbers."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-XY-PAD-001",
+      "group": "interaction",
+      "text": "Pressing the pad moves the point to the pointer, and dragging moves it. Up is more.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: usePointerDrag on the pad",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-002",
+      "group": "interaction",
+      "text": "Shift during a drag keeps the point on the axis it moves most along.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: shiftKey in onMove",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-003",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, at the end of a drag or after a key, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-004",
+      "group": "state",
+      "text": "The point stays inside the pad at the ends.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: an inset of half a point",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-005",
+      "group": "state",
+      "text": "A disabled pad cannot be focused or moved.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: disabled on both inputs and the drag",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-006",
+      "group": "keyboard",
+      "text": "The four arrow keys move the point the way they point, with Shift ten steps, whichever axis has focus.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: onKeyDown on both inputs",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-XY-PAD-007",
+      "group": "keyboard",
+      "text": "Page Up, Page Down, Home and End move the axis that has focus.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: two native range inputs",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-008",
+      "group": "focus",
+      "text": "Tab reaches the horizontal axis, then the vertical one. Both draw the ring round the point.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: focus-visible on both inputs",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-XY-PAD-009",
+      "group": "accessibility",
+      "text": "The pad has a name, and each axis has its own.",
+      "support": "supply",
+      "note": "aria-label for the pad; x.label and y.label are required.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-XY-PAD-010",
+      "group": "accessibility",
+      "text": "Each move says both values.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: aria-valuetext holds both",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-011",
+      "group": "accessibility",
+      "text": "On a touch screen the page does not scroll while a finger is on the pad.",
+      "support": "native",
+      "evidence": "registry/vois/xy-pad/xy-pad.tsx: touch-action none",
+      "note": "Leave room beside the pad to scroll the page.",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-012",
+      "group": "accessibility",
+      "text": "The point has 3:1 contrast against the pad in light and dark.",
+      "support": "native",
+      "evidence": "registry/scripts/controls.test.mjs: computes it from the drawn colors in both modes",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-XY-PAD-013",
+      "group": "mistake",
+      "text": "Do not leave out the values as text or number fields when the exact numbers matter.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-XY-PAD-014",
+      "group": "mistake",
+      "text": "Do not write edge words that are not opposites. Quiet faces Bold, not Airy.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

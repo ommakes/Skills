@@ -5,7 +5,7 @@
   "notFor": [
     {
       "use": "ColorPicker",
-      "when": "Any color is allowed. Vois has no free color picker."
+      "when": "Any color is allowed, for something the person makes."
     },
     {
       "use": "Select",

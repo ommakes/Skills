@@ -1,0 +1,160 @@
+{
+  "id": "gradient-editor",
+  "name": "Gradient editor",
+  "purpose": "Edit a CSS gradient: linear, radial or conic, its angle and its color stops. For something a person makes, not the product's own surfaces.",
+  "notFor": [
+    {
+      "use": "ColorPicker",
+      "when": "The fill is one color."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/gradient-editor/gradient-editor.tsx, registry/vois/color-picker/color-logic.ts and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Type",
+      "required": true,
+      "note": "A segmented control: Linear, Radial, Conic."
+    },
+    {
+      "part": "Angle",
+      "required": false,
+      "note": "An AngleField. A radial gradient has none."
+    },
+    {
+      "part": "Line",
+      "required": true,
+      "note": "The gradient drawn left to right, with a handle for each stop."
+    },
+    {
+      "part": "Add and Remove",
+      "required": true,
+      "note": "Two icon buttons after the line."
+    },
+    {
+      "part": "Stop color",
+      "required": true,
+      "note": "A ColorPicker with opacity for the chosen stop."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-GRADIENT-EDITOR-001",
+      "group": "interaction",
+      "text": "Pressing an empty place on the line adds a stop in the color the line has there, so nothing changes until it moves.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: colorAt in color-logic",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-002",
+      "group": "interaction",
+      "text": "Dragging a stop moves it, and it can pass its neighbors.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: usePointerDrag on the line",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-003",
+      "group": "interaction",
+      "text": "The Add button puts a stop in the widest gap.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: addInGap",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-004",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, when a change ends, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-005",
+      "group": "state",
+      "text": "A gradient keeps at least two stops, and at most maxStops (8).",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: remove and add stop at the limits, and the buttons turn disabled",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-006",
+      "group": "state",
+      "text": "gradientToCss gives the CSS image, and only hex colors reach it.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-logic.ts: normalizeHex on every stop",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-007",
+      "group": "keyboard",
+      "text": "On a stop, the arrow keys move it, with Shift ten. Delete or Backspace removes it.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: onKeyDown on each stop",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-008",
+      "group": "focus",
+      "text": "Focusing a stop chooses it. A new stop takes focus, and removing one moves focus to its neighbor.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: focusNext",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-009",
+      "group": "focus",
+      "text": "The ring goes round the stop that has focus.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: focus-visible on each stop",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-010",
+      "group": "accessibility",
+      "text": "Each stop says its place, its color and its position: Stop 2 of 3, #da6979, 55%.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: labels.stop and aria-valuetext",
+      "rules": []
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-011",
+      "group": "accessibility",
+      "text": "Everything the pointer does on the line has a button or a key.",
+      "support": "native",
+      "evidence": "registry/vois/gradient-editor/gradient-editor.tsx: the Add and Remove buttons and the keys",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-GRADIENT-EDITOR-012",
+      "group": "accessibility",
+      "text": "Text over the gradient has enough contrast at its lightest and darkest point.",
+      "support": "supply",
+      "note": "Check both ends, not the average.",
+      "rules": [
+        "DS-A11Y-004"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-GRADIENT-EDITOR-013",
+      "group": "mistake",
+      "text": "Do not use it for a surface that has a token.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

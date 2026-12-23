@@ -1,0 +1,146 @@
+{
+  "id": "angle-field",
+  "name": "Angle field",
+  "purpose": "Set a direction or a rotation by turning a dial or typing degrees. AngleDial is the dial alone.",
+  "notFor": [
+    {
+      "use": "SliderField",
+      "when": "The value has two ends and does not go round, such as a tilt from -45 to 45."
+    },
+    {
+      "use": "AnchorPicker",
+      "when": "Only the eight main directions make sense."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/angle-field/angle-field.tsx, registry/vois/number-field/number-field.tsx and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Value",
+      "required": true,
+      "note": "A NumberField in degrees."
+    },
+    {
+      "part": "Dial",
+      "required": true,
+      "note": "32 or 36 beside the value, 72 when it stands alone."
+    },
+    {
+      "part": "Hand",
+      "required": true,
+      "note": "Points at the angle. 0 is up and it grows clockwise, as in CSS."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-ANGLE-FIELD-001",
+      "group": "interaction",
+      "text": "Dragging points the hand at the pointer. With Shift it goes to the nearest 15°.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: pointAt",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-002",
+      "group": "interaction",
+      "text": "The value goes round: one step below 0 is 359, and a typed 370 becomes 10.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: wrapDegrees in control-logic",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-003",
+      "group": "interaction",
+      "text": "onValueChange runs on each step. onValueCommit runs once, at the end of a drag, after a key or when a typed value is applied, which is the moment to save or filter.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: onValueCommit",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-004",
+      "group": "state",
+      "text": "The dial and the number always show the same angle.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: one value for both",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-005",
+      "group": "state",
+      "text": "A disabled field cannot be focused or turned.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: disabled on both parts",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-006",
+      "group": "keyboard",
+      "text": "On the dial, the arrow keys turn one step. Shift with an arrow, or Page Up and Page Down, goes to the next 15° mark.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: onKeyDown on the dial",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-007",
+      "group": "focus",
+      "text": "The number and the dial are two tab stops, each with its own ring.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: focus-visible on both",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-008",
+      "group": "accessibility",
+      "text": "The angle has a name, and the two parts are named after it.",
+      "support": "supply",
+      "note": "aria-label is required, such as Gradient angle.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-009",
+      "group": "accessibility",
+      "text": "The value is said in degrees.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: aria-valuetext",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-010",
+      "group": "accessibility",
+      "text": "The dial's hit area is at least 44, 48 on a touch screen, whatever its size.",
+      "support": "native",
+      "evidence": "registry/vois/angle-field/angle-field.tsx: the after layer on the dial",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    },
+    {
+      "id": "BHV-ANGLE-FIELD-011",
+      "group": "accessibility",
+      "text": "The hand has 3:1 contrast against the dial in light and dark.",
+      "support": "native",
+      "evidence": "registry/scripts/controls.test.mjs: computes it from the drawn colors in both modes",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-ANGLE-FIELD-012",
+      "group": "mistake",
+      "text": "Do not use the dial alone where people need an exact angle. Use the field.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

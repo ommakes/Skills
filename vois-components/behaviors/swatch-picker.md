@@ -6,7 +6,7 @@ Pick one color from a fixed set, such as a theme's palette, with an optional Non
 
 **Use something else when:**
 
-- ColorPicker: Any color is allowed. Vois has no free color picker.
+- ColorPicker: Any color is allowed, for something the person makes.
 - Select: The choices are names, not colors.
 
 **Basis:** radix-ui, checked 2026-12-19. Swatch picker is outside the Notion UI SDK inventory, whose Color Picker page is a free color picker. Behaviors come from the item's own design notes and the DS rules, checked against the Radix and Vois source on the checked date. Not run in a browser.

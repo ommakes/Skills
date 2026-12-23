@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.74.0] - 2026-12-23
+
+### Added
+- **Eight behavior cards** for the registry's new value controls: Range slider, Slider field, Number field, XY pad, Angle field, Anchor picker, Color picker and Gradient editor.
+- **`JOB-TUNE-VALUE`:** which control to use when someone changes a number, a position, an angle or a color and watches the result. It also says why there is no curve, spring or timeline editor.
+- Eight rows in the Quick Reference, and `component-names.json` entries. RangeSlider and ColorPicker move to `have`.
+
+### Changed
+- `JOB-CHOOSE-FROM-LIST` names `vois-range-slider`, and sends any-color choices for something a person makes to ColorPicker. SwatchPicker stays the pick for a fixed set.
+- The Slider card points to RangeSlider and SliderField (`BHV-SLIDER-002`).
+- The test on the length of `query.mjs --jobs` counts the jobs instead of holding 40 lines, because the new job is the 41st.
+
 ## [1.73.2] - 2026-12-22
 
 ### Changed

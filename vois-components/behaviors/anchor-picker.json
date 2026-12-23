@@ -1,0 +1,137 @@
+{
+  "id": "anchor-picker",
+  "name": "Anchor picker",
+  "purpose": "Pick one of nine points on a box, such as a transform origin, an image crop or a badge's corner.",
+  "notFor": [
+    {
+      "use": "XYPad",
+      "when": "Any point is allowed, not only nine."
+    },
+    {
+      "use": "SegmentedControl",
+      "when": "There is one axis: start, center, end."
+    }
+  ],
+  "basis": {
+    "library": "Vois",
+    "checkedAt": "2026-12-23",
+    "source": "registry/vois/anchor-picker/anchor-picker.tsx and registry/scripts/controls.test.mjs",
+    "note": "Written with the component on the checked date. native means the Vois item, or the browser control inside it, does it. The mouse, keyboard and contrast rows are covered by the browser test named in source. Not run on a phone or with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Box",
+      "required": true,
+      "note": "72 square, three by three."
+    },
+    {
+      "part": "Point",
+      "required": true,
+      "note": "Nine radios. The chosen one is larger and square, so it does not rest on color alone."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-ANCHOR-PICKER-001",
+      "group": "interaction",
+      "text": "Pressing a point chooses it.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: onClick on each radio",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-002",
+      "group": "state",
+      "text": "The value is a CSS position, ready for transform-origin, object-position or background-position.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: ANCHORS",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-003",
+      "group": "state",
+      "text": "With name, the form gets the value.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: a hidden input",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-004",
+      "group": "state",
+      "text": "A disabled picker cannot be focused or changed.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: disabled on every radio",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-005",
+      "group": "keyboard",
+      "text": "The arrow keys move on the grid and choose as they go. Up and Down change the row. They stop at the edges.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: onKeyDown on the group",
+      "rules": [
+        "DS-A11Y-023"
+      ]
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-006",
+      "group": "focus",
+      "text": "One tab stop, on the chosen point, with a ring round its cell.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: tabIndex 0 on the chosen radio only",
+      "rules": [
+        "DS-A11Y-002",
+        "DS-A11Y-003"
+      ]
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-007",
+      "group": "accessibility",
+      "text": "Each point has a name in words: Top left, Center, Bottom right.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: NAMES",
+      "note": "Pass names for another language.",
+      "rules": []
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-008",
+      "group": "accessibility",
+      "text": "The picker has a name.",
+      "support": "supply",
+      "note": "aria-label or aria-labelledby.",
+      "rules": [
+        "DS-A11Y-006"
+      ]
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-009",
+      "group": "accessibility",
+      "text": "The chosen point differs by size and shape, not only color.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: 12 with 4 corners against a 4 dot",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-010",
+      "group": "accessibility",
+      "text": "Each cell is 24 square, 32 on a touch screen.",
+      "support": "differs",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: size-72, and three times --size-32 on a coarse pointer",
+      "note": "24 is the WCAG 2.5.8 minimum and under the 44 of DS-A11Y-001, because nine 44 cells would not fit a pane. Do not make it smaller.",
+      "rules": [
+        "DS-A11Y-001"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-ANCHOR-PICKER-011",
+      "group": "mistake",
+      "text": "Do not use it for a direction. Use an angle field.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}

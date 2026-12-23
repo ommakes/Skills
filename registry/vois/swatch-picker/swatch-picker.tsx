@@ -1,6 +1,6 @@
 // Vois SwatchPicker. Picks one color from a fixed set (a theme's palette, neutrals and status colors), with
-// an optional None. shadcn/ui has no color picker. This is not a free color picker: there is no hue wheel and
-// no hex input, because a design system's surfaces take a token, not any color.
+// an optional None. shadcn/ui has no color picker. This is not a free color picker (that is vois-color-picker, for
+// something a person makes): there is no hue wheel and no hex input, because a design system's surfaces take a token.
 //
 // Trigger: a field like the Vois Select (fieldClasses from vois-input), compact by default (32, for an
 //   inspector row) or `size="default"` (36). It shows a 16 swatch (--size-16, --shape-circle, a 1px
