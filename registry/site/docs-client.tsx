@@ -75,10 +75,10 @@ $<HTMLButtonElement>("[data-inspector-copy]")?.addEventListener("click", () => {
 $<HTMLButtonElement>("[data-inspector-value-copy]")?.addEventListener("click", () => { if (selected) copy(selected.dataset[mode] ?? "") })
 $$("[data-token-mode]").forEach(el => el.onclick = () => setMode(el.dataset.tokenMode === "dark" ? "dark" : "light"))
 function showLayer(layer: string) {
-  $("[data-layer]").forEach(x => x.setAttribute("aria-pressed",String(x.dataset.layer === layer)))
-  $("[data-layer-panel]").forEach(x => x.hidden = x.dataset.layerPanel !== layer)
+  $$("[data-layer]").forEach(x => x.setAttribute("aria-pressed",String(x.dataset.layer === layer)))
+  $$("[data-layer-panel]").forEach(x => x.hidden = x.dataset.layerPanel !== layer)
 }
-$("[data-layer]").forEach(el => el.onclick = () => showLayer(el.dataset.layer!))
+$$("[data-layer]").forEach(el => el.onclick = () => showLayer(el.dataset.layer!))
 const initialLayer = new URLSearchParams(location.search).get("layer")
 if(initialLayer && ["Global","Base","System","Component"].includes(initialLayer)) showLayer(initialLayer)
 
@@ -98,7 +98,7 @@ if(navDialog && navOpen) {
     if(navOpen.getClientRects().length) navOpen.focus()
   })
   navDialog.addEventListener("click",e=>{if(e.target===navDialog)navDialog.close()})
-  $("a[href]",navDialog).forEach(a=>a.addEventListener("click",()=>navDialog.close()))
+  $$("a[href]",navDialog).forEach(a=>a.addEventListener("click",()=>navDialog.close()))
   matchMedia("(min-width: 900px)").addEventListener("change",e=>{if(e.matches && navDialog.open)navDialog.close()})
 }
 $("[data-alpha]")?.addEventListener("click", e => {
