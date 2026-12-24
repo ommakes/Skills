@@ -9,7 +9,7 @@
 //   filled    white fill (--input-active), the functional edge again
 //   also error (aria-invalid), disabled, read-only (no box) and prefill (data-prefill="true")
 // The resting and filled edges alias --border-default (3:1 on supported surfaces). A visible label is
-// required but does not replace the boundary. --border-subtle is only for a validated alternative cue.
+// required but does not replace the boundary. boundary="subtle" opts into a reviewed contextual alternative.
 // More contrast strengthens the light boundary; error keeps its edge even while focused.
 // The Select trigger, the Textarea and the InputGroup box take the box from here through fieldClasses.
 // Colors carry a `color:` type hint so tailwind-merge in cn() merges caller overrides.
@@ -26,7 +26,8 @@ import { cn } from "@/lib/utils"
 // focus and hover, and error over focus and hover. Error (aria-*) and prefill (data-*) come after
 // disabled, so they are guarded with not-disabled, and prefill with not-aria-invalid and not-focus-visible as well.
 const fieldClasses = [
-  "w-full min-w-0 rounded-[var(--radius-input)] border border-[color:var(--input-border)] bg-[color:var(--input-resting)]",
+  "w-full min-w-0 rounded-[var(--radius-input)] border border-[color:var(--field-edge,var(--input-border))] bg-[color:var(--input-resting)]",
+  "data-[boundary=subtle]:[--field-edge:var(--border-subtle)] contrast-more:data-[boundary=subtle]:[--field-edge:var(--input-border)]",
   "px-[var(--space-padding-small)] text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)]",
   "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[color,background-color,border-color]",
   "hover:border-[color:var(--border-state-hover)] hover:bg-[color:var(--input-hover)]",
@@ -72,14 +73,17 @@ type InputProps = Omit<React.ComponentProps<"input">, "size"> &
   VariantProps<typeof inputVariants> & {
     /** Marks a value filled in for the user (autofill or a suggestion), as in the Figma Prefill state. */
     prefill?: boolean
+    /** Subtle is only for a documented, verified alternative visual identification cue. */
+    boundary?: "defined" | "subtle"
   }
 
-function Input({ className, type, size = "default", prefill = false, placeholder, ...props }: InputProps) {
+function Input({ className, type, size = "default", prefill = false, boundary = "defined", placeholder, ...props }: InputProps) {
   return (
     <input
       type={type}
       data-slot="input"
       data-size={size}
+      data-boundary={boundary}
       data-prefill={prefill ? "true" : undefined}
       placeholder={fieldPlaceholder(placeholder, type)}
       className={cn(inputVariants({ size }), isTextType(type) && filledClass, className)}

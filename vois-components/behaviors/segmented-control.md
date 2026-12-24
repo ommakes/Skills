@@ -2,7 +2,7 @@
 
 # Segmented control behavior
 
-Switch between 2 to 5 short, mutually exclusive views or modes shown side by side, such as List and Board.
+Switch between 2 to 4 short, mutually exclusive views or modes shown side by side, such as List and Board.
 
 **Use something else when:**
 
@@ -34,7 +34,7 @@ Switch between 2 to 5 short, mutually exclusive views or modes shown side by sid
 - **BHV-SEGMENTED-CONTROL-001** `native` Choosing an item checks it and unchecks the others. One item is chosen at a time.
 - **BHV-SEGMENTED-CONTROL-002** `native` Once an item is chosen, pressing it again keeps it chosen. The control never goes back to no choice.
 - **BHV-SEGMENTED-CONTROL-003** `differs` The chosen look moves to the new item. The slide follows the input, as motion-morphs.md Directional transition asks: pointer presses slide, Space or Enter swaps at once, so a keyboard user never waits on it. A press during a slide starts from where the fill is. Nothing slides on first placement or when the app sets the value. (DS-ANIMATION-003, DS-ANIMATION-004, DS-MOTION-001, DS-MOTION-006)
-- **BHV-SEGMENTED-CONTROL-004** `native` Without a starting value, nothing is chosen. Pass defaultValue or value. A segmented control with no choice reads as broken.
+- **BHV-SEGMENTED-CONTROL-004** `native` An uncontrolled group defaults to its first enabled direct item when no starting value is passed. Prefer explicit defaultValue or value; controlled groups must keep one valid value. Use 2–4 equal-width items and heights 28/36/48. Defined selected edge is required unless sufficient alternative cues are verified. White knob, dark text, Base elevation in both modes.
 - **BHV-SEGMENTED-CONTROL-005** `native` A disabled item cannot be focused or chosen, and arrow keys skip it.
 - **BHV-SEGMENTED-CONTROL-006** `native` Disabling the whole control disables every item.
 - **BHV-SEGMENTED-CONTROL-007** `supply` The control takes part in a form under a name, and a required control blocks submit until a choice is made. There is no hidden input: the value lives in React only. Use RadioGroup for a form choice, or put the value in a hidden input yourself.
@@ -68,5 +68,5 @@ Switch between 2 to 5 short, mutually exclusive views or modes shown side by sid
 
 - **BHV-SEGMENTED-CONTROL-021** `supply` Do not use it for a form choice that is submitted. Use RadioGroup.
 - **BHV-SEGMENTED-CONTROL-022** `supply` Do not use it to show panels of content. Use Tabs, which ties each item to its panel.
-- **BHV-SEGMENTED-CONTROL-023** `supply` Do not put more than 5 items or long labels in it. The labels do not wrap.
+- **BHV-SEGMENTED-CONTROL-023** `supply` Use 2 to 4 items; avoid long labels. The labels do not wrap.
 - **BHV-SEGMENTED-CONTROL-024** `supply` Do not import ToggleGroup or ToggleGroupItem from this item. Those names belong to vois-toggle-group.

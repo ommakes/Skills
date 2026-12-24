@@ -519,7 +519,7 @@
       "name": "vois-segmented-control",
       "type": "registry:ui",
       "title": "Vois Segmented Control",
-      "description": "shadcn/ui's ToggleGroup parts (Radix, type single) on Vois tokens, from the Figma Segments set: a 32 tall --segment-inactive track with --shape-subtle ends, a 28 tall --segment-active indicator with a --border-default edge and --shadow-base, focus, disabled, arrow keys with one tab stop, and no way back to no selection once a choice is made. A pointer press slides the chosen fill on --motion-duration-fast; keyboard choices and reduced motion swap it in place.",
+      "description": "shadcn/ui's ToggleGroup parts (Radix, type single) on Vois tokens, from the Figma Segments set: a 28/36/48 tall recessed track, 2–4 equal-width choices, white indicator with defined or reviewed subtle border and --shadow-base, focus, disabled, arrow keys with one tab stop, and no way back to no selection once a choice is made. A pointer press slides the chosen fill on --motion-duration-fast; keyboard choices and reduced motion swap it in place.",
       "dependencies": [
         "radix-ui"
       ],
@@ -540,7 +540,7 @@
       "name": "vois-toggle-group",
       "type": "registry:ui",
       "title": "Vois Toggle Group",
-      "description": "shadcn/ui's ToggleGroup parts (Radix, single or multiple) on Vois tokens, from the Figma Toggle Group Button set: joined 40 by 32 outline buttons with one shared --border-default line, --toggle-group-unselected, -hover, -selected and -disabled fills, a 2px --border-state-focus ring, and arrow keys with one tab stop.",
+      "description": "shadcn/ui's ToggleGroup parts (Radix, single or multiple) on Vois tokens, from the Figma Toggle Group Button set: joined outline buttons with a contextual --border-subtle line or defined --border-default fallback and accent selection, --toggle-group-unselected, -hover, -selected and -disabled fills, a 2px --border-state-focus ring, and arrow keys with one tab stop.",
       "dependencies": [
         "radix-ui"
       ],

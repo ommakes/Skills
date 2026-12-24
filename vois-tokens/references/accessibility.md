@@ -89,13 +89,13 @@ A focus indicator is an external ring, not a change to the control's border. Use
 
 `[DS-A11Y-004]`
 
-**Shared functional boundary.** Enabled inputs, textareas, selects, checkboxes, radios and switches use `--border-default` (the legacy `--input-border`, `--control-border` and `--switch-outline` names alias it). Measure the necessary visual information against its actual adjacent colors at rest and in every relevant state. Prefer at least 3:1 for a boundary that identifies the control.
+**Contextual or defined boundary.** WCAG 1.4.11 requires 3:1 for essential non-text visual information, not every border. Default standalone inputs, textareas, selects, checkboxes, radios and switches to `--border-default` (legacy aliases remain). Use the low-emphasis contextual treatment for recognizable grouped controls or raised surfaces only with sufficient verified alternative control and state cues. Measure actual adjacent composited colors at rest and in every relevant state. PASS = verified essential cues; NEEDS REVIEW = plausible but unverified alternative cues; FAIL = essential cues insufficient. A partial shadow, context alone or hover cannot automatically repair a failure.
 
 - `--border-subtle` (Black A4 / White A4) is only for a documented valid contextual alternative; a visible label alone does not locate the editing boundary, and separate contrast ratios do not add together.
 - `--border-pretty` is decorative, not a functional boundary. Hover and focus cannot fix a resting-state failure.
 - `prefers-contrast: more` strengthens the light default boundary; dark retains its own accessible default.
 - Disabled controls are exempt from the contrast minimum, but independent labels and meaningful read-only values are not. Keep read-only values selectable and at normal text contrast.
-- `--bg-recessed` aliases Black A1 / White A1; light focus is white, dark focus White A3. Use stronger hover and active/focus borders, and retain the negative border plus the external focus ring for invalid focused controls. Test actual composited colors on every supported surface.
+- `--bg-recessed` aliases Black A0-5 / White A1; light focus is white, dark focus White A3. Use stronger hover and active/focus borders, and retain the negative border plus the external focus ring for invalid focused controls. Test actual composited colors on every supported surface.
 
 ## Semantic HTML
 
@@ -158,3 +158,6 @@ After a client-side navigation, move focus to the new page's main heading (an `<
 ## Color and Meaning
 
 Never use color as the only signal for state. Error, success, and warning states always need a secondary indicator — an icon, a text label, or both. `[DS-A11Y-017]`
+
+
+For neutral segmented controls, use 2–4 equal-width items, white selected knob and dark text in both modes, Base elevation, and an actual contrast-qualified edge on the recessed track. Soft selected outline is review-required; choose stronger Border-Aux if Border-Default fails against the tinted track. No default checkmark. The high-contrast preference alone is not a conforming alternate presentation (W3C G174).
