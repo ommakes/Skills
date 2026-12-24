@@ -116,7 +116,7 @@ function Tokens({ page }: { page: ComponentPageData }) {
       </p>
       <div className="mt-4 flex flex-col gap-6">
         {page.tokens.map((g) => (
-          <div key={g.title} className="min-w-0 overflow-x-auto">
+          <div key={g.title} className="docs-table-wrap" role="region" aria-label={g.title + " token table"} tabIndex={0}>
             <table className={`w-full border-collapse text-left ${SMALL}`}>
               <caption className={`${H3} mb-2 text-left`}>{g.title}</caption>
               <thead>
@@ -182,7 +182,7 @@ export function ComponentPage({ page, titles }: { page: ComponentPageData; title
             )}
           </div>
 
-          <nav className="docs-toolbar" aria-label="On this page">
+          <nav className="docs-on-page" aria-label="On this page">
             {["button","card","input","segmented-control"].includes(page.slug) && <a className={LINK} href="#playground">Playground</a>}
             <a className={LINK} href="#try">Examples</a>
             <a className={LINK} href="#behavior">Behavior & anatomy</a>
@@ -225,7 +225,7 @@ export function ComponentPage({ page, titles }: { page: ComponentPageData; title
                   </div>
                 )}
                 {card.anatomy.length > 0 && (
-                  <div className="min-w-0 overflow-x-auto">
+                  <div className="docs-table-wrap" role="region" aria-label="Component parts table" tabIndex={0}>
                     <table className={`w-full border-collapse text-left ${SMALL}`}>
                       <caption className={`${H3} mb-2 text-left`}>Parts</caption>
                       <thead>
