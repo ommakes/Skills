@@ -131,7 +131,7 @@ export function App() {
           </a>
           <nav aria-label="Main" className="flex items-center gap-4 text-[length:var(--font-size-small)] sm:gap-6">
             <a className={LINK} href="/components/">Components</a>
-            <a className={LINK} href="/foundations/colors/">Foundations</a>
+            <a className={LINK} href="/foundations/tokens/">Foundations</a>
             <a className={`${LINK} hidden md:inline-flex`} href="https://www.vois.design">vois.design</a>
             <a className={LINK} href={`${REPO}/tree/main/registry`}>GitHub</a>
           </nav>
