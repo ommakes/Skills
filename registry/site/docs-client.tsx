@@ -74,10 +74,33 @@ $$<HTMLButtonElement>("[data-token]").forEach(b => b.onclick = () => inspect(b))
 $<HTMLButtonElement>("[data-inspector-copy]")?.addEventListener("click", () => { if (selected) copy(selected.dataset.token ?? "") })
 $<HTMLButtonElement>("[data-inspector-value-copy]")?.addEventListener("click", () => { if (selected) copy(selected.dataset[mode] ?? "") })
 $$("[data-token-mode]").forEach(el => el.onclick = () => setMode(el.dataset.tokenMode === "dark" ? "dark" : "light"))
-$$("[data-layer]").forEach(el => el.onclick = () => {
-  $$("[data-layer]").forEach(x => x.setAttribute("aria-pressed",String(x === el)))
-  $$("[data-layer-panel]").forEach(x => x.hidden = x.dataset.layerPanel !== el.dataset.layer)
-})
+function showLayer(layer: string) {
+  $("[data-layer]").forEach(x => x.setAttribute("aria-pressed",String(x.dataset.layer === layer)))
+  $("[data-layer-panel]").forEach(x => x.hidden = x.dataset.layerPanel !== layer)
+}
+$("[data-layer]").forEach(el => el.onclick = () => showLayer(el.dataset.layer!))
+const initialLayer = new URLSearchParams(location.search).get("layer")
+if(initialLayer && ["Global","Base","System","Component"].includes(initialLayer)) showLayer(initialLayer)
+
+const navDialog = $<HTMLDialogElement>("#docs-nav-dialog")
+const navOpen = $<HTMLButtonElement>("[data-nav-open]")
+if(navDialog && navOpen) {
+  navOpen.addEventListener("click", () => {
+    navDialog.showModal()
+    navOpen.setAttribute("aria-expanded","true")
+    document.documentElement.classList.add("docs-menu-open")
+    $<HTMLButtonElement>("[data-nav-close]",navDialog)?.focus()
+  })
+  $<HTMLButtonElement>("[data-nav-close]",navDialog)?.addEventListener("click",()=>navDialog.close())
+  navDialog.addEventListener("close",()=>{
+    navOpen.setAttribute("aria-expanded","false")
+    document.documentElement.classList.remove("docs-menu-open")
+    if(navOpen.getClientRects().length) navOpen.focus()
+  })
+  navDialog.addEventListener("click",e=>{if(e.target===navDialog)navDialog.close()})
+  $("a[href]",navDialog).forEach(a=>a.addEventListener("click",()=>navDialog.close()))
+  matchMedia("(min-width: 900px)").addEventListener("change",e=>{if(e.matches && navDialog.open)navDialog.close()})
+}
 $("[data-alpha]")?.addEventListener("click", e => {
   const button = e.currentTarget as HTMLButtonElement, alpha = button.getAttribute("aria-pressed") !== "true"
   button.setAttribute("aria-pressed",String(alpha)); button.textContent = alpha ? "Show solid scale" : "Show alpha scale"
@@ -173,7 +196,7 @@ function Playground({ id }: { id: string }) {
       <div className="docs-toolbar docs-workbench-toolbar"><p className="text-sm text-[color:var(--text-secondary)]" role="status">{status||"Use Tab, hover or press to see native interaction states."}</p><Button size="sm" variant="outline" onClick={()=>copy(code)}>Copy JSX</Button></div>
     </div>
     <div className="docs-inspector"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Properties</h3><Button variant="ghost" size="sm" onClick={()=>{setP(defaults(id));setTheme("light");setStatus("")}}>Reset</Button></div><InspectorSection><InspectorSectionTrigger>Configure</InspectorSectionTrigger><InspectorSectionContent>{controls}</InspectorSectionContent></InspectorSection></div>
-    <div className="docs-workbench-values"><h3 className="font-semibold">Measured values</h3><div className="docs-table-wrap"><table className="docs-table"><tbody>{[["Visible bounds",box.width+" × "+box.height+" px"],["Padding",box.padding],["Corner radius",box.radius],["Gap",box.gap],["Outline width / offset",box.ring+" / "+box.offset]].map(([label,value])=><tr key={label}><th>{label}</th><td className="font-mono">{value}</td></tr>)}</tbody></table></div><h3 className="font-semibold">Related authored tokens</h3><div className="docs-table-wrap"><table className="docs-table"><tbody>{tokenNames.map(name=>{const t=tokenData.find(t=>t.name===name);return t?<tr key={name}><th className="font-mono">{name}</th><td className="font-mono">{t[theme]}</td></tr>:null})}</tbody></table></div><p className="text-sm text-[color:var(--text-secondary)]">Bounds are computed from the rendered root. Token rows describe relevant authored values, not a complete slot-by-slot measurement. Hit targets and focus rings may extend outside the bounds.</p></div>
+    <div className="docs-workbench-values"><h3 className="font-semibold">Measured values</h3><div className="docs-table-wrap" tabIndex={0} role="region" aria-label="Scrollable measurement table"><table className="docs-table"><tbody>{[["Visible bounds",box.width+" × "+box.height+" px"],["Padding",box.padding],["Corner radius",box.radius],["Gap",box.gap],["Outline width / offset",box.ring+" / "+box.offset]].map(([label,value])=><tr key={label}><th>{label}</th><td className="font-mono">{value}</td></tr>)}</tbody></table></div><h3 className="font-semibold">Related authored tokens</h3><div className="docs-table-wrap" tabIndex={0} role="region" aria-label="Scrollable measurement table"><table className="docs-table"><tbody>{tokenNames.map(name=>{const t=tokenData.find(t=>t.name===name);return t?<tr key={name}><th className="font-mono">{name}</th><td className="font-mono">{t[theme]}</td></tr>:null})}</tbody></table></div><p className="text-sm text-[color:var(--text-secondary)]">Bounds are computed from the rendered root. Token rows describe relevant authored values, not a complete slot-by-slot measurement. Hit targets and focus rings may extend outside the bounds.</p></div>
   </div>
 }
 $$("[data-playground]").forEach(el => { const id=el.dataset.playground!;if(["button","card","input","segmented-control"].includes(id))createRoot(el).render(<Playground id={id}/>) })
