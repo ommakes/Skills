@@ -244,8 +244,6 @@ jobs:
         run: npm run docs:test
       - name: Range slider, slider field, number field, XY pad, angle, anchor, color and gradient controls in a real browser
         run: npm run controls:test
-      - name: TEMPORARY ColorField focus, 300 runs
-        run: node scripts/tmp-color-field-focus.mjs
       - name: Combobox against its behavior card, on the server and in a real browser
         run: npm run combobox:test
       - name: Reduced motion fades in place and never cuts (DS-ANIMATION-004), in the source and in a real browser
