@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { aliasMap, buildHarness, storyList } from "../harness/build.mjs";
 import { pageModels, readInputs } from "./component-pages.mjs";
+import { foundations, readDocsModel } from "./docs-model.mjs";
 
 const registryDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(registryDir, "site");
@@ -23,6 +24,8 @@ const registry = JSON.parse(readFileSync(join(registryDir, "registry.json"), "ut
 const inputs = readInputs(registryDir, join(registryDir, "..", "vois-components"));
 const { pages, problems } = pageModels({ ...inputs, stories: await storyList() });
 if (problems.length) throw new Error(`The component pages can't be built:\n- ${problems.join("\n- ")}`);
+const docs = readDocsModel(registryDir);
+if (docs.problems.length) throw new Error("The documentation tokens could not be resolved:\n- " + docs.problems.join("\n- "));
 const pageOf = new Map(pages.map((p) => [p.name, `/components/${p.slug}/`]));
 
 /** The first sentence of a description. A period inside a name such as `lib.ts` does not end it. */
@@ -54,6 +57,8 @@ mkdirSync(out, { recursive: true });
 await build({ ...shared, entryPoints: [join(site, "client.tsx")], outfile: join(out, "site.js"), format: "iife", platform: "browser", target: "es2022", minify: true });
 
 // Inside the registry folder, so the bundle can still find react in node_modules.
+await build({ ...shared, entryPoints: [join(site, "docs-client.tsx")], outfile: join(out, "docs.js"), format: "iife", platform: "browser", target: "es2022", minify: true });
+writeFileSync(join(out, "docs-tokens.json"), JSON.stringify(docs.tokens));
 const tmp = mkdtempSync(join(registryDir, ".site-build-"));
 let body;
 try {
@@ -85,7 +90,7 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
 <link rel="icon" href="https://www.vois.design/icon">
 <link rel="preload" href="/familjen-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark")</script>
+<script>try { var mode=localStorage.getItem("vois-docs-theme"); if(mode==="dark"||(!mode&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark") } catch { if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark") }</script>
 </head>
 <body>
 <div id="root">${body}</div>
@@ -104,11 +109,11 @@ console.log(`Built the registry page: ${items.length} items`);
 await buildHarness({ base: "/harness/", out: join(out, "harness") });
 
 const pagesTmp = mkdtempSync(join(registryDir, ".site-build-"));
-let renderPage;
+let renderPage, renderCatalog, renderFoundation;
 try {
   const server = join(pagesTmp, "pages.mjs");
   await build({ ...shared, entryPoints: [join(site, "pages-server.tsx")], outfile: server, format: "esm", platform: "node", packages: "external" });
-  renderPage = (await import(pathToFileURL(server).href)).render;
+  ({ render: renderPage, renderCatalog, renderFoundation } = await import(pathToFileURL(server).href));
 } finally {
   rmSync(pagesTmp, { recursive: true, force: true });
 }
@@ -140,12 +145,37 @@ for (const page of pages) {
 <link rel="icon" href="https://www.vois.design/icon">
 <link rel="preload" href="/familjen-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark")</script>
+<script>try { var mode=localStorage.getItem("vois-docs-theme"); if(mode==="dark"||(!mode&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark") } catch { if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark") }</script>
 </head>
 <body>
 ${html}
+<script src="/docs.js"></script>
 </body>
 </html>
 `);
 }
 console.log(`Built ${pages.length} component pages and the harness`);
+
+// Documentation routes share the component page stylesheet, font, sidebar and client.
+function writeDoc(path, title, description, html) {
+  const dir = join(out, ...path.split("/").filter(Boolean));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.html"), `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}: Vois design system</title>
+<meta name="description" content="${escape(description)}">
+<link rel="canonical" href="https://registry.voisdesign.com${path}">
+<link rel="icon" href="https://www.vois.design/icon">
+<link rel="preload" href="/familjen-grotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script>try { var mode=localStorage.getItem("vois-docs-theme"); if(mode==="dark"||(!mode&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark") } catch { if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark") }</script>
+</head>
+<body>${html}<script src="/docs.js"></script></body>
+</html>`);
+}
+writeDoc("/components/", "Components", "Browse the Vois component registry.", renderCatalog(items, titles));
+for (const page of foundations) {
+  writeDoc("/foundations/" + page.id + "/", page.title, page.description, renderFoundation(page, docs.tokens, titles));
+}
+console.log("Built the component catalog and " + foundations.length + " foundation pages.");
