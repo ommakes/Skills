@@ -7,20 +7,16 @@ Border-Default stays functional; Border-Subtle is an opt-in contextual edge with
 
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
-## Proposed: consolidate Gray-5-5 into the 12-step scale (not approved; no primitive changes yet)
+## Approved: Gray-6 consolidation (2026-12-24)
 
-Current neighboring Figma steps: Gray-4 #CBCBCB, Gray-5 #B1B1B1, Gray-5-5 #858585, Gray-6 #8F8F8F, Gray-7 #6F6F6F, Gray-8 #505050. The extra step reverses tonal order; code Gray-6 is #7E7E7E.
-- Set Gray-6 to #858585 in both modes; repoint light Border-Default from Gray-5-5 to Gray-6, preserving its exact color. Keep dark Border-Default on Gray-5.
-- Gray-5 serves dark resting/hint/icon/border roles and light disabled icons; Gray-7 serves light hover border and subtle icons. Leave both unchanged. Gray-6 directly serves light disabled text, dark disabled action text and dark Icon-Subtle. Audit those rendered roles before migration, use an appropriate stronger semantic icon role for essential icons. Gray-4/8 remain unchanged.
-- Migrate direct consumers and swatches, then retire the extra primitive; keep deprecated CSS --gray-5-5 aliasing --gray-6 during migration. Do not remove the Figma variable until bindings are audited. Review all surfaces, especially elevated dark ones and the light tinted track.
-- #858585 contrast against white is 3.69:1 and against #EFEFEF is 3.22:1. Figma's current #8F8F8F is only 2.81:1 against #EFEFEF. No blanket compliance claim.
+Gray-6 is #858585 in both modes. Light Border-Default aliases Gray-6; dark stays Gray-5. Gray-5-5 is a deprecated compatibility alias only, not a thirteenth primitive. In Figma the legacy variable is hidden from publishing and relocated outside the active Gray scale; the two redundant swatches are hidden and rebound. All 20 pages and local paint/effect styles were audited for direct legacy bindings; no other direct uses were found. Disabled text (light) and disabled link text (dark) retain their Gray-6 alias; disabled controls are exempt from WCAG 1.4.11 and disabled text from 1.4.3. Dark Icon-Subtle uses Gray-5 rather than Gray-6 because interactive dots, slider stops, handles, and generic avatar glyphs need contrast on elevated surfaces. Gray-6 on the code popup is 2.78:1; Gray-5 is 4.79:1. Dark subtle and resting icon colors now match intentionally. Actual nonstandard surfaces and full rendered states still require review. Neighboring steps and alpha scales unchanged.
 
 ## To do in Figma (re-export the color variables)
 
 Read in the file on 2026-12-22: the overlay scales and `Border-Subtle` are newer in Figma than in `source/figma-export.json`. The registry follows the export, so its hover and pressed fills are stronger than the Figma ones, and the marks on a dark Slider Field are fainter.
 
 - `Black-A1` to `Black-A12` and `White-A1` to `White-A12` have new values, for example `Black-A1` 2.2% (export 4%), `Black-A2` 5.7% (8%), dark `White-A2` 2.8% (8%) and dark `White-A3` 7.2% (12%).
-- The approved semantic aliases (Border-Default, Border-Subtle, Border-Pretty, Bg-Recessed, input/control/switch states) are updated in the snapshot; do not change global palette values as part of this migration. A complete Figma re-export and dependent audit are still pending. Code keeps Gray-5 for the dark default boundary: the snapshot Gray-6 is #7e7e7e (Figma #8f8f8f) and fails on the dark popup surface at 2.53:1. Do not weaken the boundary pending palette reconciliation.
+- The approved semantic aliases (Border-Default, Border-Subtle, Border-Pretty, Bg-Recessed, input/control/switch states) are updated in the snapshot; do not change global palette values as part of this migration. A complete Figma re-export and dependent audit are still pending. Code and Figma keep Gray-5 for the dark default boundary: consolidated Gray-6 #858585 fails on the code dark popup at 2.78:1. The remaining alpha differences are a separate reconciliation.
 - Re-export, then look at every component in both modes, because these values are used in most of them.
 
 ## Done on 2026-12-22 (lighter field edges, registry 0.59.0)

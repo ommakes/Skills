@@ -349,7 +349,7 @@ test("edges: field, filled, checkbox, radio and switch share the functional boun
   const { grayOf, worst, surfaces } = edgeColors;
   for (const mode of [0, 1]) {
     const g = grayOf("--border-default", mode), s = surfaces(mode);
-    assert.equal(g, grayOf(mode ? "--gray-5" : "--gray-5-5", mode));
+    assert.equal(g, grayOf(mode ? "--gray-5" : "--gray-6", mode));
     for (const [token, list] of [["--input-border", s.field], ["--border-state-filled", s.field], ["--control-border", s.control], ["--switch-outline", s.switch]]) {
       assert.equal(grayOf(token, mode), g, token);
       const w = worst(g, list);
@@ -754,5 +754,38 @@ test("segmented track: test actual composite, never count a decorative shadow as
     const t = track(surface, 0);
     const strong = over(parse(value("--border-aux", 0)), t);
     assert.ok(ratio(strong, t) >= 3, surface + ": stronger edge fallback");
+  }
+});
+
+
+test("gray palette: twelve ordered primitives and a deprecated alias only", () => {
+  const { grayOf, value, parse } = edgeColors;
+  const t = realExport.tokens;
+  assert.deepEqual(Object.keys(t).filter(k => /^--gray-\d+(?:-\d+)?$/.test(k) && !String(t[k]).startsWith("=")).sort(), Array.from({length: 12}, (_, i) => "--gray-" + (i + 1)).sort());
+  assert.equal(t["--gray-6"], "#858585");
+  assert.equal(t["--gray-5-5"], "=--gray-6");
+  assert.deepEqual(t["--border-default"], ["=--gray-6", "=--gray-5"]);
+  assert.deepEqual(t["--text-state-disabled"], ["=--gray-6", "=--white-a6"]);
+  assert.deepEqual(t["--action-text-disabled"], ["=--text-state-disabled", "=--gray-6"]);
+  assert.deepEqual(t["--icon-subtle"], ["=--gray-7", "=--gray-5"]);
+  for (const mode of [0, 1]) {
+    const steps = Array.from({ length: 12 }, (_, i) => parse(value("--gray-" + (i + 1), mode)).c);
+    assert.ok(steps.every((rgb, i) => i === 0 || rgb.every((v, channel) => v < steps[i - 1][channel])));
+    assert.equal(grayOf("--gray-5-5", mode), grayOf("--gray-6", mode));
+  }
+  for (const [k, v] of Object.entries(t)) if (k !== "--gray-5-5") assert.ok(!JSON.stringify(v).includes("=--gray-5-5"), k);
+});
+
+test("subtle icons retain 3:1 on standard surfaces and composited generic avatar fills", () => {
+  const { value, parse, ratio } = edgeColors;
+  const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
+  for (const mode of [0, 1]) {
+    const icon = parse(value("--icon-subtle", mode)).c;
+    for (const surface of ["--bg-background", "--bg-card", "--bg-subtle", "--elevation-surface-raised", "--elevation-surface-popup"]) {
+      const bg = parse(value(surface, mode)).c;
+      assert.ok(ratio(icon, bg) >= 3, surface + ": subtle icon");
+      const avatar = over(parse(value("--avatar-generic", mode)), bg);
+      assert.ok(ratio(icon, avatar) >= 3, surface + ": generic avatar glyph");
+    }
   }
 });

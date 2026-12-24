@@ -575,7 +575,7 @@ test("NumberField: soft gray at rest, and the active edge in use, also under the
 });
 
 test("prefers-contrast: more strengthens the light functional edge and leaves dark alone", { skip }, async () => {
-  for (const [theme, contrast, gray] of [["light", "no-preference", "--gray-5-5"], ["light", "more", "--gray-7"], ["dark", "no-preference", "--gray-5"], ["dark", "more", "--gray-5"]]) {
+  for (const [theme, contrast, gray] of [["light", "no-preference", "--gray-6"], ["light", "more", "--gray-7"], ["dark", "no-preference", "--gray-5"], ["dark", "more", "--gray-5"]]) {
     const { page } = await open("input", { theme, contrast });
     await away(page);
     await look(page, page.locator("[data-slot=input]").first(), "--input-resting", gray, `${theme}, contrast ${contrast}`);

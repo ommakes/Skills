@@ -167,7 +167,7 @@
   --blurple-a9: oklch(0.6386 0.1963 278 / 0.698);
   --border-accent: var(--blue-10);
   --border-aux: var(--black);
-  --border-default: var(--gray-5-5);
+  --border-default: var(--gray-6);
   --border-info: var(--blue-10);
   --border-negative: var(--tomato-8);
   --border-notice: var(--yellow-9);
@@ -314,8 +314,8 @@
   --gray-3: oklch(0.9128 0 0);
   --gray-4: oklch(0.8421 0 0);
   --gray-5: oklch(0.7604 0 0);
-  --gray-5-5: oklch(0.6167 0 0);
-  --gray-6: oklch(0.5931 0 0);
+  --gray-5-5: var(--gray-6);
+  --gray-6: oklch(0.6167 0 0);
   --gray-7: oklch(0.5417 0 0);
   --gray-8: oklch(0.4313 0 0);
   --gray-9: oklch(0.325 0 0);
@@ -1050,6 +1050,7 @@
   --glass-tint-standard: var(--white-a3);
   --glass-tint-strong: var(--white-a4);
   --glass-tint-subtle: var(--white-a2);
+  --gray-5-5: var(--gray-6);
   --icon-accent: var(--blue-7);
   --icon-auxiliary: var(--black);
   --icon-hint: var(--gray-10);
@@ -1065,7 +1066,7 @@
   --icon-state-disabled: var(--white-a6);
   --icon-state-hover: var(--white);
   --icon-state-resting: var(--gray-5);
-  --icon-subtle: var(--gray-6);
+  --icon-subtle: var(--gray-5);
   --icon-transparent: var(--white-a4);
   --input-active: var(--white-a2);
   --input-border: var(--border-default);
