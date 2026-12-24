@@ -224,4 +224,4 @@ If the project has no Motion dependency, don't add one just for this. Keep both 
 
 ### Recessed surfaces
 
-`--bg-recessed` aliases Black A1 in light and White A1 in dark. It follows the parent surface and is not an elevation tier. Pair interactive recessed surfaces with the functional `--border-default` unless a contextual alternative passes DS-A11Y-004. Existing elevation tiers and scrims are unchanged.
+`--bg-recessed` aliases Black A0-5 in light and White A1 in dark. It follows the parent surface and is not an elevation tier. Pair interactive recessed surfaces with the functional `--border-default` unless a contextual alternative passes DS-A11Y-004. `--bg-recessed-strong` aliases Black A2 / White A4 for neutral segmented tracks. White selected knobs use existing Base elevation, which is transparent in dark. Existing elevation tiers and scrims are unchanged.

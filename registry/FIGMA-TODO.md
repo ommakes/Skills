@@ -1,6 +1,19 @@
 # Figma to-do
 
+## Contextual controls (2026-12-24)
+
+Border-Default stays functional; Border-Subtle is an opt-in contextual edge with independently verified essential cues. Segment-Inactive now aliases Bg-Recessed-Strong (Black A2 / White A4); white knob / dark text, Base shadow. Defined, strong and review-required subtle treatments in code. Figma toggle-selected uses Bg-Accent; toggle-disabled uses Bg-Disabled. Black A0-5 added at 1.5% in Figma (8-bit export #00000004, approximately 1.57%). Existing global alpha/Gray-6 discrepancies remain; do not change primitives without the palette audit.
+
+
 What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
+
+## Proposed: consolidate Gray-5-5 into the 12-step scale (not approved; no primitive changes yet)
+
+Current neighboring Figma steps: Gray-4 #CBCBCB, Gray-5 #B1B1B1, Gray-5-5 #858585, Gray-6 #8F8F8F, Gray-7 #6F6F6F, Gray-8 #505050. The extra step reverses tonal order; code Gray-6 is #7E7E7E.
+- Set Gray-6 to #858585 in both modes; repoint light Border-Default from Gray-5-5 to Gray-6, preserving its exact color. Keep dark Border-Default on Gray-5.
+- Gray-5 serves dark resting/hint/icon/border roles and light disabled icons; Gray-7 serves light hover border and subtle icons. Leave both unchanged. Gray-6 directly serves light disabled text, dark disabled action text and dark Icon-Subtle. Audit those rendered roles before migration, use an appropriate stronger semantic icon role for essential icons. Gray-4/8 remain unchanged.
+- Migrate direct consumers and swatches, then retire the extra primitive; keep deprecated CSS --gray-5-5 aliasing --gray-6 during migration. Do not remove the Figma variable until bindings are audited. Review all surfaces, especially elevated dark ones and the light tinted track.
+- #858585 contrast against white is 3.69:1 and against #EFEFEF is 3.22:1. Figma's current #8F8F8F is only 2.81:1 against #EFEFEF. No blanket compliance claim.
 
 ## To do in Figma (re-export the color variables)
 

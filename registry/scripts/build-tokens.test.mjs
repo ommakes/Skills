@@ -368,7 +368,12 @@ test("edges: the contrast preference strengthens the shared light edge", () => {
 
 test("semantic roles: recessed, subtle, pretty and state aliases", () => {
   const t = realExport.tokens;
-  assert.deepEqual(t["--bg-recessed"], ["=--black-a1", "=--white-a1"]);
+  assert.deepEqual(t["--bg-recessed"], ["=--black-a0-5", "=--white-a1"]);
+  assert.equal(t["--black-a0-5"], "#00000004");
+  assert.deepEqual(t["--bg-recessed-strong"], ["=--black-a2", "=--white-a4"]);
+  assert.equal(t["--segment-inactive"], "=--bg-recessed-strong");
+  assert.equal(t["--segment-active"], "=--white");
+  assert.equal(t["--segment-focus-ring"], "=--border-state-focus");
   assert.deepEqual(t["--border-subtle"], ["=--black-a4", "=--white-a4"]);
   assert.deepEqual(t["--border-pretty"], ["=--gray-3", "=--white-a2"]);
   for (const name of ["--input-resting", "--control-off", "--switch-off"]) assert.equal(t[name], "=--bg-recessed");
@@ -732,4 +737,22 @@ test("motion-tokens.ts: an alias resolves to its value, and an unknown name, a b
   assert.throws(() => motionTs(v({ ...base, "--motion-duration": "50ms" })), /not this name/);
   assert.doesNotMatch(motionTs(v({ "--motion-duration-fast": "150ms" })), /motionSpring/, "no base duration, no spring");
   assert.match(motionTs(v(base)), /bounce: 0, duration: motionDuration\.base/);
+});
+
+test("segmented track: test actual composite, never count a decorative shadow as contrast", () => {
+  const { value, parse, ratio } = edgeColors;
+  const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
+  const track = (surface, mode) => over(parse(value("--segment-inactive", mode)), parse(value(surface, mode)).c);
+  const white = parse(value("--segment-active", 0)).c;
+  const lightTrack = track("--bg-card", 0);
+  assert.ok(ratio(white, lightTrack) < 3, "a white knob on a pale track is not enough");
+  const lightEdge = parse(value("--border-default", 0)).c;
+  assert.ok(ratio(lightEdge, lightTrack) >= 3, "defined edge on light card track");
+  for (const surface of ["--bg-background", "--bg-card", "--bg-subtle", "--elevation-surface-popup"]) {
+    const darkTrack = track(surface, 1);
+    assert.ok(ratio(white, darkTrack) >= 3, surface + ": white knob distinguishes selection");
+    const t = track(surface, 0);
+    const strong = over(parse(value("--border-aux", 0)), t);
+    assert.ok(ratio(strong, t) >= 3, surface + ": stronger edge fallback");
+  }
 });
