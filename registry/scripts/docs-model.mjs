@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { declarations, resolve, tokenFileProblems } from "./component-pages.mjs";
 
 export const foundations = [
+  { id: "tokens", title: "Token architecture", description: "Understand how Vois translates primitive values into themes, semantic roles and component decisions." },
   { id: "colors", title: "Colors", description: "Explore palette steps, theme roles, semantic colors and component states." },
   { id: "typography", title: "Typography", description: "Type sizes, line heights, weights and font roles." },
   { id: "spacing", title: "Spacing", description: "The spacing scale and its semantic aliases for layout and components." },
