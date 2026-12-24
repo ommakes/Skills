@@ -406,7 +406,8 @@ test("ColorField: opens a named popover, changes the color, and Escape gives foc
   assert.match(await field.innerText(), /#00ff00/);
   await page.keyboard.press("Escape");
   await popup.waitFor({ state: "detached" });
-  assert.ok(await field.evaluate((el) => el === document.activeElement));
+  // Radix gives focus back in a setTimeout(0) after the panel leaves the page, so a read right after can come too early.
+  await page.waitForFunction((el) => el === document.activeElement, await field.elementHandle(), { timeout: 2000 });
   assert.deepEqual(errors, []);
   await page.close();
 });

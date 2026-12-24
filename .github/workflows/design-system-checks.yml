@@ -240,6 +240,8 @@ jobs:
         run: npm run behavior-cards:test
       - name: Component pages built from the cards, stories and tokens
         run: npm run component-pages:test
+      - name: Documentation token layers, alias paths and foundation routes
+        run: npm run docs:test
       - name: Range slider, slider field, number field, XY pad, angle, anchor, color and gradient controls in a real browser
         run: npm run controls:test
       - name: Combobox against its behavior card, on the server and in a real browser
@@ -257,6 +259,9 @@ jobs:
 
       - name: Build the registry (shadcn validates every item against its schema)
         run: npm run build
+      # Reads the built pages in public/, so it has to come after the build.
+      - name: Documentation on narrow screens, navigation and table scrolling, in a real browser
+        run: npm run docs-responsive:test
 
   # Its own job: it is the only check that needs a newer Node (module.stripTypeScriptTypes, 22.13+),
   # and moving the whole job would change the runtime of every other check.
