@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Consolidated Gray-5-5 into Gray-6 (#858585 in both modes); light functional borders unchanged, dark borders stay Gray-5. Deprecated CSS alias retained. Dark Icon-Subtle changes to Gray-5 for elevated-surface contrast; disabled text aliases retained. Added palette ordering, alias and composite icon contrast regression tests.
+
 ## [0.60.0] - 2026-12-23
 
 - Shared functional borders, recessed surfaces, disabled/focus/error state aliases and stronger contrast preference. Gray-5-5 light; Gray-5 dark in code to keep the popup boundary at 3:1 pending Figma palette reconciliation. No global primitive or scrim changes.

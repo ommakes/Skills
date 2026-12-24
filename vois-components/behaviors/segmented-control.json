@@ -1,7 +1,7 @@
 {
   "id": "segmented-control",
   "name": "Segmented control",
-  "purpose": "Switch between 2 to 5 short, mutually exclusive views or modes shown side by side, such as List and Board.",
+  "purpose": "Switch between 2 to 4 short, mutually exclusive views or modes shown side by side, such as List and Board.",
   "notFor": [
     {
       "use": "RadioGroup",
@@ -77,10 +77,10 @@
     {
       "id": "BHV-SEGMENTED-CONTROL-004",
       "group": "interaction",
-      "text": "Without a starting value, nothing is chosen.",
+      "text": "An uncontrolled group defaults to its first enabled direct item when no starting value is passed.",
       "support": "native",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: the uncontrolled value starts as defaultValue or an empty string",
-      "note": "Pass defaultValue or value. A segmented control with no choice reads as broken.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: the uncontrolled value starts as defaultValue or the first enabled direct item",
+      "note": "Prefer explicit defaultValue or value; controlled groups must keep one valid value. Use 2–4 equal-width items and heights 28/36/48. Defined selected edge is required unless sufficient alternative cues are verified. White knob, dark text, Base elevation in both modes.",
       "rules": []
     },
     {
@@ -181,7 +181,7 @@
       "group": "state",
       "text": "The control keeps its width when the choice moves.",
       "support": "native",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: every item uses the chosen item's layout (2px inset and 12px label padding)",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: every item uses the chosen item's layout (3/3/4px inset and 12px label padding)",
       "rules": []
     },
     {
@@ -239,7 +239,7 @@
     {
       "id": "BHV-SEGMENTED-CONTROL-023",
       "group": "mistake",
-      "text": "Do not put more than 5 items or long labels in it. The labels do not wrap.",
+      "text": "Use 2 to 4 items; avoid long labels. The labels do not wrap.",
       "support": "supply",
       "rules": []
     },

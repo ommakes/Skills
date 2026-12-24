@@ -2128,12 +2128,6 @@
           ]
         },
         {
-          "rule": "DS-A11Y-004",
-          "via": [
-            "mentions"
-          ]
-        },
-        {
           "rule": "DS-A11Y-016",
           "via": [
             "card"
@@ -4448,11 +4442,11 @@
       "registry": "vois-radio-group",
       "card": {
         "id": "radio-group",
-        "rows": 20,
+        "rows": 21,
         "support": {
           "differs": 4,
           "native": 10,
-          "supply": 6
+          "supply": 7
         }
       },
       "jobs": [
@@ -4477,11 +4471,17 @@
         {
           "rule": "DS-A11Y-004",
           "via": [
-            "mentions"
+            "card"
           ]
         },
         {
           "rule": "DS-A11Y-016",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-017",
           "via": [
             "card"
           ]
@@ -5404,10 +5404,10 @@
       "registry": "vois-switch",
       "card": {
         "id": "switch",
-        "rows": 17,
+        "rows": 18,
         "support": {
           "differs": 1,
-          "native": 9,
+          "native": 10,
           "supply": 7
         }
       },
@@ -5431,7 +5431,7 @@
         {
           "rule": "DS-A11Y-004",
           "via": [
-            "mentions"
+            "card"
           ]
         },
         {
@@ -6201,7 +6201,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "rendered",
-      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for UI components and graphical objects. One exception: the resting edge of a text field, textarea or select trigger (`--input-border`) may be lighter when the field has a visible label that stays visible, because the label shows where the field is (WCAG 1.4.11). A placeholder is not a label. A field with no visible label needs a 3:1 edge (`--control-border`), and `prefers-contrast: more` brings the 3:1 edge back everywhere. The exception covers nothing else: the placeholder, the focus ring, the active and error edges, and the outline of a Checkbox, Radio or Switch keep their minimums."
+      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text and Base elevation; validate selected boundary against the track. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators."
     },
     "DS-A11Y-005": {
       "category": "DS-A11Y",

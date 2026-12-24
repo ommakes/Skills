@@ -4,16 +4,16 @@
 // ToggleGroupItem: those names belong to vois-toggle-group (joined outline buttons, one or many on).
 //
 // From the Figma Segments set (Selectors page):
-//   Track: 32 tall (--size-32), --segment-inactive, outer corners --shape-subtle (Figma binds
+//   Track: 28/36/48 tall, --segment-inactive aliases --bg-recessed-strong. Outer corners --shape-subtle (Figma binds
 //     --radius-buttons-and-controls, 6px; the set is not a capsule).
 //   Inactive: label --text-state-resting, 16/24 medium.
-//   Active: a 28 tall indicator (--size-28) inset 2px in the cell (half of 32 minus 28), --radii-6 corners, --segment-active fill,
-//     1px --border-pretty edge, --shadow-base (Figma's Elevation/Base style), label --text-on-light.
+//   Active: a white indicator inset 3/3/4px, --segment-active fill,
+//     1px --border-default edge (subtle is explicit and requires review), --shadow-base (Figma's Elevation/Base style), label --text-on-light.
 //   Active focus: the indicator edge becomes 2px --segment-focus-ring.
 //   Inactive focus: the cell fills with --segment-focus-inactive and gets a 2px --segment-focus-ring ring
 //     inside it.
 //   Disabled: the cell fills with --segment-disabled, label --text-state-disabled.
-// Every item uses the active layout (2px inset, 12px label padding), so the control does not change
+// Every item uses the active layout (shared inset and label padding), so the control does not change
 // width when the choice moves. Items are at least --hit-area-min tall to the pointer, and
 // --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
 //
@@ -21,7 +21,7 @@
 // Enter chooses. Once a value is chosen it cannot be cleared: pressing the chosen item again does
 // nothing, because Radix single ToggleGroup would otherwise send "" and leave no selection.
 //
-// Use it for 2 to 5 short, mutually exclusive views or modes shown side by side (vois-components JOB-SWITCH-VIEWS,
+// Use it for 2 to 4 short, mutually exclusive views or modes shown side by side (vois-components JOB-SWITCH-VIEWS,
 // and the ToggleGroup answer to LOOKALIKE-003). For a choice inside a form, use RadioGroup. For panels
 // of content, use Tabs.
 //
@@ -45,6 +45,9 @@ type SegmentedControlProps = Omit<
   React.ComponentProps<typeof ToggleGroupPrimitive.Root>,
   "type" | "value" | "defaultValue" | "onValueChange"
 > & {
+  size?: "compact" | "default" | "large"
+  /** Subtle requires verified alternative selected-state identification. Strong uses Border-Aux on tinted surfaces. */
+  treatment?: "defined" | "subtle" | "strong"
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
@@ -77,6 +80,8 @@ function boxIn(root: HTMLElement, el: Element): Box {
 function SegmentedControl({
   className,
   children,
+  size = "default",
+  treatment = "defined",
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -85,7 +90,10 @@ function SegmentedControl({
   ref,
   ...props
 }: SegmentedControlProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "")
+  const items = React.Children.toArray(children).filter(React.isValidElement)
+  const first = items.find((item) => item.type === SegmentedControlItem && !(item.props as { disabled?: boolean }).disabled)
+  const firstValue = first ? (first.props as { value?: string }).value : undefined
+  const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? firstValue ?? "")
   const controlled = valueProp !== undefined
   const value = controlled ? valueProp : uncontrolled
   const rootRef = React.useRef<HTMLDivElement | null>(null)
@@ -170,6 +178,9 @@ function SegmentedControl({
     <ToggleGroupPrimitive.Root
       ref={setRoot}
       data-slot="segmented-control"
+      data-size={size}
+      data-treatment={treatment}
+      data-segment-count={items.length}
       data-slide={slide ? "" : undefined}
       data-sliding={slide && slide.phase !== "settle" ? "" : undefined}
       type="single"
@@ -184,7 +195,11 @@ function SegmentedControl({
         onKeyDown?.(event)
       }}
       className={cn(
-        "group/segments relative isolate inline-flex h-[var(--size-32)] w-fit items-stretch rounded-[var(--shape-subtle)] bg-[color:var(--segment-inactive)]",
+        "group/segments relative isolate inline-grid grid-flow-col auto-cols-fr h-[var(--segment-height)] w-fit items-stretch rounded-[var(--segment-radius)] bg-[color:var(--segment-inactive)]",
+        "[--segment-edge:var(--border-default)] data-[treatment=subtle]:[--segment-edge:var(--border-subtle)] data-[treatment=strong]:[--segment-edge:var(--border-aux)] contrast-more:[--segment-edge:var(--border-aux)] contrast-more:data-[treatment=subtle]:[--segment-edge:var(--border-aux)]",
+        size === "compact" ? "[--segment-height:var(--size-28)] [--segment-inset:3px] [--segment-radius:8px] [--segment-font:var(--font-size-tiny)] [--segment-line:var(--line-height-tiny)]" :
+          size === "large" ? "[--segment-height:var(--size-48)] [--segment-inset:var(--space-4)] [--segment-radius:12px] [--segment-font:var(--font-size-small)] [--segment-line:var(--line-height-small)]" :
+          "[--segment-height:var(--size-36)] [--segment-inset:3px] [--segment-radius:8px] [--segment-font:var(--font-size-xsmall)] [--segment-line:var(--line-height-xsmall)]",
         className
       )}
       {...props}
@@ -221,25 +236,27 @@ function SegmentedControl({
 }
 
 const toggleGroupItemClasses = [
-  "group/segment relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center px-[calc((var(--size-32)-var(--size-28))/2)] whitespace-nowrap select-none",
-  "first:rounded-l-[var(--shape-subtle)] last:rounded-r-[var(--shape-subtle)]",
-  "text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
+  "group/segment relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center px-[var(--segment-inset)] whitespace-nowrap select-none",
+  "first:rounded-l-[var(--segment-radius)] last:rounded-r-[var(--segment-radius)]",
+  "text-[length:var(--segment-font)] leading-[var(--segment-line)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
   // On a coarse pointer the items are --hit-area-coarse (48) tall to the pointer, as on the Button (DS-A11Y-001).
   "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
   "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] focus-visible:bg-[color:var(--segment-focus-inactive)]",
-  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] data-[state=on]:focus-visible:outline-transparent",
+  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] data-[state=on]:not-disabled:[font-weight:var(--font-weight-semi-bold)] data-[state=on]:focus-visible:outline-transparent",
+  "hover:not-disabled:not-focus-visible:bg-[color:var(--bg-hover)] active:not-disabled:not-focus-visible:bg-[color:var(--bg-pressed)] aria-invalid:not-disabled:outline-2 aria-invalid:not-disabled:outline-[color:var(--border-negative)]",
   "disabled:cursor-not-allowed disabled:bg-[color:var(--segment-disabled)] disabled:text-[color:var(--text-state-disabled)]",
 ]
 
 const toggleGroupIndicatorClasses = [
-  "inline-flex h-[var(--size-28)] w-full items-center justify-center gap-[var(--space-8)] rounded-[var(--radii-6)] px-[var(--space-12)]",
+  "inline-flex h-[calc(var(--segment-height)-2*var(--segment-inset))] w-full items-center justify-center gap-[var(--space-8)] rounded-[calc(var(--segment-radius)-var(--segment-inset))] px-[var(--space-12)]",
   "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
-  "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
+  "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--segment-edge),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-enabled/segment:group-focus-visible/segment:shadow-[inset_0_0_0_2px_var(--segment-focus-ring),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-disabled/segment:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
+  "forced-colors:group-data-[state=on]/segment:outline-2 forced-colors:group-data-[state=on]/segment:outline-[Highlight]",
   // While the thumb slides it is the one fill on screen: the items' own fills hide, and through the settle frame they
   // change without a fade, so the new fill is simply there when the thumb goes.
   "group-data-[sliding]/segments:bg-transparent! group-data-[sliding]/segments:shadow-none! group-data-[slide]/segments:transition-none!",
@@ -248,7 +265,7 @@ const toggleGroupIndicatorClasses = [
 // The fill that slides: the chosen look (fill, 1px edge, Base shadow) on its own layer under the labels. It moves with
 // transform only, origin at its left edge, over --motion-duration-fast. Nothing else animates on it.
 const thumbClasses = [
-  "pointer-events-none absolute z-[-1] origin-left rounded-[var(--radii-6)] bg-[color:var(--segment-active)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
+  "pointer-events-none absolute z-[-1] origin-left rounded-[calc(var(--segment-radius)-var(--segment-inset))] bg-[color:var(--segment-active)] shadow-[inset_0_0_0_1px_var(--segment-edge),var(--shadow-base)]",
   "transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] will-change-transform motion-reduce:transition-none",
   "forced-colors:hidden",
 ]

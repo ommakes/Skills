@@ -4,6 +4,11 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.61.0] - 2026-12-24
+
+### Changed
+- Twelve-step neutral palette: Gray-6 #858585 in both modes, light Border-Default aliases Gray-6, dark retains Gray-5. Gray-5-5 is deprecated as an alias only. Dark Icon-Subtle uses Gray-5 for essential affordance contrast; disabled text mappings remain.
+
 ## [1.60.0] - 2026-12-23
 
 ### Changed

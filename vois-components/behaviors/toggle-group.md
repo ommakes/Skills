@@ -2,7 +2,7 @@
 
 # Toggle group behavior
 
-Keep a button pressed until it is pressed again, such as turning on bold, in a group that shares one value.
+Contextual subtle resting edges where recognizable, defined edge fallback, accent selected state. Keep a button pressed until it is pressed again, such as turning on bold, in a group that shares one value.
 
 **Use something else when:**
 

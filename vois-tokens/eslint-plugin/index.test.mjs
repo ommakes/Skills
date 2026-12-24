@@ -91,6 +91,11 @@ test("recommended leaves out only the CSS-only detectors, and lints only .js, .j
 test("the plugin version is the vois-tokens version in SKILL.md and skills.json", () => {
   const skills = JSON.parse(readFileSync(join(HERE, "../../skills.json"), "utf8"));
   const entry = (skills.skills ?? skills).find((s) => s.name === "vois-tokens");
+  const pkg = JSON.parse(readFileSync(join(HERE, "package.json"), "utf8"));
+  const lock = JSON.parse(readFileSync(join(HERE, "package-lock.json"), "utf8"));
+  assert.equal(vois.meta.version, pkg.version);
+  assert.equal(pkg.version, lock.version);
+  assert.equal(pkg.version, lock.packages[""].version);
   assert.equal(vois.meta.version, entry.version);
   assert.equal(vois.meta.version, /^version:\s*(\S+)/m.exec(readFileSync(join(HERE, "../SKILL.md"), "utf8"))[1]);
 });
