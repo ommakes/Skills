@@ -16,7 +16,7 @@
 //   (settings.vois.root, default ESLint's cwd) by the gate's own functions. Malformed config throws, so the lint run
 //   fails instead of dropping a team's limits or waiving more than was agreed.
 
-import { statSync } from "node:fs";
+import { statSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { detectFile } from "../scripts/detect.mjs";
 import { RULES } from "../scripts/registry.mjs";
@@ -24,7 +24,8 @@ import { loadTeams, paramsFor } from "../scripts/team-overrides.mjs";
 import { loadWaivers, severityOf, SKIP_DIRS, waived } from "../scripts/check.mjs";
 
 // The vois-tokens version this plugin ships with. A test checks it against SKILL.md and skills.json.
-const VERSION = "1.59.0";
+// Keep the plugin runtime version in its package metadata, not a second literal.
+const VERSION = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 
 /** The file extensions this plugin lints. CSS and SCSS are left to the hook and the CI gate. */
 export const CODE_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"];
