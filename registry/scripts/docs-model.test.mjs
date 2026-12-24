@@ -18,4 +18,4 @@ test("missing references and cycles fail the docs model",()=>{
  assert.equal(lineage("--a",new Map([["--a","var(--b)"],["--b","var(--a)"]])).issue,"Cycle");
  assert.equal(docsModel([{name:"a.css",css:":root { --a: var(--missing); }"}]).problems.length,1);
 });
-test("foundation routes are unique",()=>assert.equal(new Set(foundations.map(p=>p.id)).size,6));
+test("foundation routes are unique and start at token architecture",()=>{ assert.equal(new Set(foundations.map(p=>p.id)).size,7); assert.equal(foundations[0].id,"tokens"); });
