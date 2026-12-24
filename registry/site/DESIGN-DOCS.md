@@ -11,3 +11,9 @@ First implementation slice (2026-12-24). Canonical in this repository; the publi
 Run `npm run docs:test`, `npm run component-pages:test` and `npm run build` in registry/. Open /components/, /foundations/colors/, and each first-slice component page in the preview. The existing /r/*.json and /harness/* contract is unchanged.
 
 Next: run full browser/keyboard/contrast checks for documentation chrome and playgrounds, expand actual component gallery fixtures, annotate individual slots and hit areas, add complete prop schemas and forced visual-state fixtures (hover/pressed/focus should not become fake production props), add deep-linkable theme and selected-token state, and audit all color classifications against Figma collection metadata. The playground renders real interaction states; measured bounds are the current root only, not a complete anatomy redline or accessibility guarantee. The token classification uses names and resolved CSS, and theme assignments are intentionally preview-only.
+
+## Responsive follow-up
+
+- `/foundations/tokens/` is the overview and entry point, with the Global → Base (theming) → System → Component model, actual alias paths, mode comparison, application example, and links to the six foundation families.
+- Below 900px, the sticky header shows a dedicated navigation trigger; the modal uses native dialog focus containment, Escape and explicit close. Foundations and Components are expandable, with the current group open and current page marked.
+- All documentation token/anatomy/measurement tables and palette grids scroll in their own focusable region. Cells stay on one line; parent tracks must not expand the page. Mobile checks should exercise 320, 375, 390, and 768px widths, light/dark, and keyboard navigation.
