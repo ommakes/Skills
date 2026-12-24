@@ -1,8 +1,8 @@
 // One component page on registry.voisdesign.com (/components/<name>/). It is rendered ahead of time and ships no
-// JavaScript of its own: the demo is the accessibility harness in a frame, and the "Show open" links load a state into
+// React hydration of the article itself: the examples use the accessibility harness, and the playground is mounted separately. The state links load a state into
 // that frame by its name. scripts/component-pages.mjs builds the data, scripts/build-site.mjs writes the files.
 import * as React from "react"
-import { Logo } from "./logo"
+import { DocsShell } from "./docs-pages"
 import { GUTTER, H2, LINK, REPO, WRAP, command } from "./app"
 
 /** A card line. `support` is already in plain words (scripts/component-pages.mjs, SUPPORT). */
@@ -158,23 +158,10 @@ export function ComponentPage({ page, titles }: { page: ComponentPageData; title
   const card = page.card
   return (
     <>
-      <header className={`sticky top-0 z-10 border-b border-[color:var(--border-pretty)] bg-[color:var(--bg-background)] ${GUTTER}`}>
-        <div className={`${WRAP} flex h-14 items-center justify-between gap-3`}>
-          <a href="/" aria-label="Registry by Vois: go to the registry home" className={`${LINK} gap-2 !text-[color:var(--text-primary)]`}>
-            <Logo />
-            <span className="[font-weight:var(--font-weight-semi-bold)]">Registry</span>
-          </a>
-          <nav aria-label="Main" className="flex items-center gap-4 text-[length:var(--font-size-small)] sm:gap-6">
-            <a className={LINK} href="/#catalog">All components</a>
-            <a className={LINK} href={`${REPO}/tree/main/registry/vois/${page.slug}`}>Source</a>
-          </nav>
-        </div>
-      </header>
-
-      <main className={GUTTER}>
-        <div className={WRAP}>
+      <DocsShell current={pagePath(page.slug)} titles={titles}>
+        <div>
           <div className="py-12">
-            <a className={`${LINK} ${SMALL}`} href="/#catalog"><span aria-hidden="true">←</span>&nbsp;All components</a>
+            <a className={`${LINK} ${SMALL}`} href="/components/"><span aria-hidden="true">←</span>&nbsp;All components</a>
             <h1 className="mt-2 font-display text-[length:var(--site-h1)] leading-tight tracking-tight">{page.title}</h1>
             <p className={`mt-3 max-w-[60ch] text-[length:var(--font-size-medium)] text-pretty ${MUTED}`}>{page.purpose}</p>
             <div className="mt-6 max-w-3xl">
@@ -195,7 +182,19 @@ export function ComponentPage({ page, titles }: { page: ComponentPageData; title
             )}
           </div>
 
-          <Section id="try" title="Try it">
+          <nav className="docs-toolbar" aria-label="On this page">
+            {["button","card","input","segmented-control"].includes(page.slug) && <a className={LINK} href="#playground">Playground</a>}
+            <a className={LINK} href="#try">Examples</a>
+            <a className={LINK} href="#behavior">Behavior & anatomy</a>
+            <a className={LINK} href="#tokens">Tokens</a>
+            <a className={LINK} href="#accessibility">Accessibility</a>
+          </nav>
+          {["button","card","input","segmented-control"].includes(page.slug) && (
+            <Section id="playground" title="Playground">
+              <div data-playground={page.slug}><p className={MUTED}>The playground needs JavaScript. The examples below remain available.</p></div>
+            </Section>
+          )}
+          <Section id="try" title="Examples">
             <p className={`mb-6 max-w-[70ch] ${MUTED}`}>
               The real component, as the registry installs it. Use Tab and the arrow keys inside a demo. If an open state holds focus, press Escape to close it, then Tab to move on.
             </p>
@@ -293,7 +292,7 @@ export function ComponentPage({ page, titles }: { page: ComponentPageData; title
             </div>
           </Section>
         </div>
-      </main>
+      </DocsShell>
 
       <footer className={`border-t border-[color:var(--border-pretty)] ${GUTTER} py-12`}>
         <div className={`${WRAP} flex flex-col gap-3 text-[length:var(--font-size-small)] sm:flex-row sm:items-center sm:justify-between`}>
