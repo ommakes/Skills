@@ -116,7 +116,7 @@
       "group": "state",
       "text": "An invalid checkbox is marked invalid, and its error says so in words.",
       "support": "supply",
-      "note": "FieldControl sets aria-invalid. Vois Checkbox has no invalid look, so the error text under it carries the state.",
+      "note": "FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash; supply visible error text.",
       "rules": [
         "DS-A11Y-031",
         "DS-A11Y-017"
@@ -136,7 +136,7 @@
     {
       "id": "BHV-CHECKBOX-012",
       "group": "accessibility",
-      "text": "The hit area is at least the minimum size, and larger on a touch screen, while the box stays 24.",
+      "text": "The hit area is at least the minimum size and larger on a touch screen, with a 24px default or 18px compact box.",
       "support": "differs",
       "evidence": "registry/vois/checkbox/checkbox.tsx: an ::after layer of --hit-area-min (44), and --hit-area-coarse (48) under any-pointer: coarse",
       "note": "Radix has no size rule. vois-checkbox sets it. A label tied to the checkbox adds area.",

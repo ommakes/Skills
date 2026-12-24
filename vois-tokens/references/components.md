@@ -104,3 +104,14 @@ Use `interpolate-size: allow-keywords` to animate height from `0` to `auto` with
 ```
 
 This replaces the pattern of measuring scrollHeight in JavaScript and animating to a pixel value.
+
+### Selection controls
+
+| Control | Compact web | Standard web | Native/custom |
+| --- | --- | --- | --- |
+| Checkbox visual | 18px | 24px | 24px |
+| Radio visual | 18px | 22px | 24px |
+| Switch track | 32 × 20px | 40 × 24px | 52 × 32px |
+| Switch thumb | 14px | 18px | 28px |
+
+Use the full labelled row and a 44px target (48px coarse pointer); do not allow expanded hit areas to overlap. Standard and compact controls preserve enabled, hover, pressed, focus, error and disabled states independently of selection. Focus and invalid may coexist. Off switch thumb uses `--icon-state-resting`; on track uses `--base-accent-solid` and its contrasting foreground; disabled uses shared disabled roles. `showIO` is optional, false by default on standard/native Switch, ignored on compact; marks are decorative and the accessible name stays stable. Native platform tint may be retained intentionally.

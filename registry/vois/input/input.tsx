@@ -3,14 +3,14 @@
 // Heights (vois-tokens DS-COMPONENT-007): default 36 (--size-field-web, web), native 48
 // (--size-field-native), compact 32 (--size-field-compact, only for an inline field in a table or a
 // dense row). States follow the Figma Input Field:
-//   empty     soft gray fill (--input-resting), light edge (--input-border)
+//   empty     soft gray fill (--input-resting), functional edge (--input-border)
 //   hover     --input-hover fill, --border-state-hover edge
 //   in use    white fill (--input-focus), --border-state-active edge, and the 2px --border-state-focus ring 2px outside
-//   filled    white fill (--input-active), the light edge again
+//   filled    white fill (--input-active), the functional edge again
 //   also error (aria-invalid), disabled, read-only (no box) and prefill (data-prefill="true")
-// The light mode edge is light on purpose (Gray-4, about 1.6:1 on a card), not the 3:1 of a control's only outline. WCAG
-// 1.4.11 allows that when something visible shows where the field is, so every field needs a visible label (DS-A11Y-004,
-// DS-A11Y-006). With prefers-contrast: more the token goes back to Gray-5-5, which is 3:1.
+// The resting and filled edges alias --border-default (3:1 on supported surfaces). A visible label is
+// required but does not replace the boundary. --border-subtle is only for a validated alternative cue.
+// More contrast strengthens the light boundary; error keeps its edge even while focused.
 // The Select trigger, the Textarea and the InputGroup box take the box from here through fieldClasses.
 // Colors carry a `color:` type hint so tailwind-merge in cn() merges caller overrides.
 import * as React from "react"

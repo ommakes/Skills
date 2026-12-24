@@ -53,11 +53,11 @@ A single line field for a value the person types, such as a name, an email or a 
 - **BHV-INPUT-009** `supply` A rejected submit shakes the first invalid field once. Blur and typing never shake it. With vois-field, bump errorMotionEvent on that Field only. It handles replay, reduced motion, disabled and read-only. Inside an InputGroup the whole group moves. (DS-ANIMATION-010, DS-ANIMATION-003, DS-ANIMATION-004)
 - **BHV-INPUT-010** `native` Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text. The browser gives the behavior and vois-input draws both looks.
 - **BHV-INPUT-011** `native` A value filled in for the user is marked as prefilled and stays editable. Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.
-- **BHV-INPUT-018** `native` An empty field, a field in use and a filled field look different: soft gray, white with the active edge, and white with the light edge. A text field with no placeholder gets a blank one, because CSS reads a value from the placeholder not showing. A date, time or file input stays soft gray.
+- **BHV-INPUT-018** `native` An empty field uses the recessed fill; in use it has the active edge and a stronger fill; filled fields retain the functional resting edge. A text field with no placeholder gets a blank one, because CSS reads a value from the placeholder not showing. A date, time or file input stays soft gray.
 
 ## Accessibility
 
-- **BHV-INPUT-012** `supply` The field is named by a visible label that stays visible. A placeholder is not a label. Use FieldLabel inside Field, with the input in FieldControl. The resting edge is light because the label shows where the field is. With no visible label, draw the edge with --control-border. (DS-A11Y-006, DS-A11Y-004)
+- **BHV-INPUT-012** `supply` The field is named by a visible label that stays visible. A placeholder is not a label. Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-default boundary on every input; a visible label does not substitute for contrast. (DS-A11Y-006, DS-A11Y-004)
 - **BHV-INPUT-013** `supply` Helper and error text are linked with aria-describedby, and a failed field sets aria-invalid. FieldControl wires both. Without it, pass them yourself. (DS-A11Y-031)
 - **BHV-INPUT-014** `supply` The error is announced when it appears, and says what is wrong in words, not by color alone. FieldError uses role=alert. righter owns the wording. (DS-A11Y-009, DS-A11Y-017)
 

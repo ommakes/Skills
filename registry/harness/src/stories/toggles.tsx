@@ -32,6 +32,10 @@ export const checkbox: Story = {
         <FieldControl><Checkbox disabled defaultChecked /></FieldControl>
         <FieldContent><FieldLabel>Unavailable and checked</FieldLabel></FieldContent>
       </Field>
+      <Row label="Compact and error">
+        <Checkbox size="compact" aria-label="Compact checkbox" />
+        <Checkbox aria-invalid="true" defaultChecked aria-label="Invalid checkbox" />
+      </Row>
     </div>
   ),
 }
@@ -58,7 +62,13 @@ export const switchStory: Story = {
       </Field>
       <Row label="Sizes">
         <Switch aria-label="Default size" />
-        <Switch size="sm" aria-label="Small size" />
+        <Switch size="compact" aria-label="Compact size" />
+        <Switch size="native" aria-label="Native size" />
+      </Row>
+      <Row label="I/O and error">
+        <Switch showIO aria-label="Show markings" />
+        <Switch showIO defaultChecked aria-label="Marked on" />
+        <Switch aria-invalid="true" defaultChecked aria-label="Invalid switch" />
       </Row>
     </div>
   ),
@@ -79,6 +89,14 @@ export const radioGroup: Story = {
           <FieldLabel>Yearly</FieldLabel>
           <FieldDescription>Two months free.</FieldDescription>
         </FieldContent>
+      </Field>
+      <Field orientation="horizontal" controlId={id("compact")}>
+        <FieldControl><RadioGroupItem size="compact" value="compact" /></FieldControl>
+        <FieldContent><FieldLabel>Compact option</FieldLabel></FieldContent>
+      </Field>
+      <Field orientation="horizontal" controlId={id("invalid")}>
+        <FieldControl><RadioGroupItem aria-invalid="true" value="invalid" /></FieldControl>
+        <FieldContent><FieldLabel>Invalid option</FieldLabel></FieldContent>
       </Field>
       <Field orientation="horizontal" controlId={id("never")}>
         <FieldControl><RadioGroupItem value="never" disabled /></FieldControl>

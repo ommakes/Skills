@@ -173,7 +173,7 @@
     {
       "id": "BHV-RADIO-GROUP-016",
       "group": "accessibility",
-      "text": "The hit area is at least the minimum size, and larger on a touch screen, while the circle stays 22.",
+      "text": "The hit area is at least the minimum size and larger on a touch screen, with a 22px default or 18px compact circle.",
       "support": "differs",
       "evidence": "registry/vois/radio-group/radio-group.tsx: an ::after layer of --hit-area-min (44), and --hit-area-coarse (48) under any-pointer: coarse",
       "note": "Radix has no size rule. vois-radio-group sets it. A label tied to the radio adds area.",
@@ -198,6 +198,17 @@
       "rules": [
         "DS-A11Y-016",
         "DS-A11Y-035"
+      ]
+    },
+    {
+      "id": "BHV-RADIO-GROUP-021",
+      "group": "state",
+      "text": "An invalid option keeps its selected indication and receives an error boundary; provide readable error text.",
+      "support": "supply",
+      "note": "Pass aria-invalid on the affected item; keep the group error associated.",
+      "rules": [
+        "DS-A11Y-004",
+        "DS-A11Y-017"
       ]
     }
   ],

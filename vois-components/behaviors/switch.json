@@ -120,7 +120,7 @@
       "group": "state",
       "text": "In an invalid field, the switch is marked invalid and its error shows under it in words.",
       "support": "supply",
-      "note": "FieldControl sets aria-invalid. Vois Switch has no invalid look, so the error text carries the state.",
+      "note": "FieldControl sets aria-invalid. The track uses border-negative while retaining thumb position; supply error text.",
       "rules": [
         "DS-A11Y-031",
         "DS-A11Y-017"
@@ -165,6 +165,18 @@
       "support": "native",
       "evidence": "react-switch: role switch with aria-checked",
       "rules": []
+    },
+    {
+      "id": "BHV-SWITCH-018",
+      "group": "state",
+      "text": "The switch has a filled thumb and an accent on track; optional I/O markings supplement thumb position.",
+      "support": "native",
+      "evidence": "registry/vois/switch/switch.tsx: size and showIO props; aria-hidden mark; shared semantic foregrounds",
+      "note": "Use default 40 × 24, compact 32 × 20 or native 52 × 32. showIO is ignored on compact; keep the setting name stable.",
+      "rules": [
+        "DS-A11Y-004",
+        "DS-A11Y-035"
+      ]
     }
   ],
   "mistakes": [

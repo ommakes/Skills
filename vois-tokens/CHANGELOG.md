@@ -4,6 +4,11 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.60.0] - 2026-12-23
+
+### Changed
+- Shared functional boundary for all inputs and controls; reserved subtle/decorative roles, recessed system surface, state aliases, and contrast regression tests. Dark code retains Gray-5 until Figma palette reconciliation.
+
 ## [1.59.0] - 2026-12-23
 
 ### Changed

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.76.0] - 2026-12-23
+
+### Changed
+- Shared selection-control states, compact sizes, standard 40 × 24 switch, filled thumbs and optional decorative I/O markings. Updated input and selection behavior cards.
+
 ## [1.75.0] - 2026-12-23
 
 ### Added

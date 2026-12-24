@@ -7,7 +7,7 @@ What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that cod
 Read in the file on 2026-12-22: the overlay scales and `Border-Subtle` are newer in Figma than in `source/figma-export.json`. The registry follows the export, so its hover and pressed fills are stronger than the Figma ones, and the marks on a dark Slider Field are fainter.
 
 - `Black-A1` to `Black-A12` and `White-A1` to `White-A12` have new values, for example `Black-A1` 2.2% (export 4%), `Black-A2` 5.7% (8%), dark `White-A2` 2.8% (8%) and dark `White-A3` 7.2% (12%).
-- `Border-Subtle` (`--border-pretty`) is `Black-A3` in light and `White-A3` in dark. The export has `Gray-3` and `Gray-9`.
+- The approved semantic aliases (Border-Default, Border-Subtle, Border-Pretty, Bg-Recessed, input/control/switch states) are updated in the snapshot; do not change global palette values as part of this migration. A complete Figma re-export and dependent audit are still pending. Code keeps Gray-5 for the dark default boundary: the snapshot Gray-6 is #7e7e7e (Figma #8f8f8f) and fails on the dark popup surface at 2.53:1. Do not weaken the boundary pending palette reconciliation.
 - Re-export, then look at every component in both modes, because these values are used in most of them.
 
 ## Done on 2026-12-22 (lighter field edges, registry 0.59.0)
@@ -40,9 +40,11 @@ The Upload Profile and Logo set (`5911:1978`) has no variants yet for two things
 - **Remove X:** a white 16 (24 at LG) circle in the top-right corner with an X, styled like the ellipsis mark (`--icon-auxiliary`, 1px `--border-default`, Elevation/Base). Add a `Remove` boolean.
 - The set has only 48. The light-mode sheet (`5996:13057`) shows 64 and 88; add `Size` (SM 48, MD 64, LG 88) to the set. There is no `--size-88` token; the code uses `--size-48` + `--size-40`.
 
-## To do in Figma (Switch thumb)
+## Done in Figma (switch states, 2026-12-23)
 
-Set the dark value of `--switch-knob` to `White`, matching the light value. Re-export the variables and remove the pending change.
+State-specific filled thumbs use Icon-State-Resting, Switch-OnColor and Icon-State-Disabled. The legacy Switch-Knob alias is no longer used by the Switch; its existing white-in-both-modes pending override remains for compatibility.
+
+- Reconcile `--switch-knob` on re-export (legacy compatibility only). Standard and compact geometry and optional Show I/O are implemented.
 
 ## To do in Figma (error shake, registry 0.35.0)
 
