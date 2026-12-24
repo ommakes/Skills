@@ -130,7 +130,9 @@ export function App() {
             <span className="[font-weight:var(--font-weight-semi-bold)]">Registry</span>
           </a>
           <nav aria-label="Main" className="flex items-center gap-4 text-[length:var(--font-size-small)] sm:gap-6">
-            <a className={LINK} href="https://www.vois.design">vois.design</a>
+            <a className={LINK} href="/components/">Components</a>
+            <a className={LINK} href="/foundations/colors/">Foundations</a>
+            <a className={`${LINK} hidden md:inline-flex`} href="https://www.vois.design">vois.design</a>
             <a className={LINK} href={`${REPO}/tree/main/registry`}>GitHub</a>
           </nav>
         </div>
@@ -144,7 +146,7 @@ export function App() {
               <p className="mt-4 max-w-[48ch] text-[length:var(--font-size-medium)] text-pretty text-[color:var(--text-secondary)]">
                 Free components you install with one command. Built on shadcn/ui.
               </p>
-              <a className={`${buttonVariants({ size: "lg" })} mt-8 !px-6`} href="#catalog">Browse components</a>
+              <a className={`${buttonVariants({ size: "lg" })} mt-8 !px-6`} href="/components/">Browse components</a>
             </div>
             <div className="min-w-0 rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-4">
               <p className="mb-2 text-[length:var(--font-size-small)] [font-weight:var(--font-weight-semi-bold)]">Try it in your app</p>
