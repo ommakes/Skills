@@ -27,6 +27,9 @@ async function load() {
           'export { NumberField, VectorField } from "@/components/ui/number-field"', 'export { XYPad } from "@/components/ui/xy-pad"',
           'export { AngleField } from "@/components/ui/angle-field"', 'export { AnchorPicker } from "@/components/ui/anchor-picker"',
           'export { ColorPicker, ColorField } from "@/components/ui/color-picker"', 'export { GradientEditor } from "@/components/ui/gradient-editor"',
+          'export { Checkbox } from "@/components/ui/checkbox"',
+          'export { Switch } from "@/components/ui/switch"',
+          'export { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"',
           'export { renderToStaticMarkup } from "react-dom/server"', 'export { createElement } from "react"',
         ].join("\n"),
         resolveDir: registryDir,
@@ -571,11 +574,52 @@ test("NumberField: soft gray at rest, and the active edge in use, also under the
   await page.close();
 });
 
-test("prefers-contrast: more puts the 3:1 edge back in light and leaves dark alone", { skip }, async () => {
-  for (const [theme, contrast, gray] of [["light", "no-preference", "--gray-4"], ["light", "more", "--gray-5-5"], ["dark", "no-preference", "--gray-5"], ["dark", "more", "--gray-5"]]) {
+test("prefers-contrast: more strengthens the light functional edge and leaves dark alone", { skip }, async () => {
+  for (const [theme, contrast, gray] of [["light", "no-preference", "--gray-5-5"], ["light", "more", "--gray-7"], ["dark", "no-preference", "--gray-5"], ["dark", "more", "--gray-5"]]) {
     const { page } = await open("input", { theme, contrast });
     await away(page);
     await look(page, page.locator("[data-slot=input]").first(), "--input-resting", gray, `${theme}, contrast ${contrast}`);
+    await page.close();
+  }
+});
+
+
+test("selection controls expose compact sizes and stable accessible state; Switch markings are decorative", () => {
+  const box = render(m.Checkbox, { size: "compact", "aria-label": "Compact checkbox", "aria-invalid": true, checked: true });
+  assert.match(box, /data-size="compact"/);
+  assert.match(box, /aria-checked="true"/);
+  assert.match(box, /aria-invalid="true"/);
+  assert.match(box, /size-\[18px\]/);
+  const marked = render(m.Switch, { showIO: true, checked: true, "aria-label": "Sync" });
+  assert.match(marked, /aria-label="Sync"/);
+  assert.match(marked, /aria-checked="true"/);
+  assert.match(marked, /aria-hidden="true"/);
+  assert.match(marked, />I<\/span>/);
+  assert.match(marked, />O<\/span>/);
+  assert.doesNotMatch(render(m.Switch, { size: "compact", showIO: true, "aria-label": "Sync" }), />I<\/span>/);
+  assert.match(render(m.Switch, { "aria-label": "Sync" }), /--switch-w:var\(--size-40\)/);
+  assert.match(render(m.Switch, { size: "compact", "aria-label": "Sync" }), /--switch-w:var\(--size-32\)/);
+  const radio = m.renderToStaticMarkup(m.createElement(m.RadioGroup, { "aria-label": "Plan" }, m.createElement(m.RadioGroupItem, { value: "a", size: "compact", "aria-label": "A" })));
+  assert.match(radio, /data-size="compact"/);
+  assert.match(radio, /size-\[18px\]/);
+});
+
+test("switches: approved dimensions, marked state and keyboard toggle", { skip }, async () => {
+  for (const theme of ["light", "dark"]) {
+    const { page } = await open("switch", { theme });
+    for (const [label, w, h] of [["Default size", 40, 24], ["Compact size", 32, 20], ["Native size", 52, 32]]) {
+      const box = await page.getByRole("switch", { name: label }).boundingBox();
+      assert.ok(box);
+      assert.equal(box.width, w);
+      assert.equal(box.height, h);
+    }
+    const marked = page.getByRole("switch", { name: "Show markings" });
+    assert.equal(await marked.getAttribute("aria-checked"), "false");
+    await marked.focus();
+    await marked.press("Space");
+    assert.equal(await marked.getAttribute("aria-checked"), "true");
+    assert.equal(await marked.getAttribute("aria-label"), "Show markings");
+    assert.equal(await marked.locator("span[aria-hidden=true]").count() >= 1, true);
     await page.close();
   }
 });

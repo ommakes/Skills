@@ -195,7 +195,7 @@
       "name": "vois-checkbox",
       "type": "registry:ui",
       "title": "Vois Checkbox",
-      "description": "shadcn/ui's Checkbox (Radix) on Vois tokens, from the Figma Checkbox set: a 24 box with a 2px inside border, checked and indeterminate marks, disabled, the --control-focus ring, an aux variant for strong backgrounds, and a 44 hit area.",
+      "description": "Radix Checkbox: 24px standard, 18px compact; shared functional edge, checked/mixed, hover, pressed, focus, error and disabled, contrasting mark, aux variant and 44/48px hit area.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -217,7 +217,7 @@
       "name": "vois-switch",
       "type": "registry:ui",
       "title": "Vois Switch",
-      "description": "shadcn/ui's Switch (Radix) on Vois tokens, from the Figma Web and iOS Switch sets: 32 x 20 on web and 52 x 32 native, a knob that slides in --motion-duration-fast (still under reduced motion), disabled, the --border-state-focus ring and a 44 hit area. For a setting that takes effect at once.",
+      "description": "Radix Switch for immediately applied settings: 40 × 24 standard, 32 × 20 compact, 52 × 32 native; contrasting filled thumb, accent on, optional showIO on standard/native, shared hover, pressed, focus, error and disabled, 44/48px hit area.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -239,7 +239,7 @@
       "name": "vois-radio-group",
       "type": "registry:ui",
       "title": "Vois Radio Group",
-      "description": "shadcn/ui's RadioGroup (Radix) on Vois tokens, from the Figma Radio set: a 22 circle with a 3px --control-border ring that grows to an 8px --control-on ring when selected (a 6px hole), disabled, an aux variant, the --border-state-focus ring, arrow keys with one tab stop, and a 44 hit area.",
+      "description": "Radix RadioGroup: 22px standard, 18px compact; functional unselected ring, accent selection, hover, pressed, focus, error and disabled, aux variant and 44/48px hit area.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"

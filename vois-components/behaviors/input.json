@@ -161,7 +161,7 @@
     {
       "id": "BHV-INPUT-018",
       "group": "state",
-      "text": "An empty field, a field in use and a filled field look different: soft gray, white with the active edge, and white with the light edge.",
+      "text": "An empty field uses the recessed fill; in use it has the active edge and a stronger fill; filled fields retain the functional resting edge.",
       "support": "native",
       "evidence": "registry/vois/input/input.tsx: --input-resting when the placeholder shows, --input-focus with --border-state-active on focus-visible, --input-active when it does not",
       "note": "A text field with no placeholder gets a blank one, because CSS reads a value from the placeholder not showing. A date, time or file input stays soft gray.",
@@ -172,7 +172,7 @@
       "group": "accessibility",
       "text": "The field is named by a visible label that stays visible. A placeholder is not a label.",
       "support": "supply",
-      "note": "Use FieldLabel inside Field, with the input in FieldControl. The resting edge is light because the label shows where the field is. With no visible label, draw the edge with --control-border.",
+      "note": "Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-default boundary on every input; a visible label does not substitute for contrast.",
       "rules": [
         "DS-A11Y-006",
         "DS-A11Y-004"

@@ -48,11 +48,11 @@ Turn one option on or off, or pick several options from a set.
 - **BHV-CHECKBOX-007** `supply` A read-only checkbox stays focusable and is submitted, but clicks and Space do not change it. Radix has no read-only mode. Control checked, ignore onCheckedChange and set aria-readonly.
 - **BHV-CHECKBOX-008** `native` A checked checkbox submits its value under its name. Unchecked and mixed submit nothing. The default value is on.
 - **BHV-CHECKBOX-009** `native` A required checkbox blocks submit until it is checked, and a form reset returns it to its starting state.
-- **BHV-CHECKBOX-010** `supply` An invalid checkbox is marked invalid, and its error says so in words. FieldControl sets aria-invalid. Vois Checkbox has no invalid look, so the error text under it carries the state. (DS-A11Y-031, DS-A11Y-017)
+- **BHV-CHECKBOX-010** `supply` An invalid checkbox is marked invalid, and its error says so in words. FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash; supply visible error text. (DS-A11Y-031, DS-A11Y-017)
 
 ## Accessibility
 
-- **BHV-CHECKBOX-012** `differs` The hit area is at least the minimum size, and larger on a touch screen, while the box stays 24. Radix has no size rule. vois-checkbox sets it. A label tied to the checkbox adds area. (DS-A11Y-001)
+- **BHV-CHECKBOX-012** `differs` The hit area is at least the minimum size and larger on a touch screen, with a 24px default or 18px compact box. Radix has no size rule. vois-checkbox sets it. A label tied to the checkbox adds area. (DS-A11Y-001)
 - **BHV-CHECKBOX-013** `native` The checkbox has the checkbox role, and a mixed one is announced as mixed.
 - **BHV-CHECKBOX-014** `supply` A visible label is tied to the checkbox, and a description is read with it. Use Field with orientation horizontal: the Checkbox in FieldControl, then FieldContent with FieldLabel and FieldDescription. (DS-A11Y-035, DS-A11Y-031)
 - **BHV-CHECKBOX-015** `supply` A group of checkboxes is named as a whole. Put the group in FieldSet with FieldLegend. (DS-A11Y-016)

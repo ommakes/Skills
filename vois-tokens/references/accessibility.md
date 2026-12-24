@@ -89,14 +89,13 @@ A focus indicator is an external ring, not a change to the control's border. Use
 
 `[DS-A11Y-004]`
 
-**One exception: a labeled text field's resting edge.** `--input-border` is a light gray in light mode (Gray-4, 1.6:1 on a card). WCAG 1.4.11 asks for 3:1 on what a person needs to find the control, and a visible label does that job, so the edge of a text field, textarea or select trigger may be lighter.
+**Shared functional boundary.** Enabled inputs, textareas, selects, checkboxes, radios and switches use `--border-default` (the legacy `--input-border`, `--control-border` and `--switch-outline` names alias it). Measure the necessary visual information against its actual adjacent colors at rest and in every relevant state. Prefer at least 3:1 for a boundary that identifies the control.
 
-- **The label must be visible and stay visible.** A placeholder is not a label: it goes away when someone types.
-- **No visible label, no light edge.** Add a label, or draw the edge with `--control-border`, which is 3:1.
-- **More contrast on request.** Under `prefers-contrast: more` the edge goes back to 3:1. The registry's `vois-tokens` does this. With your own tokens, add it yourself.
-- **Nothing else is exempt.** The placeholder text (4.5:1), the focus ring, the active and error edges, and the outline of a Checkbox, Radio or Switch keep their minimums. Those controls have no other visible shape.
-
-A field also shows its state by its fill: soft gray when empty, white with the active edge while in use, white with the light edge once it has a value.
+- `--border-subtle` (Black A4 / White A4) is only for a documented valid contextual alternative; a visible label alone does not locate the editing boundary, and separate contrast ratios do not add together.
+- `--border-pretty` is decorative, not a functional boundary. Hover and focus cannot fix a resting-state failure.
+- `prefers-contrast: more` strengthens the light default boundary; dark retains its own accessible default.
+- Disabled controls are exempt from the contrast minimum, but independent labels and meaningful read-only values are not. Keep read-only values selectable and at normal text contrast.
+- `--bg-recessed` aliases Black A1 / White A1; light focus is white, dark focus White A3. Use stronger hover and active/focus borders, and retain the negative border plus the external focus ring for invalid focused controls. Test actual composited colors on every supported surface.
 
 ## Semantic HTML
 

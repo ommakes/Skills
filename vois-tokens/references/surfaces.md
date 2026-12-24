@@ -221,3 +221,7 @@ If the project has no Motion dependency, don't add one just for this. Keep both 
 | Icons appearing on hover (action buttons) | Static navigation icons |
 | State-change icons | Decorative icons |
 | Icons in contextual toolbars | Icons that are always visible |
+
+### Recessed surfaces
+
+`--bg-recessed` aliases Black A1 in light and White A1 in dark. It follows the parent surface and is not an elevation tier. Pair interactive recessed surfaces with the functional `--border-default` unless a contextual alternative passes DS-A11Y-004. Existing elevation tiers and scrims are unchanged.

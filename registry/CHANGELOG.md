@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## [0.60.0] - 2026-12-23
+
+- Shared functional borders, recessed surfaces, disabled/focus/error state aliases and stronger contrast preference. Gray-5-5 light; Gray-5 dark in code to keep the popup boundary at 3:1 pending Figma palette reconciliation. No global primitive or scrim changes.
+- Compact 18px checkbox/radio; standard 40 × 24 web switch (compact 32 × 20, native 52 × 32); filled thumbs, optional showIO, and hover, pressed and invalid states with independent focus.
+- Compatibility aliases retained. Regenerated token CSS and updated contrast, behavior and control tests.
+
 ## [0.59.1] - 2026-12-23
 
 ### Changed

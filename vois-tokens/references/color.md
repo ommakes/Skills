@@ -132,3 +132,7 @@ html {
 This is cleaner than repeating the token under `.dark` for a simple two-value swap. Component code still reads the token (`var(--bg-subtle)`), never the palette steps (`[DS-TOKEN-001]`). For complex component variants, stick with the dark: modifier.
 
 Before shipping any component, verify both light and dark mode manually. `[DS-COLOR-007]`
+
+### Shared input and control colors
+
+Use `--border-default` (functional), `--border-subtle` (validated contextual boundary), and `--border-pretty` (decorative). Use `--bg-recessed` for adaptive inset fills, `--bg-disabled` for unavailable controls, and `--base-accent-solid` for selected/on controls. Retain legacy component aliases for compatibility. Verify contrast of the on-color against the actual brand accent. [DS-A11Y-004]

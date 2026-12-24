@@ -1,11 +1,11 @@
 // Vois Switch. Replaces shadcn/ui's components/ui/switch.tsx (Radix Switch) with the same API, plus
-// `size`.
+// `size` and optional decorative `showIO`.
 //
 // From the Figma Web Switch and iOS Switch sets (Selectors page):
-//   default (web): a 32 x 20 track and a 14 knob, 3px in from the track's edge.
+//   default (web): a 40 x 24 track and an 18 knob; compact: 32 x 20 and 14, both with 3px inset.
 //   native: the iOS Switch, a 52 x 32 track and a 28 knob, 2px in.
-// The track is --switch-off with a 1px --switch-outline inside edge, or --switch-on when on, with a
-// faint --border-transparent edge. The knob is --switch-knob with a small shadow. Disabled: track
+// The track is --switch-off with a 1px --border-default inside edge, or --switch-on when on, with a
+// faint --border-transparent edge. The filled knob is --icon-state-resting off and --switch-oncolor on, with a small shadow. Disabled: track
 // --switch-disabled, knob --icon-state-disabled, no shadow. Focus is a 2px --border-state-focus ring
 // 2px outside the track, as in Figma. The knob slides in --motion-duration-fast. Under
 // reduced motion it moves at once (a toggle follows the press) and the track color still fades. The hit area
@@ -40,15 +40,19 @@ const switchVariants = cva(
     "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
     "data-[state=checked]:not-disabled:bg-[color:var(--switch-on)]",
-    // Off and enabled: a 1px --switch-outline inside edge, so the track's boundary meets 3:1 on the page
+    // Off and enabled: a 1px --border-default inside edge, so the track's boundary meets 3:1 on the page
     // (WCAG 1.4.11). The off fill alone is about 1.1:1 on white.
-    "data-[state=unchecked]:not-disabled:shadow-[inset_0_0_0_1px_var(--switch-outline)]",
-    "disabled:cursor-not-allowed disabled:bg-[color:var(--switch-disabled)]",
+    "data-[state=unchecked]:not-disabled:shadow-[inset_0_0_0_1px_var(--border-default)]",
+    "data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_1px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_1px_var(--border-state-active)]",
+    "data-[state=checked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=checked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)]",
+    "aria-invalid:not-disabled:shadow-[inset_0_0_0_1px_var(--border-negative)]",
+    "disabled:cursor-not-allowed disabled:bg-[color:var(--switch-disabled)] disabled:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
   ],
   {
     variants: {
       size: {
-        default: "[--switch-h:var(--size-20)] [--switch-w:var(--size-32)] [--switch-inset:3px]",
+        default: "[--switch-h:var(--size-24)] [--switch-w:var(--size-40)] [--switch-inset:3px]",
+        compact: "[--switch-h:var(--size-20)] [--switch-w:var(--size-32)] [--switch-inset:3px]",
         native: "[--switch-h:var(--size-32)] [--switch-w:calc(var(--size-48)+var(--space-4))] [--switch-inset:2px]",
       },
     },
@@ -83,9 +87,10 @@ function submitImplicitly(control: HTMLButtonElement, formId?: string) {
 function Switch({
   className,
   size = "default",
+  showIO = false,
   onKeyDown,
   ...props
-}: React.ComponentProps<typeof SwitchPrimitive.Root> & VariantProps<typeof switchVariants>) {
+}: React.ComponentProps<typeof SwitchPrimitive.Root> & VariantProps<typeof switchVariants> & { showIO?: boolean }) {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
@@ -100,14 +105,20 @@ function Switch({
         if (!event.repeat) submitImplicitly(event.currentTarget, props.form)
       }}
     >
+      {showIO && size !== "compact" && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 flex items-center justify-center text-[length:10px] font-medium start-[var(--switch-inset)] w-[calc(var(--switch-w)-var(--switch-h))] text-[color:var(--switch-oncolor)] group-data-[state=unchecked]:start-auto group-data-[state=unchecked]:end-[var(--switch-inset)] group-data-[state=unchecked]:text-[color:var(--icon-state-resting)] group-disabled:text-[color:var(--icon-state-disabled)]">
+          <span className="group-data-[state=unchecked]:hidden">I</span>
+          <span className="hidden group-data-[state=unchecked]:inline">O</span>
+        </span>
+      )}
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
           "pointer-events-none block size-[calc(var(--switch-h)-2*var(--switch-inset))] rounded-full",
-          "bg-[color:var(--switch-knob)] shadow-[var(--shadow-small)]",
-          "translate-x-0 data-[state=checked]:translate-x-[calc(var(--switch-w)-var(--switch-h))]",
+          "bg-[color:var(--icon-state-resting)] group-data-[state=checked]:bg-[color:var(--switch-oncolor)] shadow-[var(--shadow-small)]",
+          "translate-x-0 data-[state=checked]:translate-x-[calc(var(--switch-w)-var(--switch-h))] rtl:data-[state=checked]:translate-x-[calc(var(--switch-h)-var(--switch-w))]",
           "transition-[translate] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
-          "group-disabled:bg-[color:var(--icon-state-disabled)] group-disabled:shadow-none"
+          "group-disabled:bg-[color:var(--icon-state-disabled)] group-data-[state=checked]:group-disabled:bg-[color:var(--icon-state-disabled)] group-disabled:shadow-none"
         )}
       />
     </SwitchPrimitive.Root>
