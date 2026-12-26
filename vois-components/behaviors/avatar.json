@@ -20,7 +20,7 @@
     "library": "radix-ui",
     "checkedAt": "2026-12-21",
     "source": "radix-ui 1.8.1 at the version registry/package-lock.json pins: @radix-ui/react-avatar 1.3.1 (dist/index.mjs), and registry/vois/avatar/avatar.tsx",
-    "note": "Behaviors come from the Avatar page of the Notion UI SDK inventory (2026-11-21). The support tags were checked against the Radix and Vois source at these versions on 2026-12-21. The sizes, ring and fallback variants come from the item's own design notes (the Figma Avatar set). Not run in a browser or with a screen reader."
+    "note": "Behaviors come from the Avatar page of the Notion UI SDK inventory (2026-11-21). The support tags were checked against the Radix and Vois source at these versions on 2026-12-21. The sizes, ring and fallback variants come from the item's own design notes (the Figma Avatar set). Not run in a browser or with a screen reader. Presence behavior added 2026-12-26; pending browser and assistive technology verification."
   },
   "anatomy": [
     {
@@ -37,6 +37,11 @@
       "part": "AvatarFallback",
       "required": true,
       "note": "Initials, the generic person glyph or the invite fill, shown until the photo loads and kept if it fails."
+    },
+    {
+      "part": "Presence badge",
+      "required": false,
+      "note": "8 × 8px circle centered on the lower-right edge, with a transparent 2px mask gap."
     }
   ],
   "behaviors": [
@@ -173,6 +178,22 @@
       "text": "An invite avatar says the person is invited in text, not only with its color and edge.",
       "support": "supply",
       "note": "The invite variant is a fill and an inside edge only. Add visually hidden text such as \"Invited\", or say it next to the avatar.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-021",
+      "group": "state",
+      "text": "Optional presence is an 8 × 8px circle at the lower-right edge for all five sizes. Online, offline, away and busy use semantic colors. Omit status when not relevant. A transparent 2px mask separates the mark from the image, fallback and overlap ring without changing layout.",
+      "support": "native",
+      "evidence": "registry/vois/avatar/avatar.tsx: status prop, avatarCornerMask and avatar-status slot",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-022",
+      "group": "accessibility",
+      "text": "Presence is not an action. Provide the localized statusLabel when needed and visible status text when presence is essential to the task; never rely on color alone.",
+      "support": "supply",
+      "note": "The dot is hidden from assistive technology; the component supplies visually hidden status text by default.",
       "rules": []
     }
   ],
