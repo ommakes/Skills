@@ -367,7 +367,7 @@
       "name": "vois-avatar",
       "type": "registry:ui",
       "title": "Vois Avatar",
-      "description": "shadcn/ui's Avatar (Radix) on Vois tokens: a circle at the --size-avatar-* sizes (24/28/40/56/72, 40 by default) with a ring that keeps stacked avatars apart, initials in the Figma type for each size, and initials, generic and invite fallbacks that show while the image loads or when it fails.",
+      "description": "shadcn/ui's Avatar (Radix) on Vois tokens: a circle at the --size-avatar-* sizes (24/28/40/56/72, 40 by default) with a ring that keeps stacked avatars apart, initials in the Figma type for each size, and initials, generic and invite fallbacks that show while the image loads or when it fails. Optional 8 × 8px presence badge (online/offline/away/busy) with a transparent 2px masked gap.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -389,7 +389,7 @@
       "name": "vois-avatar-upload",
       "type": "registry:ui",
       "title": "Vois Avatar Upload",
-      "description": "A field for setting a profile picture or workspace logo, from the Figma Upload Profile and Logo set: a circle or rounded square at 48/64/88 with a green + to upload, a ... menu (Upload picture, Remove current picture) once filled, hover and focus states, an optional positive/warning/critical status mark or corner X to remove, accept and size checks with announced errors, an uploading preview and Undo after remove.",
+      "description": "A field for setting a profile picture or workspace logo, from the Figma Upload Profile and Logo set: a circle or rounded square at 48/64/88 with a green + to upload, a ... menu (Upload picture, Remove current picture) once filled, hover and focus states, an optional positive/warning/critical status mark or corner X to remove, accept and size checks with announced errors, an uploading preview and Undo after remove. Visible corner marks have a transparent 2px masked gap.",
       "dependencies": [
         "class-variance-authority"
       ],
