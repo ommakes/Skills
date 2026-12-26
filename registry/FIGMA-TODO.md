@@ -1,5 +1,9 @@
 # Figma to-do
 
+## Avatar presence and masked corner marks (2026-12-26)
+
+Add optional presence to Avatar on Indicators: an 8 × 8px circle for every avatar size, centered on the lower-right edge at 85% of width/height. Subtract a 12px circle from the picture and overlap ring, not a surface-colored stroke. Bind online, offline, away and busy to Base-Positive, Text-Secondary, Base-Notice and Base-Negative. Apply the same transparent 2px clearance to every Avatar Upload corner mark (add, edit, status, and optional remove) while keeping existing mark sizes, shape and button focus behavior. Validate light/dark and non-solid surfaces. Do not publish before review.
+
 ## Contextual controls (2026-12-24)
 
 Border-Default stays functional; Border-Subtle is an opt-in contextual edge with independently verified essential cues. Segment-Inactive now aliases Bg-Recessed-Strong (Black A2 / White A4); white knob / dark text, Base shadow. Defined, strong and review-required subtle treatments in code. Figma toggle-selected uses Bg-Accent; toggle-disabled uses Bg-Disabled. Black A0-5 added at 1.5% in Figma (8-bit export #00000004, approximately 1.57%). Existing global alpha/Gray-6 discrepancies remain; do not change primitives without the palette audit.
