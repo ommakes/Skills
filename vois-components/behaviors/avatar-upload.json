@@ -20,7 +20,7 @@
     "library": "vois",
     "checkedAt": "2026-12-21",
     "source": "registry/vois/avatar-upload/avatar-upload.tsx, with registry/vois/avatar/avatar.tsx, registry/vois/dropdown-menu/dropdown-menu.tsx and the Figma Upload Profile frame (Indicators page: the Upload Profile and Logo set, the Profile Edit Dropdown and the light-mode size sheet)",
-    "note": "Behaviors come from the item's source and the Figma Upload Profile frame. The status mark and the corner X are added at the owner's request and are not in the Figma set yet. Typechecked, not run in a browser or with a screen reader."
+    "note": "Behaviors come from the item's source and the Figma Upload Profile frame. The status mark and the corner X are added at the owner's request and are not in the Figma set yet. Typechecked, not run in a browser or with a screen reader. Transparent corner masks added 2026-12-26; pending browser verification."
   },
   "anatomy": [
     {
@@ -358,6 +358,14 @@
       "text": "Not run with a screen reader yet.",
       "support": "unchecked",
       "note": "Check VoiceOver and NVDA read the verb and label, and announce the message line.",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-UPLOAD-040",
+      "group": "state",
+      "text": "Each visible corner mark (add, edit, picture status and remove) has a transparent 2px mask gap cut from the picture, including its edge and hover overlay. Preserve existing mark sizes and hit areas, and remove the cutout when the mark is hidden.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: pictureMask uses avatarCornerMask at the bottom and optional top mark centers",
       "rules": []
     }
   ],
