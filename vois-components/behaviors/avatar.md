@@ -10,7 +10,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 - Button or link around the Avatar: Pressing the avatar opens a profile or a menu. The Avatar itself is not a control.
 - an img: The picture is not a person or a group, such as a product photo or a logo.
 
-**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Avatar page of the Notion UI SDK inventory (2026-11-21). The support tags were checked against the Radix and Vois source at these versions on 2026-12-21. The sizes, ring and fallback variants come from the item's own design notes (the Figma Avatar set). Not run in a browser or with a screen reader.
+**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Avatar page of the Notion UI SDK inventory (2026-11-21). The support tags were checked against the Radix and Vois source at these versions on 2026-12-21. The sizes, ring and fallback variants come from the item's own design notes (the Figma Avatar set). Not run in a browser or with a screen reader. Presence behavior added 2026-12-26; pending browser and assistive technology verification.
 
 **Support tags**
 
@@ -27,6 +27,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 | Avatar (root) | yes | A circle that holds the image's loading state for its parts. Radix renders a span with no role. |
 | AvatarImage | yes | The photo. Radix renders the img only after the photo has loaded; before that it renders nothing. |
 | AvatarFallback | yes | Initials, the generic person glyph or the invite fill, shown until the photo loads and kept if it fails. |
+| Presence badge | no | 8 × 8px circle centered on the lower-right edge, with a transparent 2px mask gap. |
 
 ## Interaction
 
@@ -44,6 +45,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 - **BHV-AVATAR-009** `native` A 2px ring in --border-overlap sits outside the circle, so stacked avatars stay apart. It does not change the size. (DS-SHAPE-002)
 - **BHV-AVATAR-010** `native` The fallback has three looks: initials (the default), a generic person glyph for no name and no photo, and an invite fill for someone invited who has not joined.
 - **BHV-AVATAR-011** `supply` The initials are worked out from the person's name. AvatarFallback shows whatever children you pass and uppercases them with CSS. Pass one or two characters yourself, and handle names that are one word or not in Latin script.
+- **BHV-AVATAR-021** `native` Optional presence is an 8 × 8px circle at the lower-right edge for all five sizes. Online, offline, away and busy use semantic colors. Omit status when not relevant. A transparent 2px mask separates the mark from the image, fallback and overlap ring without changing layout.
 
 ## Accessibility
 
@@ -51,6 +53,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 - **BHV-AVATAR-013** `supply` The photo carries alternative text with the person's name. AvatarImage does not require alt. Always pass it. (DS-A11Y-010)
 - **BHV-AVATAR-014** `supply` When the person's name is already written next to the avatar, the photo has empty alt text and the fallback is hidden from screen readers. Pass alt="" and aria-hidden on AvatarFallback. The generic glyph is already hidden (PersonGlyph is aria-hidden), but initials are not. (DS-A11Y-010)
 - **BHV-AVATAR-015** `supply` An invite avatar says the person is invited in text, not only with its color and edge. The invite variant is a fill and an inside edge only. Add visually hidden text such as "Invited", or say it next to the avatar.
+- **BHV-AVATAR-022** `supply` Presence is not an action. Provide the localized statusLabel when needed and visible status text when presence is essential to the task; never rely on color alone. The dot is hidden from assistive technology; the component supplies visually hidden status text by default.
 
 ## Common mistakes
 
