@@ -3,7 +3,7 @@
   "counts": {
     "components": 103,
     "jobs": 25,
-    "cards": 68,
+    "cards": 69,
     "rules": 291,
     "linkedRules": 137,
     "globalRules": 154,
@@ -690,6 +690,12 @@
     "voisavatar": [
       {
         "component": "Avatar",
+        "kind": "registry"
+      }
+    ],
+    "voisavatargroup": [
+      {
+        "component": "AvatarGroup",
         "kind": "registry"
       }
     ],
@@ -1453,11 +1459,11 @@
       "registry": "vois-avatar",
       "card": {
         "id": "avatar",
-        "rows": 20,
+        "rows": 22,
         "support": {
           "differs": 4,
-          "native": 8,
-          "supply": 8
+          "native": 9,
+          "supply": 9
         }
       },
       "jobs": [
@@ -1498,13 +1504,28 @@
       "id": "AvatarGroup",
       "from": "outsideInventory",
       "status": null,
-      "registry": null,
-      "card": null,
+      "registry": "vois-avatar-group",
+      "card": {
+        "id": "avatar-group",
+        "rows": 7,
+        "support": {
+          "native": 4,
+          "supply": 3
+        }
+      },
       "jobs": [
         "JOB-REPRESENT-USER"
       ],
-      "rules": [],
-      "lookalikes": []
+      "rules": [
+        {
+          "rule": "DS-A11Y-010",
+          "via": [
+            "card"
+          ]
+        }
+      ],
+      "lookalikes": [],
+      "note": "Masked avatar stack with automatic overflow count, composed from Avatar."
     },
     {
       "id": "AvatarUpload",
@@ -1513,10 +1534,10 @@
       "registry": "vois-avatar-upload",
       "card": {
         "id": "avatar-upload",
-        "rows": 39,
+        "rows": 40,
         "support": {
           "decide": 1,
-          "native": 29,
+          "native": 30,
           "supply": 8,
           "unchecked": 1
         }
