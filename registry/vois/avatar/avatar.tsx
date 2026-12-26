@@ -1,5 +1,5 @@
 // Vois Avatar. Replaces shadcn/ui's components/ui/avatar.tsx (Radix Avatar) with the same parts
-// (Avatar, AvatarImage, AvatarFallback), plus `size` on Avatar and `variant` on AvatarFallback.
+// (Avatar, AvatarImage, AvatarFallback), plus `size` and optional `status` on Avatar and `variant` on AvatarFallback.
 //
 // From the Figma Avatar set (Indicators page). A circle (--shape-circle) with a 2px --border-overlap
 // ring outside it, so stacked avatars stay apart; the ring does not change the size.
@@ -43,12 +43,45 @@ const avatarVariants = cva(
   }
 )
 
+type AvatarStatus = "online" | "offline" | "away" | "busy"
+
+const presence = {
+  online: { color: "var(--base-positive)", label: "Online" },
+  offline: { color: "var(--text-secondary)", label: "Offline" },
+  away: { color: "var(--base-notice)", label: "Away" },
+  busy: { color: "var(--base-negative)", label: "Busy" },
+} as const
+
+/** Subtract the mark and 2px of clearance from the picture, not from the surrounding surface. */
+function avatarCornerMask(x: string, y: string, diameter: string) {
+  const radius = `calc(${diameter} / 2 + 2px)`
+  return `radial-gradient(circle at ${x} ${y}, transparent ${radius}, #000 ${radius})`
+}
+
 function Avatar({
   className,
   size = "md",
+  status,
+  statusLabel,
+  children,
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Root> & VariantProps<typeof avatarVariants>) {
-  return <AvatarPrimitive.Root data-slot="avatar" data-size={size} className={cn(avatarVariants({ size }), className)} {...props} />
+}: React.ComponentProps<typeof AvatarPrimitive.Root> & VariantProps<typeof avatarVariants> & {
+  /** Optional presence, independent of image loading. Omit when presence is unknown or irrelevant. */
+  status?: AvatarStatus
+  /** Localized text describing the status. Defaults to the English status name. */
+  statusLabel?: string
+}) {
+  if (!status) return <AvatarPrimitive.Root data-slot="avatar" data-size={size} className={cn(avatarVariants({ size }), className)} {...props}>{children}</AvatarPrimitive.Root>
+  return (
+    <AvatarPrimitive.Root data-slot="avatar" data-size={size} data-status={status} className={cn(avatarVariants({ size }), "overflow-visible shadow-none", className)} {...props}>
+      {/* The mask covers the photo, fallback and ordinary overlap ring. The ring's 2px outset shifts the 85% center by 1.4px. */}
+      <span className="absolute -inset-[2px] rounded-[inherit]" style={{ maskImage: avatarCornerMask("calc(85% - 1.4px)", "calc(85% - 1.4px)", "var(--size-8)") }}>
+        <span className="absolute inset-[2px] flex overflow-hidden rounded-[inherit] shadow-[0_0_0_2px_var(--border-overlap)]">{children}</span>
+      </span>
+      <span data-slot="avatar-status" aria-hidden="true" className="pointer-events-none absolute left-[85%] top-[85%] size-[var(--size-8)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--shape-circle)]" style={{ backgroundColor: presence[status].color }} />
+      <span className="sr-only">{statusLabel || presence[status].label}</span>
+    </AvatarPrimitive.Root>
+  )
 }
 
 /**
@@ -152,4 +185,5 @@ function AvatarFallback({
   )
 }
 
-export { Avatar, AvatarImage, AvatarFallback, avatarVariants, avatarFallbackVariants, useSteadySrc }
+export { Avatar, AvatarImage, AvatarFallback, avatarVariants, avatarFallbackVariants, useSteadySrc, avatarCornerMask }
+export type { AvatarStatus }
