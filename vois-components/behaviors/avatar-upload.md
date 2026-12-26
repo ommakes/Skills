@@ -10,7 +10,7 @@ Let a person set, change or remove their own profile picture or a workspace logo
 - A file field or drop zone: The file is a document or several files, not one picture shown in a circle or square.
 - Badge: The status is about the person or the record, not the picture. Put it next to the name.
 
-**Basis:** vois, checked 2026-12-21. Behaviors come from the item's source and the Figma Upload Profile frame. The status mark and the corner X are added at the owner's request and are not in the Figma set yet. Typechecked, not run in a browser or with a screen reader.
+**Basis:** vois, checked 2026-12-21. Behaviors come from the item's source and the Figma Upload Profile frame. The status mark and the corner X are added at the owner's request and are not in the Figma set yet. Typechecked, not run in a browser or with a screen reader. Transparent corner masks added 2026-12-26; pending browser verification.
 
 **Support tags**
 
@@ -69,6 +69,7 @@ Let a person set, change or remove their own profile picture or a workspace logo
 - **BHV-AVATAR-UPLOAD-023** `native` While uploading, the picture cannot be pressed and the marks are hidden.
 - **BHV-AVATAR-UPLOAD-024** `native` Disabled hides the marks and the picture cannot be pressed.
 - **BHV-AVATAR-UPLOAD-025** `supply` The upload itself, its progress and its errors. onFileSelect hands you the file. Upload it, set uploading while it runs, set src when it is done, and pass error if it fails. There is no percentage; use Progress next to it for long uploads.
+- **BHV-AVATAR-UPLOAD-040** `native` Each visible corner mark (add, edit, picture status and remove) has a transparent 2px mask gap cut from the picture, including its edge and hover overlay. Preserve existing mark sizes and hit areas, and remove the cutout when the mark is hidden.
 
 ## Accessibility
 
