@@ -1,0 +1,97 @@
+{
+  "id": "avatar-group",
+  "name": "AvatarGroup",
+  "purpose": "Summarize several people in an overlapping row, with the count of additional people.",
+  "notFor": [
+    {
+      "use": "Avatar",
+      "when": "Only one person is shown."
+    },
+    {
+      "use": "A list of Avatars with presence",
+      "when": "Individual presence, full names or actions must remain visible."
+    }
+  ],
+  "basis": {
+    "library": "vois",
+    "checkedAt": "2026-12-26",
+    "source": "registry/vois/avatar-group/avatar-group.tsx and the supplied avatar group reference",
+    "note": "New design and implementation. Browser, contrast and assistive technology verification pending."
+  },
+  "anatomy": [
+    {
+      "part": "AvatarGroup",
+      "required": true,
+      "note": "An accessible, non-interactive named list."
+    },
+    {
+      "part": "Member",
+      "required": false,
+      "note": "Avatar picture or fallback with the person's name available to assistive technology."
+    },
+    {
+      "part": "Overflow count",
+      "required": false,
+      "note": "A same-size circle with +N, or 99+ visually for counts over 99; exact count in accessible text."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-AVATAR-GROUP-001",
+      "group": "state",
+      "text": "Use one avatar size across a group (24, 28, 40, 56 or 72px). Each next circle overlaps 25% of the previous circle, and a transparent 2px gap is cut from the previous circle. Never paint a background-colored separating ring.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-group/avatar-group.tsx: sizeTokens, itemStyle and avatarCornerMask",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-GROUP-002",
+      "group": "state",
+      "text": "Render up to three faces by default (configurable with maxVisible) followed by a same-size +N circle for the remaining count. Omit the count circle if all members are visible. The final circle is unmasked.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-group/avatar-group.tsx: visible, totalCount, overflow and itemStyle",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-GROUP-003",
+      "group": "state",
+      "text": "Respect logical inline direction, including RTL. The next avatar is always above the previous one and its 2px cutout follows the stacking direction.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-group/avatar-group.tsx: marginInlineStart and rtl mask position",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-GROUP-004",
+      "group": "accessibility",
+      "text": "Label the group, expose the name of each visible member, and expose the exact remaining count in text. Large counts may read 99+ visually but keep the exact number available in accessible text.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-group/avatar-group.tsx: label, member.name and overflowLabel",
+      "rules": [
+        "DS-A11Y-010"
+      ]
+    },
+    {
+      "id": "BHV-AVATAR-GROUP-005",
+      "group": "accessibility",
+      "text": "An avatar group is an identity summary, not a status control. Do not show individual presence marks or hide individual actions behind the overlap. Use separated avatars or a roster when status or member actions matter.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-AVATAR-GROUP-006",
+      "group": "interaction",
+      "text": "The overflow count is not interactive by default. If the group opens a roster, give the enclosing Button or link a descriptive accessible name and keyboard behavior.",
+      "support": "supply",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-AVATAR-GROUP-007",
+      "group": "mistake",
+      "text": "Do not use a hard-coded white or dark ring as a group separator; it will show on nonmatching surfaces.",
+      "support": "supply",
+      "rules": []
+    }
+  ]
+}
