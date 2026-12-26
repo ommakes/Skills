@@ -61,7 +61,7 @@ function AvatarGroup({
         <li key={member.id} data-slot="avatar-group-member" className="relative shrink-0" style={itemStyle(index, index < visible.length - 1 || overflow > 0)}>
           <Avatar size={size} aria-hidden="true" className="shadow-none">
             {member.src && <AvatarImage src={member.src} alt="" />}
-            <AvatarFallback variant={member.initials ? "initials" : "generic"}>{member.initials || undefined}</AvatarFallback>
+            <AvatarFallback variant={member.initials ? "initials" : "generic"} style={{ paddingInlineEnd: index < visible.length - 1 || overflow > 0 ? "calc(25% + 2px)" : undefined }}>{member.initials || undefined}</AvatarFallback>
           </Avatar>
           <span className="sr-only">{member.name}</span>
         </li>
