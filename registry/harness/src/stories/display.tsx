@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { AvatarGroup } from "@/components/ui/avatar-group"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -15,7 +16,7 @@ const COLORS = ["aqua", "blue", "blurple", "cyan", "goldie", "gray", "green", "l
 
 export const avatar: Story = {
   title: "Avatar",
-  items: ["vois-avatar"],
+  items: ["vois-avatar", "vois-avatar-group"],
   render: () => (
     <div className="flex flex-col gap-6">
       <Row label="Initials, by size">
@@ -30,6 +31,12 @@ export const avatar: Story = {
       </Row>
       <Row label="Presence, all sizes">
         {SIZES.map((s) => <Avatar key={s} size={s} status="online"><AvatarFallback>AL</AvatarFallback></Avatar>)}
+      </Row>
+      <Row label="Masked groups and overflow count">
+        {SIZES.map((size) => <AvatarGroup key={size} size={size} label="Project members" members={[{ id: "1", name: "Ada Lovelace", initials: "AL" }, { id: "2", name: "Grace Hopper", initials: "GH" }, { id: "3", name: "Katherine Johnson", initials: "KJ" }, { id: "4", name: "Alan Turing", initials: "AT" }]} />)}
+      </Row>
+      <Row label="Masked group on a gradient, RTL">
+        <div className="rounded-lg p-4 bg-gradient-to-r from-[var(--blue-6)] to-[var(--goldie-6)]" dir="rtl"><AvatarGroup label="Project members" members={[{ id: "1", name: "Ada Lovelace", initials: "AL" }, { id: "2", name: "Grace Hopper", initials: "GH" }, { id: "3", name: "Katherine Johnson", initials: "KJ" }]} total={6} /></div>
       </Row>
       <Row label="Generic person">
         {SIZES.map((s) => (
