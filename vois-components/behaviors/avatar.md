@@ -6,7 +6,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 
 **Use something else when:**
 
-- AvatarGroup: Several people are shown and how many matters. Stack Avatars (the ring keeps them apart) and end with a +N count. There is no registry item yet.
+- AvatarGroup: Several people are shown and how many matters. Use AvatarGroup (vois-avatar-group), which overlaps Avatars with a transparent 2px mask and adds a +N count.
 - Button or link around the Avatar: Pressing the avatar opens a profile or a menu. The Avatar itself is not a control.
 - an img: The picture is not a person or a group, such as a product photo or a logo.
 
@@ -42,7 +42,7 @@ Show a person's photo, with initials or a generic glyph while it loads or if it 
 - **BHV-AVATAR-006** `native` Every part shares one loading state: idle, loading, loaded or error. Radix sets no data-state on any part, so you cannot style by state from CSS. Use onLoadingStatusChange.
 - **BHV-AVATAR-007** `differs` A change in loading status is reported with the new status and the reason it changed. There is no reason argument. Read the img error event yourself if you need why it failed.
 - **BHV-AVATAR-008** `native` Five sizes from the avatar size tokens: 24, 28, 40 (the default), 56 and 72, with initials sized to match.
-- **BHV-AVATAR-009** `native` A 2px ring in --border-overlap sits outside the circle, so stacked avatars stay apart. It does not change the size. (DS-SHAPE-002)
+- **BHV-AVATAR-009** `native` A standalone Avatar retains its 2px --border-overlap ring for compatibility. AvatarGroup removes this ring and uses a transparent 2px cutout instead. (DS-SHAPE-002)
 - **BHV-AVATAR-010** `native` The fallback has three looks: initials (the default), a generic person glyph for no name and no photo, and an invite fill for someone invited who has not joined.
 - **BHV-AVATAR-011** `supply` The initials are worked out from the person's name. AvatarFallback shows whatever children you pass and uppercases them with CSS. Pass one or two characters yourself, and handle names that are one word or not in Latin script.
 - **BHV-AVATAR-021** `native` Optional presence is an 8 × 8px circle at the lower-right edge for all five sizes. Online, offline, away and busy use semantic colors. Omit status when not relevant. A transparent 2px mask separates the mark from the image, fallback and overlap ring without changing layout.
