@@ -367,7 +367,7 @@
       "name": "vois-avatar",
       "type": "registry:ui",
       "title": "Vois Avatar",
-      "description": "shadcn/ui's Avatar (Radix) on Vois tokens: a circle at the --size-avatar-* sizes (24/28/40/56/72, 40 by default) with a ring that keeps stacked avatars apart, initials in the Figma type for each size, and initials, generic and invite fallbacks that show while the image loads or when it fails. Optional 8 × 8px presence badge (online/offline/away/busy) with a transparent 2px masked gap.",
+      "description": "shadcn/ui's Avatar (Radix) on Vois tokens: a circle at the --size-avatar-* sizes (24/28/40/56/72, 40 by default) with a standalone overlap ring (use AvatarGroup for transparent stacked cutouts), initials in the Figma type for each size, and initials, generic and invite fallbacks that show while the image loads or when it fails. Optional 8 × 8px presence badge (online/offline/away/busy) with a transparent 2px masked gap.",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -382,6 +382,25 @@
           "path": "vois/avatar/avatar.tsx",
           "type": "registry:ui",
           "target": "components/ui/avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-avatar-group",
+      "type": "registry:ui",
+      "title": "Vois Avatar Group",
+      "description": "A named, non-interactive group of avatars with 25% overlap, a transparent 2px subtractive mask, and an automatic +N overflow circle. Supports all Avatar sizes, RTL and accessible member names and counts.",
+      "registryDependencies": [
+        "utils",
+        "https://registry.voisdesign.com/r/vois-avatar.json",
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/avatar-group/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/avatar-group.tsx"
         }
       ]
     },
