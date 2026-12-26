@@ -104,7 +104,7 @@
       { "id": "Stepper", "shadcn": null, "registry": "vois-stepper", "card": "stepper" },
       { "id": "Wizard", "shadcn": null },
       { "id": "Badge", "shadcn": "badge", "registry": "vois-badge", "card": "badge" },
-      { "id": "AvatarGroup", "shadcn": null },
+      { "id": "AvatarGroup", "shadcn": null, "registry": "vois-avatar-group", "card": "avatar-group", "note": "Masked avatar stack with automatic overflow count, composed from Avatar." },
       { "id": "AvatarUpload", "shadcn": null, "registry": "vois-avatar-upload", "card": "avatar-upload", "note": "A field for setting your own picture or a workspace logo, from the Figma Upload Profile and Logo set. Built on Avatar and DropdownMenu. Added in registry 0.45.0." },
       { "id": "TextMorph", "shadcn": null, "registry": "vois-text-morph", "card": "text-morph", "note": "A label whose shared letters travel to their new place (motion-morphs.md section 1). Animates with Motion. Added in registry 0.50.0." },
       { "id": "NumberRoll", "shadcn": null, "registry": "vois-number-roll", "card": "number-roll", "note": "A live number where only the changed digits roll (motion-morphs.md section 3, live data). Animates with Motion. Added in registry 0.50.0." },
