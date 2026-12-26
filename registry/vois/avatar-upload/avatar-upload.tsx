@@ -6,10 +6,10 @@
 //   size: sm 48 (the Figma set), md 64, lg 88 (the Upload Profile light-mode sheet). Every size is at least
 //     --hit-area-min, so the picture itself is the touch target.
 //   Resting, empty: the generic person glyph (profile) or a building glyph (workspace) on a quiet fill with a 1px
-//     --border-default inside edge, and a green "+" in the bottom-right corner (--base-positive, 2px --border-overlap ring).
+//     --border-default inside edge, and a green "+" in the bottom-right corner (--base-positive, 2px transparent mask clearance).
 //   Hover and press: --bg-overlay-dark over the picture (Figma's Hover and Change states).
 //   Focus: the Vois focus ring, 2px --border-state-focus with a 2px gap (Figma's Focus state).
-//   Filled: the picture with a white "..." edit mark in the corner (--icon-auxiliary, 1px --border-default, --shadow-base).
+//   Filled: the picture with a white "..." edit mark in the corner (--icon-auxiliary, 1px --border-default).
 //   The "..." opens the Figma Profile Edit Dropdown: "Upload picture" and "Remove current picture" (destructive).
 // Added for Om's request, not in the Figma set yet (see registry/FIGMA-TODO.md):
 //   status: positive | warning | critical puts a status mark in the bottom-right corner instead of the action mark,
@@ -39,7 +39,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage, useSteadySrc } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage, useSteadySrc, avatarCornerMask } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -121,9 +121,9 @@ const markBase =
   "pointer-events-none absolute z-[1] flex size-[var(--avatar-upload-mark)] items-center justify-center rounded-[var(--shape-circle)] [&>svg]:size-[var(--avatar-upload-glyph)]"
 
 const statusMark: Record<AvatarUploadStatus, string> = {
-  positive: "bg-[color:var(--base-positive)] text-[color:var(--icon-on-dark)] shadow-[0_0_0_2px_var(--border-overlap)]",
-  warning: "bg-[color:var(--base-notice)] text-[color:var(--icon-on-light)] shadow-[0_0_0_2px_var(--border-overlap)]",
-  critical: "bg-[color:var(--base-negative)] text-[color:var(--icon-on-dark)] shadow-[0_0_0_2px_var(--border-overlap)]",
+  positive: "bg-[color:var(--base-positive)] text-[color:var(--icon-on-dark)]",
+  warning: "bg-[color:var(--base-notice)] text-[color:var(--icon-on-light)]",
+  critical: "bg-[color:var(--base-negative)] text-[color:var(--icon-on-dark)]",
 }
 
 const svgProps = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const
@@ -311,6 +311,13 @@ function AvatarUpload({
   }
 
   const Status = status ? statusGlyph[status] : null
+  // Match the actual centers in cornerBottom/cornerTop. Only cut the picture when a mark is visible.
+  const markX = shape === "profile" ? "85%" : "calc(100% - var(--avatar-upload-mark) / 4)"
+  const bottomY = markX
+  const topY = shape === "profile" ? "15%" : "calc(var(--avatar-upload-mark) / 4)"
+  const pictureMask = !disabled && !busy
+    ? [avatarCornerMask(markX, bottomY, "var(--avatar-upload-mark)"), ...(corner ? [avatarCornerMask(markX, topY, "var(--avatar-upload-mark)")] : [])].join(", ")
+    : undefined
 
   const picture = (
     <button
@@ -328,6 +335,7 @@ function AvatarUpload({
       <span id={ids.verb} className="sr-only">{verb}</span>
       <Avatar
         aria-hidden="true"
+        style={pictureMask ? { maskImage: pictureMask, maskComposite: "intersect" } : undefined}
         className={cn(
           "size-[var(--avatar-upload-size)] rounded-[var(--avatar-upload-radius)]",
           "shadow-[inset_0_0_0_1px_var(--border-default)]",
@@ -365,7 +373,7 @@ function AvatarUpload({
         <span
           data-slot="avatar-upload-mark"
           data-mark="edit"
-          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]")}
+          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default)]")}
         >
           <EllipsisGlyph />
         </span>
@@ -373,7 +381,7 @@ function AvatarUpload({
         <span
           data-slot="avatar-upload-mark"
           data-mark="add"
-          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--base-positive)] text-[color:var(--icon-on-dark)] shadow-[0_0_0_2px_var(--border-overlap)]")}
+          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--base-positive)] text-[color:var(--icon-on-dark)]")}
         >
           <PlusGlyph />
         </span>
@@ -410,7 +418,7 @@ function AvatarUpload({
             className={cn(
               markBase,
               cornerTop[shape],
-              "pointer-events-auto z-[2] cursor-pointer bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]",
+              "pointer-events-auto z-[2] cursor-pointer bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default)]",
               "hover:text-[color:var(--text-negative)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
               // The mark is small; its hit area is --hit-area-min, and --hit-area-coarse on a coarse pointer, centred on it.
               "after:absolute after:top-1/2 after:left-1/2 after:size-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
