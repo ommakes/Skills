@@ -23,6 +23,14 @@ export const avatar: Story = {
           <Avatar key={s} size={s}><AvatarFallback>AL</AvatarFallback></Avatar>
         ))}
       </Row>
+      <Row label="Presence (8px, 2px transparent gap)">
+        {(["online", "offline", "away", "busy"] as const).map((status) => (
+          <Avatar key={status} status={status}><AvatarFallback>AL</AvatarFallback></Avatar>
+        ))}
+      </Row>
+      <Row label="Presence, all sizes">
+        {SIZES.map((s) => <Avatar key={s} size={s} status="online"><AvatarFallback>AL</AvatarFallback></Avatar>)}
+      </Row>
       <Row label="Generic person">
         {SIZES.map((s) => (
           <Avatar key={s} size={s}><AvatarFallback variant="generic" /></Avatar>
