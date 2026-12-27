@@ -34,7 +34,7 @@ Summarize several people in an overlapping row, with the count of additional peo
 ## State
 
 - **BHV-AVATAR-GROUP-001** `native` Use one avatar size across a group (24, 28, 40, 56 or 72px). Each next circle overlaps 25% of the previous circle, and a transparent 2px gap is cut from the previous circle. Never paint a background-colored separating ring.
-- **BHV-AVATAR-GROUP-002** `native` Render up to three faces by default (configurable with maxVisible) followed by a same-size +N circle for the remaining count. Omit the count circle if all members are visible. The final circle is unmasked.
+- **BHV-AVATAR-GROUP-002** `native` Render up to three faces by default (configurable with maxVisible) followed by a same-size +N circle for the remaining count. Omit the count circle if all members are visible. The final circle is unmasked. Initials and overflow text stay horizontally and vertically centered in the full avatar bounds; the mask does not shift text.
 - **BHV-AVATAR-GROUP-003** `native` Respect logical inline direction, including RTL. The next avatar is always above the previous one and its 2px cutout follows the stacking direction.
 
 ## Accessibility

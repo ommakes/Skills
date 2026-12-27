@@ -47,7 +47,7 @@
     {
       "id": "BHV-AVATAR-GROUP-002",
       "group": "state",
-      "text": "Render up to three faces by default (configurable with maxVisible) followed by a same-size +N circle for the remaining count. Omit the count circle if all members are visible. The final circle is unmasked.",
+      "text": "Render up to three faces by default (configurable with maxVisible) followed by a same-size +N circle for the remaining count. Omit the count circle if all members are visible. The final circle is unmasked. Initials and overflow text stay horizontally and vertically centered in the full avatar bounds; the mask does not shift text.",
       "support": "native",
       "evidence": "registry/vois/avatar-group/avatar-group.tsx: visible, totalCount, overflow and itemStyle",
       "rules": []
