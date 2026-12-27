@@ -55,7 +55,7 @@ const presence = {
 /** Subtract the mark and 2px of clearance from the picture, not from the surrounding surface. */
 function avatarCornerMask(x: string, y: string, diameter: string) {
   const radius = `calc(${diameter} / 2 + 2px)`
-  return `radial-gradient(circle at ${x} ${y}, transparent ${radius}, #000 ${radius})`
+  return `radial-gradient(circle at ${x} ${y}, transparent ${radius}, var(--base-dark) ${radius})`
 }
 
 function Avatar({
