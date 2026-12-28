@@ -316,3 +316,26 @@ test("actual port and drift preserve frozen blobs, copy shared siblings, and fai
     assert.equal(rd(pub, c), "new shared", "no writes on pin drift");
   } finally { for (const root of [pub, priv]) rmSync(root, { recursive: true }); }
 });
+
+test("the registry package.json pin ignores the top-level version and nothing else", () => {
+  const file = "registry/package.json";
+  const text = (version, extra = "") => `{\n  "name": "r",\n  "version": "${version}",\n  "scripts": {${extra}}\n}\n`;
+  const pins = { [file]: { public: blob(text("0.0.0")), private: blob(text("0.0.0")) } };
+  const problems = (content, name = file, table = pins) => {
+    const pub = repo({ [name]: content }), priv = repo({ [name]: content });
+    const files = [[name, "100644"]];
+    try { return partitionLegacyPlaybook(pub, priv, files, files, table).problems; }
+    finally { for (const root of [pub, priv]) rmSync(root, { recursive: true }); }
+  };
+  assert.deepEqual(problems(text("0.60.0")), []);
+  assert.deepEqual(problems(text("12.3.45")), []);
+  for (const changed of [
+    text("0.60.0", `"x": "y"`),
+    text("0.60.0-beta.1"),
+    text("0.60.0").replace(`  "version"`, `    "version"`),
+    text("0.60.0").replace(`"0.60.0",`, `"0.60.0", "private": false,`),
+  ]) assert.equal(problems(changed).length, 2, changed);
+  // Every other pinned file is still compared byte for byte.
+  const other = "registry/site/package.json";
+  assert.equal(problems(text("0.60.0"), other, { [other]: pins[file] }).length, 2);
+});
