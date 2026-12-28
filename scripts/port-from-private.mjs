@@ -152,6 +152,13 @@ export function port({ publicRoot, privateRoot, dryRun = false, config = {} }) {
       out.errors.push(...split.problems);
       pub = split.pub;
       priv = split.priv;
+      // package.json is frozen, but check-registry needs its version to match the mirrored CHANGELOG, so copy only that line.
+      const pkg = `${tree}/package.json`, line = /^  "version": "\d+\.\d+\.\d+",$/m;
+      if (cfg.LEGACY_PLAYBOOK[pkg] && existsSync(join(publicRoot, pkg)) && existsSync(join(privateRoot, pkg))) {
+        const have = read(join(publicRoot, pkg)), want = line.exec(read(join(privateRoot, pkg)))?.[0];
+        const next = want ? have.replace(line, want) : have;
+        if (next !== have) { write(pkg, next); out.actions.push(`${pkg}: version line only`); }
+      }
     }
     for (const [rel, mode] of priv) {
       if (mode !== "100644" && mode !== "100755") { out.errors.push(`${rel}: is not a regular file in private (git mode ${mode}), not copied`); continue; }

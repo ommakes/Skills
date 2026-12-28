@@ -30,16 +30,16 @@
 
 ## Dialog Width `[PATH-D-SIZE]`
 
-Applies to desktop dialogs. Both widths are maximums, set by tokens. Every dialog is a single column.
+Widths are set by tokens. Every dialog is a single column.
 
-- **Small, `--width-dialog-sm`:** confirmations, AlertDialogs, typed confirmation, and dialogs with one or a few stacked fields
-- **Large, `--width-dialog-lg`:** dialogs whose content needs the extra width, such as a textarea or a short list
+- **Small, `--width-dialog-sm-min` (360) to `--width-dialog-sm` (480):** confirmations, AlertDialogs, typed confirmation, and dialogs with one or a few stacked fields. It never gets wider than the screen minus 16 on each side.
+- **Large, `--width-dialog-lg` (640):** dialogs whose content needs the extra width, such as a textarea or a short list. Below `--breakpoint-md` it is a full page, whatever it holds.
 
 Pick the tier by what the content needs, not by whether the dialog contains an input. One field in a large dialog leaves it capped at `--width-field-max` with empty space around it.
 
 Two-column layouts go on pages, not in dialogs (see `[PATH-FIELD-COLUMNS]`). A flow that needs steps or more room becomes a page, not a bigger dialog.
 
-On mobile, dialogs that take text input are full modals at the viewport width, so these tiers do not apply (see above).
+On mobile, large dialogs and dialogs that take text input are full page, so the widths do not apply to them.
 
 ## Which container: the ladder
 
@@ -72,14 +72,14 @@ Never stack dialogs: a second step replaces the content of the same dialog (a pu
 - Sticky positioned at bottom
 - Button group: right-aligned on desktop, stacked on mobile
 - Primary button (right side): default action
-- Secondary button (left of primary, `gap-5`): cancel/alternative
+- Secondary button (left of primary, `--space-h-between-actions` (16)): cancel/alternative
 - Optional tertiary button (left side): learn more, help link
 - → **For button labels, use righter skill** (specific action words, not just "Confirm")
 
 ## Button Placement Rules:
 
 - Primary button: right side
-- Secondary button: right side, `gap-5` left of primary
+- Secondary button: right side, `--space-h-between-actions` (16) left of primary
 - Optional tertiary (ghost or link): left side, only when the dialog is wider than 400px
 - All vertically centered in sticky footer
 - Anchored to bottom of the dialog or bottom sheet. Typically two buttons, three only in a dialog wider than 400px (`[DS-MODAL-005]`)

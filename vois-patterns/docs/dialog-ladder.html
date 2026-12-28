@@ -51,9 +51,9 @@ function info(i){
   var d=["PATH-D-1","PATH-D-2","PATH-D-3","PATH-D-4","PATH-D-5"][i];
   var destruct=$("destruct").checked&&$("kind").value==="confirm";
   var rows;
-  if(i===0)rows=[["Container",destruct?"AlertDialog":"Small Dialog"],["Width","--width-dialog-sm (344)"],["On a phone","Bottom sheet, at most 90dvh, stacked footer with the primary button on top, a visible Close or Cancel (DS-RESPONSIVE-008)"],["First focus",destruct?"Cancel, never the destructive button (DS-A11Y-020)":"The primary action"]];
-  else if(i===1)rows=[["Container","Small Dialog, one column"],["Width","--width-dialog-sm (344)"],["On a phone","Full-screen form: 56 tall header, footer at the bottom of the scroll area so the keyboard cannot cover it (DS-RESPONSIVE-009)"],["First focus","The first field (DS-A11Y-020)"]];
-  else if(i===2)rows=[["Container","Large Dialog, one column"],["Width","--width-dialog-lg (560, proposed)"],["On a phone","Full-screen form (DS-RESPONSIVE-009)"],["First focus","The first field (DS-A11Y-020)"]];
+  if(i===0)rows=[["Container",destruct?"AlertDialog":"Small Dialog"],["Width","360 to 480 (--width-dialog-sm-min, --width-dialog-sm)"],["On a phone","Bottom sheet, at most 90dvh, stacked footer with the primary button on top, a visible Close or Cancel (DS-RESPONSIVE-008)"],["First focus",destruct?"Cancel, never the destructive button (DS-A11Y-020)":"The primary action"]];
+  else if(i===1)rows=[["Container","Small Dialog, one column"],["Width","360 to 480 (--width-dialog-sm-min, --width-dialog-sm)"],["On a phone","Full-screen form: 56 tall header, footer at the bottom of the scroll area so the keyboard cannot cover it (DS-RESPONSIVE-009)"],["First focus","The first field (DS-A11Y-020)"]];
+  else if(i===2)rows=[["Container","Large Dialog, one column"],["Width","--width-dialog-lg (640)"],["On a phone","Full page (PATH-D-SIZE)"],["First focus","The first field (DS-A11Y-020)"]];
   else if(i===3)rows=[["Container","Right-anchored Sheet"+($("behind").checked?", as a peek: no scrim, no inert background, no focus trap":", modal with a scrim")],["Width","A panel overlay tier (DS-PANEL-006)"],["On a phone","Full screen (DS-PANEL-002)"],["First focus",$("behind").checked?"Stays where the user was working":"The first field"]];
   else rows=[["Container","A full page, opened from an Open action in the overlay"],["Width","The page grid"],["On a phone","A page"],["Never","A bigger dialog, or a stack of dialogs (DS-MODAL-006)"]];
   return {id:d,rows:rows};

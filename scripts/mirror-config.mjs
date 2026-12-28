@@ -16,6 +16,7 @@ export const SHARED_CODE = [
   "vois-tokens/eslint-plugin/index.mjs",
   "vois-tokens/eslint-plugin/index.test.mjs",
   "vois-tokens/eslint-plugin/package.json",
+  "vois-tokens/eslint-plugin/package-lock.json",
   // The retrieval pilot (prds/jit-retrieval.md): one build path, so both repos ship the same index and query tool.
   // The index is generated from the rule files checked below, so it matching here also means the links match.
   "vois-components/scripts/retrieval.mjs",

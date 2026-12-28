@@ -93,6 +93,20 @@ everything down proportionally until it fits) is usually the wrong one:
 
 Tables have their own scroll, sticky, and scrollbar rules. See `references/data-tables.md` (`DS-TABLE-*`).
 
+## Sizing: Hug, Fill, Fixed, Flex `[DS-LAYOUT-SIZE]`
+
+Decide how each element gets its width before you give it one.
+
+Buttons, chips and badges hug their content: no fixed width and no stretch. Full width only where a pattern says so, such as a sticky bar or stacked actions on a phone. `[DS-LAYOUT-SIZE-001]`
+
+Text fields, selects and textareas fill their container, and the cap comes from the width tokens (DS-LAYOUT-WIDTH-002). Never give a field its own pixel width. `[DS-LAYOUT-SIZE-002]`
+
+Icons, avatars and thumbnails have a fixed size and do not shrink in a flex row. `[DS-LAYOUT-SIZE-003]`
+
+Forms, dialogs and reading columns flex: they use the space available up to a maximum, and never set a fixed width that can overflow a narrower screen. `[DS-LAYOUT-SIZE-004]`
+
+Text beside a fixed item still needs `min-width: 0` (`DS-LAYOUT-COMP-003`).
+
 ## Form, Field, and Dialog Widths `[DS-LAYOUT-WIDTH]`
 
 Widths come from tokens in `data/tokens.json` (`widths`). Never a raw value.
@@ -103,7 +117,7 @@ Single-line fields use `max-width: var(--width-field-max)` by default. Short fix
 
 Layouts hold at `var(--width-viewport-min)` with no horizontal scroll. `[DS-LAYOUT-WIDTH-003]`
 
-Desktop dialogs use `max-width: var(--width-dialog-sm)` or `var(--width-dialog-lg)`. Which tier applies is decided in vois-patterns `[PATH-D-SIZE]`. `[DS-LAYOUT-WIDTH-004]` The values are Figma variables: `--width-dialog-sm` is 344 (the Figma Dialog) and `--width-dialog-lg` is 560 (proposed, to confirm on real screens). A dialog is never wider than the viewport minus 16 on each side.
+Desktop dialogs use `max-width: var(--width-dialog-sm)` with `min-width: var(--width-dialog-sm-min)`, or `var(--width-dialog-lg)`. Which tier applies is decided in vois-patterns `[PATH-D-SIZE]`. `[DS-LAYOUT-WIDTH-004]` The values are Figma variables: `--width-dialog-sm-min` is 360, `--width-dialog-sm` is 480 and `--width-dialog-lg` is 640. A large dialog is a full page below `--breakpoint-md`. A dialog is never wider than the viewport minus 16 on each side.
 
 ## Auto-growing Text Fields `[DS-LAYOUT-FIELD]`
 

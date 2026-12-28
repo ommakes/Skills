@@ -196,6 +196,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Each component's name, label, description or live region is supplied by the caller: tooltip, select, field error, tabs, table, toast, switch, menu, loading `[DS-A11Y-029]` to `[DS-A11Y-037]`
 
 **Layout**
+- [ ] Buttons, chips and badges hug; fields fill a capped container; icons and avatars stay fixed; forms, dialogs and reading columns flex up to a maximum `[DS-LAYOUT-SIZE-001]` `[DS-LAYOUT-SIZE-002]` `[DS-LAYOUT-SIZE-003]` `[DS-LAYOUT-SIZE-004]`
 - [ ] Form, field, and dialog widths use width tokens `[DS-LAYOUT-WIDTH-001]` `[DS-LAYOUT-WIDTH-002]` `[DS-LAYOUT-WIDTH-003]` `[DS-LAYOUT-WIDTH-004]`
 - [ ] Auto-growing textareas use `field-sizing: content` with an explicit `inline-size`, `lh` min and max, and an `@supports` fallback `[DS-LAYOUT-FIELD-001]` `[DS-LAYOUT-FIELD-002]` `[DS-LAYOUT-FIELD-003]` `[DS-LAYOUT-FIELD-004]`
 - [ ] Using `svh`/`lvh`/`dvh` not `vh` for viewport-height layouts; an app shell with a bottom bar uses `dvh` `[DS-LAYOUT-001]`

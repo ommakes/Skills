@@ -14,14 +14,14 @@ Field widths, columns, and the name, address, phone, email, and one-time-code gr
 
 → Layout: Single column, stack vertically
 → No grouping needed
-→ Space between fields: `gap-6`
+→ Space between stacked fields: `--space-v-between-inputs` (12)
 
 ### IF: 7-15 fields (medium form) `[PATH-C-MEDIUM]`
 
 → Layout: Single column OR up to 2 columns (see `[PATH-FIELD-COLUMNS]` and `[PATH-FIELD-WRAP]` in `form-field-groups.md`)
 → Group related inputs with section headers
 → Example: Address group (street address, city, state, zip)
-→ Space within section: `gap-6` between fields, `gap-10` between sections
+→ Space within section: `--space-v-between-inputs` (12) between stacked fields, `gap-10` between sections
 
 ### IF: 15+ fields OR complex relationships `[PATH-C-COMPLEX]`
 
