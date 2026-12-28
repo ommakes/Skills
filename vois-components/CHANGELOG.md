@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.78.0] - 2026-12-27
+
+### Changed
+- Segmented control: default pointer selection uses a clipped active foreground and fill, with identical label metrics, no separate color tween, and instant accessible fallbacks. Updated the behavior card and directional motion spec.
+
+## [1.77.0] - 2026-12-27
+
+### Changed
+- IconButton and ButtonGroup guidance: standard Ghost, Soft and Outlined; use spaced groups for independent icon actions and selection components for persistent choices.
+
 ## [1.76.0] - 2026-12-23
 
 ### Changed

@@ -8,7 +8,7 @@ These specs are complete enough to build from. `motion-logic.md` has the small p
 
 All the specs share these rules:
 
-- Transform and opacity first. Do not animate width, height, top, or left. The exceptions are named in the spec that needs them: `filter` blur for the content a travelling element leaves behind (`motion-context.md`), `clip-path` for a tray's height, and one last-resort height fallback (`motion-tray.md`).
+- Transform and opacity first. Do not animate width, height, top, or left. The exceptions are named in the spec that needs them: `filter` blur for the content a travelling element leaves behind (`motion-context.md`), `clip-path` for a tray's height, a segmented control’s rounded active-layer reveal, and one last-resort height fallback (`motion-tray.md`).
 - A morph runs inside one duration token. Old and new overlap. Never run out for one token and then in for another `[DS-MOTION-003]`.
 - Reduced motion never cuts. Nothing travels, scales or rotates, and the change crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (`DS-ANIMATION-004`). Color changes keep their timing. Only a change that follows a finger or a key, or updates faster than the fade, swaps at once. `motion-logic.md` gives the fade duration as `readFadeMs`.
 - A new value during a morph wins. The component shows the newest state with no stuck or half-finished frame. A transition retargeted mid-flight continues from where it is `[DS-MOTION-006]`.
@@ -137,6 +137,7 @@ Use when the user moves between peers: tabs, segments, steppers.
 - The slide distance is `--motion-distance-short`, a small fraction of the container, never the full width.
 - A move made with a keyboard does not slide. It swaps instantly. `DS-ANIMATION-003` forbids animating keyboard-triggered changes, and repeated arrow-key moves feel slow when animated.
 - Pointer moves slide. The caller must say which input caused the change.
+- Segmented control exception: keep the inactive labels fixed and reveal an equally aligned active-colored copy and selected fill through a rounded `clip-path`; the edge and shadow follow the same geometry. Never tween foreground color separately, and keep font weight and metrics identical in both states. Use an inert, aria-hidden visual copy only; the actual radio items remain the sole interactive controls. Keyboard, app-set values, reduced motion and forced colors swap in place.
 - Speed follows how often the move happens. A tab bar or segmented control uses `--motion-duration-fast`, or `--motion-duration-instant` for a very busy one (a shipped wallet's tab switch is about 100 to 150ms). A stepper, used once in a flow, uses `--motion-duration-base`.
 
 **Tokens:** duration by frequency as above, easing `--motion-ease-standard`, distance `--motion-distance-short`.

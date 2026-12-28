@@ -79,15 +79,20 @@ The detector flags a `<Button>` with a literal icon size and no accessible name:
 | AI chat: the composer | Send `icon`; attach and voice `icon` with no background or Soft | Buttons inside the text field are InputGroupButtons (see the field row). |
 | Remove control in a chip | Smaller than `icon-sm` is allowed | Only inside a chip under 28px tall, only when the target reaches 24px with space around it (the WCAG 2.5.8 spacing exception), and never as the only way to do a destructive action. |
 
-## Three styles by background `[DS-ICON-007]`
+## Three standard styles by background `[DS-ICON-007]`
 
 | Style | Button `variant` | Resting fill | Use for | Figma set |
 |---|---|---|---|---|
 | No background | `ghost` | none | Toolbars, app bars, table rows, actions under a chat message. The default. | Icon Button |
 | Soft | `soft` | `--action-icon-soft-resting` (black 8% / white 8%) | A button that must read as a button at rest on a plain surface: a close on a card or an image, a composer's attach button | Icon Button Soft |
-| Glass | `glass` | the glass subtle tier (`references/glass.md`) | An icon button floating over an image, video or map, and nowhere else (`DS-GLASS-001`). Counts toward the 3 glass surfaces per viewport | Icon Button Glass |
+| Outlined | `outline` | `--action-icon-outlined-resting`, `--action-icon-outlined-border` | Standalone utilities and action groups that need a defined boundary, such as zoom and pagination | Icon Button Outlined |
+| Glass (specialized, not a standard treatment) | `glass` | the glass subtle tier (`references/glass.md`) | An icon button floating over an image, video or map, and nowhere else (`DS-GLASS-001`). Counts toward the 3 glass surfaces per viewport | Icon Button Glass |
 
 - Soft's hover and pressed fills (`--action-icon-soft-hover`, `-pressed`, 12% and 20%) are one step above the ghost's, so a resting Soft never looks like a hovered ghost. The fills are alpha, so Soft reads on a page, a card or an image.
-- One style per row. Do not mix a ghost and a Soft button in one toolbar.
+- One standard style per row. Prefer Ghost for contextual actions, Soft for frequently accessed standalone utility actions, Outlined when the boundary is needed. Existing omitted variants stay Ghost for compatibility.
+- Use `ButtonGroup layout="spaced"` with same-size, same-variant IconButtons. It keeps separate corners, external focus rings and the DS-ICON-004 gap. The default joined ButtonGroup is for text buttons; never compress small icon targets into joined seams. For persistent selection use Toggle, ToggleGroup or SegmentedControl with an accessible selected state; keep selection distinct from hover and press.
+- Standard icon treatments use the Component/Action Icon families: `--action-icon-*` (Ghost), `--action-icon-soft-*` (Soft), and `--action-icon-outlined-*` (Outlined). Each uses its own resting, hover, pressed and disabled fills. Ghost and Soft use the shared external focus ring; Outlined has its own focus-ring alias. Do not bind an Outlined icon button to Secondary text-button tokens. Text buttons keep their existing variants.
+- Outlined uses `--action-icon-outlined-border` (alias of `--border-default`), `-border-pressed` (alias of `--border-transparent`), `-border-disabled` (alias of `--border-state-disabled`), and `-focus-ring` (alias of `--border-state-focus`). Focus retains the functional 1px border, the resting fill, and the 2px external ring with 2px offset; hover and press can coexist with focus.
+- All eight Outlined variables alias existing primitive or system roles; no new primitive colors. The Outlined resting border is functional and needs 3:1 when relied upon. Check actual composited foreground, boundary and focus contrast on the intended surface.
 - Sizes, gaps and tap areas are the same for every style (`DS-ICON-003`, `DS-ICON-004`).
 

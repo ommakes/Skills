@@ -117,7 +117,7 @@
     {
       "id": "BHV-ICON-BUTTON-009",
       "group": "state",
-      "text": "The style is ghost by default, with soft and glass for icons over a surface or an image.",
+      "text": "The three standard styles are ghost (default), soft and outline; glass is reserved for media overlays.",
       "support": "native",
       "evidence": "registry/vois/icon-button/icon-button.tsx: variant defaults to ghost",
       "rules": [

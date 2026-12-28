@@ -1,4 +1,4 @@
-// Drives the vois-segmented-control story in a real browser and checks the slide (vois-components motion-morphs.md,
+// Drives the vois-segmented-control story in a real browser and checks the clipped fill and foreground (vois-components motion-morphs.md,
 // Directional transition; BHV-SEGMENTED-CONTROL-003): a pointer press slides one fill from the old item to the new one
 // on --motion-duration-fast, a keyboard choice and a value the app sets swap at once (DS-ANIMATION-003), reduced motion
 // does not slide (DS-ANIMATION-004), and the new item always ends with its own fill. Needs the `playwright` package and
@@ -61,9 +61,9 @@ after(async () => {
 
 const ROOT = '[data-slot="segmented-control"][aria-label="View"]';
 
-async function open({ reducedMotion } = {}) {
-  const page = await browser.newPage({ viewport: { width: 900, height: 500 }, reducedMotion: reducedMotion ?? "no-preference" });
-  await page.goto(`${base}/segmented-control?theme=light`);
+async function open({ reducedMotion, forcedColors, theme = "light" } = {}) {
+  const page = await browser.newPage({ viewport: { width: 900, height: 500 }, reducedMotion: reducedMotion ?? "no-preference", forcedColors: forcedColors ?? "none" });
+  await page.goto(`${base}/segmented-control?theme=${theme}`);
   const root = page.locator(ROOT);
   await root.waitFor();
   return { page, root, item: (name) => root.getByRole("radio", { name }) };
@@ -94,7 +94,8 @@ test("a pointer press slides one fill to the new item on --motion-duration-fast,
       const thumb = root.querySelector("[data-slot=segmented-control-thumb]");
       const filled = Array.from(root.querySelectorAll("[data-slot=segmented-control-indicator]"))
         .filter((el) => getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)").length;
-      out.push({ thumb: Boolean(thumb), transform: thumb ? getComputedStyle(thumb).transform : null, filled });
+      const layer = root.querySelector("[data-slot=segmented-control-active-layer]");
+      out.push({ thumb: Boolean(thumb), transform: thumb ? getComputedStyle(thumb).transform : null, clip: layer ? getComputedStyle(layer).clipPath : null, filled });
       if (out.length > 3 && !thumb) return done(out);
       if (out.length > 120) return done(out);
       requestAnimationFrame(tick);
@@ -103,7 +104,8 @@ test("a pointer press slides one fill to the new item on --motion-duration-fast,
   }), ROOT);
   assert.ok(frames.some((f) => f.thumb), "a thumb appears for a pointer press");
   assert.ok(frames.some((f) => f.thumb && f.transform !== "none"), "the thumb starts away from the new item and moves");
-  for (const f of frames) assert.ok(f.filled + (f.thumb ? 1 : 0) >= 1, "there is always a fill on screen");
+  assert.ok(new Set(frames.filter(f => f.clip).map(f => f.clip)).size > 1, "the rounded clip changes over time");
+  for (const f of frames) assert.equal(f.filled + (f.clip ? 1 : 0), 1, "one active fill at every sampled frame");
   for (const f of frames) assert.ok(!(f.thumb && f.filled > 1), "never the thumb plus two item fills");
   assert.ok(!frames.at(-1).thumb, "the thumb goes when the slide is over");
   const end = await state(page);
@@ -114,26 +116,46 @@ test("a pointer press slides one fill to the new item on --motion-duration-fast,
   await page.close();
 });
 
-test("the thumb runs on the motion tokens", { skip }, async () => {
+test("the clipped active layer runs on motion tokens, with no foreground color tween", { skip }, async () => {
   const { page, item } = await open();
   const thumbStyle = page.evaluate((sel) => new Promise((done) => {
     const root = document.querySelector(sel);
     const watch = new MutationObserver(() => {
-      const thumb = root.querySelector("[data-slot=segmented-control-thumb]");
-      if (thumb && thumb.style.transition === "") {
+      const layer = root.querySelector("[data-slot=segmented-control-active-layer]");
+      if (layer && layer.style.transition === "") {
         watch.disconnect();
-        const cs = getComputedStyle(thumb);
-        done({ duration: cs.transitionDuration, timing: cs.transitionTimingFunction, property: cs.transitionProperty });
+        const cs = getComputedStyle(layer);
+        const items = [...root.querySelectorAll("[data-slot=segmented-control-item]")];
+        const labels = [...layer.children];
+        done({
+          duration: cs.transitionDuration, timing: cs.transitionTimingFunction, property: cs.transitionProperty,
+          clip: cs.clipPath, hidden: layer.getAttribute("aria-hidden"), inert: layer.inert,
+          pointerEvents: cs.pointerEvents, labels: labels.map(el => el.textContent),
+          originals: items.map(el => el.textContent),
+          metricsMatch: labels.every((el, i) => {
+            const real = items[i].querySelector("[data-slot=segmented-control-indicator]");
+            const a = el.getBoundingClientRect(), b = real.getBoundingClientRect();
+            return Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 &&
+              Math.abs(a.width - b.width) < 1 && getComputedStyle(el).fontWeight === getComputedStyle(real).fontWeight;
+          }),
+          noColorTween: items.every(el => !getComputedStyle(el).transitionProperty.split(/,\s*/).includes("color")),
+          fillsHidden: items.every(el => getComputedStyle(el.querySelector("[data-slot=segmented-control-indicator]")).backgroundColor === "rgba(0, 0, 0, 0)"),
+        });
       }
     });
     watch.observe(root, { subtree: true, childList: true, attributes: true });
   }), ROOT);
   await item("Board").click();
   const got = await thumbStyle;
-  // Tailwind v4's transition-transform lists the transform family (transform, translate, scale, rotate).
-  const props = got.property.split(",").map((p) => p.trim());
-  assert.ok(props.includes("transform"), "the transform moves");
-  for (const p of props) assert.ok(["transform", "translate", "scale", "rotate"].includes(p), `only transform properties move, not ${p}`);
+  assert.equal(got.property, "clip-path");
+  assert.match(got.clip, /^inset\(/);
+  assert.equal(got.hidden, "true");
+  assert.equal(got.inert, true);
+  assert.equal(got.pointerEvents, "none");
+  assert.deepEqual(got.labels, got.originals);
+  assert.equal(got.metricsMatch, true, "stationary foreground copies use the original label positions and weight");
+  assert.equal(got.noColorTween, true);
+  assert.equal(got.fillsHidden, true, "only the clipped active layer supplies the selected fill");
   assert.equal(got.duration, "0.15s", "on --motion-duration-fast");
   assert.match(got.timing, /cubic-bezier\(0\.165, 0\.84, 0\.44, 1\)/, "on --motion-ease-standard");
   await page.close();
@@ -186,5 +208,39 @@ test("a press during a slide starts the next slide from where the fill is, and e
   assert.ok(grid.on, "Grid is chosen");
   assert.notEqual(grid.fill, transparent, "Grid has its fill");
   assert.equal(await root.getAttribute("data-slide"), null, "the slide state is cleared");
+  await page.close();
+});
+
+
+test("forced colors retains the selected outline without a decorative layer", { skip }, async () => {
+  const { page, root, item } = await open({ forcedColors: "active" });
+  await item("Board").click();
+  assert.equal(await root.locator("[data-slot=segmented-control-active-layer]").count(), 0);
+  assert.equal(await item("Board").getAttribute("aria-checked"), "true");
+  const outline = await item("Board").locator("[data-slot=segmented-control-indicator]").evaluate(el => getComputedStyle(el).outlineStyle);
+  assert.notEqual(outline, "none");
+  await page.close();
+});
+
+test("dark mode still reveals the selected foreground and white fill together", { skip }, async () => {
+  const { page, item } = await open({ theme: "dark" });
+  const seen = page.evaluate(sel => new Promise(done => {
+    const root = document.querySelector(sel);
+    const watch = new MutationObserver(() => {
+      const layer = root.querySelector("[data-slot=segmented-control-active-layer]");
+      if (!layer || !layer.children.length) return;
+      watch.disconnect();
+      const cs = getComputedStyle(layer);
+      done({ fill: cs.backgroundColor, foreground: cs.color,
+        copyColor: getComputedStyle(layer.firstElementChild).color,
+        baseColor: getComputedStyle(root.querySelector("[data-slot=segmented-control-item]")).color });
+    });
+    watch.observe(root, { subtree: true, childList: true, attributes: true });
+  }), ROOT);
+  await item("Board").click();
+  const got = await seen;
+  assert.notEqual(got.fill, transparent);
+  assert.equal(got.copyColor, got.foreground);
+  assert.notEqual(got.copyColor, got.baseColor);
   await page.close();
 });

@@ -789,3 +789,38 @@ test("subtle icons retain 3:1 on standard surfaces and composited generic avatar
     }
   }
 });
+
+test("outlined icon button uses independent palette aliases and shared functional border/focus roles in both modes", () => {
+  const expected = {
+  "--action-icon-outlined-resting": [
+    "=--white",
+    "=--gray-10"
+  ],
+  "--action-icon-outlined-hover": [
+    "=--gray-1",
+    "=--gray-9"
+  ],
+  "--action-icon-outlined-pressed": [
+    "=--gray-3",
+    "=--gray-8"
+  ],
+  "--action-icon-outlined-disabled": [
+    "=--gray-2",
+    "=--white-a4"
+  ],
+  "--action-icon-outlined-border": "=--border-default",
+  "--action-icon-outlined-border-pressed": "=--border-transparent",
+  "--action-icon-outlined-border-disabled": "=--border-state-disabled",
+  "--action-icon-outlined-focus-ring": "=--border-state-focus"
+};
+  for (const [name, alias] of Object.entries(expected)) {
+    assert.deepEqual(realExport.tokens[name], alias, name);
+    const refs = Array.isArray(alias) ? alias : [alias, alias];
+    assert.ok(refs.every(ref => !ref.startsWith("=--action-secondary-")), name);
+  }
+  const css = read("vois/tokens/vois-tokens.css");
+  for (const [name, alias] of Object.entries(expected)) {
+    const refs = Array.isArray(alias) ? alias : [alias, alias];
+    for (const ref of refs) assert.ok(css.includes(`${name}: var(${ref.slice(1)});`), `${name} → ${ref}`);
+  }
+});

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- SegmentedControl defaults to a rounded clip-path reveal of selected fill and stationary active foreground on pointer selection. Retains Vois motion tokens, geometry and accessibility fallbacks; adds browser regressions.
+
+- Standard IconButton treatments: Ghost, Soft and Outlined; Glass remains media-only. Ghost icon sizes now use existing Action Icon fills, Soft retains its family, and Outlined uses eight new component aliases for fills, borders and external focus ring without depending on Secondary colors. ButtonGroup adds opt-in `layout="spaced"` for icon actions, retaining the default joined layout and avoiding overlapping hit targets. Added harness examples and server regression tests.
+
 - Consolidated Gray-5-5 into Gray-6 (#858585 in both modes); light functional borders unchanged, dark borders stay Gray-5. Deprecated CSS alias retained. Dark Icon-Subtle changes to Gray-5 for elevated-surface contrast; disabled text aliases retained. Added palette ordering, alias and composite icon contrast regression tests.
 
 ## [0.60.0] - 2026-12-23

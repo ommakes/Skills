@@ -47,7 +47,7 @@ Run an action everyone knows from its icon, such as close, search, add, delete o
 
 - **BHV-ICON-BUTTON-007** `native` A disabled icon button shows no tooltip. Say why it is disabled in text beside it, not in a tooltip. (DS-A11Y-029)
 - **BHV-ICON-BUTTON-008** `native` Turning disabled on and off, as while saving, keeps the same button.
-- **BHV-ICON-BUTTON-009** `native` The style is ghost by default, with soft and glass for icons over a surface or an image. (DS-ICON-007)
+- **BHV-ICON-BUTTON-009** `native` The three standard styles are ghost (default), soft and outline; glass is reserved for media overlays. (DS-ICON-007)
 
 ## Accessibility
 
