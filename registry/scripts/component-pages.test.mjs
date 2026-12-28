@@ -117,6 +117,13 @@ test("a token file with any block but plain :root or .dark is a problem, so valu
   // The one @media block the token file has. Its values are not the page's light values.
   const more = ":root { --a: 1; }\n@media (prefers-contrast: more) {\n  :root {\n    --a: 9;\n  }\n}\n.dark { --a: 2; }";
   assert.deepEqual(tokenFileProblems([{ name: "a.css", css: more }]), []);
+  const trig = "@supports (width: calc(1px * tan(atan2(1px, 1px))))";
+  const scaled = `:root { --a: 6px; } ${trig} { :root { --a: 9px; } }`;
+  assert.deepEqual(tokenFileProblems([{ name: "a.css", css: scaled }]), []);
+  assert.equal(declarations(scaled, ":root").get("--a"), "6px", "the table keeps the fallback");
+  for (const css of [`@supports (display: grid) { :root { --a: 1; } }`, `${trig} { .dark { --a: 1; } }`]) {
+    assert.equal(tokenFileProblems([{ name: "a.css", css }]).length > 0, true, css);
+  }
   assert.deepEqual([declarations(more, ":root").get("--a"), declarations(more, ".dark").get("--a")], ["1", "2"]);
   assert.equal(tokenFileProblems([{ name: "a.css", css: ":root { --a: 1; } @media (prefers-contrast: more) { .dark { --a: 9; } }" }]).length > 0, true);
   for (const css of [":root:root { --a: 1; }", ":root, .light { --a: 1; }", "@media (min-width: 1px) { :root { --a: 1; } }", ".dark.dark { --a: 2; }"]) {

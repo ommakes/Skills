@@ -4,6 +4,15 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.65.0] - 2026-12-28
+
+### Changed
+- One corner radius formula (`DS-SHAPE-010`): base × min(size ÷ 36, 6). Every rounded shape role now comes from `--shape-base`. Components that read `--radius-*` directly do not change.
+- `--shape-responsive-soft` scales with the short side of a size container, replacing `clamp(16px, 4cqi, 40px)`. Its wrapper now needs `container-type: size`.
+- Marketing frames use the formula instead of 12px mobile and 16px desktop (`DS-MKT-010`).
+
+---
+
 ## [1.64.0] - 2026-12-28
 
 ### Added

@@ -143,14 +143,18 @@ test("the default brand is blue, and its fonts are generic system families", () 
 test("shape roles: the committed shape-tokens.css is what the generator writes, from shape.json", () => {
   const css = buildShape(JSON.parse(read("source/shape.json")), realExport.tokens);
   assert.equal(read("vois/tokens/shape-tokens.css"), css);
-  for (const r of ["--shape-subtle: var(--radius-buttons-and-controls);", "--shape-pill: 9999px;", "--shape-circle: 50%;", "--shape-responsive-soft: clamp(var(--radii-16), 4cqi, var(--radii-40));", "--shape-responsive-elliptical: 4% / 6%;"]) assert.ok(css.includes(r), r);
+  for (const r of ["--shape-base: var(--radius-buttons-and-controls);", "--shape-rounded: calc(var(--shape-base) * 2);", "--shape-soft: calc(var(--shape-base) * 4);", "--shape-pill: 9999px;", "--shape-circle: 50%;", "--shape-responsive-soft: min(calc(var(--shape-base) * tan(atan2(100cqmin, 36px))), calc(var(--shape-base) * 6));", "--shape-responsive-elliptical: 4% / 6%;"]) assert.ok(css.includes(r), r);
 });
 
 test("shape roles fail closed on anything odd", () => {
   const t = { "--radii-16": 16, "--radii-40": 40, "--radius-card": "=--radii-16", "--blue-9": "#1d88ff", "--size-24": 24 };
   const sh = (roles) => ({ format: 1, roles });
-  const ok = { type: "proportional", min: "=--radii-16", scale: "4cqi", max: "=--radii-40" };
-  assert.match(buildShape(sh({ "--shape-a": ok }), t), /--shape-a: clamp\(var\(--radii-16\), 4cqi, var\(--radii-40\)\);/);
+  const base = { type: "fixed", value: "=--radii-16" };
+  const ok = { type: "linear", reference: 36, cap: 6 };
+  const two = { type: "multiple", times: 2 };
+  const built = buildShape(sh({ "--shape-base": base, "--shape-a": ok, "--shape-b": two }), t);
+  assert.match(built, /--shape-a: var\(--shape-base\);[\s\S]*@supports[\s\S]*--shape-a: min\(calc\(var\(--shape-base\) \* tan\(atan2\(100cqmin, 36px\)\)\), calc\(var\(--shape-base\) \* 6\)\);/);
+  assert.match(built, /--shape-b: calc\(var\(--shape-base\) \* 2\);/);
   assert.match(buildShape(sh({ "--shape-a": { type: "fixed", value: "=--radius-card" } }), t), /--shape-a: var\(--radius-card\);/, "an alias chain to a number is fine");
   const bad = [
     [{ format: 2, roles: { "--shape-a": ok } }, /format must be 1/],
@@ -166,19 +170,27 @@ test("shape roles fail closed on anything odd", () => {
     [sh({ "--shape-a": { type: "fixed", value: "=--blue-9" } }), /alias to a radius token/],
     [sh({ "--shape-a": { type: "fixed", value: "=--size-24" } }), /alias to a radius token/],
     [sh({ "--shape-a": { type: "fixed", value: "=--radii-99" } }), /not a token/],
-    [sh({ "--shape-a": { ...ok, scale: "4vw" } }), /scale must be/],
-    [sh({ "--shape-a": { ...ok, scale: "0cqi" } }), /scale must be/],
-    [sh({ "--shape-a": { ...ok, scale: "21cqi" } }), /scale must be/],
-    [sh({ "--shape-a": { ...ok, scale: "4cqi; color: red" } }), /scale must be/],
-    [sh({ "--shape-a": { ...ok, min: "=--radii-40", max: "=--radii-16" } }), /min must be below max/],
-    [sh({ "--shape-a": { ...ok, max: "=--radii-16" } }), /min must be below max/],
+    [sh({ "--shape-base": { type: "capsule" } }), /must be a fixed role/],
+    [sh({ "--shape-base": two }), /must be a fixed role/],
+    [sh({ "--shape-base": ok }), /must be a fixed role/],
+    [sh({ "--shape-base": { type: "fixed", value: "0" } }), /must point at a radius token/],
+    [sh({ "--shape-base": base, "--shape-a": { ...ok, reference: Infinity } }), /reference must be/],
+    [sh({ "--shape-a": ok }), /needs a --shape-base/],
+    [sh({ "--shape-a": two }), /needs a --shape-base/],
+    [sh({ "--shape-base": base, "--shape-a": { ...ok, reference: 0 } }), /reference must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...ok, reference: "36px" } }), /reference must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...ok, cap: 1 } }), /cap must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...ok, cap: 9 } }), /cap must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...two, times: 0 } }), /times must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...two, times: 1.5 } }), /times must be/],
+    [sh({ "--shape-base": base, "--shape-a": { ...two, times: "2; color: red" } }), /times must be/],
     [sh({ "--shape-a": { type: "elliptical", horizontal: "4%", vertical: "60%" } }), /percentages above 0 and at most 50/],
     [sh({ "--shape-a": { type: "elliptical", horizontal: "4px", vertical: "6%" } }), /percentages/],
     [sh({ "--shape-a": { type: "elliptical", horizontal: "0%", vertical: "6%" } }), /percentages/],
     [sh({ "--shape-a": { type: "capsule", note: 3 } }), /note must be text/],
   ];
   for (const [input, re] of bad) assert.throws(() => buildShape(input, t), re, JSON.stringify(input));
-  assert.throws(() => buildShape(sh({ "--shape-a": ok }), { ...t, "--shape-a": 4 }), /already has a token/);
+  assert.throws(() => buildShape(sh({ "--shape-a": { type: "capsule" } }), { ...t, "--shape-a": 4 }), /already has a token/);
   // A radius token added in figma-pending.json counts, as it does for vois-tokens.css.
   const withPending = applyPending(t, [], { format: 1, add: { "--radii-20": 20 }, change: {} });
   assert.match(buildShape(sh({ "--shape-a": { type: "fixed", value: "=--radii-20" } }), withPending), /var\(--radii-20\)/);
