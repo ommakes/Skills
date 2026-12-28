@@ -63,6 +63,8 @@ export const MIRRORED_TREES = ["registry", "vois-components/behaviors"];
 // private website/resource-link files into the public repo. Exact Git blob hashes (null = absent) pin
 // only the 21 pre-existing differences. No wildcard exclusions. A changed blob, mode or presence is an
 // error, including during --dry-run or --report. Remove this table only after the legacy site retires.
+// registry/package.json is pinned without its version number (VERSION_BLIND): every registry release bumps it,
+// and a pin that included it stopped the whole port each time. Anything else changed in it is still an error.
 export const LEGACY_PLAYBOOK = {
   "registry/harness/build.mjs": {
     "public": "8b87fe40e2ff3a629943e6a1c4a9fd126af9fe04",
@@ -81,8 +83,8 @@ export const LEGACY_PLAYBOOK = {
     "private": "aeb6b362cfc240d303a08c537723c1beee846c33"
   },
   "registry/package.json": {
-    "public": "003afd36f2f4a04fbedc977a2e3285b1d623f511",
-    "private": "f75c8085960d72260d78871c2e508049ff2f5e5d"
+    "public": "b1115dbaafefe2224152a30cf5f2bed96b7fb4af",
+    "private": "abc996b344a9d03cca20037b3319cc933afe73cc"
   },
   "registry/scripts/build-site.mjs": {
     "public": "f7b5b9bdb3d88be3b848cc2763991ae55f90e8c2",
@@ -150,11 +152,16 @@ export const LEGACY_PLAYBOOK = {
   }
 };
 
+const VERSION_BLIND = new Set(["registry/package.json"]);
+
+/** The git blob id of a pinned file. For a VERSION_BLIND file the top-level version is hashed as 0.0.0. */
 function diskBlob(root, file) {
   const path = join(root, file);
   const stat = lstatSync(path);
   if (!stat.isFile() || (process.platform !== "win32" && (stat.mode & 0o111))) throw new Error("not a regular non-executable file");
-  const bytes = readFileSync(path);
+  let bytes = readFileSync(path);
+  // Two-space indent: the top-level key only. A version written any other way stays in the hash and fails.
+  if (VERSION_BLIND.has(file)) bytes = Buffer.from(bytes.toString("utf8").replace(/^  "version": "\d+\.\d+\.\d+",$/m, '  "version": "0.0.0",'));
   return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
 }
 
