@@ -1,14 +1,15 @@
 // Tests for port-from-private.mjs. Run: node scripts/port-from-private.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import {
   compareVersions, skillVersion, changelogEntries, mergeChangelog, setSkillVersion, setReadmeVersion,
   setSkillsJsonVersion, setEditionNote, port, drift,
 } from "./port-from-private.mjs";
-import { ruleFileEquivalent } from "./mirror-config.mjs";
+import { ruleFileEquivalent, partitionLegacyPlaybook, LEGACY_PLAYBOOK } from "./mirror-config.mjs";
+import { createHash } from "node:crypto";
 
 const SKILL = (v, extra = "") => `---\nname: s\ndescription: d\nversion: ${v}\n---\n\n# S\n${extra}`;
 const LOG = (...vs) => `# Changelog\n\nintro\n\n---\n\n${vs.map((v) => `## [${v}] - 2026-01-01\n\n### Added\n- thing ${v}\n\n---\n`).join("\n")}`;
@@ -244,4 +245,74 @@ test("the report flags mirrored-folder differences and a rule file missing in pr
   rmSync(join(priv, "s/data/rules.json"));
   assert.ok(drift({ publicRoot: pub, privateRoot: priv, config: cfg, skills: ["s"] }).shared.includes("s/data/rules.json"));
   for (const d of [pub, priv]) rmSync(d, { recursive: true });
+});
+
+const blob = (s) => createHash("sha1").update(`blob ${Buffer.byteLength(s)}\0`).update(s).digest("hex");
+
+test("legacy Playbook exceptions are exact, frozen and restricted to 21 existing website files", () => {
+  assert.equal(Object.keys(LEGACY_PLAYBOOK).length, 21);
+  for (const [file, hashes] of Object.entries(LEGACY_PLAYBOOK)) {
+    assert.ok(file.startsWith("registry/site/") || file.startsWith("registry/harness/") ||
+      ["registry/package.json", "registry/scripts/build-site.mjs", "registry/scripts/docs-responsive.test.mjs",
+        "registry/scripts/playground-coverage.test.mjs"].includes(file), file);
+    for (const hash of Object.values(hashes)) assert.ok(hash === null || /^[a-f0-9]{40}$/.test(hash));
+  }
+});
+
+test("frozen Playbook blobs are not copied, and an unlisted sibling remains strictly mirrored", () => {
+  const a = "registry/site/old.tsx", b = "registry/site/private-only.tsx", c = "registry/site/new.tsx";
+  const pub = repo({ [a]: "old public", [c]: "shared" });
+  const priv = repo({ [a]: "old private", [b]: "private", [c]: "new shared" });
+  const pins = {[a]: { public: blob("old public"), private: blob("old private") }, [b]: { public: null, private: blob("private") }};
+  const pubFiles = new Map([[a, "100644"], [c, "100644"]]), privFiles = new Map([[a, "100644"], [b, "100644"], [c, "100644"]]);
+  try {
+    const good = partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins);
+    assert.deepEqual(good.problems, []);
+    assert.deepEqual([...good.pub.keys()], [c]);
+    assert.deepEqual([...good.priv.keys()], [c]);
+    assert.equal(pubFiles.size, 2, "the original map is retained for standalone scanning");
+    writeFileSync(join(priv, a), "modified private");
+    assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /blob changed in private/);
+    writeFileSync(join(priv, a), "old private");
+    privFiles.set(a, "120000");
+    assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /mode changed/);
+    privFiles.set(a, "100644");
+    if (process.platform !== "win32") {
+      chmodSync(join(priv, a), 0o755);
+      assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /non-regular/);
+      chmodSync(join(priv, a), 0o644);
+    }
+    writeFileSync(join(pub, b), "untracked");
+    assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /must be absent in public/);
+    rmSync(join(pub, b));
+    pubFiles.set(b, "100644");
+    assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /must be absent in public/);
+    pubFiles.delete(b);
+    privFiles.delete(b);
+    assert.match(partitionLegacyPlaybook(pub, priv, pubFiles, privFiles, pins).problems.join(), /missing or mode changed in private/);
+  } finally { for (const root of [pub, priv]) rmSync(root, { recursive: true }); }
+});
+
+test("actual port and drift preserve frozen blobs, copy shared siblings, and fail closed on changed pins", () => {
+  const a = "registry/site/old.tsx", b = "registry/site/private-only.tsx", c = "registry/site/new.tsx";
+  const pub = repo({ [a]: "old public", [c]: "old shared" });
+  const priv = repo({ [a]: "old private", [b]: "private", [c]: "new shared" });
+  const config = { SHARED_CODE: [], RULE_FILES: [], ALLOWED: {}, MIRRORED_TREES: ["registry"], STANDALONE_SKILLS: [],
+    LEGACY_PLAYBOOK: {[a]: {public: blob("old public"), private: blob("old private")}, [b]: {public: null, private: blob("private")}} };
+  const args = { publicRoot: pub, privateRoot: priv, config };
+  try {
+    for (const root of [pub, priv]) { import_exec("git", ["-C", root, "init", "-q"]); import_exec("git", ["-C", root, "add", "-A"]); }
+    assert.deepEqual(drift(args), {skills: [], shared: [c], errors: []});
+    assert.deepEqual(port(args).errors, []);
+    assert.equal(rd(pub, a), "old public");
+    assert.equal(existsSync(join(pub, b)), false);
+    assert.equal(rd(pub, c), "new shared");
+    assert.deepEqual(drift(args), {skills: [], shared: [], errors: []});
+    writeFileSync(join(priv, a), "changed pin");
+    writeFileSync(join(priv, c), "another shared update");
+    assert.match(drift(args).errors.join(), /blob changed/);
+    assert.match(port({...args, dryRun: true}).errors.join(), /blob changed/);
+    assert.match(port(args).errors.join(), /blob changed/);
+    assert.equal(rd(pub, c), "new shared", "no writes on pin drift");
+  } finally { for (const root of [pub, priv]) rmSync(root, { recursive: true }); }
 });

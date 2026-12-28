@@ -19,7 +19,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, trackedFiles, ruleFileEquivalent, validRuleFile,
+  SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, trackedFiles, LEGACY_PLAYBOOK, partitionLegacyPlaybook, ruleFileEquivalent, validRuleFile,
 } from "./mirror-config.mjs";
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -109,7 +109,7 @@ function ensureDir(file) { mkdirSync(dirname(file), { recursive: true }); }
  * `config` can replace the lists (the tests use small ones).
  */
 export function port({ publicRoot, privateRoot, dryRun = false, config = {} }) {
-  const cfg = { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, trackedFiles, ...config };
+  const cfg = { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, trackedFiles, LEGACY_PLAYBOOK, ...config };
   const out = { actions: [], warnings: [], errors: [] };
   // Nothing is written until the whole plan is made and has no error, so a failure never leaves half a port.
   const pending = new Map();
@@ -144,8 +144,15 @@ export function port({ publicRoot, privateRoot, dryRun = false, config = {} }) {
 
   // 2. Mirrored folders: tracked files in private. Public-only files are reported, never deleted.
   for (const tree of cfg.MIRRORED_TREES) {
-    const priv = cfg.trackedFiles(privateRoot, tree), pub = cfg.trackedFiles(publicRoot, tree);
+    let priv = cfg.trackedFiles(privateRoot, tree), pub = cfg.trackedFiles(publicRoot, tree);
     if (!priv) { out.errors.push(`${tree}/: cannot list tracked files in private (is it a git checkout?)`); continue; }
+    if (tree === "registry") {
+      if (!pub) { out.errors.push(`${tree}/: cannot list tracked files in public (is it a git checkout?)`); continue; }
+      const split = partitionLegacyPlaybook(publicRoot, privateRoot, pub, priv, cfg.LEGACY_PLAYBOOK);
+      out.errors.push(...split.problems);
+      pub = split.pub;
+      priv = split.priv;
+    }
     for (const [rel, mode] of priv) {
       if (mode !== "100644" && mode !== "100755") { out.errors.push(`${rel}: is not a regular file in private (git mode ${mode}), not copied`); continue; }
       copy(rel);
@@ -233,7 +240,7 @@ function lineChanges(a, b) {
  * Returns { skills: [{ skill, differ: [{ file, added, removed }], privateOnly, publicOnly }], shared: [file] }.
  */
 export function drift({ publicRoot, privateRoot, config = {}, skills }) {
-  const cfg = { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, ...config };
+  const cfg = { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, LEGACY_PLAYBOOK, ...config };
   const compared = new Set([...cfg.SHARED_CODE, ...cfg.RULE_FILES, ...Object.keys(cfg.ALLOWED)]);
   const inTree = (f) => cfg.MIRRORED_TREES.some((t) => f === t || f.startsWith(t + "/"));
   const result = { skills: [], shared: [], errors: [] };
@@ -246,8 +253,14 @@ export function drift({ publicRoot, privateRoot, config = {}, skills }) {
   }
   const trackedFn = cfg.trackedFiles ?? trackedFiles;
   for (const tree of cfg.MIRRORED_TREES) {
-    const pub = trackedFn(publicRoot, tree), priv = trackedFn(privateRoot, tree);
+    let pub = trackedFn(publicRoot, tree), priv = trackedFn(privateRoot, tree);
     if (!pub || !priv) { result.errors.push(`${tree}/: cannot list tracked files (is each side a git checkout?)`); continue; }
+    if (tree === "registry") {
+      const split = partitionLegacyPlaybook(publicRoot, privateRoot, pub, priv, cfg.LEGACY_PLAYBOOK);
+      result.errors.push(...split.problems);
+      pub = split.pub;
+      priv = split.priv;
+    }
     for (const f of new Set([...pub.keys(), ...priv.keys()])) {
       const a = join(publicRoot, f), b = join(privateRoot, f);
       if (pub.get(f) !== priv.get(f) || !existsSync(a) || !existsSync(b) || !same(a, b)) result.shared.push(f);
