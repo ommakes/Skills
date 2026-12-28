@@ -27,7 +27,7 @@ async function load({ openTooltip = false } = {}) {
     const out = join(dir, "bundle.mjs");
     await build({
       stdin: {
-        contents: 'export { IconButton, tooltipOpen } from "@/components/ui/icon-button"; export { renderToStaticMarkup } from "react-dom/server"; export { createElement } from "react";',
+        contents: 'export { IconButton, tooltipOpen } from "@/components/ui/icon-button"; export { ButtonGroup } from "@/components/ui/button-group"; export { Button, buttonVariants } from "@/components/ui/button"; export { renderToStaticMarkup } from "react-dom/server"; export { createElement } from "react";',
         resolveDir: registryDir,
         loader: "ts",
       },
@@ -121,4 +121,43 @@ test("an empty, missing or non-string label is reported and never throws", () =>
   console.error = (msg) => quiet.push(String(msg));
   try { html({ label: "Close" }); } finally { console.error = original; }
   assert.equal(quiet.filter((s) => /IconButton/.test(s)).length, 0, "a real label logs nothing");
+});
+
+test("standard icon surface variants and the spaced group keep accessible names and independent hit targets", () => {
+  for (const variant of ["ghost", "soft", "outline", "glass"]) {
+    assert.match(buttonTag(html({ label: "Close", variant })), new RegExp(`data-variant="${variant}"`));
+  }
+  const renderGroup = (layout) => m.renderToStaticMarkup(m.createElement(m.ButtonGroup, { layout, "aria-label": "Actions" },
+    m.createElement(m.IconButton, { size: "icon-sm", label: "Add", icon: m.createElement("svg") }),
+    m.createElement(m.IconButton, { size: "icon-sm", label: "Remove", icon: m.createElement("svg") })));
+  const spaced = renderGroup("spaced");
+  assert.match(spaced, /data-layout="spaced"/);
+  assert.ok(spaced.includes("gap-[var(--space-16)]"));
+  assert.ok(!spaced.includes("-ml-px"));
+  assert.match(spaced, /aria-label="Add"/);
+  assert.match(spaced, /aria-label="Remove"/);
+  const joined = renderGroup(undefined);
+  assert.match(joined, /data-layout="joined"/);
+  assert.ok(joined.includes("-ml-px"));
+});
+
+test("icon-only ghost and outlined treatments consume Action Icon aliases without changing text buttons", () => {
+  for (const size of ["icon-sm", "icon", "icon-lg", "circular"]) {
+    const outlined = buttonTag(html({ label: "Close", variant: "outline", size }));
+    for (const token of ["resting", "hover", "pressed", "disabled", "border", "border-pressed", "border-disabled", "focus-ring"]) {
+      assert.ok(outlined.includes(`var(--action-icon-outlined-${token})`), `${size}: ${token}`);
+    }
+    assert.ok(!outlined.includes("var(--action-secondary-"), "icon outline is independent of text Secondary");
+    const ghost = buttonTag(html({ label: "Close", variant: "ghost", size }));
+    for (const token of ["resting", "hover", "pressed", "disabled"]) assert.ok(ghost.includes(`var(--action-icon-${token})`), `${size}: ghost ${token}`);
+    const direct = m.buttonVariants({ variant: "outline", size });
+    assert.ok(direct.includes("var(--action-icon-outlined-resting)"));
+    assert.ok(!direct.includes("var(--action-secondary-"));
+  }
+  const textOutline = m.buttonVariants({ variant: "outline", size: "default" });
+  assert.ok(textOutline.includes("var(--action-secondary-resting)"));
+  assert.ok(!textOutline.includes("var(--action-icon-outlined-"));
+  const textGhost = m.buttonVariants({ variant: "ghost", size: "sm" });
+  assert.ok(textGhost.includes("var(--action-ghost-pressed)"));
+  assert.ok(!textGhost.includes("var(--action-icon-pressed)"));
 });

@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.61.0
+version: 1.62.0
 ---
 
 # Vois Tokens Skill
@@ -184,7 +184,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] All interactive elements have `:focus-visible` styles `[DS-A11Y-002]`
 - [ ] No `outline: none` without a replacement `[DS-A11Y-003]`
 - [ ] Interactive elements have a hit area of at least `var(--hit-area-min)` (`var(--hit-area-coarse)` on a coarse pointer). The token never sets the visible size `[DS-A11Y-001]`
-- [ ] Icon buttons are `icon-sm` 28, `icon` 36 or `icon-lg` 48 and step up one size on a coarse pointer `[DS-ICON-003]`; neighbors' targets never overlap `[DS-ICON-004]`; each has an `aria-label` that names the action `[DS-ICON-005]`; size follows the place (app bar, table row, close, field, chat) `[DS-ICON-006]`; no background or Soft, one style per row `[DS-ICON-007]`
+- [ ] Icon buttons are `icon-sm` 28, `icon` 36 or `icon-lg` 48 and step up one size on a coarse pointer `[DS-ICON-003]`; neighbors' targets never overlap `[DS-ICON-004]`; each has an `aria-label` that names the action `[DS-ICON-005]`; size follows the place (app bar, table row, close, field, chat) `[DS-ICON-006]`; Ghost, Soft or Outlined use their own Action Icon color families (not Secondary tokens), one style per row; Glass only over media; spaced groups preserve targets `[DS-ICON-007]`
 - [ ] Contrast passes WCAG AA `[DS-A11Y-004]`
 - [ ] No `div` or `span` as interactive elements without ARIA `[DS-A11Y-005]`
 - [ ] All images have `alt` `[DS-A11Y-010]`

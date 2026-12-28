@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import { PlusIcon, Row, type Story } from "../frame"
 
 export const button: Story = {
@@ -57,7 +58,7 @@ export const buttonDestructive: Story = {
 /** IconButton: the label is the accessible name and the tooltip. A disabled one has no tooltip (DS-A11Y-029). */
 export const iconButton: Story = {
   title: "Icon Button",
-  items: ["vois-icon-button", "vois-tooltip"],
+  items: ["vois-icon-button", "vois-tooltip", "vois-button-group"],
   render: () => (
     <div className="flex flex-col gap-6">
       <Row label="Sizes (ghost, the default)">
@@ -66,10 +67,17 @@ export const iconButton: Story = {
         <IconButton size="icon-lg" label="Add a row" icon={<PlusIcon />} />
         <IconButton size="circular" variant="default" label="Compose" icon={<PlusIcon />} />
       </Row>
-      <Row label="Styles">
-        <IconButton variant="soft" label="Add a row" icon={<PlusIcon />} />
-        <IconButton variant="secondary" label="Add a row" icon={<PlusIcon />} />
-      </Row>
+      {(["ghost", "soft", "outline"] as const).map((variant) => (
+        <Row key={variant} label={variant === "outline" ? "Outlined" : variant === "soft" ? "Soft" : "Ghost"}>
+          <IconButton variant={variant} label="Add a row" icon={<PlusIcon />} />
+          <ButtonGroup layout="spaced" aria-label={`${variant} actions`}>
+            <IconButton size="icon-sm" variant={variant} label="Add item" icon={<PlusIcon />} />
+            <IconButton size="icon-sm" variant={variant} label="Add another item" icon={<PlusIcon />} />
+            <IconButton size="icon-sm" variant={variant} label="Add new section" icon={<PlusIcon />} />
+          </ButtonGroup>
+          <IconButton variant={variant} disabled label="Add unavailable row" icon={<PlusIcon />} />
+        </Row>
+      ))}
       <Row label="States">
         <IconButton disabled label="Add a row" icon={<PlusIcon />} />
         <IconButton loading label="Adding a row" icon={<PlusIcon />} />

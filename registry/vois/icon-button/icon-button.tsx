@@ -9,7 +9,9 @@
 // - Sizes are the Button's icon sizes: icon-sm 28, icon 36 (the default), icon-lg 48, each one step up on a coarse
 //   pointer, and circular 56, which stays 56. The hit area comes from vois-button (DS-ICON-003).
 // - `type` defaults to "button", so an icon action inside a form (add a row, clear) does not submit it.
-// - The variant defaults to ghost, the icon-button default (DS-ICON-007). soft and glass are the other icon styles.
+// - Three standard treatments: ghost (default), soft and outline. Each uses its own Action Icon color family;
+//   Outlined aliases the neutral palette and functional border/focus roles, not Secondary button tokens.
+//   Glass remains opt-in for media overlays (DS-GLASS-001). Persistent choices use Toggle or SegmentedControl.
 // - The label shows as a Tooltip on hover and focus and never replaces the name (DS-ICON-005). It is visual only: the
 //   trigger does not point aria-describedby at it, so a screen reader does not hear the name twice (a caller's own
 //   aria-describedby is kept). A disabled button's tooltip never opens, because it cannot take focus (DS-A11Y-029).

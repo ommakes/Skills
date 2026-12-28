@@ -29,13 +29,11 @@
 // state: a disabled chosen item drops the white indicator and keeps a 1px --border-state-disabled edge,
 // so the choice stays visible. The active rules are guarded with not-disabled.
 //
-// Motion (vois-components motion-morphs.md, Directional transition). When a pointer press moves the choice, the chosen
-// fill slides from the old item to the new one over --motion-duration-fast with --motion-ease-standard, the timing the
-// spec gives a segmented control. A choice made with the keyboard (Space or Enter) swaps at once (DS-ANIMATION-003), and
-// so does a value the app sets itself, because nobody pressed anything. Under reduced motion nothing slides: the fill
-// fades to the new item as before (DS-ANIMATION-004). The slide is a separate fill (data-slot segmented-control-thumb)
-// that moves with transform only; while it runs, the new item's own fill is hidden so there is one fill, not two. A
-// press during a slide starts the next slide from where the fill is (DS-MOTION-006). The labels never move.
+// Motion: a pointer press reveals one stationary active-colored copy of the labels and selected fill
+// through a moving rounded clip-path. The edge and elevation move with the same geometry.
+// Foregrounds never tween independently; identical text metrics make the cut sharp even mid-letter.
+// Keyboard, programmatic changes, forced colors and reduced motion swap in place. The decorative
+// layer is inert and hidden from assistive technology. Interrupted slides resume from the visible box.
 import * as React from "react"
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 
@@ -54,11 +52,14 @@ type SegmentedControlProps = Omit<
 }
 
 type Box = { left: number; top: number; width: number; height: number }
-// start: the thumb sits on the old item with no transition. run: it moves to the new item. settle: it has arrived and
-// stays one more frame while the new item's own fill comes back with no fade, so there is never a frame with no fill.
-type Slide = { target: string; to: Box; dx: number; sx: number; phase: "start" | "run" | "settle" }
+type Slide = { target: string; from: Box; to: Box; phase: "start" | "run" }
 
-// The longest a slide may last, read from the thumb's own transition (the motion token), so a transitionend that never
+// Coordinates are relative to the full stationary label layer, not the moving thumb.
+function clipFor(box: Box): string {
+  return `inset(${box.top}px calc(100% - ${box.left + box.width}px) calc(100% - ${box.top + box.height}px) ${box.left}px round calc(var(--segment-radius) - var(--segment-inset)))`
+}
+
+// The longest a slide may last, read from the active layer's own transition (the motion token), so a transitionend that never
 // comes (a hidden tab, a removed node) cannot leave the chosen item without its fill.
 function transitionMs(el: Element): number {
   const s = getComputedStyle(el)
@@ -85,7 +86,7 @@ function SegmentedControl({
   value: valueProp,
   defaultValue,
   onValueChange,
-  onPointerDown,
+  onClickCapture,
   onKeyDown,
   ref,
   ...props
@@ -107,6 +108,7 @@ function SegmentedControl({
     [ref]
   )
   const thumbRef = React.useRef<HTMLSpanElement>(null)
+  const activeLayerRef = React.useRef<HTMLSpanElement>(null)
   // What caused the next change: a press from a pointer slides, a key does not (DS-ANIMATION-003). Read once per change.
   const sourceRef = React.useRef<"pointer" | "keyboard" | null>(null)
   const [slide, setSlide] = React.useState<Slide | null>(null)
@@ -115,7 +117,10 @@ function SegmentedControl({
     const root = rootRef.current
     const source = sourceRef.current
     sourceRef.current = null
-    if (!root || source !== "pointer" || reducedMotion()) return setSlide(null)
+    if (!root || source !== "pointer" || reducedMotion() || window.matchMedia("(forced-colors: active)").matches) return setSlide(null)
+    // DOM snapshots must not duplicate ID-dependent markup (for example SVG gradients).
+    // Those custom labels keep the accessible instantaneous selection fallback.
+    if (root.querySelector("[data-slot=segmented-control-indicator] [id]")) return setSlide(null)
     const indicatorOf = (v: string) =>
       Array.from(root.querySelectorAll<HTMLElement>("[data-slot=segmented-control-item]"))
         .find((item) => item.dataset.value === v)
@@ -125,35 +130,74 @@ function SegmentedControl({
       (thumbRef.current && thumbRef.current.isConnected ? thumbRef.current : null) ??
       root.querySelector("[data-slot=segmented-control-item][data-state=on] [data-slot=segmented-control-indicator]")
     const toEl = indicatorOf(next)
-    if (!fromEl || !toEl) return setSlide(null)
+    if (!fromEl || !toEl || toEl.parentElement?.matches(":focus-visible") || fromEl.parentElement?.matches(":disabled")) return setSlide(null)
     const from = boxIn(root, fromEl)
     const to = boxIn(root, toEl)
-    if (!to.width || !from.width) return setSlide(null)
-    setSlide({ target: next, to, dx: from.left - to.left, sx: from.width / to.width, phase: "start" })
+    if (!to.width || !from.width || !to.height || !from.height) return setSlide(null)
+    setSlide({ target: next, from, to, phase: "start" })
   }, [])
 
-  // Place the fill on the old item with no transition, make the browser take that as the start (the forced layout
-  // read), then let it run to the new one on the next frame.
+  // Snapshot only the rendered label/icon DOM, never mount a second React subtree or second radio.
+  // All positions are measured from the real items before the first animation frame.
   React.useLayoutEffect(() => {
     if (slide?.phase !== "start") return
+    const root = rootRef.current
+    const layer = activeLayerRef.current
+    if (!root || !layer) return
+    const indicators = Array.from(root.querySelectorAll<HTMLElement>("[data-slot=segmented-control-indicator]"))
+    if (indicators.some((indicator) => indicator.querySelector("[id]"))) return setSlide(null)
+    layer.replaceChildren(...indicators.map((indicator) => {
+      const box = boxIn(root, indicator)
+      const item = indicator.parentElement!
+      const metrics = getComputedStyle(item)
+      const clone = indicator.cloneNode(true) as HTMLElement
+      clone.removeAttribute("data-slot")
+      clone.removeAttribute("id")
+      // Reuse the actual label markup, but no state-specific classes or interactive semantics.
+      clone.className = toggleGroupIndicatorClasses[0]
+      Object.assign(clone.style, {
+        position: "absolute", left: `${box.left}px`, top: `${box.top}px`,
+        width: `${box.width}px`, height: `${box.height}px`,
+        fontFamily: metrics.fontFamily, fontSize: metrics.fontSize,
+        fontWeight: metrics.fontWeight, lineHeight: metrics.lineHeight,
+        letterSpacing: metrics.letterSpacing, direction: metrics.direction, whiteSpace: metrics.whiteSpace,
+        color: "var(--text-on-light)", background: "transparent", boxShadow: "none",
+      })
+      return clone
+    }))
+    void getComputedStyle(layer).clipPath
     void thumbRef.current?.getBoundingClientRect()
     const frame = requestAnimationFrame(() => setSlide((s) => (s === slide ? { ...s, phase: "run" } : s)))
     return () => cancelAnimationFrame(frame)
   }, [slide])
 
-  // Once it runs, settle it after its own duration at the latest, in case transitionend never fires. A zero duration
-  // settles it at once.
+  // Use the layer's token-derived duration if transitionend is lost (e.g. a hidden tab).
   React.useEffect(() => {
-    if (slide?.phase !== "run" || !thumbRef.current) return
-    const timer = window.setTimeout(() => setSlide((s) => (s === slide ? { ...s, phase: "settle" } : s)), transitionMs(thumbRef.current) * 2)
+    if (slide?.phase !== "run" || !activeLayerRef.current) return
+    const timer = window.setTimeout(() => setSlide((s) => (s === slide ? null : s)), transitionMs(activeLayerRef.current) + 50)
     return () => window.clearTimeout(timer)
   }, [slide])
 
-  // Settled: the new item's fill is back (with no fade), so the thumb can go on the next frame.
   React.useEffect(() => {
-    if (slide?.phase !== "settle") return
-    const frame = requestAnimationFrame(() => setSlide((s) => (s === slide ? null : s)))
-    return () => cancelAnimationFrame(frame)
+    if (!slide) return
+    const preferences = [window.matchMedia("(prefers-reduced-motion: reduce)"), window.matchMedia("(forced-colors: active)")]
+    const stop = () => { if (preferences.some((query) => query.matches)) setSlide(null) }
+    preferences.forEach((query) => query.addEventListener("change", stop))
+    return () => preferences.forEach((query) => query.removeEventListener("change", stop))
+  }, [slide])
+
+  // A geometry change invalidates the snapshot. Restore the real selected item, rather
+  // than stretching or leaving the overlay out of alignment.
+  React.useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!slide || !root || typeof ResizeObserver === "undefined") return
+    const nodes = [root, ...root.querySelectorAll<HTMLElement>("[data-slot=segmented-control-indicator]")]
+    const initial = nodes.map((node) => [node.offsetWidth, node.offsetHeight])
+    const observer = new ResizeObserver(() => {
+      if (nodes.some((node, i) => node.offsetWidth !== initial[i][0] || node.offsetHeight !== initial[i][1])) setSlide(null)
+    })
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
   }, [slide])
 
   const handleValueChange = React.useCallback(
@@ -170,7 +214,7 @@ function SegmentedControl({
 
   // A value the app sets itself never slides. If the chosen value is not where the thumb is heading (the app set
   // another one, or a controlled parent kept the old one), drop the slide so the fill is on the chosen item.
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (slide && slide.target !== value) setSlide(null)
   }, [slide, value])
 
@@ -182,16 +226,17 @@ function SegmentedControl({
       data-treatment={treatment}
       data-segment-count={items.length}
       data-slide={slide ? "" : undefined}
-      data-sliding={slide && slide.phase !== "settle" ? "" : undefined}
+      data-sliding={slide ? "" : undefined}
       type="single"
       value={value}
       onValueChange={handleValueChange}
-      onPointerDown={(event) => {
-        sourceRef.current = "pointer"
-        onPointerDown?.(event)
+      onClickCapture={(event) => {
+        sourceRef.current = event.detail > 0 ? "pointer" : "keyboard"
+        onClickCapture?.(event)
       }}
       onKeyDown={(event) => {
         sourceRef.current = "keyboard"
+        if (slide) setSlide(null)
         onKeyDown?.(event)
       }}
       className={cn(
@@ -204,68 +249,74 @@ function SegmentedControl({
       )}
       {...props}
     >
-      {slide ? (
-        <span
-          ref={thumbRef}
-          aria-hidden="true"
-          data-slot="segmented-control-thumb"
-          className={cn(thumbClasses)}
-          style={{
-            left: slide.to.left,
-            top: slide.to.top,
-            width: slide.to.width,
-            height: slide.to.height,
-            transform: slide.phase === "start" ? `translateX(${slide.dx}px) scaleX(${slide.sx})` : "none",
-            transition: slide.phase === "run" ? undefined : "none",
-          }}
-          onTransitionEnd={(event) => {
-            if (event.target === event.currentTarget && event.propertyName === "transform")
-              setSlide((s) => (s && s.phase === "run" ? { ...s, phase: "settle" } : s))
-          }}
-          onTransitionCancel={(event) => {
-            // A new press restarts the thumb with no transition, which cancels the old run. That cancel belongs to the
-            // slide that was replaced, so only a cancel while the current slide runs ends it.
-            if (event.target === event.currentTarget && event.propertyName === "transform" && slide.phase === "run")
-              setSlide((s) => (s && s.phase === "run" ? { ...s, phase: "settle" } : s))
-          }}
-        />
-      ) : null}
       {children}
+      {slide ? (
+        <>
+          <span
+            ref={activeLayerRef}
+            aria-hidden="true"
+            inert
+            data-slot="segmented-control-active-layer"
+            className="pointer-events-none absolute inset-0 z-[1] bg-[color:var(--segment-active)] text-[color:var(--text-on-light)] transition-[clip-path] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[opacity] forced-colors:hidden"
+            style={{
+              clipPath: clipFor(slide.phase === "start" ? slide.from : slide.to),
+              transition: slide.phase === "run" ? undefined : "none",
+            }}
+            onTransitionEnd={(event) => {
+              if (event.target === event.currentTarget && event.propertyName === "clip-path")
+                setSlide((s) => s === slide ? null : s)
+            }}
+          />
+          <span
+            ref={thumbRef}
+            aria-hidden="true"
+            data-slot="segmented-control-thumb"
+            className={cn(thumbClasses)}
+            style={{
+              left: slide.to.left,
+              top: slide.to.top,
+              width: slide.to.width,
+              height: slide.to.height,
+              transform: slide.phase === "start"
+                ? `translate(${slide.from.left - slide.to.left}px, ${slide.from.top - slide.to.top}px) scale(${slide.from.width / slide.to.width}, ${slide.from.height / slide.to.height})`
+                : "none",
+              transition: slide.phase === "run" ? undefined : "none",
+            }}
+          />
+        </>
+      ) : null}
     </ToggleGroupPrimitive.Root>
   )
 }
 
 const toggleGroupItemClasses = [
   "group/segment relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center px-[var(--segment-inset)] whitespace-nowrap select-none",
-  "first:rounded-l-[var(--segment-radius)] last:rounded-r-[var(--segment-radius)]",
+  "first-of-type:rounded-l-[var(--segment-radius)] last-of-type:rounded-r-[var(--segment-radius)]",
   "text-[length:var(--segment-font)] leading-[var(--segment-line)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
   // On a coarse pointer the items are --hit-area-coarse (48) tall to the pointer, as on the Button (DS-A11Y-001).
   "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
-  "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
+  "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] focus-visible:bg-[color:var(--segment-focus-inactive)]",
-  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] data-[state=on]:not-disabled:[font-weight:var(--font-weight-semi-bold)] data-[state=on]:focus-visible:outline-transparent",
+  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] group-data-[slide]/segments:data-[state=on]:not-disabled:text-[color:var(--text-state-resting)]! data-[state=on]:focus-visible:outline-transparent",
   "hover:not-disabled:not-focus-visible:bg-[color:var(--bg-hover)] active:not-disabled:not-focus-visible:bg-[color:var(--bg-pressed)] aria-invalid:not-disabled:outline-2 aria-invalid:not-disabled:outline-[color:var(--border-negative)]",
   "disabled:cursor-not-allowed disabled:bg-[color:var(--segment-disabled)] disabled:text-[color:var(--text-state-disabled)]",
 ]
 
 const toggleGroupIndicatorClasses = [
   "inline-flex h-[calc(var(--segment-height)-2*var(--segment-inset))] w-full items-center justify-center gap-[var(--space-8)] rounded-[calc(var(--segment-radius)-var(--segment-inset))] px-[var(--space-12)]",
-  "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
   "group-data-[state=on]/segment:group-enabled/segment:bg-[color:var(--segment-active)] group-data-[state=on]/segment:group-enabled/segment:shadow-[inset_0_0_0_1px_var(--segment-edge),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-enabled/segment:group-focus-visible/segment:shadow-[inset_0_0_0_2px_var(--segment-focus-ring),var(--shadow-base)]",
   "group-data-[state=on]/segment:group-disabled/segment:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
   "forced-colors:group-data-[state=on]/segment:outline-2 forced-colors:group-data-[state=on]/segment:outline-[Highlight]",
-  // While the thumb slides it is the one fill on screen: the items' own fills hide, and through the settle frame they
-  // change without a fade, so the new fill is simply there when the thumb goes.
-  "group-data-[sliding]/segments:bg-transparent! group-data-[sliding]/segments:shadow-none! group-data-[slide]/segments:transition-none!",
+  // During the reveal only the overlay supplies the active fill and foreground.
+  "group-data-[sliding]/segments:bg-transparent! group-data-[sliding]/segments:shadow-none!",
 ]
 
-// The fill that slides: the chosen look (fill, 1px edge, Base shadow) on its own layer under the labels. It moves with
-// transform only, origin at its left edge, over --motion-duration-fast. Nothing else animates on it.
+// The edge and Base shadow are outside the clipped fill; the transparent thumb moves with the same timing.
 const thumbClasses = [
-  "pointer-events-none absolute z-[-1] origin-left rounded-[calc(var(--segment-radius)-var(--segment-inset))] bg-[color:var(--segment-active)] shadow-[inset_0_0_0_1px_var(--segment-edge),var(--shadow-base)]",
+  "pointer-events-none absolute z-[2] origin-top-left rounded-[calc(var(--segment-radius)-var(--segment-inset))] shadow-[inset_0_0_0_1px_var(--segment-edge),var(--shadow-base)]",
   "transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] will-change-transform motion-reduce:transition-none",
   "forced-colors:hidden",
 ]

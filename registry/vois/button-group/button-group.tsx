@@ -18,6 +18,8 @@
 //
 // Serves vois-components JOB-TRIGGER-ACTION and JOB-SWITCH-VIEWS: a few related actions that read as one
 // control. For a choice of one view or mode, use the SegmentedControl; this is for actions.
+// Use layout="spaced" for independent IconButtons of one size and one variant (ghost, soft, outline).
+// Their invisible hit areas must not overlap (DS-ICON-004); only joined text buttons share seams.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -28,30 +30,38 @@ const buttonGroupVariants = cva(
     "isolate flex w-fit items-stretch",
     // A focused Button sits above its neighbors, and its ring moves inside the Button (Figma).
     "[&>*:focus-visible]:relative [&>*:focus-visible]:z-10",
-    "[&>[data-slot=button]:focus-visible]:outline-offset-[-2px]",
   ],
   {
     variants: {
       orientation: {
         horizontal: [
           "flex-row",
-          "[&>*:not(:first-child)]:-ml-px",
-          "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none",
         ],
         vertical: [
           "flex-col",
-          "[&>*:not(:first-child)]:-mt-px",
-          "[&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none",
+        ],
+      },
+      layout: {
+        joined: "[&>[data-slot=button]:focus-visible]:outline-offset-[-2px]",
+        spaced: [
+          "gap-[var(--space-8)]",
+          "[&:has(>[data-size=icon-sm])]:gap-[var(--space-16)]",
+          "[@media(any-pointer:coarse)]:[&:has(>[data-size=icon-sm])]:gap-[var(--space-12)]",
         ],
       },
     },
-    defaultVariants: { orientation: "horizontal" },
+    compoundVariants: [
+      { orientation: "horizontal", layout: "joined", class: "[&>*:not(:first-child)]:-ml-px [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none" },
+      { orientation: "vertical", layout: "joined", class: "[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none" },
+    ],
+    defaultVariants: { orientation: "horizontal", layout: "joined" },
   }
 )
 
 function ButtonGroup({
   className,
   orientation = "horizontal",
+  layout = "joined",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
   return (
@@ -59,7 +69,8 @@ function ButtonGroup({
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      data-layout={layout}
+      className={cn(buttonGroupVariants({ orientation, layout }), className)}
       {...props}
     />
   )

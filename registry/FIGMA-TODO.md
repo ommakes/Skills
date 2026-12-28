@@ -1,5 +1,11 @@
 # Figma to-do
 
+## Icon Button Outlined (synced December 27, 2026)
+
+- New Figma variables under `Component/Action Icon Outlined/Action-Icon-Outlined-*`: Resting, Hover, Pressed, Disabled, Border, Border-Pressed, Border-Disabled and Focus-Ring. All are mode-aware aliases to existing primitive or system tokens. No Secondary component aliases and no new primitives.
+- Bound to Outlined Icon Button set `8646:1921`; focus retains its 1px boundary and uses the 2px external ring with 2px offset. Group variants inherit the bindings; selected retains the existing Action Icon Selected role.
+- Incremental export of the eight new variables only, preserving unrelated existing export/pending differences; regenerated the registry tokens via build-tokens.mjs.
+
 ## Avatar presence and masked corner marks (2026-12-26)
 
 Add optional presence to Avatar on Indicators: an 8 × 8px circle for every avatar size, centered on the lower-right edge at 85% of width/height. Subtract a 12px circle from the picture and overlap ring, not a surface-colored stroke. Bind online, offline, away and busy to Base-Positive, Text-Secondary, Base-Notice and Base-Negative. Apply the same transparent 2px clearance to every Avatar Upload corner mark (add, edit, status, and optional remove) while keeping existing mark sizes, shape and button focus behavior. Add Avatar Group variants at all five avatar sizes: 25% overlap, 2px subtractive gap from each preceding circle, same-size inverse neutral +N circle if overflow remains, and no individual presence badges. Last circle is whole. Initials and overflow text remain middle/center aligned to the original circle, never shifted by the cutout. Mirror for RTL, and verify on gradient and in both modes. Validate light/dark and non-solid surfaces. Do not publish before review.

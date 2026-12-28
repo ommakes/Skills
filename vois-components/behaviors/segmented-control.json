@@ -22,9 +22,9 @@
   ],
   "basis": {
     "library": "radix-ui",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-27",
     "source": "radix-ui 1.8.1 at the versions registry/package-lock.json pins: @radix-ui/react-toggle-group 1.2.1, @radix-ui/react-toggle 1.2.1 and @radix-ui/react-roving-focus 1.2.1 (dist/index.mjs), and registry/vois/segmented-control/segmented-control.tsx",
-    "note": "Behaviors come from the Segmented Control page of the Notion UI SDK inventory (2026-11-21), which describes a radio group with a sliding indicator. The Vois item is a Radix ToggleGroup fixed to one choice, so several rows are differs. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser or with a screen reader."
+    "note": "Behaviors come from the Segmented Control page of the Notion UI SDK inventory (2026-11-21), which describes a radio group with a sliding indicator. The Vois item is a Radix ToggleGroup fixed to one choice, so several rows are differs. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser or with a screen reader. The clipped-reveal change was verified against the component source and in an isolated Chromium fixture with actual Vois styles; the full harness and screen reader review remain pending."
   },
   "anatomy": [
     {
@@ -40,7 +40,7 @@
     {
       "part": "SegmentedControlIndicator",
       "required": false,
-      "note": "Notion names it. Vois has no such part to place: each item draws its own chosen fill, and a pointer press slides a separate fill (the thumb, data-slot segmented-control-thumb) from the old item to the new one."
+      "note": "Notion names it. Vois supplies the indicator automatically, with an inert active-colored label-and-fill layer revealed by a rounded clip-path on pointer selection; the edge and shadow follow the mask."
     }
   ],
   "behaviors": [
@@ -63,10 +63,10 @@
     {
       "id": "BHV-SEGMENTED-CONTROL-003",
       "group": "interaction",
-      "text": "The chosen look moves to the new item.",
+      "text": "The chosen fill and foreground move as one sharp clipped reveal, without an independent text-color transition.",
       "support": "differs",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: a pointer press slides a thumb from the old fill to the new item with transform over --motion-duration-fast and --motion-ease-standard; a keyboard choice, a value the app sets, and reduced motion swap the fill in place (fade over --motion-duration-fast). registry/scripts/segmented-control.test.mjs checks each case in a browser",
-      "note": "The slide follows the input, as motion-morphs.md Directional transition asks: pointer presses slide, Space or Enter swaps at once, so a keyboard user never waits on it. A press during a slide starts from where the fill is. Nothing slides on first placement or when the app sets the value.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: a stationary active-colored label and fill overlay uses clip-path over --motion-duration-fast and --motion-ease-standard. Its decorative layer is inert and aria-hidden. The separate edge and Base shadow follow the same geometry. Labels use the same weight in both states; registry/scripts/segmented-control.test.mjs exercises the reveal, alignment and input-specific fallback.",
+      "note": "Default for pointer selection. Keep label and icon positions fixed and use identical typography so the mask can cut through a glyph. Space or Enter, programmatic updates, reduced motion and forced colors swap in place, without a separate text-color tween. A repeat pointer selection starts from the visible indicator, and layout changes or ID-dependent custom labels fall back to the real selected item. No entrance slide.",
       "rules": [
         "DS-ANIMATION-003",
         "DS-ANIMATION-004",

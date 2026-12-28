@@ -11,7 +11,7 @@ Switch between 2 to 4 short, mutually exclusive views or modes shown side by sid
 - ToggleGroup: Several options can be on at once, or the last one can be turned off.
 - ButtonGroup: The items are actions, not a choice that stays chosen.
 
-**Basis:** radix-ui, checked 2026-12-21. Behaviors come from the Segmented Control page of the Notion UI SDK inventory (2026-11-21), which describes a radio group with a sliding indicator. The Vois item is a Radix ToggleGroup fixed to one choice, so several rows are differs. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser or with a screen reader.
+**Basis:** radix-ui, checked 2026-12-27. Behaviors come from the Segmented Control page of the Notion UI SDK inventory (2026-11-21), which describes a radio group with a sliding indicator. The Vois item is a Radix ToggleGroup fixed to one choice, so several rows are differs. The support tag on each one was checked against the Radix and Vois source on the checked date. Not run in a browser or with a screen reader. The clipped-reveal change was verified against the component source and in an isolated Chromium fixture with actual Vois styles; the full harness and screen reader review remain pending.
 
 **Support tags**
 
@@ -27,13 +27,13 @@ Switch between 2 to 4 short, mutually exclusive views or modes shown side by sid
 |---|---|---|
 | SegmentedControl (root) | yes | Holds the one value. Renders a radio group with one tab stop. Give it a name with aria-label or aria-labelledby. |
 | SegmentedControlItem | yes | One option. Give each a unique value and a short text label. An icon-only item needs an aria-label. |
-| SegmentedControlIndicator | no | Notion names it. Vois has no such part to place: each item draws its own chosen fill, and a pointer press slides a separate fill (the thumb, data-slot segmented-control-thumb) from the old item to the new one. |
+| SegmentedControlIndicator | no | Notion names it. Vois supplies the indicator automatically, with an inert active-colored label-and-fill layer revealed by a rounded clip-path on pointer selection; the edge and shadow follow the mask. |
 
 ## Interaction
 
 - **BHV-SEGMENTED-CONTROL-001** `native` Choosing an item checks it and unchecks the others. One item is chosen at a time.
 - **BHV-SEGMENTED-CONTROL-002** `native` Once an item is chosen, pressing it again keeps it chosen. The control never goes back to no choice.
-- **BHV-SEGMENTED-CONTROL-003** `differs` The chosen look moves to the new item. The slide follows the input, as motion-morphs.md Directional transition asks: pointer presses slide, Space or Enter swaps at once, so a keyboard user never waits on it. A press during a slide starts from where the fill is. Nothing slides on first placement or when the app sets the value. (DS-ANIMATION-003, DS-ANIMATION-004, DS-MOTION-001, DS-MOTION-006)
+- **BHV-SEGMENTED-CONTROL-003** `differs` The chosen fill and foreground move as one sharp clipped reveal, without an independent text-color transition. Default for pointer selection. Keep label and icon positions fixed and use identical typography so the mask can cut through a glyph. Space or Enter, programmatic updates, reduced motion and forced colors swap in place, without a separate text-color tween. A repeat pointer selection starts from the visible indicator, and layout changes or ID-dependent custom labels fall back to the real selected item. No entrance slide. (DS-ANIMATION-003, DS-ANIMATION-004, DS-MOTION-001, DS-MOTION-006)
 - **BHV-SEGMENTED-CONTROL-004** `native` An uncontrolled group defaults to its first enabled direct item when no starting value is passed. Prefer explicit defaultValue or value; controlled groups must keep one valid value. Use 2–4 equal-width items and heights 28/36/48. Defined selected edge is required unless sufficient alternative cues are verified. White knob, dark text, Base elevation in both modes.
 - **BHV-SEGMENTED-CONTROL-005** `native` A disabled item cannot be focused or chosen, and arrow keys skip it.
 - **BHV-SEGMENTED-CONTROL-006** `native` Disabling the whole control disables every item.

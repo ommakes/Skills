@@ -42,7 +42,7 @@ import { Spinner, useDelayedLoading } from "@/components/ui/spinner"
 // check-registry.test.mjs keeps the two equal.
 const GLASS_SUBTLE = "border-[color:var(--border-default)] bg-[color:var(--elevation-surface-small)] shadow-[inset_0_1px_0_var(--glass-highlight-subtle),var(--glass-shadow-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:border-[color:var(--glass-stroke-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:bg-[color:var(--glass-tint-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-blur-[var(--glass-blur-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:border-[color:var(--border-default)] [@media(prefers-reduced-transparency:reduce)]:bg-[color:var(--elevation-surface-small)] [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
 
-const buttonVariants = cva(
+const buttonVariantStyles = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center gap-0 whitespace-nowrap select-none",
     // Label weight from the Figma Typography variables. The font family is inherited from the page, like
@@ -157,6 +157,26 @@ const buttonVariants = cva(
         false: "",
       },
     },
+    // Icon sizes keep their own Action Icon color contract. Text buttons using ghost/outline
+    // retain their existing component colors. Soft already uses the Action Icon Soft family.
+    compoundVariants: [
+      {
+        variant: "ghost",
+        size: ["icon-sm", "icon", "icon-lg", "circular"],
+        class: [
+          "bg-[color:var(--action-icon-resting)] hover:bg-[color:var(--action-icon-hover)] active:bg-[color:var(--action-icon-pressed)] disabled:bg-[color:var(--action-icon-disabled)]",
+        ],
+      },
+      {
+        variant: "outline",
+        size: ["icon-sm", "icon", "icon-lg", "circular"],
+        class: [
+          "border-[color:var(--action-icon-outlined-border)] bg-[color:var(--action-icon-outlined-resting)] text-[color:var(--icon-primary)] focus-visible:outline-[color:var(--action-icon-outlined-focus-ring)]",
+          "hover:bg-[color:var(--action-icon-outlined-hover)] active:border-[color:var(--action-icon-outlined-border-pressed)] active:bg-[color:var(--action-icon-outlined-pressed)]",
+          "disabled:border-[color:var(--action-icon-outlined-border-disabled)] disabled:bg-[color:var(--action-icon-outlined-disabled)] disabled:text-[color:var(--icon-state-disabled)]",
+        ],
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -164,6 +184,9 @@ const buttonVariants = cva(
     },
   }
 )
+
+// Merge compound variant overrides as well for consumers of the exported helper.
+const buttonVariants = (...args: Parameters<typeof buttonVariantStyles>) => cn(buttonVariantStyles(...args))
 
 const ICON_ONLY = new Set(["icon-sm", "icon", "icon-lg", "circular"])
 // The label frame's inset on each side: 4 at sm, 8 at default and lg. It is also the gap between an icon and the text.

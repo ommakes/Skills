@@ -4,6 +4,11 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.62.0] - 2026-12-27
+
+### Changed
+- DS-ICON-007 now defines Ghost, Soft and Outlined as the three standard treatments; Glass remains media-only. Outlined uses eight independent Action Icon aliases (four fills, three border roles, one focus-ring role), backed by existing primitive/system colors. Ghost uses the existing Action Icon fill family. Spaced icon action groups preserve non-overlapping targets and focus.
+
 ## [1.61.0] - 2026-12-24
 
 ### Changed
