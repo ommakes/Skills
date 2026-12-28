@@ -2,6 +2,11 @@
   "format": 1,
   "about": "Tokens decided but not yet in Figma. build-tokens.mjs applies them on top of figma-export.json. Each entry fails the build once Figma exports it, so remove it then. registry/FIGMA-TODO.md says what to create in Figma for each one.",
   "add": {
+    "--calendar-text-outside": [
+      "=--gray-7",
+      "=--white-a7"
+    ],
+    "--width-dialog-sm-min": 360,
     "--motion-duration-shake": 280,
     "--motion-distance-shake": 6,
     "--toggle-group-unselected": [
@@ -16,6 +21,14 @@
     "--toggle-group-disabled": "=--bg-disabled"
   },
   "change": {
+    "--width-dialog-sm": {
+      "from": 344,
+      "to": 480
+    },
+    "--width-dialog-lg": {
+      "from": 560,
+      "to": 640
+    },
     "--switch-knob": {
       "from": [
         "=--white",

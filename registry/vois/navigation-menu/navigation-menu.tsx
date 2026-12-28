@@ -64,7 +64,7 @@ function NavigationMenuList({ className, ...props }: React.ComponentProps<typeof
   return (
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
-      className={cn("group flex flex-1 list-none items-center justify-center gap-[var(--space-4)]", className)}
+      className={cn("group flex flex-1 flex-wrap list-none items-center justify-center gap-[var(--space-4)]", className)}
       {...props}
     />
   )

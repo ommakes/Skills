@@ -1,13 +1,13 @@
 // Vois Dialog. shadcn/ui's components/ui/dialog.tsx (Radix Dialog) with the same parts: Dialog, DialogTrigger,
 // DialogPortal, DialogOverlay, DialogContent, DialogClose, DialogHeader, DialogFooter, DialogTitle and
 // DialogDescription, plus DialogBody (the padded middle, as Figma draws it). DialogContent takes `showCloseButton` (on by default) and `size`: "sm" (default,
-// --width-dialog-sm, 344) for confirmations and a few stacked fields, or "lg" (--width-dialog-lg, 560) for a textarea or a
-// short list. Pick the tier by what the content needs (vois-patterns PATH-D-SIZE). Both are maximums.
+// --width-dialog-sm-min to --width-dialog-sm, 360 to 480) for confirmations and a few stacked fields, or "lg" (--width-dialog-lg, 640) for a textarea or a
+// short list. Pick the tier by what the content needs (vois-patterns PATH-D-SIZE). Below 768 a large dialog is a full page.
 //
 // From the Figma Dialog frames (8305:27515: Confirmation, Form, Required and Scrollable; the master header and footer
 // are 8312:28523 and 8312:28524):
 //   Surface: --elevation-surface-raised (white in light, a lighter step in dark), --shape-rounded corners (Figma binds --radius-small-container, 12),
-//     --shadow-large, --width-dialog-sm wide (344; never wider than the screen minus 16 each side). It sits in the middle of the screen on
+//     --shadow-large, 360 to 480 wide (never wider than the screen minus 16 each side). It sits in the middle of the screen on
 //     --z-modal, over a --bg-overlay-dark scrim.
 //   Header: 16 top and left, 12 right, 8 bottom, a 20/28 semibold --text-primary title, and an optional 14/20
 //     --text-subtle description under it.
@@ -100,10 +100,13 @@ function DialogContent({
         data-size={size}
         data-material={material}
         className={cn(
-          "group/dialog fixed top-1/2 left-1/2 z-[var(--z-modal)] w-[var(--width-dialog-sm)] data-[size=lg]:w-[var(--width-dialog-lg)] max-w-[calc(100vw-var(--space-32))] -translate-x-1/2 -translate-y-1/2 overflow-hidden",
+          "group/dialog fixed top-1/2 left-1/2 z-[var(--z-modal)] w-max min-w-[min(var(--width-dialog-sm-min),calc(100vw-var(--space-32)))] max-w-[min(var(--width-dialog-sm),calc(100vw-var(--space-32)))] data-[size=lg]:w-[var(--width-dialog-lg)] data-[size=lg]:min-w-0 data-[size=lg]:max-w-[calc(100vw-var(--space-32))] -translate-x-1/2 -translate-y-1/2 overflow-hidden",
           "rounded-[var(--shape-rounded)] border-0 text-[color:var(--text-primary)]",
           material === "glass" ? GLASS_STRONG : "bg-[color:var(--elevation-surface-raised)] shadow-[var(--shadow-large)]",
           "outline-hidden",
+          // A large dialog is a full page below --breakpoint-md (PATH-D-SIZE).
+          "max-[768px]:data-[size=lg]:inset-0 max-[768px]:data-[size=lg]:h-dvh max-[768px]:data-[size=lg]:w-full max-[768px]:data-[size=lg]:max-w-none max-[768px]:data-[size=lg]:translate-x-0 max-[768px]:data-[size=lg]:translate-y-0 max-[768px]:data-[size=lg]:rounded-none",
+          "max-[768px]:data-[size=lg]:pt-[env(safe-area-inset-top,0px)] max-[768px]:data-[size=lg]:pr-[env(safe-area-inset-right,0px)] max-[768px]:data-[size=lg]:pb-[env(safe-area-inset-bottom,0px)] max-[768px]:data-[size=lg]:pl-[env(safe-area-inset-left,0px)]",
           "motion-safe:data-[state=open]:animate-[vois-dialog-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:data-[state=closed]:animate-[vois-dialog-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
           "motion-reduce:data-[state=open]:animate-[vois-dialog-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
@@ -118,7 +121,7 @@ function DialogContent({
         {/* A flex column: the header and footer keep their height and the DialogBody shrinks and scrolls, so the title and
             the actions stay in view (DS-MODAL-004). Content that is not in a DialogBody can't shrink, so this area
             scrolls as a whole then, as before. */}
-        <div data-slot="dialog-scroll" data-close={showCloseButton ? "true" : "false"} className="flex max-h-[calc(100dvh-var(--space-36))] flex-col overflow-y-auto">
+        <div data-slot="dialog-scroll" data-close={showCloseButton ? "true" : "false"} className="flex max-h-[calc(100dvh-var(--space-36))] flex-col overflow-y-auto max-[768px]:group-data-[size=lg]/dialog:h-full max-[768px]:group-data-[size=lg]/dialog:max-h-full">
           {children}
         </div>
         {showCloseButton ? (
@@ -126,7 +129,7 @@ function DialogContent({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute top-[var(--space-padding-medium)] right-[var(--space-padding-small)]"
+              className="absolute top-[var(--space-padding-medium)] right-[var(--space-padding-small)] max-[768px]:group-data-[size=lg]/dialog:top-[calc(env(safe-area-inset-top,0px)+var(--space-padding-medium))] max-[768px]:group-data-[size=lg]/dialog:right-[calc(env(safe-area-inset-right,0px)+var(--space-padding-small))]"
             >
               <X />
               <span className="sr-only">Close</span>

@@ -10,6 +10,20 @@
 
 - Consolidated Gray-5-5 into Gray-6 (#858585 in both modes); light functional borders unchanged, dark borders stay Gray-5. Deprecated CSS alias retained. Dark Icon-Subtle changes to Gray-5 for elevated-surface contrast; disabled text aliases retained. Added palette ordering, alias and composite icon contrast regression tests.
 
+## [0.62.0] - 2026-12-28
+
+Accessibility fixes for components that were failing the rendered check.
+
+- Calendar: days from the next or last month use `--calendar-text-outside` (was the disabled text color, under 4.5:1). Day buttons are named "Sunday, May 26, 2024", not "May 26th", so the visible number is in the name. The token is in `figma-pending.json` until Figma has it.
+- SegmentedControl: the inactive label uses `--text-secondary`, which passes contrast in dark.
+- NavigationMenu: the top-level list wraps on a narrow screen. The Number roll example buttons wrap too.
+- Accessibility baseline: removed the two fixed ScrollArea findings. Added NavigationMenu (Radix's own hidden focus proxy, as with Select and DropdownMenu) and the open Combobox (its trigger already wears the focus ring while the list is open).
+- XyPad keeps its 20 point size. Its two hidden range inputs sit on the same spot, so the target-size findings on XyPad, ColorPicker, ControlPanel and GradientEditor are baselined as an exception (the pad itself is the pointer target; the inputs serve keyboard and screen readers).
+
+## [0.61.0] - 2026-12-28
+
+- Dialog and AlertDialog are 360 to 480 wide (new `--width-dialog-sm-min`), the large Dialog is 640 and a full page below 768. The values are in `figma-pending.json` until Figma has them.
+
 ## [0.60.0] - 2026-12-23
 
 - Shared functional borders, recessed surfaces, disabled/focus/error state aliases and stronger contrast preference. Gray-5-5 light; Gray-5 dark in code to keep the popup boundary at 3:1 pending Figma palette reconciliation. No global primitive or scrim changes.

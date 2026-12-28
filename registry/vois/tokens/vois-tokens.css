@@ -194,6 +194,7 @@
   --breakpoint-lg: 1024px;
   --breakpoint-md: 768px;
   --breakpoint-sm: 600px;
+  --calendar-text-outside: var(--gray-7);
   --chip-disabled: oklch(1 0 0);
   --chip-focus: oklch(1 0 0);
   --chip-hover: oklch(1 0 0);
@@ -894,8 +895,9 @@
   --white-a7: oklch(1 0 0 / 0.502);
   --white-a8: oklch(1 0 0 / 0.6);
   --white-a9: oklch(1 0 0 / 0.698);
-  --width-dialog-lg: 560px;
-  --width-dialog-sm: 344px;
+  --width-dialog-lg: 640px;
+  --width-dialog-sm: 480px;
+  --width-dialog-sm-min: 360px;
   --width-viewport-min: 360px;
   --yellow-1: oklch(0.9976 0.0118 106.61);
   --yellow-10: oklch(0.6667 0.1505 115.08);
@@ -1043,6 +1045,7 @@
   --border-state-hover: var(--gray-4);
   --border-subtle: var(--white-a4);
   --border-transparent: var(--white-a1);
+  --calendar-text-outside: var(--white-a7);
   --control-aux: var(--white);
   --control-border: var(--border-default);
   --control-disabled: var(--bg-disabled);

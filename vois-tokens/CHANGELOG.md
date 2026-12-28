@@ -4,6 +4,20 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.64.0] - 2026-12-28
+
+### Added
+- Sizing rules `DS-LAYOUT-SIZE-001` to `004`: what hugs, what fills, what stays fixed and what flexes.
+
+---
+
+## [1.63.0] - 2026-12-28
+
+### Changed
+- `DS-LAYOUT-WIDTH-004`: a small dialog is `--width-dialog-sm-min` (360) to `--width-dialog-sm` (480), a large one `--width-dialog-lg` (640). A large dialog is a full page below `--breakpoint-md`, and `DS-RESPONSIVE-008` now covers small dialogs only.
+
+---
+
 ## [1.62.0] - 2026-12-27
 
 ### Changed

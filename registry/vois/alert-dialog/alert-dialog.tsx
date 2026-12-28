@@ -5,7 +5,7 @@
 // It uses the Figma Dialog frames (8305:27515), the same as vois-dialog, because Figma has no separate alert
 // dialog. The "Required" frame (no close button) is the one it follows:
 //   Surface: --elevation-surface-raised, --shape-rounded corners, --shadow-large,
-//     --width-dialog-sm wide (344; never wider than the screen minus 16 each side), in the middle of the screen
+//     360 to 480 wide (never wider than the screen minus 16 each side), in the middle of the screen
 //     on --z-modal, over a --bg-overlay-dark scrim. There is one width: an alert asks one question.
 //   Below --breakpoint-md (768px), the confirmation is a bottom sheet (DS-RESPONSIVE-008).
 //   Header: 16 top and left, 12 right, 8 bottom, around the 20/28 semibold --text-primary title.
@@ -75,7 +75,7 @@ function AlertDialogContent({ className, children, ...props }: React.ComponentPr
           "fixed inset-x-0 bottom-0 z-[var(--z-modal)] overflow-hidden",
           "rounded-t-[var(--shape-rounded)] border-0 bg-[color:var(--elevation-surface-raised)] text-[color:var(--text-primary)] shadow-[var(--shadow-large)]",
           "max-[768px]:pl-[env(safe-area-inset-left,0px)] max-[768px]:pr-[env(safe-area-inset-right,0px)] max-[768px]:pb-[env(safe-area-inset-bottom,0px)]",
-          "min-[768px]:inset-x-auto min-[768px]:bottom-auto min-[768px]:top-1/2 min-[768px]:left-1/2 min-[768px]:w-[var(--width-dialog-sm)] min-[768px]:max-w-[calc(100vw-var(--space-32))] min-[768px]:-translate-x-1/2 min-[768px]:-translate-y-1/2 min-[768px]:rounded-[var(--shape-rounded)]",
+          "min-[768px]:inset-x-auto min-[768px]:bottom-auto min-[768px]:top-1/2 min-[768px]:left-1/2 min-[768px]:w-max min-[768px]:min-w-[min(var(--width-dialog-sm-min),calc(100vw-var(--space-32)))] min-[768px]:max-w-[min(var(--width-dialog-sm),calc(100vw-var(--space-32)))] min-[768px]:-translate-x-1/2 min-[768px]:-translate-y-1/2 min-[768px]:rounded-[var(--shape-rounded)]",
           "outline-hidden",
           "motion-safe:max-[768px]:data-[state=open]:animate-[vois-alert-sheet-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
           "motion-safe:max-[768px]:data-[state=closed]:animate-[vois-alert-sheet-out_var(--motion-duration-fast)_var(--motion-ease-standard)_forwards]",

@@ -295,14 +295,14 @@ function SegmentedControl({
 const toggleGroupItemClasses = [
   "group/segment relative inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center px-[var(--segment-inset)] whitespace-nowrap select-none",
   "first-of-type:rounded-l-[var(--segment-radius)] last-of-type:rounded-r-[var(--segment-radius)]",
-  "text-[length:var(--segment-font)] leading-[var(--segment-line)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
+  "text-[length:var(--segment-font)] leading-[var(--segment-line)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-secondary)]",
   "after:absolute after:top-1/2 after:left-0 after:h-full after:min-h-[var(--hit-area-min)] after:w-full after:-translate-y-1/2 after:content-['']",
   // On a coarse pointer the items are --hit-area-coarse (48) tall to the pointer, as on the Button (DS-A11Y-001).
   "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)]",
   "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] focus-visible:bg-[color:var(--segment-focus-inactive)]",
-  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] group-data-[slide]/segments:data-[state=on]:not-disabled:text-[color:var(--text-state-resting)]! data-[state=on]:focus-visible:outline-transparent",
+  "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] group-data-[slide]/segments:data-[state=on]:not-disabled:text-[color:var(--text-secondary)]! data-[state=on]:focus-visible:outline-transparent",
   "hover:not-disabled:not-focus-visible:bg-[color:var(--bg-hover)] active:not-disabled:not-focus-visible:bg-[color:var(--bg-pressed)] aria-invalid:not-disabled:outline-2 aria-invalid:not-disabled:outline-[color:var(--border-negative)]",
   "disabled:cursor-not-allowed disabled:bg-[color:var(--segment-disabled)] disabled:text-[color:var(--text-state-disabled)]",
 ]

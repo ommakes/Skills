@@ -492,7 +492,8 @@ test("dialog widths: both tokens exist, the small one is the Figma Dialog's 344,
 
 test("dialog widths: the registry Dialog reads the tokens and never a literal width", () => {
   const src = read("vois/dialog/dialog.tsx");
-  assert.match(src, /w-\[var\(--width-dialog-sm\)\]/);
+  assert.match(src, /min-w-\[min\(var\(--width-dialog-sm-min\),/);
+  assert.match(src, /max-w-\[min\(var\(--width-dialog-sm\),/);
   assert.match(src, /data-\[size=lg\]:w-\[var\(--width-dialog-lg\)\]/);
   assert.doesNotMatch(src, /\bw-\[\d+px\]/, "a literal pixel width on the Dialog");
 });

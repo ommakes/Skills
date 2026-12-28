@@ -988,7 +988,7 @@
       "name": "vois-dialog",
       "type": "registry:ui",
       "title": "Vois Dialog",
-      "description": "shadcn/ui's Dialog (Radix) on Vois tokens, from the Figma Dialog: a --width-dialog-sm (344) card, or --width-dialog-lg (560) with the lg size, on --z-modal over a scrim, with a ghost icon close button (36, 48 on touch), header, footer and a motion-token fade. Install vois-button with it. material=\"glass\" gives the strong glass tier; it needs the vois-tokens glass tokens, not vois-glass.",
+      "description": "shadcn/ui's Dialog (Radix) on Vois tokens, from the Figma Dialog: a 360 to 480 wide card, or --width-dialog-lg (640) with the lg size (full page on phones), on --z-modal over a scrim, with a ghost icon close button (36, 48 on touch), header, footer and a motion-token fade. Install vois-button with it. material=\"glass\" gives the strong glass tier; it needs the vois-tokens glass tokens, not vois-glass.",
       "dependencies": [
         "radix-ui"
       ],
@@ -1010,7 +1010,7 @@
       "name": "vois-alert-dialog",
       "type": "registry:ui",
       "title": "Vois Alert Dialog",
-      "description": "shadcn/ui's AlertDialog (Radix) on the Vois Dialog surface from the Figma Dialog: a --width-dialog-sm (344) centered card on desktop and a bottom sheet below 768px, on --z-modal over a scrim, no close button, the alertdialog role, a press on the scrim does nothing, and Action and Cancel as Buttons (Cancel is focused on open). Install vois-button with it. For a destructive confirmation, pass variant=\"destructive\" to the Action.",
+      "description": "shadcn/ui's AlertDialog (Radix) on the Vois Dialog surface from the Figma Dialog: a 360 to 480 wide centered card on desktop and a bottom sheet below 768px, on --z-modal over a scrim, no close button, the alertdialog role, a press on the scrim does nothing, and Action and Cancel as Buttons (Cancel is focused on open). Install vois-button with it. For a destructive confirmation, pass variant=\"destructive\" to the Action.",
       "dependencies": [
         "radix-ui"
       ],
