@@ -15,7 +15,9 @@ Add optional presence to Avatar on Indicators: an 8 × 8px circle for every avat
 Border-Default stays functional; Border-Subtle is an opt-in contextual edge with independently verified essential cues. Segment-Inactive now aliases Bg-Recessed-Strong (Black A2 / White A4); white knob / dark text, Base shadow. Defined, strong and review-required subtle treatments in code. Figma toggle-selected uses Bg-Accent; toggle-disabled uses Bg-Disabled. Black A0-5 added at 1.5% in Figma (8-bit export #00000004, approximately 1.57%). Existing global alpha/Gray-6 discrepancies remain; do not change primitives without the palette audit.
 
 
-What the Vois Figma file (`Aou007Vh0uQPohJonhdadk`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
+Canonical design source (December 28, 2026): [Vois Core Design System](https://www.figma.com/design/EiD5WCIJH7gCEF87RHdmkC/Vois-Core-Design-System?node-id=2-3). The owner cloned the previous Personify file and designated this clone as the source for Vois going forward. Do not modify Personify for new Vois work. The current clone contains foundations, components and flow working canvases; separate library publishing, external instance remapping and Code Connect mapping validation are pending. Historical references retain the old key.
+
+What the Vois Core Figma file (`EiD5WCIJH7gCEF87RHdmkC`) still needs. Tokens that code needs before Figma has them go in `source/figma-pending.json`. The checker fails if one is missing from this list, so the list can't silently go stale.
 
 ## Approved: Gray-6 consolidation (2026-12-24)
 
