@@ -68,8 +68,11 @@ function transitionMs(el: Element): number {
   return Math.max(0, ...durations.map((d, i) => (Number.isFinite(d) ? d : 0) + (Number.isFinite(delays[i]) ? delays[i] : 0)))
 }
 
-const reducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+// Where matchMedia is missing (jsdom, some embedded webviews) the preferences cannot be read, so the choice swaps in place.
+const swapInPlace = () =>
+  typeof window.matchMedia !== "function" ||
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  window.matchMedia("(forced-colors: active)").matches
 
 // The box of an element relative to the root, from what is on screen now (a running slide's transform included).
 function boxIn(root: HTMLElement, el: Element): Box {
@@ -117,7 +120,7 @@ function SegmentedControl({
     const root = rootRef.current
     const source = sourceRef.current
     sourceRef.current = null
-    if (!root || source !== "pointer" || reducedMotion() || window.matchMedia("(forced-colors: active)").matches) return setSlide(null)
+    if (!root || source !== "pointer" || swapInPlace()) return setSlide(null)
     // DOM snapshots must not duplicate ID-dependent markup (for example SVG gradients).
     // Those custom labels keep the accessible instantaneous selection fallback.
     if (root.querySelector("[data-slot=segmented-control-indicator] [id]")) return setSlide(null)

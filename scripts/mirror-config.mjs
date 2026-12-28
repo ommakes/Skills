@@ -90,7 +90,7 @@ export const LEGACY_PLAYBOOK = {
   },
   "registry/scripts/docs-responsive.test.mjs": {
     "public": "2f9a37c93d0530e82ee54c86648de4022643a428",
-    "private": "48a8029a12c8d448b7af4d24d1cc8a3ff5c907e7"
+    "private": "379ba6558d50fe183c2fad7af7f1f92e94f88ae1"
   },
   "registry/scripts/playground-coverage.test.mjs": {
     "public": null,
