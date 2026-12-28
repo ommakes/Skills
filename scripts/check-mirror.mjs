@@ -2,9 +2,8 @@
 // Checks this public repo against the private Vois repo, which is canonical for the
 // Vois design system skills. Two checks:
 //
-//   1. Mirror: the shared detector code and every tracked file in registry/ match byte for byte, and
-//      every rule ID in the shared rule files matches, with the same content. Named exceptions (the premium
-//      wording and the vois-loop checklist) are listed in ALLOWED below and nowhere else.
+//   1. Mirror: the shared detector code and every non-legacy tracked file in registry/ match byte for byte, and
+//      every rule ID in the shared rule files matches, with the same content. Named rule exceptions are listed in ALLOWED; exact frozen legacy Playbook snapshots live in LEGACY_PLAYBOOK.
 //   2. Standalone: no MCP call in a public skill is worded as required. Public skills
 //      must keep working without the MCP.
 //
@@ -13,7 +12,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, relative, resolve } from "node:path";
-import { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, WORDING_SWAPS, trackedFiles, collectById, canonical, withoutFields } from "./mirror-config.mjs";
+import { SHARED_CODE, RULE_FILES, ALLOWED, MIRRORED_TREES, STANDALONE_SKILLS, WORDING_SWAPS, trackedFiles, partitionLegacyPlaybook, collectById, canonical, withoutFields } from "./mirror-config.mjs";
 
 const here = resolve(new URL(".", import.meta.url).pathname, "..");
 
@@ -104,11 +103,18 @@ for (const f of RULE_FILES) {
 const REGULAR = new Set(["100644", "100755"]);
 const trackedBySide = {};
 for (const tree of MIRRORED_TREES) {
-  const pub = trackedFiles(here, tree);
-  const priv = trackedFiles(privateRoot, tree);
+  let pub = trackedFiles(here, tree);
+  let priv = trackedFiles(privateRoot, tree);
   if (!pub || !priv) { problems.push(`${tree}/: cannot list tracked files in ${pub ? "private" : "public"} (is it a git checkout?)`); continue; }
   if (pub.size === 0 || priv.size === 0) { problems.push(`${tree}/: missing in ${pub.size ? "private" : "public"}`); continue; }
+  // Keep all public tracked files for the standalone MCP scan, including frozen legacy docs.
   trackedBySide[tree] = pub;
+  if (tree === "registry") {
+    const split = partitionLegacyPlaybook(here, privateRoot, pub, priv);
+    problems.push(...split.problems);
+    pub = split.pub;
+    priv = split.priv;
+  }
   for (const [side, files] of [["public", pub], ["private", priv]]) {
     for (const [f, mode] of files) if (!REGULAR.has(mode)) problems.push(`${f}: is not a regular file in ${side} (git mode ${mode})`);
   }
