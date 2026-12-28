@@ -1,15 +1,16 @@
 {
   "format": 1,
-  "about": "Vois shape roles (vois-tokens DS-SHAPE-001). Each role is a behavior, not only a number: fixed (a radius token), proportional (round corners that grow with the surface, clamped), elliptical (a percentage per axis), capsule (fully round ends) or circle. build-tokens.mjs writes vois/tokens/shape-tokens.css from this file. These values live in code, not Figma: Figma radius variables can only hold numbers. Fixed roles point at the Figma radius roles, so they follow Figma.",
+  "about": "Vois shape roles (vois-tokens DS-SHAPE-001). Every rounded radius comes from --shape-base: fixed multiples of it, or a linear scale by size with a cap (DS-SHAPE-010). elliptical is a percentage per axis, capsule is fully round ends, circle is 50%. build-tokens.mjs writes vois/tokens/shape-tokens.css from this file. These values live in code, not Figma: Figma radius variables can only hold numbers. --shape-base points at a Figma radius role, so it follows Figma.",
   "roles": {
+    "--shape-base": { "type": "fixed", "value": "=--radius-buttons-and-controls", "note": "The one radius every other rounded role comes from (Figma: 6). Set it on :root." },
     "--shape-sharp": { "type": "fixed", "value": "0", "note": "No rounding: full-bleed media, table cells, edge-to-edge bars." },
-    "--shape-subtle": { "type": "fixed", "value": "=--radius-buttons-and-controls", "note": "Inputs, selects and other fixed-radius controls (Figma: 6)." },
-    "--shape-button-base": { "type": "fixed", "value": "=--radius-buttons-and-controls", "note": "Radius of the default-height rectangular Button. Other sizes scale from this base." },
-    "--shape-rounded": { "type": "fixed", "value": "=--radius-small-container", "note": "Menus, popovers, small cards (Figma: 12)." },
-    "--shape-soft": { "type": "fixed", "value": "=--radius-large-container", "note": "Dialogs, sheets, large cards (Figma: 24)." },
+    "--shape-subtle": { "type": "multiple", "times": 1, "note": "Inputs, selects and other fixed-radius controls (6)." },
+    "--shape-button-base": { "type": "multiple", "times": 1, "note": "Radius of the default-height rectangular Button. Other sizes scale from it." },
+    "--shape-rounded": { "type": "multiple", "times": 2, "note": "Menus, popovers, small cards with content-driven height (12)." },
+    "--shape-soft": { "type": "multiple", "times": 4, "note": "Dialogs, sheets, large cards with content-driven height (24)." },
     "--shape-pill": { "type": "capsule", "note": "Tags, chips, pill tabs, segmented controls, status indicators: the height sets the curve." },
     "--shape-circle": { "type": "circle", "note": "Avatars, radio dots, round icon buttons." },
-    "--shape-responsive-soft": { "type": "proportional", "min": "=--radii-16", "scale": "4cqi", "max": "=--radii-40", "note": "Large image-led surfaces, hero media, editorial and promo tiles: round corners that grow with the container's width, from 16 to 40." },
+    "--shape-responsive-soft": { "type": "linear", "reference": 36, "cap": 6, "note": "Sized visual surfaces (hero media, device frames, image tiles): base x short side / 36, at most base x 6." },
     "--shape-responsive-elliptical": { "type": "elliptical", "horizontal": "4%", "vertical": "6%", "note": "A distinctive media surface where elliptical corners are intended. Round on a 3:2 box, elliptical on any other shape." }
   }
 }

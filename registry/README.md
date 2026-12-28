@@ -157,23 +157,23 @@ Four color tokens carry the fills and the edge: `--elevation-surface-small` (dar
 
 ### Shape roles (`shape-tokens.css`)
 
-Corners are a behavior, not only a number (vois-tokens `DS-SHAPE-001`). `source/shape.json` holds each role as a structured definition, and the generator writes `shape-tokens.css`. These live in code because Figma radius variables can only hold numbers. The fixed roles point at the Figma radius roles, so they still follow Figma.
+Corners are a behavior, not only a number (vois-tokens `DS-SHAPE-001`). `source/shape.json` holds each role as a structured definition, and the generator writes `shape-tokens.css`. These live in code because Figma radius variables can only hold numbers. The rounded shape roles come from `--shape-base`, which follows the Figma control radius (`DS-SHAPE-010`).
 
 | Role | Type | Value | For |
 |---|---|---|---|
 | `--shape-sharp` | fixed | `0` | full-bleed media, table cells |
-| `--shape-subtle` | fixed | `--radius-buttons-and-controls` (6) | buttons, inputs, selects |
-| `--shape-rounded` | fixed | `--radius-small-container` (12) | menus, popovers, small cards |
-| `--shape-soft` | fixed | `--radius-large-container` (24) | dialogs, sheets, large cards |
+| `--shape-subtle` | base × 1 | 6 | inputs, selects |
+| `--shape-rounded` | base × 2 | 12 | menus, popovers, small cards |
+| `--shape-soft` | base × 4 | 24 | dialogs, sheets, large cards |
 | `--shape-pill` | capsule | `9999px` | tags, chips, pill tabs, segmented controls, status dots |
 | `--shape-circle` | circle | `50%` | avatars, round icon buttons |
-| `--shape-responsive-soft` | proportional | `clamp(--radii-16, 4cqi, --radii-40)` | hero media, large image-led and editorial tiles |
+| `--shape-responsive-soft` | linear, capped | base × short side ÷ 36, at most 36 | hero media, large image-led and editorial tiles |
 | `--shape-responsive-elliptical` | elliptical | `4% / 6%` | a distinctive media surface, where elliptical corners are wanted |
 
-- `--shape-responsive-soft` stays round and grows with the width of the nearest container. Give the surface's wrapper `container-type: inline-size`. With no container, `cqi` falls back to the small viewport.
+- `--shape-responsive-soft` grows with the short side of the nearest size container. Give the surface's wrapper `container-type: size` and a set height or aspect ratio.
 - `--shape-responsive-elliptical` is round on a 3:2 box and elliptical on any other shape, because each percentage applies to its own axis.
 - Continuous (squircle) corners are an enhancement on the soft and responsive roles: `supports-[corner-shape:squircle]:[corner-shape:squircle]`. Browsers without `corner-shape` keep the round corner.
-- The generator fails on an unknown type, a missing or extra key, an alias that isn't a radius token, a scale outside 0 to 20cqi, a min not below max, or a percentage outside 0 to 50.
+- The generator fails on an unknown type, a missing or extra key, an alias that isn't a radius token, a `times` outside 1 to 8, a `cap` of 1 or less or above 8, a `reference` that is not above 0, a missing or non-fixed `--shape-base`, or a percentage outside 0 to 50.
 
 ### Motion tokens (`motion-tokens.css`)
 

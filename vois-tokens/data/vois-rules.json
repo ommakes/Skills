@@ -2557,7 +2557,7 @@
       "category": "DS-MKT",
       "category_label": "Marketing Type and Spacing",
       "source_file": "vois-tokens/references/marketing-type-and-spacing.md",
-      "rule": "Browser, app, and phone frames in feature media use 12px corner radius on mobile and 16px on desktop unless a product frame token overrides.",
+      "rule": "Browser, app, and phone frames in feature media take their corner radius from the DS-SHAPE-010 formula (`--shape-responsive-soft`) unless a product frame token overrides.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
@@ -2650,7 +2650,7 @@
       "category": "DS-SHAPE",
       "category_label": "Shape",
       "source_file": "vois-tokens/references/shape.md",
-      "rule": "Large visual surfaces whose size changes with the layout (hero media, large image-led cards, editorial and promo tiles) use `--shape-responsive-soft`: round corners that grow with the nearest container's width, clamped. The surface's wrapper declares `container-type: inline-size`. Structural UI (dialogs, menus, standard cards) keeps a fixed role even when large.",
+      "rule": "Sized visual surfaces (hero media, device and browser frames, large image-led cards, editorial and promo tiles) use `--shape-responsive-soft`, the DS-SHAPE-010 formula. The wrapper declares `container-type: size` with a set height or aspect ratio, and the radius goes on the surface inside it. Surfaces whose height comes from their content (dialogs, menus, standard cards) keep `--shape-rounded` or `--shape-soft`.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
@@ -2683,11 +2683,11 @@
       "category": "DS-SHAPE",
       "category_label": "Shape",
       "source_file": "vois-tokens/references/shape.md",
-      "rule": "The concentric rule (outer radius = inner radius + outer border width + padding) applies to closely nested fixed-radius corners. Inside a proportional, elliptical or capsule parent, choose the child’s role independently.",
+      "rule": "The concentric rule (outer radius = inner radius + outer border width + padding) applies to closely nested fixed-radius corners. Inside a size-scaled, elliptical or capsule parent, choose the child’s role independently.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "applies_when": "a rounded element nested in a proportional, elliptical or capsule surface"
+      "applies_when": "a rounded element nested in a size-scaled, elliptical or capsule surface"
     },
     {
       "id": "DS-SHAPE-007",
@@ -2721,6 +2721,17 @@
       "enforcement": "advisory",
       "verification": "judgment",
       "applies_when": "a horizontal selected tab visually joins the panel below"
+    },
+    {
+      "id": "DS-SHAPE-010",
+      "category": "DS-SHAPE",
+      "category_label": "Shape",
+      "source_file": "vois-tokens/references/shape.md",
+      "rule": "Every rounded shape role comes from one base (`--shape-base`, 6). Where a size is known, radius = base × min(size ÷ 36, 6): linear, capped at six times the base. Size is the visible height for controls and the short side for sized surfaces. Content-sized containers use fixed multiples of the base (`--shape-rounded` 2×, `--shape-soft` 4×). Pill and circle roles are not scaled.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment",
+      "applies_when": "choosing or computing any corner radius"
     },
     {
       "id": "DS-A11Y-024",

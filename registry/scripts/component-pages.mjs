@@ -45,7 +45,9 @@ const COLOR_PREFIXES = ["action-", "text-", "bg-", "border-", "base-", "elevatio
  * A token file's text without comments and without its `@media (prefers-contrast: more) { :root { ... } }` block: the
  * pages list the normal light and dark values. Only that exact shape is dropped, so any other @media block still fails.
  */
-const plainText = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "");
+const plainText = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "")
+  // The size-scaled shape roles (DS-SHAPE-010). The table shows their fallback, the base radius.
+  .replace(/@supports \(width: calc\(1px \* tan\(atan2\(1px, 1px\)\)\)\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "");
 
 /** Custom properties set in `selector { ... }` blocks of a CSS file. Comments are removed first. */
 export function declarations(css, selector) {

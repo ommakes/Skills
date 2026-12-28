@@ -76,7 +76,7 @@ Feature media may span the full marketing content width (same max as the page sh
 
 ### Frame radius `[DS-MKT-010]`
 
-Rounded corners on a browser, app, or phone frame: **12px** on mobile, **16px** on desktop, unless a product frame token overrides. Inner screenshots follow the frame; do not double-radius a cropped PNG inside an already rounded frame.
+Rounded corners on a browser, app, or phone frame follow the one radius formula (`[DS-SHAPE-010]`): use `--shape-responsive-soft`, unless a product frame token overrides. Inner screenshots follow the frame; do not double-radius a cropped PNG inside an already rounded frame.
 
 ### Frame elevation `[DS-MKT-011]`
 
@@ -90,5 +90,5 @@ Use **one** shadow step on a feature frame, the same level as a marketing card o
 - [ ] Section gap at least 4x the heading-to-content gap `[DS-MKT-006]`
 - [ ] Gaps inside a block smaller than gaps between blocks `[DS-MKT-007]`
 - [ ] Feature media width follows the page shell; copy beside media stays at `56ch` `[DS-MKT-009]`
-- [ ] Feature frames use 12px mobile / 16px desktop radius unless a frame token overrides `[DS-MKT-010]`
+- [ ] Feature frames use `--shape-responsive-soft` unless a frame token overrides `[DS-MKT-010]`
 - [ ] Feature frames use at most one shadow step `[DS-MKT-011]`
