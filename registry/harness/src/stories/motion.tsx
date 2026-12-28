@@ -57,7 +57,7 @@ function Balance({ id }: { id: (name: string) => string }) {
         value={value}
         format={{ style: "currency", currency: "USD" }}
       />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => setValue((v) => v + 70)}>Add $70</Button>
         <Button variant="secondary" onClick={() => setValue((v) => Math.max(0, v - 70))}>Take out $70</Button>
         <Button variant="secondary" onClick={() => setValue((v) => (v < 1000 ? 1000 : 999))}>Cross 1,000</Button>

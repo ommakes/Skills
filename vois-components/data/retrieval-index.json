@@ -4,10 +4,10 @@
     "components": 103,
     "jobs": 25,
     "cards": 69,
-    "rules": 291,
+    "rules": 295,
     "linkedRules": 137,
-    "globalRules": 154,
-    "pathNodes": 249,
+    "globalRules": 158,
+    "pathNodes": 251,
     "fieldRules": 37
   },
   "aliases": {
@@ -6804,7 +6804,7 @@
       "category": "DS-RESPONSIVE",
       "severity": "recommended",
       "verification": "judgment",
-      "rule": "Below --breakpoint-md a dialog that holds a choice (confirm, select, stepper, slider) is a bottom sheet: at most 90dvh tall, a stacked footer with the primary button on top, a visible Close or Cancel button, and dvh for its height."
+      "rule": "Below --breakpoint-md a small dialog that holds a choice (confirm, select, stepper, slider) is a bottom sheet: at most 90dvh tall, a stacked footer with the primary button on top, a visible Close or Cancel button, and dvh for its height."
     },
     "DS-RESPONSIVE-009": {
       "category": "DS-RESPONSIVE",
@@ -7274,7 +7274,7 @@
       "group": "forms",
       "parent": "PATH-C",
       "condition": "7-15 fields (medium form).",
-      "outcome": "Single column OR 2 columns. Group related inputs with section headers (e.g. an address group: street, city, state, zip). Space within a section: the 24px scale step (`gap-6`) between fields, the 40px step (`gap-10`) between sections."
+      "outcome": "Single column OR 2 columns. Group related inputs with section headers (e.g. an address group: street, city, state, zip). Space within a section: `--space-v-between-inputs` (12) between stacked fields, the 40px step (`gap-10`) between sections."
     },
     "PATH-C-SIMPLE": {
       "kind": "sub_decision",
@@ -7282,7 +7282,7 @@
       "group": "forms",
       "parent": "PATH-C",
       "condition": "1-6 fields (simple form).",
-      "outcome": "Single column, stack vertically. No grouping needed. Space between fields: the 24px scale step (`gap-6` in Tailwind)."
+      "outcome": "Single column, stack vertically. No grouping needed. Space between stacked fields: `--space-v-between-inputs` (12)."
     },
     "PATH-COMPOSITION-CHECK-FIRST": {
       "kind": "cross_cutting_rule",
@@ -7346,7 +7346,7 @@
       "group": "dialogs-and-action-sheets",
       "parent": null,
       "condition": "Single quick input needed (amount, selection, confirmation). Simple confirmation (yes/no, approve/reject). Dropdown selection, especially on mobile.",
-      "outcome": "Desktop: modal dialog, centered, backdrop dims content behind. Mobile: bottom sheet, slides up from bottom, at most 90dvh (DS-RESPONSIVE-008). Never use a bottom sheet if text input/keyboard is required — that is a full-screen form (DS-RESPONSIVE-009). Which container to use: PATH-D-1 to PATH-D-5. Footer button placement: primary right, secondary the 20px scale step (`gap-5`) left of primary, optional tertiary on the left."
+      "outcome": "Desktop: modal dialog, centered, backdrop dims content behind. Mobile: bottom sheet, slides up from bottom, at most 90dvh (DS-RESPONSIVE-008). Never use a bottom sheet if text input/keyboard is required — that is a full-screen form (DS-RESPONSIVE-009). Which container to use: PATH-D-1 to PATH-D-5. Footer button placement: primary right, secondary `--space-h-between-actions` (16) left of primary, optional tertiary on the left."
     },
     "PATH-D-1": {
       "kind": "sub_decision",
@@ -7382,7 +7382,7 @@
       "group": "dialogs-and-action-sheets",
       "parent": "PATH-D",
       "condition": "One task whose content needs more width: a textarea or a short list, still a single column.",
-      "outcome": "A large Dialog (--width-dialog-lg). Two-column layouts do not go in a dialog (PATH-FIELD-COLUMNS). On phone it is a full-screen form (DS-RESPONSIVE-009). If it has more than four fields, go to PATH-D-4.",
+      "outcome": "A large Dialog (--width-dialog-lg). Two-column layouts do not go in a dialog (PATH-FIELD-COLUMNS). On phone it is a full page. If it has more than four fields, go to PATH-D-4.",
       "builds_on": [
         "PATH-D",
         "PATH-D-SIZE",
@@ -7426,8 +7426,8 @@
       "name": "Dialog width",
       "group": "dialogs-and-action-sheets",
       "parent": "PATH-D",
-      "condition": "Choosing the width of a desktop Dialog or AlertDialog.",
-      "outcome": "Two tiers, both maximums, and every dialog is a single column. Small (--width-dialog-sm): confirmations, AlertDialogs, typed confirmation, and dialogs with one or a few stacked fields. Large (--width-dialog-lg): dialogs whose content needs the extra width, such as a textarea or a short list. Two-column layouts go on pages, not in dialogs. On mobile, text-input dialogs are full modals and the tiers do not apply.",
+      "condition": "Choosing the width of a Dialog or AlertDialog.",
+      "outcome": "Two tiers, and every dialog is a single column. Small (--width-dialog-sm-min 360 to --width-dialog-sm 480): confirmations, AlertDialogs, typed confirmation, and dialogs with one or a few stacked fields. Large (--width-dialog-lg 640): dialogs whose content needs the extra width, such as a textarea or a short list. Two-column layouts go on pages, not in dialogs. Below --breakpoint-md, large dialogs and text-input dialogs are full page and the widths do not apply.",
       "builds_on": [
         "PATH-D",
         "JOB-OVERLAY-INTERACTION",
@@ -7612,7 +7612,7 @@
       "group": "form-field-groups",
       "parent": null,
       "condition": "Two columns sit side by side.",
-      "outcome": "`gap-6` by default and `gap-10` when the DENSITY dial is 3 or lower. Vertical gaps between fields and sections are already set in `forms.md` (`gap-6` and `gap-10`).",
+      "outcome": "`gap-6` by default and `gap-10` when the DENSITY dial is 3 or lower. Vertical gaps are set in `forms.md`: `--space-v-between-inputs` between stacked fields and `gap-10` between sections.",
       "builds_on": [
         "DS-SPACING-001",
         "DS-SPACING-002",
@@ -8149,7 +8149,7 @@
       "group": "page-templates",
       "parent": null,
       "condition": "Two or more buttons sit side by side.",
-      "outcome": "Primary is rightmost. Secondary sits to its left, then tertiary or ghost to the left of that. When buttons stack on phone, primary is on top. One primary per group. In a step flow, Back sits alone at the far left of the footer, and the buttons on the right follow the same order (Skip, then primary). Buttons in a footer or sticky bar are right-aligned with the 20px gap step between them (16 to 24px is the allowed range), never spread to the two edges or stretched to fill the bar.",
+      "outcome": "Primary is rightmost. Secondary sits to its left, then tertiary or ghost to the left of that. When buttons stack on phone, primary is on top. One primary per group. In a step flow, Back sits alone at the far left of the footer, and the buttons on the right follow the same order (Skip, then primary). Buttons in a footer or sticky bar are right-aligned with `--space-h-between-actions` (16) between them, never spread to the two edges or stretched to fill the bar.",
       "builds_on": [
         "PATH-D",
         "PATH-G-CTA"
@@ -8414,7 +8414,7 @@
       "group": "page-templates",
       "parent": "PATH-PAGE",
       "condition": "Level 4 (Utility), both. Where people change how the product works for them or their team.",
-      "outcome": "Use the Settings skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: Open a settings section list. A link opens one section with a Settings parent link (PATH-A). Fields are one column. Cancel and Save sit in a sticky bar, right-aligned with 20px between them and Save rightmost. Desktop: Use --region-subnav for a pinned list when space permits, otherwise a section picker. Content is capped near 640px so lines stay readable. Save buttons sit at the end of the form.",
+      "outcome": "Use the Settings skeleton in data/page-templates.json. Density: PATH-DENSITY-STANDARD. Phone: Open a settings section list. A link opens one section with a Settings parent link (PATH-A). Fields are one column. Cancel and Save sit in a sticky bar, right-aligned with 16px between them and Save rightmost. Desktop: Use --region-subnav for a pinned list when space permits, otherwise a section picker. Content is capped near 640px so lines stay readable. Save buttons sit at the end of the form.",
       "builds_on": [
         "PATH-DENSITY-STANDARD",
         "PATH-A",
@@ -9245,6 +9245,30 @@
       "outcome": "Use the view state by default and enter the edit state on an explicit Edit action, as `settings-pages.md` describes. Preference blocks are always editable and skip the view state.",
       "builds_on": [
         "PATH-A"
+      ]
+    },
+    "PATH-SPACE-GROUPS": {
+      "kind": "cross_cutting_rule",
+      "name": "Grouping by space",
+      "group": "spacing-relationships",
+      "parent": null,
+      "condition": "A screen has related groups of elements.",
+      "outcome": "Gaps inside a group are smaller than the gaps between groups, so the grouping reads without borders. If two groups look like one, increase the gap between them before adding a line or a box.",
+      "builds_on": [
+        "DS-SPACING-001",
+        "DS-SPACING-002"
+      ]
+    },
+    "PATH-SPACE-RELATIONSHIP": {
+      "kind": "cross_cutting_rule",
+      "name": "Gap by relationship",
+      "group": "spacing-relationships",
+      "parent": null,
+      "condition": "Choosing the space between two elements.",
+      "outcome": "Choose the gap by how the two things relate: heading and body 8 (--space-v-between-text), stacked fields 12 (--space-v-between-inputs), chips 8 (--space-h-between-chips), action buttons 16 (--space-h-between-actions), cards in a row 12 (--space-h-between-cards; page card grids use --grid-gutter), text to component 20 (--space-v-text-to-component), image to text 24 (--space-v-image-bottom), form columns 24 or 40 (PATH-FIELD-COLUMN-GAP), content to primary action 40 (--space-v-content-to-button), page sections 32 (--space-v-between-sections), form sections 40. A component's own internal spacing wins.",
+      "builds_on": [
+        "DS-SPACING-001",
+        "DS-SPACING-002"
       ]
     },
     "PATH-TABLE-BULK-BAR": {

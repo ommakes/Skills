@@ -9,8 +9,9 @@
 //   Weekday row: two letters ("Su"), medium, one cell wide each.
 //   Date cell: --shape-subtle corners, medium text.
 //     Resting --text-state-resting. Hover --bg-hover fill with --text-state-active. Selected --select-solid-active
-//     fill with --text-on-dark. Disabled --text-state-disabled. A day from the next or last month looks disabled
-//     but can still be chosen.
+//     fill with --text-on-dark. Disabled --text-state-disabled. In Figma a day from the next or last month looks
+//     disabled but can still be chosen. Here it is --calendar-text-outside, a step darker, so it can be read
+//     (DS-A11Y-004).
 //
 // Gaps in Figma, with the choice made here:
 //   - Today has no look in Figma. It gets a 1px --border-default edge, so it is not told apart by color alone.
@@ -33,7 +34,7 @@
 // Use it to choose a date or a range on its own, or inside a Popover for a date field. A date field the person
 // can type in is a DateField, not a Calendar.
 import * as React from "react"
-import { DayPicker, type DayButton } from "react-day-picker"
+import { DayPicker, labelDayButton, type DayButton } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 
@@ -54,6 +55,10 @@ const monthNavButton = cn(
   "focus-visible:before:outline-2 focus-visible:before:outline-[color:var(--border-state-focus)]",
 )
 
+// A day button shows "26", so its name has to hold "26" as its own word: react-day-picker says "May 26th". Voice
+// control users say what they see (WCAG 2.5.3, label in name). Other locales keep their own wording.
+const dayButtonName: typeof labelDayButton = (...args) => labelDayButton(...args).replace(/(\d+)(?:st|nd|rd|th)\b/, "$1")
+
 function Calendar({
   className,
   classNames,
@@ -61,6 +66,7 @@ function Calendar({
   captionLayout = "dropdown-months",
   formatters,
   components,
+  labels,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
   return (
@@ -68,6 +74,7 @@ function Calendar({
       showOutsideDays={showOutsideDays}
       captionLayout={captionLayout}
       formatters={formatters}
+      labels={{ labelDayButton: dayButtonName, ...labels }}
       data-slot="calendar"
       className={cn(
         "relative w-fit [--cal-cell:var(--hit-area-min)] [@media(any-pointer:coarse)]:[--cal-cell:var(--hit-area-coarse)] rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-[var(--space-12)] shadow-[var(--shadow-medium)]",
@@ -153,7 +160,7 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
           "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           !rangeMiddle && "group-hover/btn:bg-[color:var(--bg-hover)] group-hover/btn:text-[color:var(--text-state-active)]",
           "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-default)]",
-          "group-data-[outside]/day:text-[color:var(--text-state-disabled)]",
+          "group-data-[outside]/day:text-[color:var(--calendar-text-outside)]",
           "group-data-[range-middle=true]/btn:text-[color:var(--text-accent)]",
           "group-data-[selected-single=true]/btn:bg-[color:var(--select-solid-active)] group-data-[selected-single=true]/btn:text-[color:var(--text-on-dark)]",
           "group-data-[range-edge=true]/btn:bg-[color:var(--select-solid-active)] group-data-[range-edge=true]/btn:text-[color:var(--text-on-dark)]",

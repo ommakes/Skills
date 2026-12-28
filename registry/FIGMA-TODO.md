@@ -67,6 +67,16 @@ State-specific filled thumbs use Icon-State-Resting, Switch-OnColor and Icon-Sta
 
 - Reconcile `--switch-knob` on re-export (legacy compatibility only). Standard and compact geometry and optional Show I/O are implemented.
 
+## To do in Figma (calendar outside days, registry 0.62.0)
+
+Create this color variable, re-export, then remove it from `source/figma-pending.json`.
+
+- **`--calendar-text-outside`**: Light `Gray-7`, Dark `White-A7`. The text of a day from the next or last month. It was `Text/State/Disabled`, 3.69:1 on the light card, under the 4.5:1 minimum for a date that can be chosen. Bind it in the Date Picker Dates set (`2719:4635`).
+
+## To do in Figma (segmented control inactive text, registry 0.62.0)
+
+The inactive label now uses `Text/Secondary`. `Text/State/Resting` measured 4.47:1 in dark on the track, and 4.01:1 inside a control panel. Rebind the inactive label to match.
+
 ## To do in Figma (error shake, registry 0.35.0)
 
 Create these in the motion variables, re-export, then remove them from `source/figma-pending.json`.
@@ -295,6 +305,10 @@ The five variables below were changed in the Vois Figma file (variable aliases o
    - **Toast:** there is no `--z-toast` token. The viewport uses `--z-overlay`.
    - **Alert dialog:** no Figma frame was read. The code copies the Dialog (see 0.27.0).
 10. **Dialog frames (2026-11-24).** The frames at `8305:27515` are 360 and 480 wide (min 360, max 480) and hardcode them. The Size variables are `--width-dialog-sm` 344 and `--width-dialog-lg` 560. The rule is that a modal may be 340 to 560 wide, so both are fine and the code keeps the variables. The frames have no separate alert dialog: the Confirmation frame has a close button, the Required frame does not, and the code follows Required.
+
+## To do in Figma (dialog widths, registry 0.61.0)
+
+- In `Semantic/Dialog`, set `width-dialog-sm` to 480 and `width-dialog-lg` to 640, and add `width-dialog-sm-min` (360, Web syntax `--width-dialog-sm-min`). Bind the small Dialog to min 360 and max 480, and draw the large Dialog with its full-page phone variant.
 
 ## To do in Figma (contrast, registry 0.32.1)
 

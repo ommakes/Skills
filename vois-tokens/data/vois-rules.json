@@ -1299,7 +1299,7 @@
       "category": "DS-RESPONSIVE",
       "category_label": "Layout, Viewport, and Responsive Behavior",
       "source_file": "vois-tokens/references/overlays.md",
-      "rule": "Below --breakpoint-md a dialog that holds a choice (confirm, select, stepper, slider) is a bottom sheet: at most 90dvh tall, a stacked footer with the primary button on top, a visible Close or Cancel button, and dvh for its height.",
+      "rule": "Below --breakpoint-md a small dialog that holds a choice (confirm, select, stepper, slider) is a bottom sheet: at most 90dvh tall, a stacked footer with the primary button on top, a visible Close or Cancel button, and dvh for its height.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"
@@ -1844,6 +1844,46 @@
       "applies_when": "a font size that changes with the viewport or container width"
     },
     {
+      "id": "DS-LAYOUT-SIZE-001",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout, Viewport, and Responsive Behavior",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Buttons, chips and badges hug their content: no fixed width and no stretch. Full width only where a pattern says so, such as a sticky bar or stacked actions on a phone.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-LAYOUT-SIZE-002",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout, Viewport, and Responsive Behavior",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Text fields, selects and textareas fill their container, and the cap comes from the width tokens (DS-LAYOUT-WIDTH-002). Never give a field its own pixel width.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-LAYOUT-SIZE-003",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout, Viewport, and Responsive Behavior",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Icons, avatars and thumbnails have a fixed size and do not shrink in a flex row.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-LAYOUT-SIZE-004",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout, Viewport, and Responsive Behavior",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "Forms, dialogs and reading columns flex: they use the space available up to a maximum, and never set a fixed width that can overflow a narrower screen.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
       "id": "DS-LAYOUT-WIDTH-001",
       "category": "DS-LAYOUT",
       "category_label": "Layout",
@@ -1878,7 +1918,7 @@
       "category": "DS-LAYOUT",
       "category_label": "Layout",
       "source_file": "vois-tokens/references/layout-and-responsive.md",
-      "rule": "Desktop dialogs use max-width: var(--width-dialog-sm) or var(--width-dialog-lg). No hardcoded dialog widths. Which tier applies is decided in vois-patterns PATH-D-SIZE.",
+      "rule": "Desktop dialogs use max-width: var(--width-dialog-sm) with min-width: var(--width-dialog-sm-min), or max-width: var(--width-dialog-lg). Below --breakpoint-md a large dialog is a full page. No hardcoded dialog widths. Which tier applies is decided in vois-patterns PATH-D-SIZE.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"

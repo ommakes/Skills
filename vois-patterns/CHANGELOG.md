@@ -1,3 +1,20 @@
+## [1.26.3] - 2026-12-28
+
+### Changed
+- Stacked fields are spaced by `--space-v-between-inputs` (12), not `gap-6` (24), in `forms.md`, `form-field-groups.md` and `data/patterns-rules.json` (`PATH-C-SIMPLE`, `PATH-C-MEDIUM`, `PATH-FIELD-COLUMN-GAP`). This matches the token and the registry `FieldGroup`. Column and section gaps do not change.
+- Button gaps are `--space-h-between-actions` (16), not 20.
+- `PATH-D-SIZE`: a small dialog is 360 to 480 wide, a large one is 640, and a large one is a full page below `--breakpoint-md`.
+- The `SKILL.md` spacing quick reference no longer gives a flat 24px between heading and body. Related text uses `--space-v-between-text` (8), and text to a field or other component uses `--space-v-text-to-component` (20).
+
+---
+
+## [1.27.0] - 2026-12-28
+
+### Added
+- `references/spacing-relationships.md`: which gap goes between two elements, by relationship, and that gaps inside a group are smaller than gaps between groups.
+
+---
+
 ## [1.26.2] - 2026-12-20
 
 ### Changed
