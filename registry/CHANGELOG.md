@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SegmentedControl: where `window.matchMedia` is missing (jsdom, some webviews), a pointer press now changes the choice instead of throwing.
+
 - SegmentedControl defaults to a rounded clip-path reveal of selected fill and stationary active foreground on pointer selection. Retains Vois motion tokens, geometry and accessibility fallbacks; adds browser regressions.
 
 - Standard IconButton treatments: Ghost, Soft and Outlined; Glass remains media-only. Ghost icon sizes now use existing Action Icon fills, Soft retains its family, and Outlined uses eight new component aliases for fills, borders and external focus ring without depending on Secondary colors. ButtonGroup adds opt-in `layout="spaced"` for icon actions, retaining the default joined layout and avoiding overlapping hit targets. Added harness examples and server regression tests.

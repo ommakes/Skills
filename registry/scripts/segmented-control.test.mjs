@@ -222,6 +222,18 @@ test("forced colors retains the selected outline without a decorative layer", { 
   await page.close();
 });
 
+test("without matchMedia a pointer press still changes the choice, in place", { skip }, async () => {
+  const { page, root, item } = await open();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.evaluate(() => { window.matchMedia = undefined; });
+  await item("Board").click();
+  assert.equal(await item("Board").getAttribute("aria-checked"), "true");
+  assert.equal(await root.locator("[data-slot=segmented-control-active-layer]").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("dark mode still reveals the selected foreground and white fill together", { skip }, async () => {
   const { page, item } = await open({ theme: "dark" });
   const seen = page.evaluate(sel => new Promise(done => {
