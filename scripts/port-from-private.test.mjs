@@ -339,3 +339,23 @@ test("the registry package.json pin ignores the top-level version and nothing el
   const other = "registry/site/package.json";
   assert.equal(problems(text("0.60.0"), other, { [other]: pins[file] }).length, 2);
 });
+
+test("a frozen registry package.json gets the private version line and nothing else", () => {
+  const roots = [mkdtempSync(join(tmpdir(), "port-pub-")), mkdtempSync(join(tmpdir(), "port-priv-"))];
+  const pkg = (v, extra) => `{\n  "name": "r",\n  "version": "${v}",\n  "x": "${extra}"\n}\n`;
+  roots.forEach((root, i) => {
+    mkdirSync(join(root, "registry"));
+    writeFileSync(join(root, "registry/package.json"), pkg(i ? "0.2.0" : "0.1.0", i ? "private" : "public"));
+  });
+  const [publicRoot, privateRoot] = roots;
+  // The pin is the blob hash with the version blanked, as mirror-config computes it.
+  const pin = (extra) => { const body = pkg("0.0.0", extra); return createHash("sha1").update(`blob ${Buffer.byteLength(body)}\0${body}`).digest("hex"); };
+  const result = port({ publicRoot, privateRoot, config: {
+    SHARED_CODE: [], RULE_FILES: [], ALLOWED: {}, MIRRORED_TREES: ["registry"], STANDALONE_SKILLS: [],
+    trackedFiles: () => new Map([["registry/package.json", "100644"]]),
+    LEGACY_PLAYBOOK: { "registry/package.json": { public: pin("public"), private: pin("private"), mode: "100644" } },
+  } });
+  assert.deepEqual(result.errors, []);
+  assert.ok(result.actions.includes("registry/package.json: version line only"), JSON.stringify(result));
+  assert.equal(readFileSync(join(publicRoot, "registry/package.json"), "utf8"), pkg("0.2.0", "public"));
+});

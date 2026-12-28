@@ -273,8 +273,8 @@ A: Rarely. The patterns are designed to handle 95% of cases. Deviations should b
 A: Patterns tell you *when and where* to use tokens. Design tokens tell you *how much* spacing, *which* color, *what* size. They're complementary.
 
 Example:
-- vois-patterns: "Primary button on right, secondary on left, 20px between them"
-- vois-tokens: "Use spacing-xs (20px) token, color-interactive-primary for button, typography-button-small for label"
+- vois-patterns: "Primary button on right, secondary on left, 16px between them"
+- vois-tokens: "Use --space-h-between-actions (16px) token, color-interactive-primary for button, typography-button-small for label"
 
 ## Contact & Questions
 

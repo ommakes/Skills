@@ -137,6 +137,7 @@ existing paths.
 | `references/composition.md` | A brief doesn't name a container type directly, or seems to need more than one at once | `[PATH-COMPOSITION-*]` (cross-cutting) |
 | `references/motion.md` | A state change should move: status button, collapse to indicator, label morph, shared element, icon morph, number ticker, typed input, directional, tray, grow-from-trigger, reorder and regroup, chart range change, small state changes. Decision test, morph types, worked examples, frequency and delight tiers, accessibility, anti-patterns, remove-the-motion review. Timing values are in `vois-tokens/references/animation.md` | — (cross-cutting; rules in `vois-tokens` `[DS-MOTION-*]` and `[DS-ANIMATION-*]`) |
 | `references/page-templates.md` | Whole-page skeletons by level (Entry, Hub, Index, Detail, Utility) for consumer and SaaS products: regions, navigation by width, density by width, overlays, button order, view to edit, sort and filter position, onboarding steps. Full entries in `data/page-templates.json` | `[PATH-PAGE]` `[PATH-PAGE-*]` |
+| `references/spacing-relationships.md` | Which gap goes between two elements, by how they relate, and how grouping uses space | `[PATH-SPACE-*]` (cross-cutting) |
 | `references/content-density.md` | Deciding how much breathing room a screen should have — admin grid vs. everyday form vs. onboarding/confirmation moment, and the product setting (`workbench` or `relaxed`) | `[PATH-DENSITY-*]` (cross-cutting) |
 | `references/native-behavior.md` | Phone sheets (modal or nonmodal), form sheets, dismiss, swipe on rows, back and close, pull to refresh. Android not observed | `[PATH-NATIVE-*]` (cross-cutting) |
 | `references/microcopy-routing.md` | Full list of what counts as UI copy and must route to righter | — (cross-cutting) |
@@ -145,12 +146,14 @@ existing paths.
 
 # Spacing Rules (Quick Reference)
 
-These are implemented via vois-tokens; listed here for context.
+These are implemented via vois-tokens; listed here for context. For any other pair of elements, use `references/spacing-relationships.md`.
 
-- 24px vertical: heading ↔ body text
+- 8px vertical: between related text, such as heading and body (`--space-v-between-text`)
+- 20px vertical: text to a field or other component (`--space-v-text-to-component`)
 - 24px horizontal: between two input fields
+- 12px vertical: between stacked fields (`--space-v-between-inputs`)
 - 40px vertical: body content ↔ primary action button
-- 20px horizontal: between primary/secondary buttons (bottom right anchored)
+- 16px horizontal: between primary/secondary buttons (`--space-h-between-actions`, bottom right anchored)
 - Use gap tokens on container div instead of margin-bottom on elements
 
 For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tokens.

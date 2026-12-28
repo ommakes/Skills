@@ -38,7 +38,7 @@ All spacing uses vois-tokens scale steps. Widths use the `widths` tokens in `voi
 
 ### `[PATH-FIELD-COLUMN-GAP]` Column gap
 **When:** Two columns sit side by side.
-**Do:** `gap-6` by default and `gap-10` when the DENSITY dial is 3 or lower. Vertical gaps between fields and sections are already set in `forms.md` (`gap-6` and `gap-10`).
+**Do:** `gap-6` by default and `gap-10` when the DENSITY dial is 3 or lower. Vertical gaps are set in `forms.md`: `--space-v-between-inputs` between stacked fields and `gap-10` between sections.
 **Builds on:** DS-SPACING-001, DS-SPACING-002, PATH-C-MEDIUM
 **Basis:** decision. The 24 to 40 range and the link to the DENSITY dial are both confirmed by Om.
 
