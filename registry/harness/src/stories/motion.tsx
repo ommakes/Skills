@@ -131,7 +131,7 @@ function CollapseDemo() {
       </Button>
       <div className="flex gap-2">
         <Button variant="secondary" data-testid="collapse-fail" onClick={() => setCollapsed(false)}>Fail it</Button>
-        <span data-testid="collapse-presses" className="text-[length:var(--font-size-tiny)] text-[color:var(--text-secondary)]">Presses: {presses}</span>
+        <span data-testid="collapse-presses" className="tabular-nums text-[length:var(--font-size-tiny)] text-[color:var(--text-secondary)]">Presses: {presses}</span>
       </div>
     </div>
   )
