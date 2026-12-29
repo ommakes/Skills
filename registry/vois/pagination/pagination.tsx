@@ -163,7 +163,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       )}
       {...props}
     >
-      <span aria-hidden="true">...</span>
+      <span aria-hidden="true">…</span>
       <span className="sr-only">More pages</span>
     </span>
   )

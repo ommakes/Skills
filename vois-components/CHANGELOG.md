@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.83.0] - 2026-12-29
+
+### Changed
+- `specialized-inputs` behavior card: the inputs now check, format and mask, and cover VIN, money, percent, SSN and driver's license.
+
+---
+
 ## [1.82.0] - 2026-12-28
 
 ### Changed

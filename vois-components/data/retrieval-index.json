@@ -5253,10 +5253,10 @@
       "registry": "vois-specialized-inputs",
       "card": {
         "id": "specialized-inputs",
-        "rows": 14,
+        "rows": 15,
         "support": {
-          "native": 6,
-          "supply": 8
+          "native": 11,
+          "supply": 4
         }
       },
       "jobs": [

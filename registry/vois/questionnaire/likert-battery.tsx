@@ -52,20 +52,20 @@ export function LikertBattery({
       data-slot="likert-battery"
       aria-labelledby={`${uid}-legend`}
       aria-describedby={helper ? `${uid}-helper` : undefined}
-      className={cn("flex flex-col gap-3", className)}
+      className={cn("flex flex-col gap-[var(--space-12)]", className)}
     >
-      <h3 id={`${uid}-legend`} className="text-base font-medium text-foreground">
+      <h3 id={`${uid}-legend`} className="text-[length:var(--font-size-small)] font-medium text-[color:var(--text-primary)]">
         {legend}
-        {requirementLabel ? <span className="ml-2 text-sm font-normal text-muted-foreground">{requirementLabel}</span> : null}
+        {requirementLabel ? <span className="ml-[var(--space-8)] text-[length:var(--font-size-xsmall)] font-normal text-[color:var(--text-secondary)]">{requirementLabel}</span> : null}
       </h3>
-      {helper ? <p id={`${uid}-helper`} className="text-sm text-muted-foreground">{helper}</p> : null}
-      <p className="text-sm text-muted-foreground">{copy.batteryProgress(done, statements.length)}</p>
-      <ul className="flex flex-col gap-2">
+      {helper ? <p id={`${uid}-helper`} className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{helper}</p> : null}
+      <p className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.batteryProgress(done, statements.length)}</p>
+      <ul className="flex flex-col gap-[var(--space-8)]">
         {statements.map((st, i) => {
           const isOpen = open === i;
           const a = answers[i] ?? null;
           return (
-            <li key={i} data-slot="battery-item" className="rounded-lg border border-input bg-background">
+            <li key={i} data-slot="battery-item" className="rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)]">
               <h4>
                 <button
                   type="button"
@@ -75,17 +75,17 @@ export function LikertBattery({
                   aria-controls={`${uid}-p-${i}`}
                   onClick={() => setOpen(isOpen ? -1 : i)}
                   className={cn(
-                    "flex min-h-14 w-full items-center justify-between gap-3 rounded-lg px-4 py-3 text-left text-base text-foreground",
+                    "flex min-h-14 w-full items-center justify-between gap-[var(--space-12)] rounded-[var(--radius-small-container)] px-[var(--space-16)] py-[var(--space-12)] text-left text-[length:var(--font-size-small)] text-[color:var(--text-primary)]",
                     focusRing
                   )}
                 >
                   <span>{st}</span>
-                  <span className={cn("shrink-0 text-sm", a === null ? "text-muted-foreground" : "text-foreground")}>
+                  <span className={cn("shrink-0 text-[length:var(--font-size-xsmall)]", a === null ? "text-[color:var(--text-secondary)]" : "text-[color:var(--text-primary)]")}>
                     {a === null ? copy.batteryNotAnswered : labels[a - 1]}
                   </span>
                 </button>
               </h4>
-              <div id={`${uid}-p-${i}`} role="region" aria-labelledby={`${uid}-h-${i}`} hidden={!isOpen} className="px-4 pb-4">
+              <div id={`${uid}-p-${i}`} role="region" aria-labelledby={`${uid}-h-${i}`} hidden={!isOpen} className="px-[var(--space-16)] pb-[var(--space-16)]">
                 <LikertScale
                   name={`${name}-${i}`}
                   legend={st}

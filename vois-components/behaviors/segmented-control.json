@@ -40,7 +40,7 @@
     {
       "part": "SegmentedControlIndicator",
       "required": false,
-      "note": "Notion names it. Vois supplies the indicator automatically, with an inert active-colored label-and-fill layer revealed by a rounded clip-path on pointer selection; the edge and shadow follow the mask."
+      "note": "Notion names it. Vois supplies the indicator automatically: one thumb behind the items slides to the chosen one on pointer selection, with the edge and shadow on it."
     }
   ],
   "behaviors": [
@@ -63,9 +63,9 @@
     {
       "id": "BHV-SEGMENTED-CONTROL-003",
       "group": "interaction",
-      "text": "The chosen fill and foreground move as one sharp clipped reveal, without an independent text-color transition.",
+      "text": "The chosen fill slides to the new item on a pointer press, and the label color fades. Keyboard, app-set and reduced-motion changes swap in place.",
       "support": "differs",
-      "evidence": "registry/vois/segmented-control/segmented-control.tsx: a stationary active-colored label and fill overlay uses clip-path over --motion-duration-fast and --motion-ease-standard. Its decorative layer is inert and aria-hidden. The separate edge and Base shadow follow the same geometry. Labels use the same weight in both states; registry/scripts/segmented-control.test.mjs exercises the reveal, alignment and input-specific fallback.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: a thumb placed with CSS over equal columns transitions transform over --motion-duration-fast only while data-slide is set by a pointer press.",
       "note": "Default for pointer selection. Keep label and icon positions fixed and use identical typography so the mask can cut through a glyph. Space or Enter, programmatic updates, reduced motion and forced colors swap in place, without a separate text-color tween. A repeat pointer selection starts from the visible indicator, and layout changes or ID-dependent custom labels fall back to the real selected item. No entrance slide.",
       "rules": [
         "DS-ANIMATION-003",

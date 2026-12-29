@@ -819,8 +819,8 @@ const moveFrames = (page, frames = 40) => sample(page, `
 
 test("Tray move: Send travels from the screen into the tray's footer and the Edit action fades in beside it", { skip }, async () => {
   const page = await open("tray-move");
-  await page.getByRole("button", { name: "Send $42.00" }).click();
-  const frames = await moveFrames(page);
+  // Start sampling before the click: on a slow machine the move is well under way by the time a later call runs.
+  const [frames] = await Promise.all([moveFrames(page, 60), page.getByRole("button", { name: "Send $42.00" }).click()]);
   const first = frames.find((f) => f.open && f.target);
   assert.ok(first, "the tray opens");
   const end = frames[frames.length - 1];

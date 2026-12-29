@@ -43,21 +43,8 @@
 // "Slider plus number input"). For 2 to 5 unordered choices use the SegmentedControl, and for a long list a Select.
 import * as React from "react"
 
+import { useControllable } from "@/lib/control-logic"
 import { cn } from "@/lib/utils"
-
-function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
-  const controlled = value !== undefined
-  const current = controlled ? value : uncontrolled
-  const set = React.useCallback(
-    (next: T) => {
-      if (!controlled) setUncontrolled(next)
-      onChange?.(next)
-    },
-    [controlled, onChange]
-  )
-  return [current, set] as const
-}
 
 type InputBase = Omit<
   React.ComponentProps<"input">,

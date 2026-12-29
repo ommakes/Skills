@@ -6,8 +6,10 @@ import { LikertScale } from "./likert-scale";
 import { LikertBattery } from "./likert-battery";
 import { TapToRank } from "./tap-to-rank";
 import { PollResults } from "./poll-results";
-import { FieldShell, focusRing } from "./field-shell";
+import { FieldShell } from "./field-shell";
 import { Slider } from "@/components/ui/slider";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export interface QuestionProps {
@@ -22,7 +24,6 @@ export interface QuestionProps {
   copy?: Copy;
 }
 
-const input = cn("min-h-12 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground", focusRing);
 
 // A long answer grows from rows_start lines to rows_max, then scrolls inside (DS-LAYOUT-FIELD-001 to 003): lines in lh
 // plus the 12px block padding and the 1px border on each side. Browsers without field-sizing keep rows and resize.
@@ -48,7 +49,7 @@ export function Question({ question: q, value, onChange, votes, respondents, ans
       const multi = q.type === "multi_select";
       const v = multi ? q.validation : undefined;
       return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-[var(--space-16)]">
           <ChoiceGroup
             name={q.id} legend={q.title} helper={q.helper} requirementLabel={req} options={q.options}
             multiple={multi} value={ids} min={v?.min_select} max={v?.max_select} required={required} copy={copy}
@@ -96,7 +97,7 @@ export function Question({ question: q, value, onChange, votes, respondents, ans
             data-answered={answered || undefined}
             className="not-data-[answered]:[--vois-slider-fill:0px] not-data-[answered]:[&::-webkit-slider-thumb]:opacity-0 not-data-[answered]:[&::-moz-range-thumb]:opacity-0"
           />
-          <div className="flex justify-between text-sm text-muted-foreground"><span>{lo}</span><span>{hi}</span></div>
+          <div className="flex justify-between text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]"><span>{lo}</span><span>{hi}</span></div>
         </FieldShell>
       );
     }
@@ -104,13 +105,13 @@ export function Question({ question: q, value, onChange, votes, respondents, ans
       const id = `${q.id}-field`;
       const helperId = `${id}-helper`;
       return (
-        <div className="flex flex-col gap-2">
-          <label htmlFor={id} className="text-base font-medium text-foreground">
-            {q.title}<span className="ml-2 text-sm font-normal text-muted-foreground">{req}</span>
+        <div className="flex flex-col gap-[var(--space-8)]">
+          <label htmlFor={id} className="text-[length:var(--font-size-small)] font-medium text-[color:var(--text-primary)]">
+            {q.title}<span className="ml-[var(--space-8)] text-[length:var(--font-size-xsmall)] font-normal text-[color:var(--text-secondary)]">{req}</span>
           </label>
-          {q.helper ? <p id={helperId} className="text-sm text-muted-foreground">{q.helper}</p> : null}
-          <input
-            id={id} type="text" className={input} value={typeof value === "string" ? value : ""}
+          {q.helper ? <p id={helperId} className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{q.helper}</p> : null}
+          <Input
+            id={id} type="text" size="native" value={typeof value === "string" ? value : ""}
             aria-required={required || undefined} aria-describedby={q.helper ? helperId : undefined}
             maxLength={q.text.maxlength} inputMode={q.text.inputmode as React.HTMLAttributes<HTMLInputElement>["inputMode"]}
             autoComplete={q.text.autocomplete} onChange={(e) => onChange(e.target.value)}
@@ -123,20 +124,20 @@ export function Question({ question: q, value, onChange, votes, respondents, ans
       const helperId = `${id}-helper`;
       const text = typeof value === "string" ? value : "";
       return (
-        <div className="flex flex-col gap-2">
-          <label htmlFor={id} className="text-base font-medium text-foreground">
-            {q.title}<span className="ml-2 text-sm font-normal text-muted-foreground">{req}</span>
+        <div className="flex flex-col gap-[var(--space-8)]">
+          <label htmlFor={id} className="text-[length:var(--font-size-small)] font-medium text-[color:var(--text-primary)]">
+            {q.title}<span className="ml-[var(--space-8)] text-[length:var(--font-size-xsmall)] font-normal text-[color:var(--text-secondary)]">{req}</span>
           </label>
-          {q.helper ? <p id={helperId} className="text-sm text-muted-foreground">{q.helper}</p> : null}
-          <textarea
-            id={id} rows={q.text.rows_start} className={cn(input, growing)} value={text}
+          {q.helper ? <p id={helperId} className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{q.helper}</p> : null}
+          <Textarea
+            id={id} rows={q.text.rows_start} className={growing} value={text}
             style={{ "--q-min-lines": q.text.rows_start, "--q-max-lines": Math.max(q.text.rows_start, q.text.rows_max) } as React.CSSProperties}
             aria-required={required || undefined} aria-describedby={q.helper ? helperId : undefined}
             maxLength={q.text.soft_limit ? undefined : q.text.maxlength}
             onChange={(e) => onChange(e.target.value)}
           />
           {q.text.maxlength ? (
-            <p className="text-sm text-muted-foreground" aria-live="off">{copy.characterCount(text.length, q.text.maxlength)}</p>
+            <p className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]" aria-live="off">{copy.characterCount(text.length, q.text.maxlength)}</p>
           ) : null}
         </div>
       );

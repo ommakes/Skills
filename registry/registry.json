@@ -305,13 +305,21 @@
       "name": "vois-specialized-inputs",
       "type": "registry:ui",
       "title": "Vois Specialized Inputs",
-      "description": "Email, phone, URL, US ZIP code, and person name inputs with the keyboard and autofill defaults from vois-fields. Compose with vois-field for visible labels and validation feedback.",
+      "description": "Email, phone, URL, US ZIP code, person name, VIN, money, percent, SSN and driver's license inputs following vois-fields: keyboard and autofill, checks on blur, formatting and masking of sensitive values. Compose with vois-field for visible labels and validation feedback.",
       "registryDependencies": [
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "https://registry.voisdesign.com/r/vois-input.json"
+        "utils",
+        "https://registry.voisdesign.com/r/vois-input.json",
+        "https://registry.voisdesign.com/r/vois-input-group.json",
+        "https://registry.voisdesign.com/r/vois-control-logic.json"
       ],
       "files": [
+        {
+          "path": "vois/specialized-inputs/field-formats.ts",
+          "type": "registry:lib",
+          "target": "lib/field-formats.ts"
+        },
         {
           "path": "vois/specialized-inputs/specialized-inputs.tsx",
           "type": "registry:ui",
@@ -544,6 +552,7 @@
       ],
       "registryDependencies": [
         "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -608,6 +617,7 @@
       ],
       "registryDependencies": [
         "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-checkbox.json",
@@ -1168,6 +1178,7 @@
       "description": "Two sliders on a native range input: Slider for a continuous value (a 4px track and a 20 thumb on the Control tokens) and StepSlider for a short named scale (the Segments geometry with stop dots and the step's label in the thumb). Keyboard, touch and the slider role come from the browser.",
       "registryDependencies": [
         "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -1212,6 +1223,7 @@
       ],
       "registryDependencies": [
         "utils",
+        "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-input.json"
@@ -1430,6 +1442,11 @@
         "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-button.json",
+        "https://registry.voisdesign.com/r/vois-input.json",
+        "https://registry.voisdesign.com/r/vois-textarea.json",
+        "https://registry.voisdesign.com/r/vois-checkbox.json",
+        "https://registry.voisdesign.com/r/vois-radio-group.json",
         "https://registry.voisdesign.com/r/vois-slider.json"
       ],
       "files": [
@@ -1514,6 +1531,11 @@
         "https://registry.voisdesign.com/r/vois-icon-button.json"
       ],
       "files": [
+        {
+          "path": "vois/data-table/data-table-parts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/data-table-parts.tsx"
+        },
         {
           "path": "vois/data-table/data-table.tsx",
           "type": "registry:ui",
@@ -1699,6 +1721,11 @@
         "utils"
       ],
       "files": [
+        {
+          "path": "vois/tray/tray-motion.ts",
+          "type": "registry:ui",
+          "target": "components/ui/tray-motion.ts"
+        },
         {
           "path": "vois/tray/tray.tsx",
           "type": "registry:ui",

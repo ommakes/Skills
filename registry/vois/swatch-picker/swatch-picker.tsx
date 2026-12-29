@@ -26,6 +26,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Popover as PopoverPrimitive, RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
+import { useControllable } from "@/lib/control-logic"
 import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
 
@@ -82,13 +83,7 @@ function SwatchPicker({
   ...props
 }: SwatchPickerProps) {
   const [open, setOpen] = React.useState(false)
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue ?? "")
-  const controlled = valueProp !== undefined
-  const value = controlled ? valueProp : uncontrolled
-  const setValue = (next: string) => {
-    if (!controlled) setUncontrolled(next)
-    onValueChange?.(next)
-  }
+  const [value, setValue] = useControllable(valueProp, defaultValue ?? "", onValueChange)
   const all = groups.flatMap((g) => g.swatches)
   const chosen = all.find((s) => s.value === value)
   const baseId = React.useId()

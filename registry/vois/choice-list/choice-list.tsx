@@ -33,6 +33,7 @@ import { cva } from "class-variance-authority"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useControllable } from "@/lib/control-logic"
 import { cn } from "@/lib/utils"
 
 type ChoiceVariant = "default" | "aux"
@@ -50,20 +51,6 @@ type ChoiceGroupContextValue =
     }
 
 const ChoiceGroupContext = React.createContext<ChoiceGroupContextValue | null>(null)
-
-function useControllable<T>(prop: T | undefined, defaultProp: T, onChange?: (value: T) => void) {
-  const [inner, setInner] = React.useState(defaultProp)
-  const controlled = prop !== undefined
-  const value = controlled ? prop : inner
-  const set = React.useCallback(
-    (next: T) => {
-      if (!controlled) setInner(next)
-      onChange?.(next)
-    },
-    [controlled, onChange]
-  )
-  return [value, set] as const
-}
 
 // One choice: Radix RadioGroup, so it keeps arrow keys and one tab stop.
 function ChoiceRadioGroup({
