@@ -35,10 +35,7 @@ export const slider: Story = {
   ),
 }
 
-/**
- * The StepSlider. Its focus ring is drawn around the thumb, on an element the checker does not compare, so it reports
- * focus-visible although the ring shows (checked by eye in Chromium). The page is in the baseline, on its own.
- */
+/** The StepSlider. Its focus ring is drawn around the thumb. */
 export const stepSlider: Story = {
   title: "Step slider",
   items: ["vois-slider"],

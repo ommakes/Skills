@@ -17,23 +17,9 @@
     "axe:color-contrast|card-disabled|default|mobile",
     "axe:color-contrast|choice-card-disabled|default|desktop",
     "axe:color-contrast|choice-card-disabled|default|mobile",
-    "axe:target-size|color-picker|default|desktop",
-    "axe:target-size|color-picker|default|mobile",
-    "axe:target-size|color-picker|open-dark|desktop",
-    "axe:target-size|color-picker|open-dark|mobile",
-    "axe:target-size|color-picker|open|desktop",
-    "axe:target-size|color-picker|open|mobile",
-    "axe:target-size|control-panel|default|desktop",
-    "axe:target-size|control-panel|default|mobile",
-    "axe:target-size|gradient-editor|default|desktop",
-    "axe:target-size|gradient-editor|default|mobile",
-    "axe:target-size|xy-pad|default|desktop",
-    "axe:target-size|xy-pad|default|mobile",
     "focus-visible|combobox|open-dark|desktop",
     "focus-visible|combobox|open-dark|mobile",
     "focus-visible|combobox|open|desktop",
-    "focus-visible|combobox|open|mobile",
-    "focus-visible|step-slider|default|desktop",
-    "focus-visible|step-slider|default|mobile"
+    "focus-visible|combobox|open|mobile"
   ]
 }

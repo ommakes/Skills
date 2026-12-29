@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- XY pad (also in the color picker, gradient editor and control panel): its two sliders are 24 square, the smallest target WCAG allows. Nothing looks different.
+- Step slider: the thumb now comes right after the input in the markup, so the accessibility check can see the focus ring it already drew.
 - Tray: the DOM motion moved to `tray-motion.ts`, which the registry item now installs beside `tray.tsx`. Opening and closing a relocated button share one setup. No behavior change.
 - Data table: the middle truncation, hover preview and scroll lock code moved to `data-table-parts.tsx`, which the registry item now installs beside `data-table.tsx`. Imports do not change.
 - Questionnaire: built on Vois tokens and the registry Button, Input, Textarea, Checkbox and RadioGroup. `rowFocusRing` is gone; `rowClasses` replaces it.

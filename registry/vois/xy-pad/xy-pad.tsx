@@ -129,10 +129,8 @@ function XYPad({
     left: `calc((100% - var(--size-20)) * ${fraction(value.x, ax.min, ax.max)})`,
     bottom: `calc((100% - var(--size-20)) * ${fraction(value.y, ay.min, ay.max)})`,
   }
-  const point = cn(
-    nativeThumbReset,
-    "pointer-events-none absolute size-[var(--size-20)] rounded-[var(--shape-circle)]"
-  )
+  // The two sliders are 24 square, the smallest target WCAG allows, and stay centred on the 20 point: 2 out on every side.
+  const target = { left: `calc(${place.left} - (var(--size-24) - var(--size-20)) / 2)`, bottom: `calc(${place.bottom} - (var(--size-24) - var(--size-20)) / 2)` }
 
   return (
     <div
@@ -194,10 +192,12 @@ function XYPad({
             else set(latest.current.x, n)
           }}
           className={cn(
-            point,
-            "bg-transparent focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)]"
+            nativeThumbReset,
+            "pointer-events-none absolute size-[var(--size-24)] rounded-[var(--shape-circle)] bg-transparent",
+            // The offset gives back those 2, so the ring is drawn round the point as before.
+            "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[calc(var(--focus-ring-offset)-(var(--size-24)-var(--size-20))/2)] focus-visible:outline-[color:var(--border-state-focus)]"
           )}
-          style={place}
+          style={target}
         />
       ))}
     </div>
