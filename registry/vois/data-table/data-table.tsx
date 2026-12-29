@@ -200,7 +200,9 @@ export function DataTable<T>({
     return () => observer.disconnect()
   }, [stacked])
 
-  // The actions column is as wide as its buttons, which are bigger on a touch screen.
+  // The actions column is as wide as its buttons, which are bigger on a touch screen. It is measured after every render
+  // on purpose. An unchanged width does not render again, so this cannot loop.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!narrow && firstActions.current) setActionsWidth(firstActions.current.offsetWidth)
     updateEdges()

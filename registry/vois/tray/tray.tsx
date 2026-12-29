@@ -297,7 +297,9 @@ function Tray({ step, onBack, trigger, origin, relocate, children, className, op
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted])
 
-  // The button shows again if the Tray goes away while it is hidden.
+  // The button shows again if the Tray goes away while it is hidden. This runs with the first render's `origin`, which
+  // is enough for a ref. An element that arrives later is shown again by onCloseAutoFocus below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   React.useEffect(() => () => { const b = originEl(); if (b) b.style.visibility = "" }, [])
 
   React.useLayoutEffect(() => {
