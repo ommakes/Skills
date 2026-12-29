@@ -49,7 +49,7 @@ Pick one color from a fixed set, such as a theme's palette, with an optional Non
 
 ## State
 
-- **BHV-SWATCH-PICKER-010** `supply` With a name, the chosen value is submitted with the form. SwatchPicker takes no name, and its radio group renders in a portal outside the form, so nothing is submitted. Add a hidden input with the value.
+- **BHV-SWATCH-PICKER-010** `native` With a name, the chosen value is submitted with the form, and a form reset puts the default back. The value goes through a hidden input beside the trigger.
 - **BHV-SWATCH-PICKER-011** `native` A disabled picker cannot be opened.
 - **BHV-SWATCH-PICKER-012** `native` The value is the swatch's value, or an empty string for None.
 

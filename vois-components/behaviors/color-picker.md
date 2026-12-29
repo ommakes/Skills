@@ -50,6 +50,7 @@ Choose any color, for something a person makes: a brand color in a theme editor,
 
 - **BHV-COLOR-PICKER-006** `native` The value is hex text, with two more digits only when the color is not fully opaque.
 - **BHV-COLOR-PICKER-007** `native` A disabled picker cannot be focused or changed.
+- **BHV-COLOR-PICKER-016** `native` With name, ColorPicker and ColorField post the hex color with a form, and a form reset puts the default back.
 
 ## Accessibility
 

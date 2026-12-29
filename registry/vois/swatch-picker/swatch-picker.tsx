@@ -26,7 +26,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Popover as PopoverPrimitive, RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
-import { useControllable } from "@/lib/control-logic"
+import { useControllable, useFormReset } from "@/lib/control-logic"
 import { cn } from "@/lib/utils"
 import { fieldClasses } from "@/components/ui/input"
 
@@ -68,6 +68,9 @@ type SwatchPickerProps = Omit<React.ComponentProps<"button">, "value" | "default
     /** Label for the None choice. Leave it out to offer no None. */
     noneLabel?: string
     columns?: number
+    /** Posts the chosen value with a form under this name. */
+    name?: string
+    form?: string
   }
 
 function SwatchPicker({
@@ -80,10 +83,14 @@ function SwatchPicker({
   noneLabel,
   columns = 5,
   disabled,
+  name,
+  form,
   ...props
 }: SwatchPickerProps) {
   const [open, setOpen] = React.useState(false)
   const [value, setValue] = useControllable(valueProp, defaultValue ?? "", onValueChange)
+  const posted = React.useRef<HTMLInputElement>(null)
+  useFormReset(posted, () => setValue(defaultValue ?? ""))
   const all = groups.flatMap((g) => g.swatches)
   const chosen = all.find((s) => s.value === value)
   const baseId = React.useId()
@@ -178,6 +185,7 @@ function SwatchPicker({
           </RadioGroupPrimitive.Root>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
+      {name ? <input ref={posted} type="hidden" name={name} form={form} value={value} disabled={disabled} /> : null}
     </PopoverPrimitive.Root>
   )
 }

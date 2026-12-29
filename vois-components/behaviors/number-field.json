@@ -186,6 +186,14 @@
       "rules": [
         "DS-A11Y-001"
       ]
+    },
+    {
+      "id": "BHV-NUMBER-FIELD-018",
+      "group": "interaction",
+      "text": "A typed decimal comma is read as a decimal point (\"1,5\" is 1.5). A comma before exactly three digits is still a thousands mark (\"1,200\").",
+      "support": "native",
+      "evidence": "registry/vois/control-logic/control-logic.ts: parseNumber",
+      "rules": []
     }
   ],
   "mistakes": [

@@ -39,7 +39,7 @@ type AnchorPickerProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onC
   disabled?: boolean
 }
 
-function AnchorPicker({ className, value: valueProp, defaultValue = "center", onValueChange, names, name, disabled, ...props }: AnchorPickerProps) {
+function AnchorPicker({ className, value: valueProp, defaultValue = "center", onValueChange, names, name, disabled, onKeyDown, ...props }: AnchorPickerProps) {
   const [value, setValue, latest] = useControllable<Anchor>(valueProp, defaultValue, onValueChange)
   const root = React.useRef<HTMLDivElement>(null)
   const choose = (next: Anchor) => {
@@ -59,6 +59,8 @@ function AnchorPicker({ className, value: valueProp, defaultValue = "center", on
         className
       )}
       onKeyDown={(e) => {
+        onKeyDown?.(e)
+        if (e.defaultPrevented) return
         const move = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]
         if (!move || disabled) return
         e.preventDefault()

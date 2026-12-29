@@ -1348,10 +1348,10 @@
       "registry": "vois-anchor-picker",
       "card": {
         "id": "anchor-picker",
-        "rows": 11,
+        "rows": 12,
         "support": {
           "differs": 1,
-          "native": 8,
+          "native": 9,
           "supply": 2
         }
       },
@@ -2082,10 +2082,10 @@
       "registry": "vois-carousel",
       "card": {
         "id": "carousel",
-        "rows": 16,
+        "rows": 17,
         "support": {
           "differs": 1,
-          "native": 4,
+          "native": 5,
           "supply": 9,
           "unchecked": 2
         }
@@ -2390,9 +2390,9 @@
       "registry": "vois-color-picker",
       "card": {
         "id": "color-picker",
-        "rows": 15,
+        "rows": 16,
         "support": {
-          "native": 11,
+          "native": 12,
           "supply": 4
         }
       },
@@ -3903,9 +3903,9 @@
       "registry": "vois-number-field",
       "card": {
         "id": "number-field",
-        "rows": 17,
+        "rows": 18,
         "support": {
-          "native": 13,
+          "native": 14,
           "supply": 4
         }
       },
@@ -5410,8 +5410,8 @@
         "rows": 19,
         "support": {
           "differs": 6,
-          "native": 10,
-          "supply": 3
+          "native": 11,
+          "supply": 2
         }
       },
       "jobs": [

@@ -165,6 +165,14 @@
       "rules": [
         "DS-A11Y-004"
       ]
+    },
+    {
+      "id": "BHV-COLOR-PICKER-016",
+      "group": "state",
+      "text": "With name, ColorPicker and ColorField post the hex color with a form, and a form reset puts the default back.",
+      "support": "native",
+      "evidence": "registry/vois/color-picker/color-picker.tsx: name renders a hidden input, reset by useFormReset",
+      "rules": []
     }
   ],
   "mistakes": [

@@ -25,7 +25,7 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { BLACK, hsvaFor, hsvaToRgba, normalizeHex, parseHex, toHex, type Hsva } from "@/lib/color-logic"
-import { useControllable, useNativeChange } from "@/lib/control-logic"
+import { useControllable, useFormReset, useNativeChange } from "@/lib/control-logic"
 import { Input, fieldClasses } from "@/components/ui/input"
 import { NumberField } from "@/components/ui/number-field"
 import { XYPad } from "@/components/ui/xy-pad"
@@ -122,6 +122,9 @@ type ColorPickerProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onCh
   /** The spoken names, for another language. */
   labels?: Partial<ColorLabels>
   disabled?: boolean
+  /** Posts the color with a form under this name, as a hex string. */
+  name?: string
+  form?: string
 }
 
 function ColorPicker({
@@ -134,11 +137,15 @@ function ColorPicker({
   swatches,
   labels,
   disabled,
+  name,
+  form,
   ...props
 }: ColorPickerProps) {
   const t = { ...LABELS, ...labels }
   const [raw, setRaw, latest] = useControllable(valueProp, defaultValue, onValueChange)
   const value = normalizeHex(raw)
+  const posted = React.useRef<HTMLInputElement>(null)
+  useFormReset(posted, () => setRaw(defaultValue))
   // The sliders' own position. It follows the value unless the value is the color they already show (see hsvaFor).
   const [held, setHeld] = React.useState<Hsva>(() => hsvaFor(value))
   const color = hsvaFor(value, held)
@@ -269,6 +276,7 @@ function ColorPicker({
           ))}
         </div>
       ) : null}
+      {name ? <input ref={posted} type="hidden" name={name} form={form} value={value} disabled={disabled} /> : null}
     </div>
   )
 }
@@ -291,10 +299,15 @@ function ColorField({
   alpha,
   swatches,
   labels,
+  name,
+  form,
+  disabled,
   ...props
 }: ColorFieldProps) {
   const [raw, setValue] = useControllable(valueProp, defaultValue, onValueChange)
   const value = normalizeHex(raw)
+  const posted = React.useRef<HTMLInputElement>(null)
+  useFormReset(posted, () => setValue(defaultValue))
   const c = parseHex(value)
   return (
     <PopoverPrimitive.Root>
@@ -308,6 +321,7 @@ function ColorField({
           className
         )}
         {...props}
+        disabled={disabled}
       >
         <span aria-hidden="true" className={cn("size-[var(--size-16)] shrink-0 rounded-[var(--radii-4)]", swatchEdge)} style={{ background: over(solid(value)) }} />
         <span className="min-w-0 flex-1 truncate [font-family:var(--font-family-mono)]">{c ? toHex({ ...c, a: 1 }) : value}</span>
@@ -325,6 +339,7 @@ function ColorField({
           <ColorPicker aria-label={panelLabel} value={value} onValueChange={setValue} onValueCommit={onValueCommit} alpha={alpha} swatches={swatches} labels={labels} />
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
+      {name ? <input ref={posted} type="hidden" name={name} form={form} value={value} disabled={disabled} /> : null}
     </PopoverPrimitive.Root>
   )
 }

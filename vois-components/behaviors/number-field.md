@@ -39,6 +39,7 @@ A number you type, step with buttons or drag. VectorField puts two to four toget
 - **BHV-NUMBER-FIELD-004** `native` The scroll wheel over the field never changes the number.
 - **BHV-NUMBER-FIELD-005** `native` Linked axes keep the ratio they had, and rounding does not add up over a long drag.
 - **BHV-NUMBER-FIELD-006** `native` onValueChange runs on each step. onValueCommit runs once, when a press, a hold, a drag or a typed value ends, which is the moment to save or filter.
+- **BHV-NUMBER-FIELD-018** `native` A typed decimal comma is read as a decimal point ("1,5" is 1.5). A comma before exactly three digits is still a thousands mark ("1,200").
 
 ## Keyboard
 
