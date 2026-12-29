@@ -1,3 +1,38 @@
+## [1.32.0] - 2026-12-28
+
+### Changed
+- `PATH-B-ROW-ACTIONS-REVEAL` and `PATH-TABLE-NARROW-SELECT`: an Open button leads the floating row actions where the row opens a record.
+- The same rules: two buttons at most, then a more button whose menu lists every action and is a bottom tray on a phone. One selected row shows no bulk bar.
+
+---
+
+## [1.31.0] - 2026-12-28
+
+### Changed
+- `PATH-TABLE-NARROW-SELECT` and `PATH-B-ROW-ACTIONS-REVEAL`: on a phone a tap selects the row and its actions float on it. No Select button or checkbox column.
+- `PATH-TABLE-FILTER-SIMPLE` and `PATH-PAGE-SORT-FILTER`: on a phone Filter is an icon button.
+
+---
+
+## [1.30.0] - 2026-12-28
+
+### Added
+- `PATH-TABLE-SELECT-FILTERED`: selected rows stay selected through search and filters. The bulk bar counts the hidden ones, and they are listed before an action sends, changes or exports.
+
+### Changed
+- `PATH-TABLE-FILTER-SIMPLE` and `PATH-PAGE-SORT-FILTER`: each filter gets its own button. One Filter button is for widths where they do not fit.
+- `PATH-TABLE-FILTER-BUILDER` and `PATH-B-COMPLEX`: the builder is only for queries the buttons cannot say.
+- `PATH-TABLE-NARROW-SELECT` and `PATH-B-NARROW`: a narrow table that scrolls sideways shows no checkboxes until Select.
+
+---
+
+## [1.29.0] - 2026-12-28
+
+### Changed
+- `PATH-B-ROW-ACTIONS-REVEAL` and `PATH-B-NARROW`: a narrow table that scrolls sideways pins only the first column. More floats above the row at the trailing edge instead of sitting in a second pinned column, and filtered or sorted columns come right after the first. Two pinned columns left too little room to read data on a phone.
+
+---
+
 ## [1.28.0] - 2026-12-28
 
 ### Added

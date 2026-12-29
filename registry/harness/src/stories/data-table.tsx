@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { Filters, FilterChips } from "@/components/ui/filters"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { Story } from "../frame"
 
 const names = ["Maya Chen", "Julian Brooks", "Amara Davis", "Luca Rossi", "Iris Bennett", "Noah Park"]
@@ -26,6 +28,10 @@ const compare: Record<string, (a: Member, b: Member) => number> = {
   member: (a, b) => a.name.localeCompare(b.name),
   visits: (a, b) => a.visits - b.visits,
   renewal: (a, b) => a.renewal - b.renewal,
+}
+
+function Glyph({ d }: { d: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 }
 
 function Members() {
@@ -51,12 +57,24 @@ function Members() {
   const matches = members.filter(m => (!status || m.status === status) && (m.name + m.email).toLowerCase().includes(query.toLowerCase()))
   const order = compare[sort.id]
   if (order) matches.sort((a, b) => sort.descending ? order(b, a) : order(a, b))
+  const clear = () => { filter(""); turn(1) }
+  const applied = status ? [{ id: "status", label: "Status: " + status, onRemove: clear }] : []
   const rows = state === "loading" || state === "error" ? [] : matches.slice((page - 1) * pageSize, page * pageSize)
   return (
     <div className="min-w-0 w-full">
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <Input aria-label="Search members" placeholder="Search members" className="max-w-60" value={query} onChange={e => { search(e.target.value); turn(1) }} />
-        <select aria-label="Status" value={status} onChange={e => { filter(e.target.value); turn(1) }}>
+        <Input aria-label="Search members" placeholder="Search members" className="max-w-60 max-sm:min-w-0 max-sm:flex-1" value={query} onChange={e => { search(e.target.value); turn(1) }} />
+        {/* On a phone the filters are one icon button with a count, beside search [PATH-TABLE-FILTER-SIMPLE]. */}
+        <div className="sm:hidden">
+          <Filters applied={applied} onClear={clear} results={matches.length}>
+            <RadioGroup aria-label="Status" value={status || "all"} onValueChange={next => { filter(next === "all" ? "" : next); turn(1) }}>
+              {["all", "Active", "Trial", "Paused"].map(value => (
+                <label key={value} className="flex min-h-12 items-center gap-3"><RadioGroupItem value={value} />{value === "all" ? "All statuses" : value}</label>
+              ))}
+            </RadioGroup>
+          </Filters>
+        </div>
+        <select className="max-sm:hidden" aria-label="Status" value={status} onChange={e => { filter(e.target.value); turn(1) }}>
           <option value="">All statuses</option><option>Active</option><option>Trial</option><option>Paused</option>
         </select>
         <button type="button" aria-pressed={relaxed} onClick={() => expand(!relaxed)}>Relaxed rows</button>
@@ -66,8 +84,10 @@ function Members() {
           <option value="">Ready</option><option value="loading">Loading</option><option value="updating">Updating</option><option value="error">Load error</option>
         </select>
       </div>
+      <div className="mb-4 sm:hidden empty:hidden">{applied.length > 0 && <FilterChips applied={applied} onClear={clear} />}</div>
       <DataTable label="Members" density={relaxed ? "relaxed" : "compact"} striped={striped}
         rows={rows}
+        allRows={members}
         sort={sort} onSortChange={next => { setSort(next); turn(1) }}
         loading={state === "loading" || state === "updating"}
         error={state === "error" ? { message: "The members did not load. The server did not answer.", onRetry: () => simulate("") } : undefined}
@@ -107,14 +127,15 @@ function Members() {
           more: <DropdownMenu>
             <DropdownMenuTrigger asChild><IconButton label={"More actions for " + m.name} size="icon-sm" icon={<span>•••</span>} /></DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onSelect={() => toggleStar(m.email)}>{stars.includes(m.email) ? "Remove favorite" : "Favorite"}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => copy(m.email)}>Copy email</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => copy(m.name)}>Copy name</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setMembers(list => list.filter(one => one.email !== m.email))}>Remove</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => toggleStar(m.email)}><Glyph d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" />{stars.includes(m.email) ? "Remove favorite" : "Favorite"}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(m.email)}><Glyph d="M3 5h18v14H3z M3 7l9 6 9-6" />Copy email</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => copy(m.name)}><Glyph d="M9 9h11v12H9z M15 6V3H4v12h2" />Copy name</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => setMembers(list => list.filter(one => one.email !== m.email))}><Glyph d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13" />Remove</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>,
         })}
-        bulkActions={list => <>
+        bulkActions={(list, hidden) => <>
+          {hidden.length > 0 && <span>Not shown: {hidden.slice(0, 3).map(m => m.name).join(", ")}{hidden.length > 3 && ` and ${hidden.length - 3} more`}</span>}
           <button type="button" onClick={() => copy(list.map(m => m.email).join(", "))}>Copy emails</button>
           <a download="members.json" href={"data:application/json," + encodeURIComponent(JSON.stringify(list))}>Export</a>
         </>}
@@ -134,4 +155,4 @@ function Members() {
   )
 }
 
-export const dataTable: Story = { title: "Data table", items: ["vois-data-table"], render: () => <Members /> }
+export const dataTable: Story = { title: "Data table", items: ["vois-data-table", "vois-filters", "vois-radio-group"], render: () => <Members /> }

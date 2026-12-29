@@ -9,10 +9,12 @@ const { chromium } = await import("playwright").catch(error => {
 })
 
 const browser = await chromium.launch()
+const dialog = page => page.getByRole("dialog")
+const gone = page => page.waitForFunction(() => !document.querySelector("[role=dialog]"))
 try {
   // A mouse screen and a touch screen that both scroll sideways, and a phone.
   for (const [width, touch] of [[800, false], [800, true], [390, true]]) {
-    const narrow = width < 500
+    const narrow = width < 600
     const page = await browser.newPage({ hasTouch: touch, isMobile: touch, viewport: { width, height: 844 } })
     page.setDefaultTimeout(3000)
     await page.route("http://localhost/**", route => {
@@ -26,21 +28,24 @@ try {
     const region = page.getByRole("region", { name: "Members" })
     const more = first.getByRole("button", { name: /More actions/ })
     const quick = first.locator('button[aria-label="Favorite"]')
-    await more.waitFor()
+    await first.waitFor()
+    if (!narrow) await more.waitFor()
 
-    // Actions are always shown, at the right edge of the table. A narrow table keeps More only.
+    // A wide table shows the actions on every row, at its right edge. A narrow one shows none until a row is picked.
     assert.equal(await quick.isVisible(), !narrow)
+    assert.equal(await more.count(), narrow ? 0 : 1)
     const edge = async () => (await region.boundingBox()).x + await region.evaluate(el => el.clientWidth)
     const gap = async () => { const box = await more.boundingBox(); return await edge() - (box.x + box.width) }
-    assert.ok(await gap() >= 0 && await gap() <= 14, "More sits at the right edge")
+    if (!narrow) assert.ok(await gap() >= 0 && await gap() <= 14, "More sits at the right edge")
 
     // The header and the first column stay put; More stays at the right edge.
-    const header = page.locator("thead th").nth(1)
-    const name = first.locator("td").nth(1)
+    // A narrow table has no checkbox column yet, so the name comes first.
+    const header = page.locator("thead th").nth(narrow ? 0 : 1)
+    const name = first.locator("td").nth(narrow ? 0 : 1)
     const [headBefore, nameBefore] = [await header.boundingBox(), await name.boundingBox()]
     await region.evaluate(el => { el.scrollLeft = 200 })
     assert.equal((await name.boundingBox()).x, nameBefore.x)
-    assert.ok(await gap() <= 14)
+    if (!narrow) assert.ok(await gap() <= 14)
     await region.evaluate(el => { el.scrollTop = 200 })
     assert.equal((await header.boundingBox()).y, headBefore.y)
     await region.evaluate(el => { el.scrollLeft = 0; el.scrollTop = 0 })
@@ -75,27 +80,82 @@ try {
       await quick.click()
       assert.equal(await quick.getAttribute("aria-pressed"), "true")
     }
-    const cell = first.locator("td").last()
+    const cell = narrow ? first.locator("td").first() : first.locator("td").last()
     const tint = () => cell.evaluate(el => getComputedStyle(el).backgroundImage)
-    await more.click()
-    await page.getByRole("menuitem", { name: "Copy name" }).click()
     const status = page.getByRole("status").filter({ hasText: /selected/ })
     const live = page.locator("[data-live=selection]")
     assert.equal(await live.textContent(), "")
-    await first.getByRole("checkbox").click()
-    assert.equal(await status.textContent(), "1 selected")
-    assert.match(await tint(), /linear-gradient/)
-    await rows.nth(2).getByRole("checkbox").click({ modifiers: ["Shift"] })
     const bar = page.getByRole("group", { name: "Selection actions" })
-    await bar.getByText("3 selected").waitFor()
     const all = page.locator("thead [role=checkbox]")
-    assert.equal(await all.getAttribute("aria-checked"), "mixed")
-    await page.getByText("Clear selection").click()
-    assert.equal(await page.locator("[data-selected=true]").count(), 0)
-    assert.equal(await all.evaluate(el => el === document.activeElement), true)
-    await all.click()
-    await bar.getByText("25 selected").waitFor()
-    await all.click()
+    if (narrow) {
+      // A tap selects the row: no checkbox column, and the row's buttons float at its right edge, centered on it
+      // [PATH-TABLE-NARROW-SELECT].
+      const plain = row => rows.nth(row).locator("td").nth(1)
+      const before = await first.boundingBox()
+      await plain(0).tap()
+      assert.equal(await status.textContent(), "1 selected")
+      assert.equal(await bar.count(), 0, "one selected row has no second bar")
+      assert.match(await tint(), /linear-gradient/)
+      assert.equal((await first.boundingBox()).y, before.y, "selecting does not move the row")
+      assert.equal(await dialog(page).count(), 0, "a tap selects, it does not open")
+      const buttons = first.locator("[data-floating-actions]")
+      await buttons.waitFor()
+      assert.equal(await buttons.locator("button").count(), 3, "Open, one quick action and the menu")
+      const [box, row] = [await buttons.boundingBox(), await first.boundingBox()]
+      assert.ok(Math.abs(box.y + box.height / 2 - (row.y + row.height / 2)) <= 2, "centered on the row")
+      assert.ok(await edge() - (box.x + box.width) >= 0 && await edge() - (box.x + box.width) <= 8, "at the right edge")
+      assert.equal(await quick.isVisible(), true)
+      await region.evaluate(el => { el.scrollLeft = el.scrollWidth })
+      const last = await first.locator("td").nth(-2).boundingBox()
+      assert.ok(last.x + last.width <= (await buttons.boundingBox()).x + 1, "the last column scrolls clear of the buttons")
+      await region.evaluate(el => { el.scrollLeft = 0 })
+      // Open comes first, so the way into the record is a button as well as the name.
+      const view = buttons.locator("button").first()
+      assert.match(await view.getAttribute("aria-label"), /^Open /)
+      await view.tap()
+      await dialog(page).waitFor()
+      await page.keyboard.press("Escape")
+      await gone(page)
+      assert.equal(await status.textContent(), "1 selected", "opening keeps the row selected")
+      await more.click()
+      // The menu is a tray along the bottom of a phone.
+      await page.locator("[data-slot=dropdown-menu-content]").waitFor()
+      await page.waitForFunction(() => { const r = document.querySelector("[data-slot=dropdown-menu-content]").getBoundingClientRect(); return r.left === 0 && r.width === innerWidth && Math.abs(r.bottom - innerHeight) < 1 })
+      await page.getByRole("menuitem", { name: "Copy name" }).click()
+      assert.equal(await status.textContent(), "1 selected", "a row action keeps the row selected")
+      // A second tap elsewhere adds that row, and the row buttons make way for the bar.
+      await plain(2).tap()
+      await bar.getByText("2 selected").waitFor()
+      assert.equal(await page.locator("[data-floating-actions]").count(), 0)
+      await page.getByRole("button", { name: "Select all" }).tap()
+      await bar.getByText("25 selected").waitFor()
+      await page.getByRole("button", { name: "Cancel" }).tap()
+      assert.equal(await page.locator("[data-selected=true]").count(), 0)
+      assert.equal(await page.locator("thead [role=checkbox]").count(), 0)
+      // The name is still the way into the record, with a target taller than its text.
+      const open = first.locator("[data-row-open]")
+      const word = await open.boundingBox()
+      assert.ok(word.width < (await first.locator("td").first().boundingBox()).width, "only the words open it")
+      await page.touchscreen.tap(word.x + word.width / 2, word.y - 8)
+      await dialog(page).waitFor()
+      await page.keyboard.press("Escape")
+      await gone(page)
+    } else {
+      await more.click()
+      await page.getByRole("menuitem", { name: "Copy name" }).click()
+      await first.getByRole("checkbox").click()
+      assert.equal(await status.textContent(), "1 selected")
+      assert.match(await tint(), /linear-gradient/)
+      await rows.nth(2).getByRole("checkbox").click({ modifiers: ["Shift"] })
+      await bar.getByText("3 selected").waitFor()
+      assert.equal(await all.getAttribute("aria-checked"), "mixed")
+      await page.getByText("Clear selection").click()
+      assert.equal(await page.locator("[data-selected=true]").count(), 0)
+      assert.equal(await all.evaluate(el => el === document.activeElement), true)
+      await all.click()
+      await bar.getByText("25 selected").waitFor()
+      await all.click()
+    }
     assert.equal(await rows.first().evaluate(el => el.offsetHeight), 48)
     await page.getByText("Relaxed rows").click()
     assert.equal(await rows.first().evaluate(el => el.offsetHeight), 64)
@@ -124,8 +184,6 @@ try {
     return page
   }
   const focused = page => page.evaluate(() => document.activeElement.closest("[data-row]")?.dataset.rowId ?? "")
-  const dialog = page => page.getByRole("dialog")
-  const gone = page => page.waitForFunction(() => !document.querySelector("[role=dialog]"))
 
   // Keyboard, opening a row, paging, states.
   {
@@ -182,7 +240,7 @@ try {
     await next.click()
     await page.getByText("26-50 of 59").waitFor()
     assert.equal(await region.evaluate(el => el.scrollTop), 0)
-    assert.equal(await page.locator("[data-selected=true]").count(), 0, "selection stays on the page it was made on")
+    await page.getByRole("group", { name: "Selection actions" }).getByText("2 selected, 2 not shown").waitFor()
     await next.click()
     await page.getByText("51-59 of 59").waitFor()
     assert.equal(await next.getAttribute("aria-disabled"), "true")
@@ -213,6 +271,34 @@ try {
     await rows.nth(24).waitFor()
     await page.getByLabel("Search members").fill("nobody")
     await page.getByText("No members match").waitFor()
+    await page.close()
+  }
+
+  // A search hides selected rows but keeps them selected. A removed row is dropped.
+  {
+    const page = await open(900)
+    const rows = page.locator("tbody tr")
+    const bar = page.getByRole("group", { name: "Selection actions" })
+    const all = page.locator("thead [role=checkbox]")
+    await rows.nth(0).getByRole("checkbox").click()
+    await rows.nth(1).getByRole("checkbox").click()
+    await page.getByLabel("Search members").fill("maya")
+    await bar.getByText("2 selected, 1 not shown").waitFor()
+    await bar.getByText("Not shown: Julian Brooks").waitFor()
+    assert.equal(await page.locator("[data-live=selection]").textContent(), "2 selected, 1 not shown")
+    await all.click()
+    await bar.getByText("11 selected, 1 not shown").waitFor()
+    await all.click()
+    await bar.getByText("1 selected, 1 not shown").waitFor()
+    assert.equal(await all.getAttribute("aria-checked"), "false")
+    await page.getByLabel("Search members").fill("nobody")
+    await bar.getByText("1 selected, 1 not shown").waitFor()
+    await page.getByLabel("Search members").fill("")
+    await rows.nth(1).waitFor()
+    assert.equal(await page.locator("[data-selected=true]").count(), 1)
+    await rows.nth(1).getByRole("button", { name: /More actions/ }).click()
+    await page.getByRole("menuitem", { name: "Remove", exact: true }).click()
+    await bar.waitFor({ state: "detached" })
     await page.close()
   }
 
@@ -310,6 +396,60 @@ try {
     await page.close()
   }
 
+  // One swipe, one axis (DS-TABLE-014), with real touch gestures.
+  {
+    const page = await open(390, true)
+    const region = page.getByRole("region", { name: "Members" })
+    await region.scrollIntoViewIfNeeded()
+    const cdp = await page.context().newCDPSession(page)
+    const position = () => region.evaluate(el => [Math.round(el.scrollLeft), Math.round(el.scrollTop)])
+    const reset = () => region.evaluate(el => { el.scrollLeft = 0; el.scrollTop = 0 })
+    async function swipe(dx, dy) {
+      const box = await region.boundingBox()
+      const x = box.x + box.width * 0.8
+      const y = box.y + Math.min(box.height, 400) * 0.8
+      const point = step => [{ x: x - dx * step / 12, y: y - dy * step / 12 }]
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point(0) })
+      for (let step = 1; step <= 12; step++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: point(step) })
+        await page.waitForTimeout(16)
+      }
+      // Rest before lifting, so there is no glide to wait for.
+      await page.waitForTimeout(150)
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+      await page.waitForTimeout(600)
+    }
+    assert.equal(await region.evaluate(el => el.style.touchAction), "pan-y pinch-zoom")
+    await swipe(200, 120)
+    let [x, y] = await position()
+    assert.ok(x > 100 && y === 0, `a slanted sideways swipe moves only sideways, got ${x},${y}`)
+    await reset()
+    await swipe(120, 200)
+    ;[x, y] = await position()
+    assert.ok(y > 100 && x === 0, `a slanted downward swipe moves only down, got ${x},${y}`)
+    assert.equal(await page.locator("[data-selected=true]").count(), 0, "a swipe selects nothing")
+    await page.close()
+  }
+
+  // On a phone the filters are one icon button, on the search row, with a count.
+  {
+    const page = await open(390, true)
+    const filters = page.getByRole("button", { name: "Filters" })
+    assert.equal(await page.getByLabel("Status").count() ? await page.getByLabel("Status").first().isVisible() : false, false)
+    const [button, search] = [await filters.boundingBox(), await page.getByLabel("Search members").boundingBox()]
+    assert.ok(button.width <= 48 && Math.abs(button.y + button.height / 2 - (search.y + search.height / 2)) <= 4, "an icon button beside search")
+    await filters.tap()
+    // The button opens the whole screen, a choice applies at once, and the footer says how many rows are behind it.
+    const sheet = await (async () => { await dialog(page).waitFor(); return dialog(page) })()
+    assert.ok((await sheet.boundingBox()).width >= 389, "full screen on a phone")
+    await sheet.getByText("Trial", { exact: true }).tap()
+    await sheet.getByRole("button", { name: /^Show \d+ results$/ }).tap()
+    await gone(page)
+    await page.getByRole("button", { name: "Filters, 1 applied" }).waitFor()
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Filters, 1 applied", "focus returns")
+    await page.close()
+  }
+
   // Four columns on a phone stack; six keep the scrolling table.
   {
     const page = await open(390, true)
@@ -321,24 +461,31 @@ try {
     assert.equal(await page.locator("table").count(), 0)
     assert.equal(await items.count(), 25)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, "no sideways scroll")
-    assert.equal(await list.getByRole("checkbox").count(), 0)
+    // One checkbox per row for screen readers, none on screen.
+    assert.equal(await list.getByRole("checkbox").count(), 25)
+    assert.equal(await list.locator("[role=checkbox]").first().evaluate(el => el.parentElement.getBoundingClientRect().width), 1)
     assert.match(await items.first().innerText(), /Active/)
     assert.ok((await items.first().boundingBox()).height >= 56)
-    await items.first().tap()
+    // The name opens the record. A tap anywhere else on the row selects it.
+    await items.first().locator("[data-row-open]").tap()
     await dialog(page).waitFor()
     await page.keyboard.press("Escape")
     await gone(page)
 
-    await page.getByRole("button", { name: "Select", exact: true }).tap()
-    await items.nth(0).tap()
-    await items.nth(1).tap()
+    const beside = async n => { await items.nth(n).scrollIntoViewIfNeeded(); const box = await items.nth(n).boundingBox(); await page.touchscreen.tap(box.x + box.width * 0.95, box.y + box.height / 2) }
+    await beside(0)
+    await items.first().locator("[data-floating-actions]").waitFor()
+    await items.first().getByRole("button", { name: /^Open / }).tap()
+    await dialog(page).waitFor()
+    await page.keyboard.press("Escape")
+    await gone(page)
+    await beside(1)
     await page.getByRole("group", { name: "Selection actions" }).getByText("2 selected").waitFor()
-    assert.equal(await dialog(page).count(), 0, "a tap selects while selecting")
-    assert.equal(await page.getByText("Clear selection").count(), 0, "Cancel is the one way out on a phone")
+    assert.equal(await dialog(page).count(), 0, "a tap selects")
     await page.getByRole("button", { name: "Select all" }).tap()
     await page.getByRole("group", { name: "Selection actions" }).getByText("25 selected").waitFor()
     await page.getByRole("button", { name: "Cancel" }).tap()
-    assert.equal(await list.getByRole("checkbox").count(), 0)
+    assert.equal(await page.locator("[data-selected=true]").count(), 0)
 
     await page.getByLabel("Sort").selectOption("member:descending")
     assert.match(await items.first().innerText(), /Noah/)
