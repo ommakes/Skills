@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- DataTable: under 600px at most two buttons float on the selected row before the more menu, the bulk bar starts at two selected rows, and row lines use --border-pretty.
+- DropdownMenu: under 640px it opens as a tray at the bottom of the screen.
+- New `vois-filters`: one button for every filter of a list (an icon button below sm, a full screen drawer on a phone) and `FilterChips`.
+- DataTable: under 600px an Open button leads the floating row actions where the row opens a record.
+
+- DataTable: under 600px a tap selects a row and its actions float at the row's right edge. The Select button and the More button on every row are gone, and the name opens the record.
+
+- DataTable: one swipe scrolls one axis on touch screens, not only one wheel gesture.
+
+- DataTable: under 600px the selected count shows once, in the bulk bar.
+
+- DataTable: new `allRows` prop keeps the selection through search, filters and pages. The bulk bar counts selected rows that are not shown, and `bulkActions` gets them as a second argument. Without `allRows`, nothing changes.
+
+- DataTable: under 600px a sideways table shows checkboxes only after Select, like the stacked list.
+
+- DataTable: under 600px a table that scrolls sideways pins only the selection box and first column. More floats over the row instead of sitting in a pinned column, so the data keeps the width.
+
 - SegmentedControl: where `window.matchMedia` is missing (jsdom, some webviews), a pointer press now changes the choice instead of throwing.
 
 - SegmentedControl defaults to a rounded clip-path reveal of selected fill and stationary active foreground on pointer selection. Retains Vois motion tokens, geometry and accessibility fallbacks; adds browser regressions.

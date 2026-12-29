@@ -4,6 +4,20 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.67.0] - 2026-12-28
+
+### Changed
+- `DS-A11Y-004`: containers and dividers are not controls. A card around a section, a page or panel frame, a table and its row lines use `--border-pretty`.
+
+---
+
+## [1.66.0] - 2026-12-28
+
+### Changed
+- `DS-TABLE-014`: touch screens need their own one-axis lock.
+
+---
+
 ## [1.65.0] - 2026-12-28
 
 ### Changed

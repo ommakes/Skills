@@ -1,11 +1,12 @@
 "use client"
 
 // Vois DataTable: the complex table of vois-patterns [PATH-B-COMPLEX]. Behavior card: vois-components/behaviors/data-table.md.
-// The wrapper owns both scroll axes (DS-TABLE-002): the header, the checkbox and first columns, and the actions column stay
-// put, and one wheel gesture moves one axis (DS-TABLE-014). Cell text truncates in the middle. Pass maxHeight to fit the space the
+// The wrapper owns both scroll axes (DS-TABLE-002): the header, the checkbox and first columns, and on a wide table the
+// actions column stay put. Under 600px a tap selects a row and its actions float at its right edge
+// [PATH-B-ROW-ACTIONS-REVEAL]. One wheel gesture or swipe moves one axis (DS-TABLE-014). Cell text truncates in the middle. Pass maxHeight to fit the space the
 // page leaves for the table.
 //
-// With 4 or fewer columns and under 600px the rows stack as a list, with selection as a mode [PATH-B-NARROW].
+// With 4 or fewer columns and under 600px the rows stack as a list, selected the same way [PATH-B-NARROW].
 // The rows share one tab stop: Up, Down, Home and End move, Enter opens, Space selects [PATH-TABLE-KEYBOARD].
 // The controls inside a row stay in the Tab order.
 //
@@ -55,15 +56,20 @@ export type DataTableProps<T> = {
   rowLabel: (row: T) => string
   columns: readonly DataColumn<T>[]
   density?: "compact" | "relaxed"
-  /** Narrow tables show `more` only, so repeat the quick actions inside it. */
+  /** A narrow table shows these on the selected row only, at its right edge. */
+  // The `more` menu lists every action, the quick two included: a narrow table shows two buttons before it, and one of
+  // them is Open where the row opens a record. For one selected row it is also the only home of the bulk actions.
   actions?: (row: T) => { quick: [Action, Action], more: React.ReactNode }
-  bulkActions?: (selected: T[]) => React.ReactNode
+  /** `hidden` is the part of `selected` that is not shown now. Name them before an action sends or changes anything. */
+  bulkActions?: (selected: T[], hidden: T[]) => React.ReactNode
+  /** Every row that can still be selected, shown or not. With it, a search, filter or page change keeps the selection. */
+  allRows?: readonly T[]
   empty?: React.ReactNode
   /** Any CSS length. The header can only stay put inside a bounded height. */
   maxHeight?: string
   /** Shades every other row. */
   striped?: boolean
-  /** One wheel gesture scrolls one axis. Turn off to keep native wheel scrolling. */
+  /** One wheel gesture or swipe scrolls one axis. Turn off to keep native scrolling. */
   axisLock?: boolean
   /** Opens a row's record. The first column becomes its button, and a click on the row does the same. */
   onRowOpen?: (row: T) => void
@@ -134,7 +140,82 @@ export function MiddleTruncate({ text }: { text: string }) {
   )
 }
 
-/** One wheel gesture, one axis (DS-TABLE-014). Touch is left alone: browsers already lock a pan. */
+/**
+ * One swipe, one axis (DS-TABLE-014). Phones let a slanted swipe move both, so the browser pans up and down only
+ * (`touch-action: pan-y`) and a sideways swipe is moved here, with its own glide.
+ */
+function useTouchLock(ref: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element || !enabled) return
+    let startX = 0, startY = 0, startLeft = 0, lastX = 0, lastTime = 0, speed = 0, frame = 0, caught = false
+    let axis: "" | "x" | "y" = ""
+    // A zoomed page must still pan both ways, so the lock steps aside.
+    const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01
+    const arm = () => { element.style.touchAction = zoomed() ? "" : "pan-y pinch-zoom" }
+    const stop = () => { cancelAnimationFrame(frame); frame = 0 }
+    function start(event: TouchEvent) {
+      // A tap that catches a gliding table only stops it.
+      caught = frame !== 0
+      stop()
+      const touch = event.touches[0]!
+      axis = event.touches.length > 1 || zoomed() ? "y" : ""
+      startX = lastX = touch.clientX
+      startY = touch.clientY
+      startLeft = element!.scrollLeft
+      lastTime = event.timeStamp
+      speed = 0
+    }
+    function move(event: TouchEvent) {
+      if (event.touches.length > 1) axis = "y"
+      const touch = event.touches[0]!
+      const x = touch.clientX - startX
+      const y = touch.clientY - startY
+      if (!axis) {
+        if (Math.max(Math.abs(x), Math.abs(y)) < 6) return
+        axis = event.cancelable && Math.abs(x) > Math.abs(y) && element!.scrollWidth > element!.clientWidth ? "x" : "y"
+      }
+      if (axis !== "x") return
+      if (event.cancelable) event.preventDefault()
+      element!.scrollLeft = startLeft - x
+      const time = event.timeStamp - lastTime
+      if (time > 0) speed = (lastX - touch.clientX) / time
+      lastX = touch.clientX
+      lastTime = event.timeStamp
+    }
+    function end(event: TouchEvent) {
+      if (caught && !axis && event.cancelable) event.preventDefault()
+      if (axis !== "x" || event.timeStamp - lastTime > 80) return
+      let position = element!.scrollLeft
+      let before = performance.now()
+      const glide = (now: number) => {
+        const time = Math.max(0, now - before)
+        before = now
+        position += speed * time
+        element!.scrollLeft = position
+        speed *= Math.pow(0.995, time)
+        const room = element!.scrollWidth - element!.clientWidth
+        frame = Math.abs(speed) > 0.05 && position > 0 && position < room ? requestAnimationFrame(glide) : 0
+      }
+      frame = requestAnimationFrame(glide)
+    }
+    arm()
+    window.visualViewport?.addEventListener("resize", arm)
+    element.addEventListener("touchstart", start, { passive: true })
+    element.addEventListener("touchmove", move, { passive: false })
+    element.addEventListener("touchend", end, { passive: false })
+    return () => {
+      stop()
+      element.style.touchAction = ""
+      window.visualViewport?.removeEventListener("resize", arm)
+      element.removeEventListener("touchstart", start)
+      element.removeEventListener("touchmove", move)
+      element.removeEventListener("touchend", end)
+    }
+  }, [ref, enabled])
+}
+
+/** One wheel gesture, one axis (DS-TABLE-014). */
 function useAxisLock(ref: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
   React.useEffect(() => {
     const element = ref.current
@@ -188,8 +269,8 @@ function CellPreview({ card, blocked, children }: { card: React.ReactNode, block
 
 const CHECK = 48
 const MIN = 120
-const NARROW = 480
 const STACKED = 600
+const OPEN_ICON = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
 const SKELETONS = 6
 const INTERACTIVE = "a,button,input,select,textarea,label,[role=checkbox],[role^=menuitem]"
 const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=middle-truncate-text]]:underline [&_[data-slot=middle-truncate-text]]:decoration-dotted [&_[data-slot=middle-truncate-text]]:underline-offset-4"
@@ -203,20 +284,21 @@ const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-vis
 // Pinned cells need a solid base, and the see-through row tints laid over it.
 const PINNED = "sticky bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
 const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
-const HEAD = "sticky top-0 h-10 border-b border-[color:var(--border-default)] bg-[color:var(--bg-subtle)] font-medium"
+const HEAD = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)] bg-[color:var(--bg-subtle)] font-medium"
+// The header over floating row actions has no background, so the column under it shows through.
+const HEAD_BARE = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)]"
 const EDGE_START = "group-data-[more-start=true]/table:shadow-[var(--shadow-base)]"
 const EDGE_END = "group-data-[more-end=true]/table:shadow-[var(--shadow-base)]"
 
 export function DataTable<T>({
   label, rows, rowId, rowLabel, columns, density = "compact", actions, bulkActions, empty = "No results",
   maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true, striped = false,
-  onRowOpen, rowHref, openId, sort: givenSort, onSortChange, loading = false, error, pagination,
+  onRowOpen, rowHref, openId, sort: givenSort, onSortChange, loading = false, error, pagination, allRows,
 }: DataTableProps<T>) {
   const [ownSort, setOwnSort] = React.useState<DataSort>({ id: "", descending: false })
   const [ids, setIds] = React.useState(new Set<string>())
   const [width, setWidth] = React.useState(0)
   const [inner, setInner] = React.useState(0)
-  const [selecting, setSelecting] = React.useState(false)
   const [activeId, setActiveId] = React.useState("")
   const root = React.useRef<HTMLDivElement>(null)
   const retry = React.useRef<HTMLButtonElement>(null)
@@ -233,29 +315,43 @@ export function DataTable<T>({
   // A failed load takes the rows' place.
   const ordered = error ? [] : sorted
   const changeSort = (next: DataSort) => (onSortChange ?? setOwnSort)(next)
-  const selected = ordered.filter(row => ids.has(rowId(row)))
-  const all = selected.length > 0 && selected.length === rows.length
+  const shown = ordered.filter(row => ids.has(rowId(row)))
+  const shownIds = new Set(ordered.map(rowId))
+  const hidden = error ? [] : (allRows ?? []).filter(row => ids.has(rowId(row)) && !shownIds.has(rowId(row)))
+  const selected = [...shown, ...hidden]
+  const all = shown.length > 0 && shown.length === rows.length
   const skeleton = loading && !ordered.length && !error
   const opens = !!(onRowOpen || rowHref)
   const focusable = opens || !!bulkActions
   const tabStop = ordered.some(row => rowId(row) === activeId) ? activeId : ordered[0] === undefined ? "" : rowId(ordered[0])
   const stacked = width > 0 && width < STACKED && columns.length <= 4
-  const selectMode = stacked && !!bulkActions && (selecting || selected.length > 0)
 
   // Column widths. Every column gets its minimum, and spare room is shared equally. A narrow table gives the pinned
-  // first column at most 60% of what the other pinned columns leave, so something is always left to scroll.
-  const narrow = width > 0 && width < NARROW
-  const checkWidth = bulkActions ? CHECK : 0
-  const endWidth = actions ? actionsWidth || (narrow ? 60 : 164) : 0
+  // first column at most 60% of what the checkbox column leaves, so something is always left to scroll.
+  const narrow = width > 0 && width < STACKED
+  // A narrow table has no checkboxes and no actions column. A tap selects the row, and the row's actions float at
+  // its right edge [PATH-TABLE-NARROW-SELECT].
+  const picks = narrow && (!!bulkActions || !!actions)
+  const picking = picks && selected.length > 0
+  // The buttons are the row's actions, led by Open where the row has a record to open [PATH-B-ROW-ACTIONS-REVEAL].
+  const floats = picks && (!!actions || opens)
+  const floatingId = floats && selected.length === 1 && shown.length === 1 ? rowId(shown[0]!) : ""
+  const endColumn = !!actions || floats
+  const checks = !!bulkActions && !narrow
+  const checkWidth = checks ? CHECK : 0
+  // The end column is empty space on a narrow table, there so the last column can be scrolled clear of the buttons.
+  const endWidth = !endColumn ? 0 : narrow ? floatingId ? actionsWidth || (actions ? 144 : 44) : 0 : actionsWidth || 164
   const minimums = columns.map((column, index) => {
     const minimum = column.minWidth ?? MIN
-    return index === 0 && narrow ? Math.min(minimum, Math.floor((inner - checkWidth - endWidth) * 0.6)) : minimum
+    return index === 0 && narrow ? Math.min(minimum, Math.floor((inner - checkWidth) * 0.6)) : minimum
   })
   const total = checkWidth + endWidth + minimums.reduce((sum, value) => sum + value, 0)
-  const spare = Math.max(0, inner - total) / (columns.length || 1)
+  // Selecting a row must not move the columns.
+  const spare = Math.max(0, inner - total + (narrow ? endWidth : 0)) / (columns.length || 1)
   const widths = minimums.map(value => value + spare)
 
   useAxisLock(scroller, axisLock && !stacked)
+  useTouchLock(scroller, axisLock && !stacked)
 
   function updateEdges() {
     const element = scroller.current
@@ -280,21 +376,22 @@ export function DataTable<T>({
 
   // The actions column is as wide as its buttons, which are bigger on a touch screen.
   useLayoutEffect(() => {
-    if (firstActions.current) setActionsWidth(firstActions.current.offsetWidth)
+    if (!narrow && firstActions.current) setActionsWidth(firstActions.current.offsetWidth)
     updateEdges()
   })
 
-  // Drop hidden selections when a filter or page changes. Sorting preserves IDs.
+  // Drop selections that are gone: hidden ones too, unless `allRows` still has them. Sorting preserves IDs.
   React.useEffect(() => {
     // Nothing to compare with while the first rows are on their way, or after a failed load.
     if ((loading && !rows.length) || error) return
     const visible = new Set(rows.map(rowId))
     if (anchor.current !== null && !visible.has(anchor.current)) anchor.current = null
+    const kept = allRows ? new Set(allRows.map(rowId)) : visible
     setIds(previous => {
-      const next = new Set([...previous].filter(id => visible.has(id)))
+      const next = new Set([...previous].filter(id => kept.has(id)))
       return next.size === previous.size ? previous : next
     })
-  }, [rows, rowId, loading, error])
+  }, [rows, allRows, rowId, loading, error])
 
   // A new page starts at the top.
   React.useEffect(() => {
@@ -325,18 +422,6 @@ export function DataTable<T>({
     }, 300)
     return () => window.clearTimeout(timer)
   }, [keys, loading, error])
-
-  // Select and Cancel replace each other, so focus follows.
-  const selectButton = React.useRef<HTMLButtonElement>(null)
-  const wasSelecting = React.useRef(false)
-  React.useEffect(() => {
-    if (wasSelecting.current === selectMode) return
-    wasSelecting.current = selectMode
-    const current = document.activeElement
-    if (current && current !== document.body) return
-    if (selectMode) header.current?.focus()
-    else selectButton.current?.focus()
-  }, [selectMode])
 
   // When the record closes, focus goes back to its row, in case the panel did not return it. The panel may take a
   // while to animate out, so this looks a few times.
@@ -378,7 +463,8 @@ export function DataTable<T>({
     if (start < 0) anchor.current = key
     const from = start < 0 ? index : Math.min(start, index)
     const to = Math.max(start, index)
-    const next = new Set(ids)
+    // Without bulk actions there is nothing to do with two rows, so a tap moves the selection.
+    const next = new Set(bulkActions ? ids : ids.has(key) ? ids : [])
     for (const row of ordered.slice(from, to + 1)) {
       if (ids.has(key)) next.delete(rowId(row))
       else next.add(rowId(row))
@@ -388,12 +474,19 @@ export function DataTable<T>({
 
   const content = (value: React.ReactNode) => typeof value === "string" ? <MiddleTruncate text={value} /> : value
 
+  const open = (row: T) => {
+    if (onRowOpen) onRowOpen(row)
+    else if (rowHref) window.location.assign(rowHref(row))
+  }
+
   /** The first column is the real link or button [PATH-TABLE-ROW-CLICK]. */
   function title(row: T) {
     const value = content(columns[0]?.cell(row))
-    // While selecting, a tap anywhere on the row selects it.
-    if (selectMode) return value
-    const shared = { "data-row-open": true, className: "block w-full min-w-0 cursor-pointer rounded-[var(--shape-subtle)] text-left " + FOCUS }
+    // While rows are selected, a tap anywhere on the row selects it.
+    if (picking) return value
+    // Where a tap on the row selects, only the words open the record, with a taller target than they look.
+    const width = picks ? "relative block w-fit max-w-full before:absolute before:inset-x-0 before:-inset-y-3 " : "block w-full "
+    const shared = { "data-row-open": true, className: width + "min-w-0 cursor-pointer rounded-[var(--shape-subtle)] text-left " + FOCUS }
     if (rowHref) return (
       <a {...shared} href={rowHref(row)} onClick={event => {
         if (!onRowOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -407,7 +500,7 @@ export function DataTable<T>({
   /** Wraps a cell that has a preview. It takes focus, so the card also opens from the keyboard. */
   function previewed(row: T, column: DataColumn<T>, value: React.ReactNode, trigger?: React.ReactElement) {
     // While selecting, a tap or click only selects.
-    const card = selectMode ? null : column.preview?.(row)
+    const card = picking ? null : column.preview?.(row)
     if (card === null || card === undefined || card === false) return trigger ?? value
     const Tag = opens ? "button" : "span"
     return (
@@ -441,7 +534,7 @@ export function DataTable<T>({
     return {
       "data-row": true,
       "data-row-id": id,
-      "data-selected": ids.has(id) && !!bulkActions,
+      "data-selected": ids.has(id) && (!!bulkActions || picks),
       "data-open": openId === id,
       "aria-current": openId === id ? true : undefined,
       tabIndex: focusable ? tabStop === id ? 0 : -1 : undefined,
@@ -453,7 +546,7 @@ export function DataTable<T>({
         const target = event.target as Element
         // A menu in a portal bubbles its clicks here through React, so check the real DOM too.
         if (!event.currentTarget.contains(target) || target.closest(INTERACTIVE) || window.getSelection()?.toString()) return
-        if (selectMode) return toggle(index, event.shiftKey)
+        if (picks) return toggle(index, event.shiftKey)
         if (rowHref && (event.metaKey || event.ctrlKey)) return void window.open(rowHref(row), "_blank", "noopener")
         event.currentTarget.querySelector<HTMLElement>("[data-row-open]")?.click()
       },
@@ -473,9 +566,8 @@ export function DataTable<T>({
         } else if (onRow && event.key === "Enter") {
           event.preventDefault()
           item.querySelector<HTMLElement>("[data-row-open]")?.click()
-        } else if (onRow && event.key === " " && bulkActions) {
+        } else if (onRow && event.key === " " && (bulkActions || picks)) {
           event.preventDefault()
-          if (stacked) setSelecting(true)
           toggle(index, event.shiftKey)
         }
       },
@@ -489,12 +581,31 @@ export function DataTable<T>({
       onClick={event => toggle(index, event.shiftKey)} />
   )
 
+  /** Narrow rows show selection with a tint and a bar. Screen readers get a checkbox. */
+  const pickBox = (row: T, index: number) => picks && (
+    <span className="sr-only"><Checkbox tabIndex={-1} aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))} onClick={event => toggle(index, event.shiftKey)} /></span>
+  )
+
   const failure = error && (
     <div className="flex flex-wrap items-center justify-center gap-3 p-6 text-center whitespace-normal">
       <span>{error.message}</span>
       <button ref={retry} type="button" className="min-h-11 px-3 underline" onClick={error.onRetry}>Retry</button>
     </div>
   )
+
+  /** The selected row's own buttons, floating over its right edge. */
+  const floatingActions = (row: T) => {
+    const buttons = actions?.(row)
+    return (
+      <div ref={node => { if (node && node.offsetWidth + 8 !== actionsWidth) setActionsWidth(node.offsetWidth + 8) }} data-floating-actions
+        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] px-1 shadow-[var(--shadow-base)]">
+        {opens && <IconButton size="icon-sm" label={"Open " + rowLabel(row)} icon={OPEN_ICON} onClick={() => open(row)} />}
+        {/* Two buttons, then the menu. With Open, the second quick action is only in the menu. */}
+        {buttons?.quick.slice(0, opens ? 1 : 2).map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
+        {buttons?.more}
+      </div>
+    )
+  }
 
   const first = pagination ? (pagination.page - 1) * pagination.pageSize + 1 : 0
   const atStart = !pagination || pagination.page <= 1 || loading
@@ -506,11 +617,6 @@ export function DataTable<T>({
       {stacked ? (
         <div>
           <div className="flex flex-wrap items-center gap-3 pb-2">
-            {selectMode ? <>
-              <span className="font-medium">{selected.length} selected</span>
-              <button ref={header} type="button" className="min-h-11 underline" onClick={() => setIds(new Set(rows.map(rowId)))}>Select all</button>
-              <button type="button" className="min-h-11 underline" onClick={() => { clear(); setSelecting(false) }}>Cancel</button>
-            </> : bulkActions && <button ref={selectButton} type="button" className="min-h-11 underline" disabled={!ordered.length} onClick={() => setSelecting(true)}>Select</button>}
             {columns.filter(column => column.compare || (onSortChange && column.sortable)).length > 0 && (
               <label className="ml-auto flex min-h-11 items-center gap-2">Sort
                 <select value={sort.id ? sort.id + (sort.descending ? ":descending" : ":ascending") : ""} onChange={event => {
@@ -526,13 +632,13 @@ export function DataTable<T>({
           </div>
           {failure}
           {skeleton && <div aria-hidden>{Array.from({ length: SKELETONS }, (_, row) => (
-            <div key={row} data-skeleton className="space-y-2 border-b border-[color:var(--border-default)] p-3"><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
+            <div key={row} data-skeleton className="space-y-2 border-b border-[color:var(--border-pretty)] p-3"><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
           ))}</div>}
           <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)]">
             {ordered.map((row, index) => (
-              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row flex min-h-14 items-center gap-3 border-b border-[color:var(--border-default)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", OPEN, opens || selectMode ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
-                {selectMode && checkbox(row, index)}
+              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row relative flex min-h-14 items-center gap-3 border-b border-[color:var(--border-pretty)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)] data-[selected=true]:[box-shadow:inset_3px_0_0_var(--control-focus)]", OPEN, opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
                 <div className="min-w-0 flex-1">
+                  {pickBox(row, index)}
                   {lead(row)}
                   {columns.slice(1).filter(column => !column.trailing).map(column => (
                     <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
@@ -541,32 +647,39 @@ export function DataTable<T>({
                 {columns.slice(1).filter(column => column.trailing).map(column => (
                   <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
                 ))}
-                {actions?.(row).more}
+                {floatingId === rowId(row) && floatingActions(row)}
               </li>
             ))}
           </ul>
           {!ordered.length && !loading && !error && <div role="status" className="p-6 text-center">{empty}</div>}
         </div>
       ) : (
+      <>
       <div ref={scroller} role="region" aria-label={label} tabIndex={0} onScroll={updateEdges}
         className="isolate overflow-auto bg-[color:var(--bg-card)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
         // Scroll padding keeps a focused control out from under the pinned header and columns.
-        style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: endWidth }}>
+        style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
         <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"
           style={{ width: Math.max(width, total) }}>
           <colgroup>
-            {bulkActions && <col style={{ width: checkWidth }} />}
+            {checks && <col style={{ width: checkWidth }} />}
             {columns.map((column, index) => <col key={column.id} style={{ width: widths[index] }} />)}
-            {actions && <col style={{ width: endWidth }} />}
+            {endColumn && <col style={{ width: endWidth }} />}
           </colgroup>
           <thead>
             <tr>
-              {bulkActions && <th className={HEAD + " left-0 z-3 text-center"}>
+              {checks && <th className={HEAD + " left-0 z-3 text-center"}>
                 <Checkbox ref={header} aria-label="Select all visible rows" disabled={!ordered.length}
-                  checked={all || (selected.length ? "indeterminate" : false)}
+                  checked={all || (shown.length ? "indeterminate" : false)}
                   onCheckedChange={() => {
                     anchor.current = null
-                    setIds(new Set(all ? [] : rows.map(rowId)))
+                    // Only the rows on show change. Hidden selections stay.
+                    const next = new Set(ids)
+                    for (const row of rows) {
+                      if (all) next.delete(rowId(row))
+                      else next.add(rowId(row))
+                    }
+                    setIds(next)
                   }} />
               </th>}
               {columns.map((column, index) => (
@@ -584,42 +697,46 @@ export function DataTable<T>({
                   ) : <div className="truncate">{column.label}</div>}
                 </th>
               ))}
-              {actions && <th scope="col" className={HEAD + " right-0 z-3 " + EDGE_END}><span className="sr-only">Actions</span></th>}
+              {endColumn && <th scope="col" className={narrow ? HEAD_BARE + " pointer-events-none right-0 z-3" : HEAD + " right-0 z-3 " + EDGE_END}><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
-            {failure && <tr><td colSpan={columns.length + (bulkActions ? 1 : 0) + (actions ? 1 : 0)}>
+            {failure && <tr><td colSpan={columns.length + (checks ? 1 : 0) + (endColumn ? 1 : 0)}>
               {/* Stays in view however far the table has scrolled sideways. */}
               <div className="sticky left-0" style={{ width: inner || undefined }}>{failure}</div>
             </td></tr>}
             {skeleton && Array.from({ length: SKELETONS }, (_, row) => (
               <tr key={row} aria-hidden data-skeleton>
-                {Array.from({ length: columns.length + (bulkActions ? 1 : 0) + (actions ? 1 : 0) }, (_, column) => (
-                  <td key={column} className={[density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-default)] px-3"].join(" ")}><div className={BAR} /></td>
+                {Array.from({ length: columns.length + (checks ? 1 : 0) + (endColumn ? 1 : 0) }, (_, column) => (
+                  <td key={column} className={[density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-pretty)] px-3"].join(" ")}><div className={BAR} /></td>
                 ))}
               </tr>
             ))}
             {ordered.map((row, index) => {
               const id = rowId(row)
-              const active = ids.has(id) && !!bulkActions
               const buttons = actions?.(row)
-              const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-default)]"].join(" ")
+              const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-pretty)]"].join(" ")
               return (
-                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
-                  {bulkActions && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
+                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
+                  {checks && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
                   {columns.map((column, position) => (
                     <td key={column.id}
-                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (bulkActions ? "" : " " + OPEN) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
+                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (checks ? "" : " " + OPEN + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
                       style={position === 0 ? { left: checkWidth } : undefined}>
+                      {position === 0 && pickBox(row, index)}
                       {position === 0 ? lead(row) : previewed(row, column, content(column.cell(row)))}
                     </td>
                   ))}
-                  {buttons && <td className={[cell, PINNED, "right-0 z-1 cursor-default", EDGE_END, striped ? PINNED_STRIPE : ""].join(" ")}>
-                    <div ref={index === 0 ? firstActions : undefined} className="ml-auto flex w-max items-center justify-end gap-4 px-3">
-                      {!narrow && buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
-                      {buttons.more}
-                    </div>
-                  </td>}
+                  {endColumn && (narrow ? (
+                    <td className="pointer-events-none sticky right-0 z-2 border-b border-[color:var(--border-pretty)] p-0">{floatingId === id && floatingActions(row)}</td>
+                  ) : buttons && (
+                    <td className={[cell, "sticky right-0 z-1 cursor-default", PINNED, EDGE_END, striped ? PINNED_STRIPE : ""].join(" ")}>
+                      <div ref={index === 0 ? firstActions : undefined} className="ml-auto flex w-max items-center justify-end gap-4 px-3">
+                        {buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
+                        {buttons.more}
+                      </div>
+                    </td>
+                  ))}
                 </tr>
               )
             })}
@@ -627,6 +744,7 @@ export function DataTable<T>({
         </table>
         {!ordered.length && !loading && !error && <div role="status" className="sticky left-0 p-6 text-center">{empty}</div>}
       </div>
+      </>
       )}
       {pagination && pagination.total > 0 && !error && (
         <div className="flex flex-wrap items-center justify-end gap-3 py-2">
@@ -645,16 +763,17 @@ export function DataTable<T>({
       )}
       <span role="status" data-live="load" className="sr-only">{error ? "Could not load the rows" : loading ? ordered.length ? "Updating" : "Loading" : ""}</span>
       {/* Always mounted: screen readers can miss a live region that arrives with its text already in it. */}
-      {bulkActions && <span role="status" data-live="selection" className="sr-only">{selected.length > 0 ? selected.length + " selected" : ""}</span>}
-      {bulkActions && selected.length > 0 && !error && (
+      {bulkActions && <span role="status" data-live="selection" className="sr-only">{selected.length > 0 ? selected.length + " selected" + (hidden.length ? ", " + hidden.length + " not shown" : "") : ""}</span>}
+      {/* One selected row with its actions floating on it needs no second bar. Bulk actions start at two. */}
+      {bulkActions && selected.length > 0 && !(actions && floatingId) && !error && (
         <div role="group" aria-label="Selection actions" className="sticky bottom-4 z-10 mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-[var(--shape-rounded)] bg-[color:var(--bg-always-dark)] px-4 py-2 text-[color:var(--text-on-dark)] shadow-[var(--shadow-large)]">
-          <span>{selected.length} selected</span>
-          {bulkActions(selected)}
-          {/* Stacked rows have Cancel above the list instead. */}
-          {!stacked && <button type="button" className="min-h-11 underline" onClick={() => {
+          <span>{selected.length} selected{hidden.length > 0 && `, ${hidden.length} not shown`}</span>
+          {bulkActions(selected, hidden)}
+          {narrow && <button type="button" className="min-h-11 underline" onClick={() => setIds(new Set([...ids, ...rows.map(rowId)]))}>Select all</button>}
+          <button type="button" className="min-h-11 underline" onClick={() => {
             clear()
-            header.current?.focus()
-          }}>Clear selection</button>}
+            ;(narrow ? root.current : header.current)?.focus()
+          }}>{narrow ? "Cancel" : "Clear selection"}</button>
         </div>
       )}
     </div>

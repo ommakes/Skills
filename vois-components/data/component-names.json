@@ -128,6 +128,7 @@
       { "id": "PageGrid", "shadcn": null, "registry": "vois-page-grid", "card": "page-grid", "note": "PageFrame and CollectionGrid: the page grid of vois-tokens references/grid.md." },
       { "id": "PanelLayout", "shadcn": null, "registry": "vois-panel-layout", "card": "panel-layout", "note": "Places a Panel beside the main area by the DS-PANEL rules: push when it fits, a docked overlay when it does not." },
       { "id": "Inspector", "shadcn": null, "registry": "vois-inspector", "card": "inspector", "note": "The inside of a properties pane: collapsible sections of label and control rows. Put it in a Panel." },
+      { "id": "Filters", "shadcn": null, "registry": "vois-filters", "note": "One button that holds every filter of a list, with chips for the ones in use. An icon button below sm. Rules: PATH-TABLE-FILTER-SIMPLE." },
       { "id": "DataTable", "shadcn": null, "registry": "vois-data-table", "card": "data-table", "note": "A Table with sorting, pinned header and columns, paging and bulk actions. vois-data-table has no column visibility; add it around it." },
       { "id": "SliderField", "shadcn": null, "registry": "vois-slider-field", "card": "slider-field", "note": "A slider with its label and its value in one row, for a properties pane. RangeSliderField has two ends." },
       { "id": "NumberField", "shadcn": null, "registry": "vois-number-field", "card": "number-field", "note": "A typed number with minus and plus buttons or a mark to drag. VectorField groups two to four axes." },

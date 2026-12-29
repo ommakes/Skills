@@ -41,12 +41,12 @@ A table for working through many records: scroll, sort, select and act on rows w
 
 - **BHV-DATA-TABLE-001** `native` The table body scrolls inside its own bounded area, up and down and sideways. (DS-TABLE-001, DS-TABLE-002)
 - **BHV-DATA-TABLE-002** `native` One wheel or trackpad gesture scrolls one axis only. At the top or bottom the page takes over. (DS-TABLE-014)
-- **BHV-DATA-TABLE-003** `native` Touch panning is left to the browser, which decides the axis lock. (DS-TABLE-014)
+- **BHV-DATA-TABLE-003** `native` A swipe moves one axis only. The browser pans up and down, and the table moves sideways swipes itself. (DS-TABLE-014)
 - **BHV-DATA-TABLE-004** `native` The header row stays in place while rows scroll. (DS-TABLE-002, DS-TABLE-007)
-- **BHV-DATA-TABLE-005** `native` The checkbox column and the first data column stay in place while the table scrolls sideways. (DS-TABLE-006, DS-TABLE-018)
-- **BHV-DATA-TABLE-006** `native` Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover. (DS-RESPONSIVE-016)
-- **BHV-DATA-TABLE-007** `native` A table narrower than 480px shows only the More menu.
-- **BHV-DATA-TABLE-008** `supply` The More menu repeats both quick actions, so nothing is lost on a narrow table. The component cannot add items to your menu. Add them yourself.
+- **BHV-DATA-TABLE-005** `native` The checkbox column and the first data column stay in place while the table scrolls sideways. Under 600px there is no checkbox column. (DS-TABLE-006, DS-TABLE-018)
+- **BHV-DATA-TABLE-006** `native` A wide table shows row actions on every row, in a pinned column. A narrow one shows them on the selected row, floating at its right edge. They are never hidden behind hover. (DS-RESPONSIVE-016)
+- **BHV-DATA-TABLE-007** `native` On a narrow table the selected row shows Open (where the row opens), both quick actions and the More menu.
+- **BHV-DATA-TABLE-008** `supply` A label for every row action. On a phone the icon is all a sighted person sees. The component cannot add items to your menu. Add them yourself.
 - **BHV-DATA-TABLE-009** `native` Text that does not fit is cut in the middle, keeping the start and the end, and grows back when there is room. (DS-TABLE-009)
 - **BHV-DATA-TABLE-010** `supply` Text inside your own cell markup is cut in the middle too. Wrap it in MiddleTruncate, and give each flex parent min-w-0. (DS-TABLE-009)
 - **BHV-DATA-TABLE-011** `native` Columns share spare width equally and never go below their minWidth. Past that the table scrolls sideways. (DS-TABLE-009)
@@ -55,8 +55,8 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-014** `native` Shift-click selects or clears a range of rows.
 - **BHV-DATA-TABLE-015** `native` The first column is a real button or link that opens the row. A click or tap anywhere else on the row does the same, except on a checkbox, action or menu.
 - **BHV-DATA-TABLE-041** `native` Under 600px, a table with 4 or fewer columns stacks into a list: the first column is the title, the rest sit under it, and a column marked trailing sits at the end.
-- **BHV-DATA-TABLE-042** `native` In a stacked list, selection is a mode. Select shows the checkboxes, a tap on a row toggles it, and Cancel clears and leaves.
-- **BHV-DATA-TABLE-043** `native` A new page starts at the top, and the selection does not carry over.
+- **BHV-DATA-TABLE-042** `native` Under 600px, stacked or not, a tap on a row selects it and the first column's value opens it, as does the Open button on the selected row. From the second row, the bulk bar holds Select all and Cancel. One selected row shows only its floating buttons: two at most, then the menu.
+- **BHV-DATA-TABLE-043** `native` A new page starts at the top, and the selection does not carry over unless allRows still holds the row.
 - **BHV-DATA-TABLE-044** `supply` Keeping sort, filters, page and the open row in the URL. Pass them in from your router. See PATH-TABLE-URL-STATE.
 - **BHV-DATA-TABLE-045** `supply` The record itself: a side panel, or a full page for a large record, with a back control on a phone. The table only asks you to open it. See PATH-B-ROW-OPEN and PATH-TABLE-NARROW-OPEN.
 - **BHV-DATA-TABLE-051** `native` A column can show a hover card on chosen cells, on pointer rest or keyboard focus. Clicking the cell still opens the row.
@@ -78,7 +78,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 
 - **BHV-DATA-TABLE-022** `native` The header checkbox shows none, some or all of the visible rows. (DS-A11Y-017)
 - **BHV-DATA-TABLE-023** `native` A selected row has a tint and a checked box, never a tint alone. (DS-A11Y-017)
-- **BHV-DATA-TABLE-024** `native` Rows that a filter or page change hides are dropped from the selection.
+- **BHV-DATA-TABLE-024** `native` Pass allRows and a row that a search, filter or page change hides stays selected. The bulk bar counts the hidden ones and bulkActions gets them as a second argument, so list them before you send. Without allRows, hidden rows are dropped.
 - **BHV-DATA-TABLE-025** `supply` Selecting every row across pages. See PATH-TABLE-SELECT-ALL-PAGES.
 - **BHV-DATA-TABLE-026** `native` Loading with no rows shows the real header over skeleton rows. Loading with rows keeps them, marks the table busy and says Updating.
 - **BHV-DATA-TABLE-027** `supply` An empty table says why: first use, filtered out, or no access. Pass the message and action in empty. See the PATH-TABLE-STATE-EMPTY rules.

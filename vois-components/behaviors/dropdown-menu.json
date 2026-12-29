@@ -330,6 +330,21 @@
       "rules": []
     },
     {
+      "id": "BHV-DROPDOWN-MENU-040",
+      "group": "state",
+      "text": "Under 640px the menu and its submenus open as a tray along the bottom edge over a scrim, with items 48 tall.",
+      "support": "native",
+      "evidence": "registry/scripts/data-table.test.mjs: at 390 wide with touch, the row menu spans the bottom of the screen",
+      "rules": []
+    },
+    {
+      "id": "BHV-DROPDOWN-MENU-041",
+      "group": "state",
+      "text": "Give every action item a leading icon, shown both in the dropdown and in the phone tray. Checkbox and radio items keep their check there.",
+      "support": "supply",
+      "rules": []
+    },
+    {
       "id": "BHV-DROPDOWN-MENU-030",
       "group": "state",
       "text": "A callback reports when the exit animation has finished.",

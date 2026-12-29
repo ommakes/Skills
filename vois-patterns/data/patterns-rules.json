@@ -43,7 +43,7 @@
       "source_file": "vois-patterns/references/table-list.md",
       "pattern_name": "Complex table",
       "condition": "More than 6 columns, user-chosen columns or saved views, bulk actions, inline edit, many filter dimensions, or thousands of rows.",
-      "outcome": "Toolbar with search, filter builder, columns, density, and saved views. Checkbox column and bulk bar. The table wrapper owns scroll on both axes with a bounded height, header and first column pinned, scroll locked to one axis per gesture. Dense, Regular, and Comfortable densities.",
+      "outcome": "Toolbar with search, a button per filter (a filter builder only for queries the buttons cannot say), columns, density, and saved views. Checkbox column and bulk bar. The table wrapper owns scroll on both axes with a bounded height, header and first column pinned, scroll locked to one axis per gesture. Dense, Regular, and Comfortable densities.",
       "builds_on": [
         "PATH-B",
         "JOB-DISPLAY-DATA",
@@ -83,7 +83,7 @@
       "source_file": "vois-patterns/references/table-list.md",
       "pattern_name": "Table narrow layout",
       "condition": "A table's container is narrower than the sm breakpoint value (37.5em).",
-      "outcome": "If the table has 4 or fewer columns, not counting the actions column, rows stack as list items. If it has more, the table scrolls horizontally with the first column and header row pinned.",
+      "outcome": "If the table has 4 or fewer columns, not counting the actions column, rows stack as list items. If it has more, the table scrolls horizontally with only the first column (with its selection box, if any) and the header row pinned, and the columns being filtered or sorted come right after the first.",
       "builds_on": [
         "PATH-B",
         "JOB-DISPLAY-DATA",
@@ -114,15 +114,15 @@
       "node_type": "sub_decision",
       "parent": "PATH-B",
       "source_file": "vois-patterns/references/table-list.md",
-      "pattern_name": "Row actions are always shown",
+      "pattern_name": "Row actions on wide and narrow tables",
       "condition": "A table row has actions.",
-      "outcome": "Row actions are always visible, in a column pinned to the trailing edge. Do not hide them behind hover. In a narrow table (under 480px) show only More and repeat the quick actions in its menu.",
+      "outcome": "Do not hide row actions behind hover. On a wide table they are always visible at the trailing edge, in a pinned column. On a narrow table or stacked list (PATH-B-NARROW) they take no column: tapping a row selects it, and its actions float over the trailing edge, vertically centered on that row, with a solid backing. Where the row opens a record, an Open button comes first. There are two buttons at most, then a more button for a menu that lists every action; on a phone that menu is a bottom tray. Every action in the menu has a leading icon, the same in the dropdown and in the tray. A checkbox or radio item keeps its check in that place. They leave when a second row is selected. While they show, the table leaves room at its end to scroll the last column clear of them.",
       "builds_on": [
         "PATH-B-ROW-ACTIONS",
         "DS-ANIMATION-007"
       ],
       "basis": "decision",
-      "basis_note": "Set by Om, 2026-12-11. Replaces the earlier hover reveal.",
+      "basis_note": "Set by Om, 2026-12-11. Replaces the earlier hover reveal. Tap to select with floating actions on narrow tables set by Om, 2026-12-28.",
       "evidence": []
     },
     {
@@ -1966,7 +1966,7 @@
       "source_file": "vois-patterns/references/page-templates.md",
       "rule_name": "Sort and filter position",
       "condition": "A table, list or card grid can be sorted or filtered.",
-      "outcome": "Pin Filter and Sort to the top right of the table, list or card grid, on the same row as the search field, which sits on the left. Filter is left of Sort, so Sort is the rightmost control. The position is the same at phone, tablet and desktop. On phone they stay on that top row as two compact buttons, not in a bottom bar. Other toolbar controls (Columns, row height, view toggles, Export) sit to the left of Filter. Filter opens a right panel on tablet and desktop and a full screen Drawer on phone (PATH-PAGE-OVERLAY). Where a layout has a persistent filter sidebar, the Filter button still sits top right and shows or hides the sidebar. Applied filters show as dismissible chips under the toolbar. A sortable column header may also sort (PATH-TABLE-SORT), but the Sort button must always exist, because stacked rows and card grids have no column headers. A table that cannot be sorted or filtered, such as a short summary table that links to the full list, has neither control.",
+      "outcome": "Pin Sort to the top right of the table, list or card grid, on the same row as the search field, which sits on the left. Filters sit on that row after search, one button each (PATH-TABLE-FILTER-SIMPLE). Where they do not fit, and on phone, one Filter button replaces them, left of Sort. On phone Filter and Sort stay on the top row as two icon buttons, not in a bottom bar. Other toolbar controls (Columns, row height, view toggles, Export) sit to the left of Sort. The single Filter button opens a right panel on tablet and desktop and a full screen Drawer on phone (PATH-PAGE-OVERLAY). Where a layout has a persistent filter sidebar, the Filter button still sits top right and shows or hides the sidebar. With the single Filter button, applied filters show as dismissible chips under the toolbar. A sortable column header may also sort (PATH-TABLE-SORT), but the Sort button must always exist, because stacked rows and card grids have no column headers. A table that cannot be sorted or filtered, such as a short summary table that links to the full list, has neither control.",
       "builds_on": [
         "PATH-B",
         "PATH-B-SIMPLE",
@@ -1976,7 +1976,7 @@
         "PATH-PAGE-OVERLAY"
       ],
       "basis": "decision",
-      "basis_note": "decision. Set by Om: sort and filter are always pinned top right of a table, list or card layout. This widens the \"buttons anchored top right\" line in table-list.md to lists, card grids and phone, and replaces the sticky bottom Filter and Sort bar the first Browse draft used. Two compact buttons on phone and Filter showing or hiding a persistent sidebar are Claude's proposals."
+      "basis_note": "decision. Set by Om: sort and filter are always pinned top right of a table, list or card layout. This widens the \"buttons anchored top right\" line in table-list.md to lists, card grids and phone, and replaces the sticky bottom Filter and Sort bar the first Browse draft used. Two compact buttons on phone and Filter showing or hiding a persistent sidebar are Claude's proposals. Om later set one button per filter by default, which replaces the single top right Filter button where the buttons fit."
     },
     {
       "id": "PATH-PAGE-SPLIT",
@@ -3300,8 +3300,8 @@
       "parent": null,
       "source_file": "vois-patterns/references/table-interactions.md",
       "pattern_name": "Filter builder on a complex table",
-      "condition": "A complex table has many filterable fields.",
-      "outcome": "Use rows of field, operator, value, with Add filter, Apply, and Clear filters. Keep applied filters visible as chips after the builder closes.",
+      "condition": "People need queries that one button per field cannot say, such as either-or groups or a free choice of operator, or the fields are far more than a toolbar can hold.",
+      "outcome": "Use rows of field, operator, value, with Add filter, Apply, and Clear filters. Keep applied filters visible as chips after the builder closes. Keep the buttons for the everyday filters and open the builder from a More filters button.",
       "builds_on": [
         "PATH-TABLE-FILTER-SIMPLE"
       ],
@@ -3316,15 +3316,15 @@
       "node_type": "cross_cutting_rule",
       "parent": null,
       "source_file": "vois-patterns/references/table-interactions.md",
-      "pattern_name": "Filters on a simple table",
-      "condition": "A simple table has one or two filter dimensions.",
-      "outcome": "Use a single Filter control that opens a Popover. Applied filters show as dismissible chips under the toolbar. Search sits on the left of the toolbar and Filter is pinned top right (PATH-PAGE-SORT-FILTER).",
+      "pattern_name": "One button per filter",
+      "condition": "A table, list or card grid has filters that each pick from a field's values or presets.",
+      "outcome": "Give each filter its own button on the search row, after Search. A button shows the field name, then the chosen value once set, and opens a Popover with that field's choices, presets included (such as 30 days or more). A choice applies at once, and Clear filters removes them all. When the buttons do not fit on one row, use one Filter button with a count instead. Below the sm width that button is always an icon button named Filters, with the count as a badge. It opens a Drawer with the same controls, and applied filters show as dismissible chips under the toolbar.",
       "builds_on": [
         "PATH-B",
         "JOB-OVERLAY-INTERACTION"
       ],
-      "basis": "observed",
-      "basis_note": "observed.",
+      "basis": "decision",
+      "basis_note": "decision. Set by Om: one button per filter by default. When it collapses to one Filter button is Claude's proposal.",
       "evidence": [
         "https://mobbin.com/screens/406b9908-584c-4f05-8432-abd77533bfa4",
         "https://mobbin.com/screens/5b7f8ac3-1059-401f-a3ee-88e553391166"
@@ -3416,8 +3416,8 @@
       "parent": null,
       "source_file": "vois-patterns/references/table-interactions.md",
       "pattern_name": "Selection on a narrow screen",
-      "condition": "A narrow list has bulk actions.",
-      "outcome": "Selection is a mode. An explicit Select action enters it, and the checkbox column appears only then. The header shows \"N selected\" with Select all and Cancel. The bulk bar sits at the bottom of the screen with 2 to 4 actions, the destructive one last and in the destructive color. A destructive action confirms with the count before it runs. Leaving the mode clears the selection.",
+      "condition": "A table has bulk actions and is below the sm container width, whether its rows stack or it scrolls sideways.",
+      "outcome": "A tap on a row selects it. There is no checkbox column and no Select button: a selected row shows a tint and a bar at its leading edge, and screen readers get a checkbox. With one row selected, its actions float at the trailing edge, centered on the row (PATH-B-ROW-ACTIONS-REVEAL), and no bulk bar shows. Further taps add rows. From the second row the bulk bar sits at the bottom of the screen with the count, 2 to 4 actions (the destructive one last and in the destructive color), Select all and Cancel. A destructive action confirms with the count before it runs. The first-column name still opens the record, and so does the Open button among the floating actions.",
       "builds_on": [
         "PATH-TABLE-SELECT-CHECKBOX",
         "PATH-TABLE-BULK-BAR",
@@ -3534,6 +3534,21 @@
         "https://mobbin.com/screens/b1f51bfb-4b7f-4d77-a7ce-9a1568db223e",
         "https://mobbin.com/screens/ff3024b1-5264-483e-afa7-460a0224ff89"
       ]
+    },
+    {
+      "id": "PATH-TABLE-SELECT-FILTERED",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/table-interactions.md",
+      "pattern_name": "Selection across filters",
+      "condition": "Rows are selected and the person searches or filters.",
+      "outcome": "Keep the rows selected, so a group can be built over several searches. The bulk bar says how many selected rows are not shown. Before an action that sends, changes or exports, list the hidden ones by name, or the first few and a count, and let the person remove them.",
+      "builds_on": [
+        "PATH-TABLE-SELECT-CHECKBOX",
+        "PATH-TABLE-BULK-BAR"
+      ],
+      "basis": "decision",
+      "basis_note": "decision. Set by Om."
     },
     {
       "id": "PATH-TABLE-SELECT-ALL-PAGES",

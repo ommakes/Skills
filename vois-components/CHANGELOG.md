@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.82.0] - 2026-12-28
+
+### Changed
+- `Filters` (`vois-filters`): one button for every filter of a list, and chips for those in use.
+- DataTable: under 600px at most two buttons float before the more menu, and the bulk bar starts at two selected rows.
+- DropdownMenu: under 640px it opens as a bottom tray.
+- DropdownMenu: every action item has a leading icon.
+- Data table behavior card: Open leads the floating row actions on a phone.
+
+---
+
+## [1.81.0] - 2026-12-28
+
+### Changed
+- Data table behavior card: tap to select and floating row actions on a phone, and one axis per swipe.
+
+---
+
+## [1.80.0] - 2026-12-28
+
+### Changed
+- Data table behavior card: `allRows` keeps the selection through search and filters (`BHV-DATA-TABLE-024`, `043`), and a narrow table shows checkboxes only while selecting (`005`, `042`).
+
+## [1.79.0] - 2026-12-28
+
+### Changed
+- Data table behavior card (`BHV-DATA-TABLE-006`): row actions are pinned in a column on a wide table and float over the row on a narrow one.
+
 ## [1.78.0] - 2026-12-27
 
 ### Changed

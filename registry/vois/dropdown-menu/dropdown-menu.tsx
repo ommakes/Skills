@@ -43,6 +43,9 @@
 // Escape closes the menu, even one pressed while the submenu is still fading. DropdownMenuSub is controlled inside for
 // this, and still takes open, defaultOpen and onOpenChange as before.
 //
+// Phones: under 640px every menu, and every submenu, opens as a tray along the bottom edge over a scrim, with 48 tall
+// items. It is CSS only, so focus, keys and dismissal are the same as on a wide screen.
+//
 // Serves vois-components JOB-EXPOSE-ACTIONS (a set of actions behind one trigger). For choosing a value for a field,
 // use the Select.
 import * as React from "react"
@@ -63,7 +66,16 @@ function ChevronRight(props: React.ComponentProps<"svg">) {
 
 // Radix waits for the close animation before it unmounts the menu, so the fade needs keyframes.
 const menuKeyframes =
-  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-fade-in{from{opacity:0}}@keyframes vois-menu-fade-out{to{opacity:0}}"
+  "@keyframes vois-menu-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-menu-fade-in{from{opacity:0}}@keyframes vois-menu-fade-out{to{opacity:0}}" +
+  // Under 640px a menu is a tray at the bottom of the screen [PATH-D]. Radix places the menu in a fixed wrapper with
+  // inline styles. A filling animation ranks above inline styles, so it moves the wrapper without an override flag. The
+  // rules for the menu are unlayered, so they beat its utility classes. The shadow spread is the scrim.
+  "@media (max-width:39.9375em){[data-radix-popper-content-wrapper]:has(>[data-slot^=dropdown-menu]){animation:vois-menu-tray-place var(--motion-duration-instant) both}" +
+  "[data-radix-popper-content-wrapper]>[data-slot^=dropdown-menu]{width:100%;max-width:none;max-height:80dvh;border-width:1px 0 0;border-radius:var(--shape-rounded) var(--shape-rounded) 0 0;padding-bottom:calc(var(--space-padding-x-small) + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax var(--bg-overlay-dark)}" +
+  "[data-radix-popper-content-wrapper]>[data-slot^=dropdown-menu] [role^=menuitem]{min-height:48px}}" +
+  "@media (max-width:39.9375em) and (prefers-reduced-motion:no-preference){[data-radix-popper-content-wrapper]>[data-slot^=dropdown-menu][data-state=open]{animation:vois-menu-tray-in var(--motion-duration-base) var(--motion-ease-standard)}}" +
+  "@keyframes vois-menu-tray-place{from,to{transform:none;top:auto;right:0;bottom:0;left:0;min-width:0}}" +
+  "@keyframes vois-menu-tray-in{from{transform:translateY(100%)}}"
 
 const surface = [
   "z-[var(--z-dropdown)] min-w-[8rem] overflow-x-hidden overflow-y-auto p-[var(--space-padding-x-small)]",

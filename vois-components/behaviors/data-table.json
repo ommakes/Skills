@@ -109,7 +109,7 @@
     {
       "id": "BHV-DATA-TABLE-003",
       "group": "interaction",
-      "text": "Touch panning is left to the browser, which decides the axis lock.",
+      "text": "A swipe moves one axis only. The browser pans up and down, and the table moves sideways swipes itself.",
       "support": "native",
       "evidence": "data-table.tsx: no touch handlers",
       "rules": [
@@ -130,7 +130,7 @@
     {
       "id": "BHV-DATA-TABLE-005",
       "group": "interaction",
-      "text": "The checkbox column and the first data column stay in place while the table scrolls sideways.",
+      "text": "The checkbox column and the first data column stay in place while the table scrolls sideways. Under 600px there is no checkbox column.",
       "support": "native",
       "evidence": "data-table.tsx: sticky left cells, with an edge shadow while content is under them",
       "rules": [
@@ -141,7 +141,7 @@
     {
       "id": "BHV-DATA-TABLE-006",
       "group": "interaction",
-      "text": "Row actions are always shown, pinned to the right edge of every row. They are never hidden behind hover.",
+      "text": "A wide table shows row actions on every row, in a pinned column. A narrow one shows them on the selected row, floating at its right edge. They are never hidden behind hover.",
       "support": "native",
       "evidence": "data-table.tsx: sticky right cell",
       "rules": [
@@ -151,7 +151,7 @@
     {
       "id": "BHV-DATA-TABLE-007",
       "group": "interaction",
-      "text": "A table narrower than 480px shows only the More menu.",
+      "text": "On a narrow table the selected row shows Open (where the row opens), both quick actions and the More menu.",
       "support": "native",
       "evidence": "data-table.tsx: quick actions are not rendered when narrow",
       "rules": []
@@ -159,7 +159,7 @@
     {
       "id": "BHV-DATA-TABLE-008",
       "group": "interaction",
-      "text": "The More menu repeats both quick actions, so nothing is lost on a narrow table.",
+      "text": "A label for every row action. On a phone the icon is all a sighted person sees.",
       "support": "supply",
       "note": "The component cannot add items to your menu. Add them yourself.",
       "rules": []
@@ -237,7 +237,7 @@
     {
       "id": "BHV-DATA-TABLE-042",
       "group": "interaction",
-      "text": "In a stacked list, selection is a mode. Select shows the checkboxes, a tap on a row toggles it, and Cancel clears and leaves.",
+      "text": "Under 600px, stacked or not, a tap on a row selects it and the first column's value opens it, as does the Open button on the selected row. From the second row, the bulk bar holds Select all and Cancel. One selected row shows only its floating buttons: two at most, then the menu.",
       "support": "native",
       "evidence": "data-table.tsx: selectMode",
       "rules": []
@@ -245,7 +245,7 @@
     {
       "id": "BHV-DATA-TABLE-043",
       "group": "interaction",
-      "text": "A new page starts at the top, and the selection does not carry over.",
+      "text": "A new page starts at the top, and the selection does not carry over unless allRows still holds the row.",
       "support": "native",
       "evidence": "data-table.tsx: effects on page and rows",
       "rules": []
@@ -357,7 +357,7 @@
     {
       "id": "BHV-DATA-TABLE-024",
       "group": "state",
-      "text": "Rows that a filter or page change hides are dropped from the selection.",
+      "text": "Pass allRows and a row that a search, filter or page change hides stays selected. The bulk bar counts the hidden ones and bulkActions gets them as a second argument, so list them before you send. Without allRows, hidden rows are dropped.",
       "support": "native",
       "evidence": "data-table.tsx: effect on rows",
       "rules": []

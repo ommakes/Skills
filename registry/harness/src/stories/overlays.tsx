@@ -60,6 +60,10 @@ export const alertDialog: Story = {
   states: { open: { expect: "[role=alertdialog]" } },
 }
 
+function Glyph({ d }: { d: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+}
+
 export const dropdownMenu: Story = {
   title: "Dropdown menu",
   items: ["vois-dropdown-menu"],
@@ -70,9 +74,9 @@ export const dropdownMenu: Story = {
         <DropdownMenuContent className="w-60" align="start">
           <DropdownMenuLabel>Document</DropdownMenuLabel>
           <DropdownMenuGroup>
-            <DropdownMenuItem>Rename<DropdownMenuShortcut>F2</DropdownMenuShortcut></DropdownMenuItem>
-            <DropdownMenuItem>Duplicate</DropdownMenuItem>
-            <DropdownMenuItem disabled>Move (unavailable)</DropdownMenuItem>
+            <DropdownMenuItem><Glyph d="M4 20h4L19 9l-4-4L4 16z" />Rename<DropdownMenuShortcut>F2</DropdownMenuShortcut></DropdownMenuItem>
+            <DropdownMenuItem><Glyph d="M9 9h11v12H9z M15 6V3H4v12h2" />Duplicate</DropdownMenuItem>
+            <DropdownMenuItem disabled><Glyph d="M5 12h14 M13 6l6 6-6 6" />Move (unavailable)</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuCheckboxItem checked>Show comments</DropdownMenuCheckboxItem>
@@ -84,13 +88,13 @@ export const dropdownMenu: Story = {
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger><Glyph d="M12 15V4 M7 9l5-5 5 5 M5 20h14" />Share</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuItem>Copy link</DropdownMenuItem>
-              <DropdownMenuItem>Email</DropdownMenuItem>
+              <DropdownMenuItem><Glyph d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />Copy link</DropdownMenuItem>
+              <DropdownMenuItem><Glyph d="M3 5h18v14H3z M3 7l9 6 9-6" />Email</DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive"><Glyph d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13" />Delete</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     )
