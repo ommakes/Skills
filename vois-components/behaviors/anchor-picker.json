@@ -123,6 +123,14 @@
       "rules": [
         "DS-A11Y-001"
       ]
+    },
+    {
+      "id": "BHV-ANCHOR-PICKER-012",
+      "group": "keyboard",
+      "text": "An onKeyDown on the picker runs before the arrow keys move. preventDefault in it stops the move.",
+      "support": "native",
+      "evidence": "registry/vois/anchor-picker/anchor-picker.tsx: the built-in keys are composed with the caller's onKeyDown",
+      "rules": []
     }
   ],
   "mistakes": [

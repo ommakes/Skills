@@ -41,10 +41,13 @@ export function wrapDegrees(deg: number): number {
 
 /**
  * Reads a typed number: "1,200.5", " 40 % ", "-3", "−3" (a real minus sign) or ".5". Null when there is no number,
- * so the caller puts the old value back. A comma is read as a thousands mark, not a decimal point.
+ * so the caller puts the old value back. A comma before exactly three digits is a thousands mark ("1,200"). A lone
+ * comma anywhere else, or after a zero, is a decimal point ("1,5", "0,125"), as much of the world types it.
  */
 export function parseNumber(text: string): number | null {
-  const t = text.trim().replace(/−/g, "-").replace(/,(?=\d{3}(?!\d))/g, "")
+  const signed = text.trim().replace(/−/g, "-")
+  const decimal = /^[^,.]*,[^,.]*$/.test(signed) && (/,(?!\d{3}(?!\d))\d/.test(signed) || /(?:^|\D)0?,\d/.test(signed))
+  const t = decimal ? signed.replace(",", ".") : signed.replace(/,(?=\d{3}(?!\d))/g, "")
   const m = /^[^\d.+-]*([+-]?(?:\d+\.?\d*|\.\d+))\D*$/.exec(t)
   if (!m) return null
   const n = Number(m[1])
@@ -206,4 +209,22 @@ export function usePointerDrag({
 /** True when the element sits in right-to-left text. */
 export function isRtl(el: Element): boolean {
   return getComputedStyle(el).direction === "rtl"
+}
+
+/**
+ * Calls `reset` when the form around the element is reset. A value held in React is not put back by the browser, so a
+ * control that posts through a hidden input has to do it itself.
+ */
+export function useFormReset(ref: React.RefObject<HTMLInputElement | null>, reset: () => void) {
+  const saved = React.useRef(reset)
+  React.useLayoutEffect(() => {
+    saved.current = reset
+  })
+  React.useEffect(() => {
+    const form = ref.current?.form
+    if (!form) return
+    const run = (event: Event) => window.setTimeout(() => !event.defaultPrevented && saved.current())
+    form.addEventListener("reset", run)
+    return () => form.removeEventListener("reset", run)
+  }, [ref])
 }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Carousel and anchor picker: your own `onClick` or `onKeyDown` now runs alongside the built-in behavior instead of replacing it. `preventDefault` stops the built-in part.
+- Number field and slider field: a typed decimal comma ("1,5") is read, where it was thrown away before.
+- Color picker, color field and swatch picker: new `name` and `form` props post the value with a form.
 - Amount field: a pasted amount with a currency sign or separators ("$1,234.50") is now taken, and a paste replaces the value.
 - Avatar upload: with `name` set, the form now gets the accepted file. It arrived empty before.
 - Likert battery: arrow keys no longer jump to the next statement. Enter, Space or a click finishes one.

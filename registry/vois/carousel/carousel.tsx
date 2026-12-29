@@ -251,7 +251,7 @@ function ArrowRight(props: React.ComponentProps<"svg">) {
 const endLook =
   "aria-disabled:border-[color:var(--border-state-disabled)] aria-disabled:bg-[color:var(--action-secondary-disabled)] aria-disabled:text-[color:var(--text-state-disabled)]"
 
-function CarouselPrevious({ className, variant = "outline", size = "icon", ...props }: React.ComponentProps<typeof Button>) {
+function CarouselPrevious({ className, variant = "outline", size = "icon", onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
   return (
     <Button
@@ -265,7 +265,11 @@ function CarouselPrevious({ className, variant = "outline", size = "icon", ...pr
         className
       )}
       aria-disabled={!canScrollPrev ? true : undefined}
-      onClick={scrollPrev}
+      // The caller's handler runs first; preventDefault there stops the scroll.
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) scrollPrev()
+      }}
       {...props}
     >
       <ArrowLeft />
@@ -274,7 +278,7 @@ function CarouselPrevious({ className, variant = "outline", size = "icon", ...pr
   )
 }
 
-function CarouselNext({ className, variant = "outline", size = "icon", ...props }: React.ComponentProps<typeof Button>) {
+function CarouselNext({ className, variant = "outline", size = "icon", onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
   return (
     <Button
@@ -288,7 +292,11 @@ function CarouselNext({ className, variant = "outline", size = "icon", ...props 
         className
       )}
       aria-disabled={!canScrollNext ? true : undefined}
-      onClick={scrollNext}
+      // The caller's handler runs first; preventDefault there stops the scroll.
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) scrollNext()
+      }}
       {...props}
     >
       <ArrowRight />

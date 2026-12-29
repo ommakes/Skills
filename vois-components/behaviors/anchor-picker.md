@@ -33,6 +33,7 @@ Pick one of nine points on a box, such as a transform origin, an image crop or a
 ## Keyboard
 
 - **BHV-ANCHOR-PICKER-005** `native` The arrow keys move on the grid and choose as they go. Up and Down change the row. They stop at the edges. (DS-A11Y-023)
+- **BHV-ANCHOR-PICKER-012** `native` An onKeyDown on the picker runs before the arrow keys move. preventDefault in it stops the move.
 
 ## Focus
 

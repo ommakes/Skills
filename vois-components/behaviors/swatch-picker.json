@@ -128,9 +128,10 @@
     {
       "id": "BHV-SWATCH-PICKER-010",
       "group": "state",
-      "text": "With a name, the chosen value is submitted with the form.",
-      "support": "supply",
-      "note": "SwatchPicker takes no name, and its radio group renders in a portal outside the form, so nothing is submitted. Add a hidden input with the value.",
+      "text": "With a name, the chosen value is submitted with the form, and a form reset puts the default back.",
+      "support": "native",
+      "evidence": "registry/vois/swatch-picker/swatch-picker.tsx: name renders a hidden input, reset by useFormReset",
+      "note": "The value goes through a hidden input beside the trigger.",
       "rules": []
     },
     {

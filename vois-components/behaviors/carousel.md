@@ -35,6 +35,7 @@ A row or column of slides that the person moves through one at a time, with Prev
 
 - **BHV-CAROUSEL-001** `supply` The Previous and Next buttons move one slide, and a press at the end of the run does nothing. Embla has no buttons. vois-carousel's buttons call scrollPrev and scrollNext.
 - **BHV-CAROUSEL-002** `native` Dragging or swiping moves the slides, and they settle on a slide.
+- **BHV-CAROUSEL-017** `native` An onClick on CarouselPrevious or CarouselNext runs before the slide moves. preventDefault in it stops the move.
 
 ## Keyboard
 

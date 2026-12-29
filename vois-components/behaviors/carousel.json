@@ -167,6 +167,14 @@
         "DS-ICON-003",
         "DS-A11Y-007"
       ]
+    },
+    {
+      "id": "BHV-CAROUSEL-017",
+      "group": "interaction",
+      "text": "An onClick on CarouselPrevious or CarouselNext runs before the slide moves. preventDefault in it stops the move.",
+      "support": "native",
+      "evidence": "registry/vois/carousel/carousel.tsx: the built-in scroll is composed with the caller's onClick",
+      "rules": []
     }
   ],
   "mistakes": [

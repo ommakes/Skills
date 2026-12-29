@@ -242,8 +242,9 @@ test("a field that is invalid on first render does not shake", { skip }, async (
   await page.close();
 });
 
-// Three more form behaviors on their own page: pasting into vois-amount-field, the file vois-avatar-upload hands to a
-// form, and the keyboard in vois-questionnaire's LikertBattery. They live here so the port to public needs no new file.
+// More form and input behaviors on their own page: amount paste, the avatar and color form values, the Likert keyboard,
+// comma decimals, and callers' own handlers on the carousel and anchor picker. They live here so the port to public
+// needs no new file.
 describe("form behaviors", () => {
 const ENTRY = `
 import * as React from "react"
@@ -251,6 +252,14 @@ import { createRoot } from "react-dom/client"
 import { AmountField, pastedAmount } from "@/components/ui/amount-field"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { LikertBattery } from "@/components/ui/questionnaire/likert-battery"
+import { AnchorPicker } from "@/components/ui/anchor-picker"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext } from "@/components/ui/carousel"
+import { ColorField, ColorPicker } from "@/components/ui/color-picker"
+import { NumberField } from "@/components/ui/number-field"
+import { SwatchPicker } from "@/components/ui/swatch-picker"
+import { parseNumber } from "@/lib/control-logic"
+window.parseNumber = parseNumber
+window.calls = []
 
 window.pastedAmount = pastedAmount
 
@@ -269,7 +278,33 @@ function Battery() {
   window.__battery = value
   return <LikertBattery name="b" legend="Rate" statements={["One", "Two", "Three"]} labels={["v1", "v2", "v3", "v4", "v5"]} value={value} onChange={setValue} />
 }
-const cases = { amount: <AmountField aria-label="Amount" locale="en-US" />, avatar: <Avatar />, battery: <Battery /> }
+const GROUPS = [{ label: "Brand", swatches: [{ value: "red", label: "Red", color: "#ff0000" }, { value: "blue", label: "Blue", color: "#0000ff" }] }]
+const track = { display: "flex", width: 300 }, slide = { flex: "0 0 300px" }
+function Handlers({ stop }) {
+  const own = (name) => (e) => { window.calls.push(name); if (stop) e.preventDefault() }
+  return (
+    <>
+      <AnchorPicker aria-label="Anchor" defaultValue="center" onKeyDown={own("key")} />
+      <Carousel setApi={(api) => { window.api = api }}>
+        <CarouselContent style={track}><CarouselItem style={slide}>1</CarouselItem><CarouselItem style={slide}>2</CarouselItem></CarouselContent>
+        <CarouselNext onClick={own("click")} />
+      </Carousel>
+    </>
+  )
+}
+const cases = {
+  amount: <AmountField aria-label="Amount" locale="en-US" />, avatar: <Avatar />, battery: <Battery />,
+  handlers: <Handlers />, stopped: <Handlers stop />,
+  posts: (
+    <form id="form">
+      <ColorPicker aria-label="Picker" name="picker" defaultValue="#112233" />
+      <ColorField aria-label="Field" panelLabel="Field color" name="field" defaultValue="#445566" />
+      <SwatchPicker aria-label="Swatch" name="swatch" groups={GROUPS} defaultValue="red" />
+      <NumberField aria-label="Qty" step={0.1} defaultValue={2} />
+      <button type="reset">Reset</button>
+    </form>
+  ),
+}
 createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)])
 `;
 
@@ -402,4 +437,49 @@ test("LikertBattery: one click answers and moves on, and a click on the chosen p
   assert.equal(await openStatement(page), "Two");
   await page.close();
 });
+
+  for (const [name, stopped] of [["handlers", false], ["stopped", true]]) {
+    test(`a caller's own handler runs on the anchor picker and carousel${stopped ? ", and preventDefault stops the built-in one" : " without replacing the built-in one"}`, { skip }, async () => {
+      const page = await open(name);
+      await page.getByRole("radiogroup", { name: "Anchor" }).getByRole("radio", { checked: true }).focus();
+      await press(page, "ArrowRight");
+      const chosen = await page.getByRole("radio", { checked: true }).getAttribute("aria-label");
+      await page.getByRole("button", { name: "Next slide" }).click();
+      await page.waitForTimeout(100);
+      assert.deepEqual(await page.evaluate(() => window.calls), ["key", "click"]);
+      assert.equal(await page.evaluate(() => window.api.selectedScrollSnap()), stopped ? 0 : 1);
+      assert.equal(/center right|right center|^right$/i.test(chosen), !stopped, chosen);
+      await page.close();
+    });
+  }
+
+  test("a number typed with a decimal comma is read, and thousands commas still are", { skip }, async () => {
+    const page = await open("posts");
+    const read = (text) => page.evaluate((text) => window.parseNumber(text), text);
+    for (const [text, want] of [["1,5", 1.5], ["12,34", 12.34], ["0,125", 0.125], [",5", 0.5], ["1,200", 1200], ["1,200.5", 1200.5], ["1,000,000", 1000000], ["5,", 5], ["$1,5", 1.5], ["1,2,3", null], ["1.5,2", null]]) {
+      assert.equal(await read(text), want, text);
+    }
+    const qty = page.getByRole("spinbutton", { name: "Qty" });
+    await qty.fill("1,5");
+    await qty.press("Enter");
+    assert.equal(await qty.inputValue(), "1.5");
+    await page.close();
+  });
+
+  test("the color picker, color field and swatch picker post with a form and go back on reset", { skip }, async () => {
+    const page = await open("posts");
+    const data = () => page.evaluate(() => Object.fromEntries(["picker", "field", "swatch"].map((k) => [k, new FormData(document.getElementById("form")).get(k)])));
+    const start = { picker: "#112233", field: "#445566", swatch: "red" };
+    assert.deepEqual(await data(), start);
+    const hex = page.getByRole("textbox", { name: "Hex color" });
+    await hex.fill("#abcdef");
+    await hex.press("Enter");
+    await page.getByRole("button", { name: "Swatch" }).click();
+    await page.getByRole("radio", { name: "Blue" }).click();
+    assert.deepEqual(await data(), { ...start, picker: "#abcdef", swatch: "blue" });
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.waitForTimeout(50);
+    assert.deepEqual(await data(), start);
+    await page.close();
+  });
 });
