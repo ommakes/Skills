@@ -6,26 +6,61 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/h
 
 const useLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
 
+// Every truncated string shares one observer and one canvas. A table has hundreds of them, so each batch reads
+// all the sizes first and writes all the text after. Reading and writing in turn lays the page out again each time.
+type Fit = (room: number) => () => void
+const fitters = new Map<Element, Fit>()
+let watcher: ResizeObserver | undefined
+let pen: CanvasRenderingContext2D | undefined
+
+function watch(element: Element, fit: Fit) {
+  if (!watcher) {
+    watcher = new ResizeObserver(entries => {
+      const writes = entries.map(entry => fitters.get(entry.target)?.(entry.contentRect.width))
+      writes.forEach(write => write?.())
+    })
+    // A web font that arrives late changes every width. Observing again reports each box afresh.
+    document.fonts.addEventListener("loadingdone", () => fitters.forEach((_, box) => {
+      watcher!.unobserve(box)
+      watcher!.observe(box)
+    }))
+  }
+  fitters.set(element, fit)
+  // The first report comes after layout and before paint, so the cut text is what first appears.
+  watcher.observe(element)
+  return () => {
+    fitters.delete(element)
+    watcher!.unobserve(element)
+  }
+}
+
 /** Keeps the start and the end of a string and cuts the middle. Screen readers get the whole string. */
 export function MiddleTruncate({ text }: { text: string }) {
   const box = React.useRef<HTMLSpanElement>(null)
-  const [shown, show] = React.useState(text)
+  const visible = React.useRef<HTMLSpanElement>(null)
 
   useLayoutEffect(() => {
     const element = box.current!
-    const context = document.createElement("canvas").getContext("2d")!
-    const graphemes = typeof Intl.Segmenter === "function"
-      ? Array.from(new Intl.Segmenter().segment(text), part => part.segment)
-      : Array.from(text)
+    let graphemes: string[] | undefined
     const cut = (keep: number) =>
-      graphemes.slice(0, Math.ceil(keep / 2)).join("") + "…" + graphemes.slice(graphemes.length - Math.floor(keep / 2)).join("")
-    function fit() {
+      graphemes!.slice(0, Math.ceil(keep / 2)).join("") + "…" + graphemes!.slice(graphemes!.length - Math.floor(keep / 2)).join("")
+    // Changes the text node React made, so React can still update it.
+    const show = (value: string) => () => {
+      visible.current!.firstChild!.nodeValue = value
+      if (value === text) element.removeAttribute("title")
+      else element.title = text
+    }
+    return watch(element, room => {
       const style = getComputedStyle(element)
+      const context = (pen ??= document.createElement("canvas").getContext("2d")!)
       context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
       context.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing
-      const room = element.getBoundingClientRect().width
       const fits = (value: string) => context.measureText(value).width <= room + 0.5
       if (!room || fits(text)) return show(text)
+      // Split only the strings that need cutting.
+      graphemes ??= typeof Intl.Segmenter === "function"
+        ? Array.from(new Intl.Segmenter().segment(text), part => part.segment)
+        : Array.from(text)
       let low = 0
       let high = graphemes.length - 1
       while (low < high) {
@@ -33,25 +68,17 @@ export function MiddleTruncate({ text }: { text: string }) {
         if (fits(cut(middle))) low = middle
         else high = middle - 1
       }
-      show(cut(low))
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(element)
-    document.fonts.addEventListener("loadingdone", fit)
-    return () => {
-      observer.disconnect()
-      document.fonts.removeEventListener("loadingdone", fit)
-    }
+      return show(cut(low))
+    })
   }, [text])
 
   return (
-    <span ref={box} data-slot="middle-truncate" title={shown === text ? undefined : text}
+    <span ref={box} data-slot="middle-truncate"
       className="relative block min-w-0 overflow-hidden whitespace-nowrap">
       <span className="sr-only">{text}</span>
       {/* The full string, unseen, keeps the box as wide as the text wants, so it can grow back. */}
       <span aria-hidden className="invisible">{text}</span>
-      <span aria-hidden data-slot="middle-truncate-text" className="absolute inset-0">{shown}</span>
+      <span ref={visible} aria-hidden data-slot="middle-truncate-text" className="absolute inset-0">{text}</span>
     </span>
   )
 }

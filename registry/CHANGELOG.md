@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Data table: cut text is much cheaper to draw. All truncated strings share one size watcher and one canvas, and no longer re-render to show the cut. In our test on a slowed processor, the work to load 500 rows halved. No visible change.
 - XY pad (also in the color picker, gradient editor and control panel): its two sliders are 24 square, the smallest target WCAG allows. Nothing looks different.
 - Step slider: the thumb now comes right after the input in the markup, so the accessibility check can see the focus ring it already drew.
 - Tray: the DOM motion moved to `tray-motion.ts`, which the registry item now installs beside `tray.tsx`. Opening and closing a relocated button share one setup. No behavior change.
