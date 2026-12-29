@@ -77,7 +77,7 @@ building fresh, not just the bare rule text:**
 | `references/typography.md` | Headings, body text, type scale, fonts, fluid type that zooms, copy punctuation | `[DS-TYPOGRAPHY]` |
 | `references/color.md` | Color tokens, OKLCH, dark mode, light-dark() | `[DS-COLOR]` |
 | `references/components.md` | Component variants, cva, modals/dialogs, accordions | `[DS-COMPONENT]` `[DS-MODAL]` |
-| `references/shape.md` | Choosing corner shape: shape roles before numbers, fixed vs proportional vs elliptical vs capsule, large visual surfaces, continuous corners | `[DS-SHAPE]` |
+| `references/shape.md` | Choosing corner shape: shape roles before numbers, base multiples vs size-scaled vs elliptical vs capsule, large visual surfaces, continuous corners | `[DS-SHAPE]` |
 | `references/surfaces.md` | Border radius, optical alignment, shadows vs. borders, image outlines, enter/exit choreography, icon transitions | `[DS-SURFACE]` |
 | `references/elevation.md` | Shadow/elevation tiers, layers, state changes, dark mode, docked panels, modal scrim, z-index pairing. The element map is `data/elevation-map.json` | `[DS-ELEVATION]` |
 | `references/glass.md` | Frosted glass (opt-in): where it goes, the three tiers, the `-webkit-` twin, blur tokens, fallback first, worst-case contrast, Figma setup, edge fade (tapering blur under sticky chrome) | `[DS-GLASS]` |
@@ -126,7 +126,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Quotes are curly, not straight `[DS-TYPOGRAPHY-010]`
 
 **Color**
-- [ ] Every corner uses a shape role chosen for the component, not a one-off radius: controls fixed, tags and chips pill, and only visual surfaces that resize with the layout responsive (structural UI stays fixed) `[DS-SHAPE-001]` `[DS-SHAPE-002]` `[DS-SHAPE-003]` `[DS-SHAPE-005]`
+- [ ] Every corner uses a shape role chosen for the component, not a one-off radius: controls fixed, tags and chips pill, and only visual surfaces that resize with the layout responsive (structural UI stays fixed) `[DS-SHAPE-001]` `[DS-SHAPE-002]` `[DS-SHAPE-003]` `[DS-SHAPE-005]` `[DS-SHAPE-010]`
 - [ ] No hardcoded hex values `[DS-COLOR-001]`
 - [ ] Status uses the `info`/`positive`/`negative`/`notice` role tokens, never a palette class or stock variant `[DS-COLOR-008]`
 - [ ] No raw Tailwind palette classes where tokens exist `[DS-COLOR-002]`
