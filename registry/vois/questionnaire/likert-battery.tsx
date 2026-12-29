@@ -20,6 +20,11 @@ export interface LikertBatteryProps {
 }
 
 /** One statement open at a time. Answering moves on to the next unanswered one. */
+/** The point of the scale a radio stands for, or null when the target is not one. */
+function radioValue(target: EventTarget): number | null {
+  return target instanceof HTMLButtonElement && target.getAttribute("role") === "radio" ? Number(target.value) : null;
+}
+
 export function LikertBattery({
   name, legend, helper, requirementLabel, statements, labels, value, onChange, copy = defaultCopy, required, className,
 }: LikertBatteryProps) {
@@ -30,11 +35,17 @@ export function LikertBattery({
   const [open, setOpen] = React.useState(firstOpen);
   const [msg, setMsg] = React.useState("");
   const headers = React.useRef<(HTMLButtonElement | null)[]>([]);
+  // Arrow keys in a radio group select as they move, so an answer picked that way is not yet a finished one.
+  const arrowing = React.useRef(false);
 
   function answer(i: number, n: number) {
     const next = [...answers];
     next[i] = n;
     onChange(next);
+    if (!arrowing.current) advance(i, next);
+  }
+
+  function advance(i: number, next: (number | null)[]) {
     const nextIdx = next.findIndex((a, k) => a === null && k !== i);
     if (nextIdx === -1) {
       setOpen(-1);
@@ -85,7 +96,22 @@ export function LikertBattery({
                   </span>
                 </button>
               </h4>
-              <div id={`${uid}-p-${i}`} role="region" aria-labelledby={`${uid}-h-${i}`} hidden={!isOpen} className="px-[var(--space-16)] pb-[var(--space-16)]">
+              <div id={`${uid}-p-${i}`} role="region" aria-labelledby={`${uid}-h-${i}`} hidden={!isOpen} className="px-[var(--space-16)] pb-[var(--space-16)]"
+                onKeyDownCapture={(e) => {
+                  arrowing.current = e.key.startsWith("Arrow");
+                  const n = radioValue(e.target);
+                  // Enter always finishes. Space on an unchecked point also clicks it, which finishes by itself.
+                  if (n === null || !(e.key === "Enter" || (e.key === " " && n === a))) return;
+                  e.preventDefault();
+                  if (!e.repeat) answer(i, n);
+                }}
+                onKeyUpCapture={() => { arrowing.current = false; }}
+                onPointerDownCapture={() => { arrowing.current = false; }}
+                onClick={(e) => {
+                  // A click on the point already chosen changes nothing, but it does finish the statement.
+                  if (e.detail > 0 && a !== null && radioValue(e.target) === a) advance(i, answers);
+                }}
+              >
                 <LikertScale
                   name={`${name}-${i}`}
                   legend={st}

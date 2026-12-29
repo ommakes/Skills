@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.84.0] - 2026-12-29
+
+### Changed
+- Behavior cards for `amount-field` (pasted amounts), `avatar-upload` (the file a form posts) and `questionnaire` (arrow keys no longer advance a Likert battery).
+
 ## [1.83.0] - 2026-12-29
 
 ### Changed

@@ -46,6 +46,7 @@ Let a person set, change or remove their own profile picture or a workspace logo
 - **BHV-AVATAR-UPLOAD-009** `native` The picture loads at once, not lazily. It is one field on a page, not a long list, so Avatar's lazy-loading gap (BHV-AVATAR-004) does not matter here.
 - **BHV-AVATAR-UPLOAD-010** `supply` Dropping a file on the picture uploads it. The field takes files from the picker only. Add onDragOver and onDrop on the wrapper if you need drag and drop, and run the same accept and size checks.
 - **BHV-AVATAR-UPLOAD-011** `supply` Cropping and zooming the picture before saving. The Figma Edit Image Modal (zoom slider, Save and Cancel) is not built. Crop in your own dialog between onFileSelect and the upload.
+- **BHV-AVATAR-UPLOAD-041** `native` With name set, a form posts the accepted file. A rejected pick keeps the earlier file, Remove empties it, Undo brings it back and a form reset clears it. A form cannot say that the saved picture was removed; use onRemove for that.
 
 ## Keyboard
 

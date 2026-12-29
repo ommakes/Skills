@@ -2,7 +2,7 @@
 // registry files, so it needs no harness story: the Field is shown with a FieldError, with the `invalid` prop, with a ref, in an
 // InputGroup, disabled, and in a host with no shake tokens. Needs the `playwright` package and a Chromium; without them the
 // tests are skipped, not passed. Run: node registry/scripts/field.test.mjs
-import { test, before, after } from "node:test";
+import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -240,4 +240,166 @@ test("a field that is invalid on first render does not shake", { skip }, async (
   await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => window.__animateCalls), 0);
   await page.close();
+});
+
+// Three more form behaviors on their own page: pasting into vois-amount-field, the file vois-avatar-upload hands to a
+// form, and the keyboard in vois-questionnaire's LikertBattery. They live here so the port to public needs no new file.
+describe("form behaviors", () => {
+const ENTRY = `
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+import { AmountField, pastedAmount } from "@/components/ui/amount-field"
+import { AvatarUpload } from "@/components/ui/avatar-upload"
+import { LikertBattery } from "@/components/ui/questionnaire/likert-battery"
+
+window.pastedAmount = pastedAmount
+
+function Avatar() {
+  const [src, setSrc] = React.useState(undefined)
+  return (
+    <form id="form">
+      <AvatarUpload label="Photo" name="photo" accept="image/png" src={src} removeAction="corner"
+        onFileSelect={(f) => setSrc(URL.createObjectURL(f))} onRemove={() => setSrc(undefined)} onRestore={setSrc} />
+      <button type="reset">Reset</button>
+    </form>
+  )
+}
+function Battery() {
+  const [value, setValue] = React.useState([null, null, null])
+  window.__battery = value
+  return <LikertBattery name="b" legend="Rate" statements={["One", "Two", "Three"]} labels={["v1", "v2", "v3", "v4", "v5"]} value={value} onChange={setValue} />
+}
+const cases = { amount: <AmountField aria-label="Amount" locale="en-US" />, avatar: <Avatar />, battery: <Battery /> }
+createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)])
+`;
+
+let dir, browser, html;
+before(async () => {
+  if (skip) return;
+  const { build } = require("esbuild");
+  const { aliasMap } = await import(new URL("../harness/build.mjs", import.meta.url));
+  const aliases = aliasMap(JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8")));
+  dir = mkdtempSync(join(tmpdir(), "vois-forms-"));
+  writeFileSync(join(dir, "entry.jsx"), ENTRY);
+  await build({
+    entryPoints: [join(dir, "entry.jsx")], outfile: join(dir, "app.js"), bundle: true, format: "iife", platform: "browser", target: "es2022",
+    jsx: "automatic", nodePaths: [join(registryDir, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent",
+    plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^@\// }, (a) => { const p = aliases.get(a.path); return p ? { path: p } : { errors: [{ text: `${a.path} is not a registry install target` }] }; }); } }],
+  });
+  html = `<!doctype html><meta charset="utf-8"><div id="root"></div>`;
+  browser = await playwright.chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  if (dir) rmSync(dir, { recursive: true, force: true });
+});
+
+async function open(name) {
+  const page = await browser.newPage();
+  await page.route("http://vois.test/", (r) => r.fulfill({ contentType: "text/html", body: html }));
+  await page.goto(`http://vois.test/#${name}`);
+  await page.addScriptTag({ path: join(dir, "app.js") });
+  return page;
+}
+
+async function paste(page, text) {
+  await page.getByLabel("Amount").evaluate((el, text) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", text);
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+}
+
+test("AmountField: a pasted amount with a sign and separators is taken, and replaces the value", { skip }, async () => {
+  const page = await open("amount");
+  const input = page.getByLabel("Amount");
+  for (const [text, want] of [["1,234.50", "1234.50"], ["$45", "45"], [" USD 1,000,000 ", "1000000"], ["12,34,567", "1234567"], ["7.5", "7.5"]]) {
+    await paste(page, text);
+    await page.waitForFunction((want) => document.querySelector("input").value === want, want);
+    assert.equal(await input.inputValue(), want, text);
+  }
+  await page.close();
+});
+
+test("AmountField: a paste that cannot be read for sure changes nothing", { skip }, async () => {
+  const page = await open("amount");
+  const read = (text, locale) => page.evaluate(([text, locale]) => window.pastedAmount(text, {
+    decimal: locale === "en" ? "." : ",", group: locale === "de" ? "." : locale === "fr" ? "\u202f" : ",",
+    symbol: locale === "en" ? "$" : "€", currency: locale === "en" ? "USD" : "EUR", fractionDigits: 2, maxDigits: 12,
+  }), [text, locale]);
+  for (const text of ["1,5", "-45", "(45)", "45 and 50", "1,234.567", "abc", ""]) assert.equal(await read(text, "en"), null, text);
+  assert.equal(await read("1.234,50 €", "de"), "1234.50");
+  assert.equal(await read("1,5", "de"), "1.5");
+  assert.equal(await read("1 234,50 €", "fr"), "1234.50");
+  await page.close();
+});
+
+const PNG = { name: "a.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") };
+const posted = (page) => page.evaluate(() => {
+  const file = new FormData(document.getElementById("form")).get("photo");
+  return { name: file.name, size: file.size };
+});
+const EMPTY = { name: "", size: 0 };
+
+test("AvatarUpload: a form gets the picked file, keeps it through a rejected pick, and follows remove, undo and reset", { skip }, async () => {
+  const page = await open("avatar");
+  const picker = page.locator("input[type=file]").first();
+  await picker.setInputFiles(PNG);
+  assert.deepEqual(await posted(page), { name: "a.png", size: 8 });
+  await picker.setInputFiles({ name: "b.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
+  assert.deepEqual(await posted(page), { name: "a.png", size: 8 }, "a rejected file is not posted");
+  await page.getByRole("button", { name: "Remove current picture: Photo" }).click();
+  assert.deepEqual(await posted(page), EMPTY);
+  await page.getByRole("button", { name: "Undo" }).click();
+  assert.deepEqual(await posted(page), { name: "a.png", size: 8 });
+  await page.getByRole("button", { name: "Reset" }).click();
+  assert.deepEqual(await posted(page), EMPTY);
+  await page.close();
+});
+
+const radio = (page, statement, label) => page.getByRole("radiogroup", { name: statement }).getByRole("radio", { name: label });
+const values = (page) => page.evaluate(() => window.__battery);
+const openStatement = (page) => page.evaluate(() => document.querySelector("h4 button[aria-expanded=true]")?.textContent.slice(0, 3) ?? null);
+// The radio group selects while an arrow key is held, so the key has to stay down for a moment as a person's does.
+async function press(page, key) {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(50);
+  await page.keyboard.up(key);
+}
+
+test("LikertBattery: arrows move through the points without leaving the statement; Enter and Space finish it", { skip }, async () => {
+  const page = await open("battery");
+  await radio(page, "One", "v1").focus();
+  await press(page, "ArrowDown");
+  await press(page, "ArrowDown");
+  assert.deepEqual(await values(page), [3, null, null]);
+  assert.equal(await openStatement(page), "One");
+  await press(page, "Space");
+  assert.equal(await openStatement(page), "Two", "Space on the chosen point finishes");
+  await radio(page, "Two", "v1").focus();
+  await press(page, "ArrowDown");
+  await press(page, "Enter");
+  assert.deepEqual(await values(page), [3, 2, null]);
+  assert.equal(await openStatement(page), "Thr", "Enter finishes");
+  await radio(page, "Three", "v4").focus();
+  await press(page, "Space");
+  assert.deepEqual(await values(page), [3, 2, 4], "Space on an unchosen point answers");
+  assert.equal(await openStatement(page), null);
+  await page.close();
+});
+
+test("LikertBattery: one click answers and moves on, and a click on the chosen point moves on too", { skip }, async () => {
+  const page = await open("battery");
+  await radio(page, "One", "v2").click();
+  assert.deepEqual(await values(page), [2, null, null]);
+  assert.equal(await openStatement(page), "Two");
+  await page.getByRole("button", { name: /^One/ }).click();
+  await radio(page, "One", "v2").click();
+  assert.equal(await openStatement(page), "Two");
+  // The same through the row's text, which is where most people tap.
+  await page.getByRole("button", { name: /^One/ }).click();
+  await page.getByRole("radiogroup", { name: "One" }).getByText("v2", { exact: true }).click();
+  assert.equal(await openStatement(page), "Two");
+  await page.close();
+});
 });

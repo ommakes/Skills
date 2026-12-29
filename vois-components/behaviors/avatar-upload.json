@@ -361,6 +361,14 @@
       "rules": []
     },
     {
+      "id": "BHV-AVATAR-UPLOAD-041",
+      "group": "interaction",
+      "text": "With name set, a form posts the accepted file. A rejected pick keeps the earlier file, Remove empties it, Undo brings it back and a form reset clears it. A form cannot say that the saved picture was removed; use onRemove for that.",
+      "support": "native",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: keep puts the accepted file in a hidden named file input, apart from the picker that is cleared after each pick",
+      "rules": []
+    },
+    {
       "id": "BHV-AVATAR-UPLOAD-040",
       "group": "state",
       "text": "Each visible corner mark (add, edit, picture status and remove) has a transparent 2px mask gap cut from the picture, including its edge and hover overlay. Preserve existing mark sizes and hit areas, and remove the cutout when the mark is hidden.",

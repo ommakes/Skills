@@ -240,6 +240,37 @@ function AvatarUpload({
   const ids = { label: `${id}-label`, verb: `${id}-verb`, description: `${id}-description`, status: `${id}-status`, message: `${id}-message` }
 
   const inputRef = React.useRef<HTMLInputElement>(null)
+  // The input a form reads. The picker is cleared after every pick so that the same file can be picked again, so the
+  // accepted file is held here and in an input of its own.
+  const namedRef = React.useRef<HTMLInputElement>(null)
+  const kept = React.useRef<File | undefined>(undefined)
+  const removedFile = React.useRef<File | undefined>(undefined)
+  const keep = React.useCallback((file: File | undefined) => {
+    kept.current = file
+    const input = namedRef.current
+    if (!input) return
+    if (!file) {
+      input.value = ""
+      return
+    }
+    // jsdom has no DataTransfer. A consumer's unit test should not fail on that.
+    if (typeof DataTransfer === "undefined") return
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    input.files = transfer.files
+  }, [])
+  React.useEffect(() => {
+    const form = namedRef.current?.form
+    if (!form) return
+    // The reset clears the input by itself; this forgets the file behind it.
+    const forget = (event: Event) => window.setTimeout(() => {
+      if (event.defaultPrevented) return
+      kept.current = undefined
+      removedFile.current = undefined
+    })
+    form.addEventListener("reset", forget)
+    return () => form.removeEventListener("reset", forget)
+  }, [name])
   const pictureRef = React.useRef<HTMLButtonElement>(null)
   const [preview, setPreview] = React.useState<string | undefined>()
   const [notice, setNotice] = React.useState<{ kind: "error" | "info"; text: string } | null>(null)
@@ -288,6 +319,7 @@ function AvatarUpload({
       return
     }
     setNotice(null)
+    keep(file)
     setPreview(URL.createObjectURL(file))
     onFileSelect(file)
   }
@@ -295,6 +327,8 @@ function AvatarUpload({
   function handleRemove() {
     if (!onRemove || disabled || busy) return
     const previous = src
+    removedFile.current = kept.current
+    keep(undefined)
     onRemove()
     setRemovedSrc(onRestore ? previous : undefined)
     setNotice({ kind: "info", text: t.removed })
@@ -305,6 +339,7 @@ function AvatarUpload({
   function handleUndo() {
     if (!onRestore || removedSrc === undefined) return
     onRestore(removedSrc)
+    keep(removedFile.current)
     setRemovedSrc(undefined)
     setNotice(null)
     pictureRef.current?.focus()
@@ -431,7 +466,6 @@ function AvatarUpload({
         <input
           ref={inputRef}
           type="file"
-          name={name}
           accept={accept}
           tabIndex={-1}
           aria-hidden="true"
@@ -439,6 +473,7 @@ function AvatarUpload({
           disabled={disabled}
           onChange={handleChange}
         />
+        {name && <input ref={namedRef} type="file" name={name} data-slot="avatar-upload-value" tabIndex={-1} aria-hidden="true" hidden disabled={disabled} />}
       </div>
       <div className="flex min-w-0 flex-col gap-[var(--space-4)]">
         <span id={ids.label} className={cn("text-[length:var(--font-size-small)] leading-[var(--line-height-small)] text-[color:var(--text-primary)] [font-weight:var(--font-weight-medium)]", hideLabel && "sr-only")}>

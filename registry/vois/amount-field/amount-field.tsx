@@ -8,6 +8,7 @@
 //     is aria-hidden.
 //   - The value is a plain string of digits with at most one "." ("1234.5"). Typing the locale's decimal sign or "."
 //     adds the point. Anything else is ignored, as are digits past the currency's fraction digits or `maxDigits`.
+//   - A paste replaces the value. It may carry the currency sign or code and group separators ("$1,234.50").
 //   - Digits are keyed by the order they were typed (keyedTypedChars, motion-logic.md), so appending a digit adds one
 //     key. Only that digit moves: it rises into place from below inside its own mask over --motion-duration-fast with
 //     --motion-ease-standard. A deleted digit drops out of the same mask. A digit replaced at the same key rolls.
@@ -55,14 +56,40 @@ export function cleanAmount(input: string, opts: { decimal: string; fractionDigi
   return out.replace(/^0+(?=\d)/, "")
 }
 
+/**
+ * What a pasted amount means to the field, or null when it cannot be read for sure. It takes the currency's sign or
+ * code, spaces and properly placed group separators ("$1,234.50"). A separator in the wrong place ("1,5" in en-US)
+ * is not guessed at.
+ */
+export function pastedAmount(
+  text: string,
+  opts: { decimal: string; group: string; symbol: string; currency: string; fractionDigits: number; maxDigits: number },
+): string | null {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const spaced = (t: string) => t.replace(/\s+/g, " ")
+  let t = spaced(text).replace(new RegExp(`^ ?(?:${esc(opts.symbol)}|${esc(opts.currency)}) ?| ?(?:${esc(opts.symbol)}|${esc(opts.currency)}) ?$`, "i"), "").trim()
+  const group = spaced(opts.group)
+  if (group) {
+    // Thousands, or the Indian 12,34,567.
+    const grouped = new RegExp(`^\\d{1,3}(?:${esc(group)}\\d{2,3})*${esc(group)}\\d{3}(?:${esc(opts.decimal)}\\d*)?$`)
+    if (grouped.test(t)) t = t.split(group).join("")
+  }
+  return t === "" || t.includes(" ") ? null : cleanAmount(t, opts)
+}
+
 function currencyParts(locale: string | undefined, currency: string) {
   const f = new Intl.NumberFormat(locale, { style: "currency", currency })
   const parts = f.formatToParts(1.5)
   const at = parts.findIndex((p) => p.type === "currency")
   const first = parts.findIndex((p) => p.type === "integer")
+  // Read from a long number, with grouping forced on, so that the group separator is there to read.
+  const group = new Intl.NumberFormat(locale, { useGrouping: "always" } as unknown as Intl.NumberFormatOptions)
+    .formatToParts(10000000)
+    .find((p) => p.type === "group")?.value ?? ""
   return {
     symbol: parts[at]?.value ?? currency,
     before: at !== -1 && at < first,
+    group,
     decimal: parts.find((p) => p.type === "decimal")?.value ?? ".",
     fractionDigits: f.resolvedOptions().maximumFractionDigits ?? 2,
   }
@@ -94,6 +121,7 @@ function AmountField({
   minScale = 0.5,
   className,
   onSelect,
+  onPaste,
   ...props
 }: AmountFieldProps) {
   const reduced = useReducedMotion() === true
@@ -179,6 +207,15 @@ function AmountField({
         onChange={(e) => {
           const next = cleanAmount(e.target.value, { decimal: money.decimal, fractionDigits: money.fractionDigits, maxDigits })
           if (next !== null) set(next)
+        }}
+        onPaste={(e) => {
+          onPaste?.(e)
+          if (e.defaultPrevented || e.currentTarget.readOnly) return
+          // A paste is a whole amount, so it replaces what is there: the figure has no caret to paste at.
+          const next = pastedAmount(e.clipboardData.getData("text/plain"), { ...money, currency, maxDigits })
+          if (next === null) return
+          e.preventDefault()
+          set(next)
         }}
         onSelect={(e) => {
           // The figure has no caret, so typing always happens at the end.

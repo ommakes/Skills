@@ -52,9 +52,9 @@
     {
       "id": "BHV-AMOUNT-FIELD-002",
       "group": "interaction",
-      "text": "Only digits and one decimal point are kept. The locale's decimal sign counts as the point. A letter, a second point, a digit past the currency's fraction digits or past maxDigits is ignored.",
+      "text": "Only digits and one decimal point are kept. The locale's decimal sign counts as the point. A letter, a second point, a digit past the currency's fraction digits or past maxDigits is ignored. A paste replaces the value and may carry the currency sign or code and group separators.",
       "support": "native",
-      "evidence": "registry/vois/amount-field/amount-field.tsx: cleanAmount returns null and the value stays",
+      "evidence": "registry/vois/amount-field/amount-field.tsx: cleanAmount returns null and the value stays; pastedAmount strips the sign and separators on paste",
       "rules": []
     },
     {
