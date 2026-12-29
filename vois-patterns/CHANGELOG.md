@@ -1,3 +1,14 @@
+## [1.28.0] - 2026-12-28
+
+### Added
+- `references/marketing-sections.md`: how to build each landing page section (`PATH-G-SEC-*`, 8 rules), with links to real sites on Mobbin. Existing `PATH-G` rules win where sites differ.
+
+### Changed
+- `PATH-G-FOOTER`: footer links use the `small` text style, not h2 size.
+- `PATH-G-DETAIL` and `PATH-G-SEC-FAQ`: a page that sells a paid product may show up to 6 questions. Other homepages still show 3.
+
+---
+
 ## [1.26.3] - 2026-12-28
 
 ### Changed
