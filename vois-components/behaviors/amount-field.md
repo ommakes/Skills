@@ -31,7 +31,7 @@ Take a money amount the person types, large and centred, such as the amount to s
 ## Interaction
 
 - **BHV-AMOUNT-FIELD-001** `native` Typing opens the phone's number keyboard, because the input has inputmode decimal.
-- **BHV-AMOUNT-FIELD-002** `native` Only digits and one decimal point are kept. The locale's decimal sign counts as the point. A letter, a second point, a digit past the currency's fraction digits or past maxDigits is ignored.
+- **BHV-AMOUNT-FIELD-002** `native` Only digits and one decimal point are kept. The locale's decimal sign counts as the point. A letter, a second point, a digit past the currency's fraction digits or past maxDigits is ignored. A paste replaces the value and may carry the currency sign or code and group separators.
 - **BHV-AMOUNT-FIELD-003** `native` Typing always happens at the end of the figure, because the figure has no caret.
 - **BHV-AMOUNT-FIELD-014** `differs` A keypad drawn on screen instead of the phone's keyboard. Use the phone keyboard. A drawn keypad is a later add from the send-flow plan; it would need its own keys to be buttons with names.
 

@@ -38,7 +38,7 @@ Ask survey, poll or quiz questions one question type at a time (choice, Likert s
 - **BHV-QUESTIONNAIRE-003** `native` When the most choices are made, the other rows are blocked but stay focusable and say why.
 - **BHV-QUESTIONNAIRE-004** `native` Choosing an exclusive option, such as "None of these", clears the others, and choosing another option clears it.
 - **BHV-QUESTIONNAIRE-005** `native` A 5 point scale sits in a row from sm up and a 7 point scale is always a column, with every point labeled. (DS-RESPONSIVE-012)
-- **BHV-QUESTIONNAIRE-006** `native` A battery opens one statement at a time. Answering opens the next unanswered statement and says so.
+- **BHV-QUESTIONNAIRE-006** `native` A battery opens one statement at a time. A click, Enter or Space finishes a statement, opens the next unanswered one and says so. Arrow keys change the answer and stay on the statement.
 - **BHV-QUESTIONNAIRE-007** `native` A ranking item moves by press and hold, or with its Up and Down buttons. (DS-A11Y-023)
 - **BHV-QUESTIONNAIRE-008** `native` A ranking counts only once the person moves an item or keeps the order.
 - **BHV-QUESTIONNAIRE-009** `native` An NPS question shows no answer until the person picks one. The range rests at 5 while unanswered. A press at that spot answers 5, because a press on the current value fires no change event, so the answer comes from the pointer-up instead.

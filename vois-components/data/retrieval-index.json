@@ -1546,10 +1546,10 @@
       "registry": "vois-avatar-upload",
       "card": {
         "id": "avatar-upload",
-        "rows": 40,
+        "rows": 41,
         "support": {
           "decide": 1,
-          "native": 30,
+          "native": 31,
           "supply": 8,
           "unchecked": 1
         }

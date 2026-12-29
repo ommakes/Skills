@@ -101,9 +101,9 @@
     {
       "id": "BHV-QUESTIONNAIRE-006",
       "group": "interaction",
-      "text": "A battery opens one statement at a time. Answering opens the next unanswered statement and says so.",
+      "text": "A battery opens one statement at a time. A click, Enter or Space finishes a statement, opens the next unanswered one and says so. Arrow keys change the answer and stay on the statement.",
       "support": "native",
-      "evidence": "registry/vois/questionnaire/likert-battery.tsx: answer opens the next unanswered statement, moves focus to its header and fills a polite status",
+      "evidence": "registry/vois/questionnaire/likert-battery.tsx: answer advances unless an arrow key made the choice",
       "rules": []
     },
     {
