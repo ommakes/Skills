@@ -85,6 +85,7 @@ START: What is the user trying to accomplish?
 │
 └─ PATH G: Show what a product or business offers to people not yet using it (landing page, homepage)
    └─ → read references/marketing-pages.md                   [PATH-G]
+      └─ then, per section, references/marketing-sections.md [PATH-G-SEC-*]
       └─ IF: feature block needs screenshot, chrome, motion, or non-flat media
          → read references/marketing-feature-media.md         [PATH-M]
          → choose one primary media treatment from claim/media structure
@@ -131,6 +132,7 @@ existing paths.
 | `references/detail-pages.md` | Read-only single-record views | `[PATH-E]` |
 | `references/pricing-pages.md` | Pricing pages by billing model (flat, seat, usage, hybrid, consumer) and tier count (1 to 4), calculators, comparison tables, trial timelines | `[PATH-F]` `[PATH-PRICE-U1]` to `[PATH-PRICE-C11]` |
 | `references/marketing-pages.md` | Landing pages and homepages: one idea per section, three blocks max, detail behind a link, image tiles, no dividers, one primary button. Taste rules for marketing surfaces only | `[PATH-G]` `[PATH-G-*]` |
+| `references/marketing-sections.md` | How each landing page section is built, with real site examples: hero, feature blocks, social proof, how it works, pricing teaser, FAQ, closing call to action, footer | `[PATH-G-SEC-*]` |
 | `references/marketing-feature-media.md` | Marketing feature blocks: explicit centered/split/triptych/bento treatment selection plus composable media, evidence, behavior, responsive, accessibility, and performance rules. Builds on PATH-G | `[PATH-M]` `[PATH-M-*]` |
 | `references/questionnaires.md` | Surveys, intake forms, quizzes and polls: one question per screen, component per question type, Likert, rank by drag, multi-select limit, progress, required and errors, prefill, poll and quiz results | `[PATH-H]` |
 | `references/permissions-and-conditional-logic.md` | Hide vs disable by role, personal data (mask, reveal, keep out of URLs), parent/child input dependencies, accordions | `[PATH-PERM-*]` `[PATH-COND-*]` (cross-cutting) |

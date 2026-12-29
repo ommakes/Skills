@@ -1,8 +1,8 @@
 # Shape: corners as a behavior
 
-Don't make every corner a number. Choose a shape role first, then let the role decide the CSS. The roles are tokens (`--shape-*`), and each one is a behavior: a fixed radius, a radius that grows with the surface, an elliptical corner, a capsule or a circle.
+Don't make every corner a number. Choose a shape role first, then let the role decide the CSS. The roles are tokens (`--shape-*`), and each one is a behavior: a multiple of the base, a radius that grows with the surface, an elliptical corner, a capsule or a circle.
 
-The registry's `vois-tokens` item ships them in `shape-tokens.css`, generated from `registry/source/shape.json`. The fixed roles point at the Figma radius roles (`--radius-*`), so they follow Figma. The others live in code, because Figma radius variables can only hold numbers.
+The registry's `vois-tokens` item ships them in `shape-tokens.css`, generated from `registry/source/shape.json`. `--shape-base` points at the Figma control radius (`--radius-buttons-and-controls`), so it follows Figma. The rest is worked out from it in code, because Figma radius variables can only hold numbers.
 
 ## The roles `[DS-SHAPE-001]`
 
@@ -16,15 +16,29 @@ Pick the role before the number. Ask what the thing is, how big it gets, whether
 | Role | Behavior | Default value | For |
 |---|---|---|---|
 | `--shape-sharp` | fixed | `0` | full-bleed media, table cells, edge-to-edge bars |
-| `--shape-subtle` | fixed | `--radius-buttons-and-controls` (6) | inputs, selects, other fixed-radius controls |
-| `--shape-rounded` | fixed | `--radius-small-container` (12) | menus, popovers, small cards |
-| `--shape-soft` | fixed | `--radius-large-container` (24) | dialogs, sheets, large cards |
+| `--shape-subtle` | base × 1 | 6 | inputs, selects, other fixed-radius controls |
+| `--shape-rounded` | base × 2 | 12 | menus, popovers, small cards |
+| `--shape-soft` | base × 4 | 24 | dialogs, sheets, large cards |
 | `--shape-pill` | capsule | `9999px` | tags, chips, pill tabs, segmented controls, status dots |
 | `--shape-circle` | circle | `50%` | avatars, radio dots, round icon buttons |
-| `--shape-responsive-soft` | proportional | `clamp(16px, 4cqi, 40px)` | hero media, large image-led cards, editorial and promo tiles |
+| `--shape-responsive-soft` | linear, capped | base × short side ÷ 36, at most 36 | hero media, device frames, image-led and promo tiles |
 | `--shape-responsive-elliptical` | elliptical | `4% / 6%` | a distinctive media surface, where elliptical corners are intended |
 
-These roles come from the registry (`shape-tokens.css`), not from Figma: the MCP serves Figma variables, so it has the `--radius-*` roles the fixed roles point at, but not the roles themselves.
+These roles come from the registry (`shape-tokens.css`), not from Figma: the MCP serves Figma variables, so it has the `--radius-*` value the base points at, but not the roles themselves.
+
+## One base, one formula `[DS-SHAPE-010]`
+
+```
+radius = base × min(size ÷ 36, 6)
+```
+
+The base is `--shape-base` (6). 36 is the default control height, so a default control gets exactly the base. Size is the visible height for controls, and the short side for a sized surface.
+
+| Size | 28 | 36 | 48 | 100 | 144 | 216 and up |
+|---|---|---|---|---|---|---|
+| Radius at base 6 | 4.7 | 6 | 8 | 16.7 | 24 | 36 |
+
+CSS can only work this out when the size is set by layout, not by content. A dialog, menu or content card can't read its own height, so it uses a fixed multiple instead: `--shape-rounded` (2×) or `--shape-soft` (4×). Pill and circle are already set by height and are not scaled. Set `--shape-base` on `:root`: the other roles resolve there, so overriding it on a subtree changes nothing.
 
 ## Control shapes `[DS-SHAPE-002]`
 
@@ -32,7 +46,7 @@ Inputs and selects keep the fixed control radius (`--shape-subtle`). Rectangular
 
 ## Button radius scales with visible height `[DS-SHAPE-008]`
 
-Rectangular Buttons use `radius = base radius × visible height ÷ default Button height`. Set `--shape-button-base` to the radius you want on the default Button. It defaults to the 6 px control radius. A 12 px base at the 36 px default height produces about 9.33 px at 28 px, 12 px at 36 px, and 16 px at 48 px.
+Rectangular Buttons use `radius = base radius × visible height ÷ default Button height`. Set `--shape-button-base` to the radius you want on the default Button. It defaults to `--shape-base`. A 12 px base at the 36 px default height produces about 9.33 px at 28 px, 12 px at 36 px, and 16 px at 48 px.
 
 Use the same ratio for non-circular icon buttons, including their larger coarse-pointer sizes. Exclude invisible hit-area extensions from the calculation. Circular buttons stay round. Joined button groups square off the shared corners and retain the scaled radius at their ends.
 
@@ -48,17 +62,17 @@ Use this shape for horizontal tabs whose selected trigger visually joins the pan
 - Reserve room for the curves beside neighboring tabs. When the selected tab sits flush with an inline edge of the panel, omit the curve on that side and square the panel's corresponding top corner so the outside edges line up. Apply this at either edge in either reading direction.
 - Keep keyboard focus visible and unclipped on the trigger. The curves follow selection and sit outside the interactive hit area.
 
-## Large visual surfaces scale `[DS-SHAPE-003]`
+## Sized visual surfaces scale `[DS-SHAPE-003]`
 
-A fixed radius that looks right on a 300 × 200 card looks under-rounded on a 1200 × 800 hero, and a large fixed radius makes a small component look cartoonish. For hero media, large image-led cards and editorial tiles whose size changes with the layout, use `--shape-responsive-soft`. Its corners stay round and grow with the width of the nearest container, between 16 and 40. Give the surface's wrapper `container-type: inline-size`, so the corner follows the surface and not the viewport.
+For hero media, device and browser frames, image-led cards and editorial tiles, use `--shape-responsive-soft`. It applies the formula to the short side of the nearest size container. Give the wrapper `container-type: size` and a set height or aspect ratio, and put the radius on the surface inside it. With `inline-size` containment alone, the height side of `cqmin` falls back to the viewport and the corner comes out wrong.
 
 ```tsx
-<div className="@container">
-  <img className="w-full rounded-[var(--shape-responsive-soft)]" src={src} alt={alt} />
+<div className="aspect-[3/2] [container-type:size]">
+  <img className="size-full rounded-[var(--shape-responsive-soft)] object-cover" src={src} alt={alt} />
 </div>
 ```
 
-Structural UI (dialogs, menus, standard cards) keeps a fixed role, even when it is large.
+A browser without CSS trig functions gets the base radius. Surfaces whose height comes from their content (dialogs, menus, standard cards) keep a multiple role, even when they are large.
 
 ## Elliptical only on purpose `[DS-SHAPE-004]`
 
@@ -70,7 +84,7 @@ Never write a radius because it "looks right" (`rounded-[19px]`, `border-radius:
 
 ## Nesting `[DS-SHAPE-006]`
 
-The concentric rule (`[DS-SURFACE-RADIUS]`, outer = inner + border width + padding) applies between fixed roles. Inside a proportional, elliptical or capsule parent, there is no single number to subtract from, so pick the child's role on its own.
+The concentric rule (`[DS-SURFACE-RADIUS]`, outer = inner + border width + padding) applies between fixed roles. Inside a size-scaled, elliptical or capsule parent, there is no single number to subtract from, so pick the child's role on its own.
 
 ## Continuous corners `[DS-SHAPE-007]`
 

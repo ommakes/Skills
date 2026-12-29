@@ -14,7 +14,7 @@ innerRadius = max(0, outerRadius - outerBorderWidth - padding)
 
 A 12 px popover with a 1 px border and 4 px padding gives its nested control a 7 px radius. Use this formula only where a corner follows a fixed-radius parent. For an offset Button focus ring, the button is the inner shape. Add the focus offset to its resolved radius for the ring’s inner edge, then add the ring width for the outer edge. The browser outline follows the button corners (`DS-SHAPE-008`).
 
-At roughly 16 px of total separation, a nested control keeps its own radius. For other nested surfaces, choose their radii independently when the padding exceeds 24 px. `[DS-SURFACE-002]` For proportional, elliptical, or capsule parents, choose the child's shape role independently (`references/shape.md`, `[DS-SHAPE-006]`).
+At roughly 16 px of total separation, a nested control keeps its own radius. For other nested surfaces, choose their radii independently when the padding exceeds 24 px. `[DS-SURFACE-002]` For size-scaled, elliptical, or capsule parents, choose the child's shape role independently (`references/shape.md`, `[DS-SHAPE-006]`).
 
 ```css
 /* Good — concentric */
