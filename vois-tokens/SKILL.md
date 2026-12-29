@@ -161,7 +161,8 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Content left behind by a travelling element blurs at most the `[DS-SURFACE-014]` value, and the traveller is never blurred `[DS-MOTION-005]`
 - [ ] Springs use `motionSpring` with `bounce: 0`, and a retargeted transition continues from its current velocity `[DS-MOTION-006]`
 - [ ] Delight never gates the task, loops pause under reduced motion, one-off effects play once `[DS-MOTION-007]`
-- [ ] No keyboard-triggered animations `[DS-ANIMATION-003]`
+- [ ] No keyboard-triggered animations, except the error shake `[DS-ANIMATION-003]`
+- [ ] Error shake only after a rejected submit, first invalid field only, error stays until fixed `[DS-ANIMATION-010]`
 - [ ] `transform-origin` set to trigger point, not center `[DS-ANIMATION-006]`
 - [ ] No animations from `scale(0)` `[DS-ANIMATION-005]`
 - [ ] `prefers-reduced-motion` handled: nothing moves, and what would have moved crossfades over `--motion-duration-fast` instead of cutting `[DS-ANIMATION-004]`

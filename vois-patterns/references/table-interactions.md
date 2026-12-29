@@ -19,6 +19,12 @@ Extends `table-list.md`. That file says which kind of table to build and how a r
 **Builds on:** JOB-BINARY-PREFERENCE, DS-A11Y-017
 **Basis:** observed. Seen: [Hotjar](https://mobbin.com/screens/ff3024b1-5264-483e-afa7-460a0224ff89), [YNAB](https://mobbin.com/screens/f08c0bf3-14ab-437e-9c15-0475bebbe4fc), [Wrangle](https://mobbin.com/screens/b9d8a719-226b-4c7c-9268-45b0f1fa875e).
 
+### `[PATH-TABLE-SELECT-FILTERED]` Selection across filters
+**When:** Rows are selected and the person searches or filters.
+**Do:** Keep the rows selected, so a group can be built over several searches. The bulk bar says how many selected rows are not shown. Before an action that sends, changes or exports, list the hidden ones by name, or the first few and a count, and let the person remove them.
+**Builds on:** PATH-TABLE-SELECT-CHECKBOX, PATH-TABLE-BULK-BAR
+**Basis:** decision.
+
 ### `[PATH-TABLE-SELECT-ALL-PAGES]` Select across pages
 **When:** A paginated table has a full page selected and more results exist.
 **Do:** Offer a "select all N" control next to the selection count. Say how many rows an action will touch before the user confirms it.
@@ -46,15 +52,15 @@ Extends `table-list.md`. That file says which kind of table to build and how a r
 **Builds on:** PATH-B
 **Basis:** observed. Seen: [Navattic](https://mobbin.com/screens/406b9908-584c-4f05-8432-abd77533bfa4), [DoorDash Merchant](https://mobbin.com/screens/5b7f8ac3-1059-401f-a3ee-88e553391166).
 
-### `[PATH-TABLE-FILTER-SIMPLE]` Filters on a simple table
-**When:** A simple table has one or two filter dimensions.
-**Do:** Use a single Filter control that opens a Popover. Applied filters show as dismissible chips under the toolbar. Search sits on the left of the toolbar and Filter is pinned top right (PATH-PAGE-SORT-FILTER).
+### `[PATH-TABLE-FILTER-SIMPLE]` One button per filter
+**When:** A table, list or card grid has filters that each pick from a field's values or presets.
+**Do:** Give each filter its own button on the search row, after Search. A button shows the field name, then the chosen value once set, and opens a Popover with that field's choices, presets included (such as 30 days or more). A choice applies at once, and Clear filters removes them all. When the buttons do not fit on one row, use one Filter button with a count instead. Below the sm width that button is always an icon button named Filters, with the count as a badge. It opens a Drawer with the same controls, and applied filters show as dismissible chips under the toolbar.
 **Builds on:** PATH-B, JOB-OVERLAY-INTERACTION
-**Basis:** observed. Seen: [Navattic](https://mobbin.com/screens/406b9908-584c-4f05-8432-abd77533bfa4), [DoorDash Merchant](https://mobbin.com/screens/5b7f8ac3-1059-401f-a3ee-88e553391166).
+**Basis:** decision. Seen: [Navattic](https://mobbin.com/screens/406b9908-584c-4f05-8432-abd77533bfa4), [DoorDash Merchant](https://mobbin.com/screens/5b7f8ac3-1059-401f-a3ee-88e553391166).
 
 ### `[PATH-TABLE-FILTER-BUILDER]` Filter builder on a complex table
-**When:** A complex table has many filterable fields.
-**Do:** Use rows of field, operator, value, with Add filter, Apply, and Clear filters. Keep applied filters visible as chips after the builder closes.
+**When:** People need queries that one button per field cannot say, such as either-or groups or a free choice of operator, or the fields are far more than a toolbar can hold.
+**Do:** Use rows of field, operator, value, with Add filter, Apply, and Clear filters. Keep applied filters visible as chips after the builder closes. Keep the buttons for the everyday filters and open the builder from a More filters button.
 **Builds on:** PATH-TABLE-FILTER-SIMPLE
 **Basis:** observed. Seen: [Neon filter builder](https://mobbin.com/screens/926541e1-1d12-4677-8faf-54193a709b17).
 
@@ -217,8 +223,8 @@ These extend `[PATH-B-NARROW]` in `table-list.md`. Mobbin shows phone apps, whic
 **Basis:** judgment. Seen: [Matter](https://mobbin.com/screens/a7a67be8-ab72-4e0e-acf7-0312de48b41d), [Quo](https://mobbin.com/screens/d22b92a8-9d12-44c3-8cfc-3bf7ef403518).
 
 ### `[PATH-TABLE-NARROW-SELECT]` Selection on a narrow screen
-**When:** A narrow list has bulk actions.
-**Do:** Selection is a mode. An explicit Select action enters it, and the checkbox column appears only then. The header shows "N selected" with Select all and Cancel. The bulk bar sits at the bottom of the screen with 2 to 4 actions, the destructive one last and in the destructive color. A destructive action confirms with the count before it runs. Leaving the mode clears the selection.
+**When:** A table has bulk actions and is below the sm container width, whether its rows stack or it scrolls sideways.
+**Do:** A tap on a row selects it. There is no checkbox column and no Select button: a selected row shows a tint and a bar at its leading edge, and screen readers get a checkbox. With one row selected, its actions float at the trailing edge, centered on the row (PATH-B-ROW-ACTIONS-REVEAL), and no bulk bar shows. Further taps add rows. From the second row the bulk bar sits at the bottom of the screen with the count, 2 to 4 actions (the destructive one last and in the destructive color), Select all and Cancel. A destructive action confirms with the count before it runs. The first-column name still opens the record, and so does the Open button among the floating actions.
 **Builds on:** PATH-TABLE-SELECT-CHECKBOX, PATH-TABLE-BULK-BAR, PATH-TABLE-BULK-DESTRUCTIVE, JOB-CONFIRM-DESTRUCTIVE
 **Basis:** observed. Seen: [Matter](https://mobbin.com/screens/a7a67be8-ab72-4e0e-acf7-0312de48b41d), [Pi](https://mobbin.com/screens/addb06f6-6131-41f5-a1f8-c9b12eadbc86), [Apple Wallet](https://mobbin.com/screens/e288a904-17a9-40cd-b79f-404e6b5558c7), [Todoist](https://mobbin.com/screens/508025b6-7176-4ccd-a6f4-ea5962685a78), [Yazio](https://mobbin.com/screens/9fd9026d-9e5d-412d-8d84-5c9c60f3645f), [GitHub](https://mobbin.com/screens/5edb4b50-e0ce-4571-ac92-dc6af0f05cea), [Stake](https://mobbin.com/screens/6964c526-e241-4be1-82b3-fc57658e5366), [Quo](https://mobbin.com/screens/d22b92a8-9d12-44c3-8cfc-3bf7ef403518).
 
