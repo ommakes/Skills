@@ -483,3 +483,202 @@ test("LikertBattery: one click answers and moves on, and a click on the chosen p
     await page.close();
   });
 });
+
+// First behavior tests for six components that had none: panel layout, stepper, choice list, command palette,
+// calendar and scroll area. Same reason for living here: no new file for the port to public.
+describe("component behaviors", () => {
+  const ENTRY = `
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+import { PanelLayout, PanelLayoutMain, PanelLayoutPanel } from "@/components/ui/panel-layout"
+import { Stepper, StepperItem } from "@/components/ui/stepper"
+import { ChoiceRadioGroup, ChoiceCheckboxGroup, ChoiceListItem } from "@/components/ui/choice-list"
+import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandItem } from "@/components/ui/command"
+import { Calendar } from "@/components/ui/calendar"
+import { ScrollArea } from "@/components/ui/scroll-area"
+
+window.calls = []
+function Panels() {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <PanelLayout open={open} onOpenChange={setOpen}>
+      <PanelLayoutMain><button onClick={() => setOpen(true)}>Details</button></PanelLayoutMain>
+      <PanelLayoutPanel aria-label="Record"><button>Inside</button></PanelLayoutPanel>
+    </PanelLayout>
+  )
+}
+function Palette() {
+  const [open, setOpen] = React.useState(true)
+  return (
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput placeholder="Search" />
+      <CommandList>
+        <CommandEmpty>Nothing found</CommandEmpty>
+        <CommandItem onSelect={() => window.calls.push("invite")}>Invite a teammate</CommandItem>
+        <CommandItem onSelect={() => window.calls.push("export")}>Export members</CommandItem>
+      </CommandList>
+    </CommandDialog>
+  )
+}
+function Days() {
+  const [day, setDay] = React.useState()
+  window.day = day && day.getDate()
+  return <Calendar mode="single" selected={day} onSelect={setDay} defaultMonth={new Date(2026, 2, 1)} disabled={new Date(2026, 2, 12)} />
+}
+const cases = {
+  panels: <Panels />,
+  stepper: (
+    <Stepper aria-label="Setup">
+      <StepperItem step={1} status="complete" label="Account" onSelect={() => window.calls.push(1)} />
+      <StepperItem step={2} status="current" label="Team" onSelect={() => window.calls.push(2)} />
+      <StepperItem step={3} status="upcoming" label="Billing" onSelect={() => window.calls.push(3)} />
+    </Stepper>
+  ),
+  choices: (
+    <form id="form">
+      <ChoiceRadioGroup name="plan" aria-label="Plan" defaultValue="free">
+        <ChoiceListItem value="free" label="Free" />
+        <ChoiceListItem value="pro" label="Pro" />
+        <ChoiceListItem value="old" label="Retired" disabled />
+      </ChoiceRadioGroup>
+      <ChoiceCheckboxGroup name="extra" aria-label="Extras" defaultValue={["a"]} onValueChange={(v) => window.calls.push(v.join())}>
+        <ChoiceListItem value="a" label="Audit log" />
+        <ChoiceListItem value="b" label="Backups" />
+      </ChoiceCheckboxGroup>
+    </form>
+  ),
+  palette: <Palette />,
+  days: <Days />,
+  scroll: (
+    <>
+      <ScrollArea style={{ height: 60 }} data-testid="text"><div style={{ height: 400 }}>Long text</div></ScrollArea>
+      <ScrollArea style={{ height: 60 }} data-testid="links"><div style={{ height: 400 }}><a href="#x">A link</a></div></ScrollArea>
+      <ScrollArea style={{ height: 60 }} data-testid="short"><div>Short</div></ScrollArea>
+    </>
+  ),
+}
+createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)])
+`;
+  const STYLE = ":root{--breakpoint-md:768px;--breakpoint-lg:1024px;--nav-rail:72px;--nav-sidebar:240px;--main-min:480px;--panel-push-min:320px;--panel-push-default:360px;--panel-push-max:420px}[data-slot=scroll-area-viewport]{height:100%}";
+
+  let dir, browser;
+  before(async () => {
+    if (skip) return;
+    const { build } = require("esbuild");
+    const { aliasMap } = await import(new URL("../harness/build.mjs", import.meta.url));
+    const aliases = aliasMap(JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8")));
+    dir = mkdtempSync(join(tmpdir(), "vois-behaviors-"));
+    writeFileSync(join(dir, "entry.jsx"), ENTRY);
+    await build({
+      entryPoints: [join(dir, "entry.jsx")], outfile: join(dir, "app.js"), bundle: true, format: "iife", platform: "browser", target: "es2022",
+      jsx: "automatic", nodePaths: [join(registryDir, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent",
+      plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^@\// }, (a) => { const p = aliases.get(a.path); return p ? { path: p } : { errors: [{ text: `${a.path} is not a registry install target` }] }; }); } }],
+    });
+    browser = await playwright.chromium.launch();
+  });
+  after(async () => {
+    await browser?.close();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  async function open(name, width = 1280) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.route("http://vois.test/", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset="utf-8"><style>${STYLE}</style><div id="root"></div>` }));
+    await page.goto(`http://vois.test/#${name}`);
+    await page.addScriptTag({ path: join(dir, "app.js") });
+    return page;
+  }
+  const focused = (page) => page.evaluate(() => document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent || "");
+  const calls = (page) => page.evaluate(() => window.calls);
+
+  test("PanelLayout: a panel that covers the page takes focus, makes the page inert, and Escape gives focus back", { skip }, async () => {
+    const page = await open("panels", 500);
+    await page.getByRole("button", { name: "Details" }).click();
+    const panel = page.getByRole("complementary", { name: "Record" });
+    await panel.waitFor();
+    assert.equal(await focused(page), "Record");
+    assert.equal(await page.locator("[data-slot=panel-layout-main]").evaluate((el) => el.inert), true);
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+    assert.equal(await focused(page), "Details");
+    await page.close();
+  });
+
+  test("PanelLayout: a panel beside the page leaves focus and the page alone", { skip }, async () => {
+    const page = await open("panels", 1280);
+    await page.getByRole("button", { name: "Details" }).click();
+    await page.getByRole("complementary", { name: "Record" }).waitFor();
+    assert.equal(await focused(page), "Details");
+    assert.equal(await page.locator("[data-slot=panel-layout-main]").evaluate((el) => el.inert), false);
+    await page.close();
+  });
+
+  test("Stepper: marks the current step, and only a finished step can be pressed", { skip }, async () => {
+    const page = await open("stepper");
+    assert.match(await page.locator("li[aria-current=step]").textContent(), /Team/);
+    assert.equal(await page.getByRole("button").count(), 1);
+    await page.getByRole("button", { name: /Step 1, Account, Completed/ }).click();
+    assert.deepEqual(await calls(page), [1]);
+    await page.close();
+  });
+
+  test("ChoiceList: rows choose by click and keyboard, skip a disabled row, and post with a form", { skip }, async () => {
+    const page = await open("choices");
+    const posted = () => page.evaluate(() => { const d = new FormData(document.getElementById("form")); return { plan: d.get("plan"), extra: d.getAll("extra") }; });
+    assert.deepEqual(await posted(), { plan: "free", extra: ["a"] });
+    await page.getByText("Pro", { exact: true }).click();
+    await page.getByText("Backups").click();
+    assert.deepEqual(await posted(), { plan: "pro", extra: ["a", "b"] });
+    await page.getByRole("radio", { name: "Pro" }).focus();
+    await page.keyboard.down("ArrowDown");
+    await page.waitForTimeout(50);
+    await page.keyboard.up("ArrowDown");
+    assert.equal((await posted()).plan, "free", "the disabled row is passed over");
+    await page.getByRole("checkbox", { name: "Audit log" }).press("Space");
+    assert.deepEqual((await posted()).extra, ["b"]);
+    assert.deepEqual(await calls(page), ["a,b", "b"]);
+    await page.close();
+  });
+
+  test("CommandDialog: typing filters, Enter runs the choice, and Escape clears the search before it closes", { skip }, async () => {
+    const page = await open("palette");
+    const input = page.getByPlaceholder("Search");
+    await input.waitFor();
+    await input.fill("export");
+    assert.equal(await page.getByRole("option").count(), 1);
+    await input.press("Enter");
+    assert.deepEqual(await calls(page), ["export"]);
+    await input.fill("zzz");
+    await page.getByText("Nothing found").waitFor();
+    await input.press("Escape");
+    assert.equal(await input.inputValue(), "");
+    assert.equal(await page.getByRole("dialog").count(), 1);
+    await input.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await page.close();
+  });
+
+  test("Calendar: arrows move between days, Enter picks one, and a disabled day cannot be picked", { skip }, async () => {
+    const page = await open("days");
+    const day = (n) => page.getByRole("button", { name: new RegExp(`March ${n}, 2026`) });
+    await day(10).click();
+    assert.equal(await page.evaluate(() => window.day), 10);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => window.day), 11);
+    assert.equal(await day(12).isDisabled(), true);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.evaluate(() => window.day), 18);
+    await page.close();
+  });
+
+  test("ScrollArea: only a scrolling area with nothing to focus inside becomes a tab stop", { skip }, async () => {
+    const page = await open("scroll");
+    const stop = (id) => page.getByTestId(id).locator("[data-slot=scroll-area-viewport]").getAttribute("tabindex");
+    await page.waitForFunction(() => document.querySelector("[data-testid=text] [data-slot=scroll-area-viewport]")?.tabIndex === 0);
+    assert.equal(await stop("links"), null);
+    assert.equal(await stop("short"), null);
+    await page.close();
+  });
+});
