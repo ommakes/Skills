@@ -7,7 +7,7 @@
     "rules": 296,
     "linkedRules": 137,
     "globalRules": 159,
-    "pathNodes": 251,
+    "pathNodes": 259,
     "fieldRules": 37
   },
   "aliases": {
@@ -7794,7 +7794,7 @@
       "group": "marketing-pages",
       "parent": null,
       "condition": "Full schedules, bios, long FAQs, or any long list on a marketing page.",
-      "outcome": "Put the full version on its own page. Show a taste on the page: about 5 schedule rows, one coach sentence, 3 questions, each with a link to the rest."
+      "outcome": "Put the full version on its own page. Show a taste on the page: about 5 schedule rows, one coach sentence, 3 questions (up to 6 when the page sells a paid product), each with a link to the rest."
     },
     "PATH-G-DIVIDERS": {
       "kind": "cross_cutting_rule",
@@ -7806,11 +7806,108 @@
     },
     "PATH-G-FOOTER": {
       "kind": "cross_cutting_rule",
-      "name": "Footer at heading scale",
+      "name": "Footer in small links",
       "group": "marketing-pages",
       "parent": null,
       "condition": "The footer of a marketing page.",
-      "outcome": "Repeat the nav as large links at h2 size plus the wordmark. Small print stays small."
+      "outcome": "Repeat the nav as links in the small text style, in groups with short headings, plus the wordmark. Don't set footer links at heading size."
+    },
+    "PATH-G-SEC-CLOSE": {
+      "kind": "cross_cutting_rule",
+      "name": "Closing call to action",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "The last section before the footer.",
+      "outcome": "A short headline, at most one line under it, and the same primary action and label as the hero. Center it. Give it its own background so it reads as the end of the page. A second option is a plain link, not a second button.",
+      "builds_on": [
+        "PATH-G-CTA",
+        "PATH-G-ALIGN"
+      ]
+    },
+    "PATH-G-SEC-FAQ": {
+      "kind": "cross_cutting_rule",
+      "name": "FAQ",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "Answering the questions that stop a visitor.",
+      "outcome": "A single column of collapsed questions. Heading above, or heading left and list right on wide screens. Show 3 questions on a homepage, or up to 6 when it sells a paid product (PATH-G-DETAIL), and link to the rest. End with a way to ask a person. Thin lines between questions are fine. PATH-G-DIVIDERS is about lines between sections.",
+      "builds_on": [
+        "PATH-G-DETAIL",
+        "PATH-G-DIVIDERS"
+      ]
+    },
+    "PATH-G-SEC-FEATURES": {
+      "kind": "cross_cutting_rule",
+      "name": "Feature blocks",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "Explaining what the product does.",
+      "outcome": "Each block: visual, short title, one to three lines, one link. Three equal things: three columns. One thing that needs proof: a split row, and alternate sides down the page. Long feature lists go behind a link. Where the list itself is the point, a list that swaps one preview beside it keeps one block in view.",
+      "builds_on": [
+        "PATH-G-TILE",
+        "PATH-G-BLOCKS",
+        "PATH-M"
+      ]
+    },
+    "PATH-G-SEC-FOOTER": {
+      "kind": "cross_cutting_rule",
+      "name": "Footer",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "The footer of a marketing page.",
+      "outcome": "Wordmark, link groups with short headings, then a small bottom row for legal links, copyright, language and social icons. Link size follows PATH-G-FOOTER.",
+      "builds_on": [
+        "PATH-G-FOOTER"
+      ]
+    },
+    "PATH-G-SEC-HERO": {
+      "kind": "cross_cutting_rule",
+      "name": "Hero",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "The first section of a marketing page.",
+      "outcome": "One headline of one or two lines, one supporting sentence or two, one primary action, one visual. Split by default: text left, visual right. Use this for a tall phone screenshot, so the visual is in the first view. A centered stack (text, then a wide product shot) is common too. Use it only when VARIANCE is 4 or less and the top of the visual shows in the first view. An app page shows the store badges with or under the primary action. A short trust strip may sit directly below the hero.",
+      "builds_on": [
+        "PATH-G-ALIGN",
+        "PATH-G-CTA",
+        "DS-SLOP-001"
+      ]
+    },
+    "PATH-G-SEC-PRICING": {
+      "kind": "cross_cutting_rule",
+      "name": "Pricing teaser",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "A marketing page shows price but is not the pricing page.",
+      "outcome": "State one starting price or the two or three plan prices, in plain text, with the billing period. Add at most three or four facts and one link to the full pricing page. A full plan comparison belongs on the pricing page (PATH-F).",
+      "builds_on": [
+        "PATH-F",
+        "PATH-G-DETAIL"
+      ]
+    },
+    "PATH-G-SEC-PROOF": {
+      "kind": "cross_cutting_rule",
+      "name": "Social proof",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "Showing that others use the product.",
+      "outcome": "Logos: one quiet row or grid with one line that says what they are (\"Trusted by ...\"). One logo color treatment for the whole set. Quotes: the words, the person, their role and company. A linked story is a good extra. A logo set counts as one block. Show at most three quotes. Use only real customers, real quotes and real numbers. If there are none, leave the section out.",
+      "builds_on": [
+        "PATH-G-BLOCKS",
+        "PATH-G-DETAIL"
+      ]
+    },
+    "PATH-G-SEC-STEPS": {
+      "kind": "cross_cutting_rule",
+      "name": "How it works",
+      "group": "marketing-sections",
+      "parent": null,
+      "condition": "The visitor needs to know the order of things before they sign up.",
+      "outcome": "Three steps in a row, each with a number, a short title that starts with a verb, and one or two lines. Stack them in order on a narrow screen. When each step needs its own screenshot, give each step its own split row. If there are more than three steps, merge them.",
+      "builds_on": [
+        "PATH-G-BLOCKS",
+        "righter"
+      ]
     },
     "PATH-G-SECTION": {
       "kind": "cross_cutting_rule",
