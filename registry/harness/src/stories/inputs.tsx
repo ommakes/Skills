@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Input } from "@/components/ui/input"
-import { EmailInput, PersonNameInput, PhoneInput, UsZipCodeInput, UrlInput } from "@/components/ui/specialized-inputs"
+import { DriversLicenseInput, EmailInput, MoneyInput, PercentInput, PersonNameInput, PhoneInput, SsnInput, UsZipCodeInput, UrlInput, VinInput } from "@/components/ui/specialized-inputs"
 import { Textarea } from "@/components/ui/textarea"
 import { Field, FieldControl, FieldError, FieldLabel } from "@/components/ui/field"
 import { Badge } from "@/components/ui/badge"
@@ -73,6 +73,26 @@ export const specializedInputs: Story = {
       <Field>
         <FieldLabel description="Use five digits or ZIP+4.">US ZIP code</FieldLabel>
         <FieldControl><UsZipCodeInput placeholder="02134" /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>VIN</FieldLabel>
+        <FieldControl><VinInput /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Loss amount</FieldLabel>
+        <FieldControl><MoneyInput name="amount" /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Deductible percent</FieldLabel>
+        <FieldControl><PercentInput /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>Social Security number</FieldLabel>
+        <FieldControl><SsnInput name="ssn" /></FieldControl>
+      </Field>
+      <Field>
+        <FieldLabel>License number</FieldLabel>
+        <FieldControl><DriversLicenseInput name="license" /></FieldControl>
       </Field>
     </div>
   ),

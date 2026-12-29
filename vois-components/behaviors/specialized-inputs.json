@@ -1,7 +1,7 @@
 {
   "id": "specialized-inputs",
   "name": "Specialized inputs",
-  "purpose": "Take a typed value, such as an email address, phone number, web address, US ZIP code or a person's name, with the right keyboard and autofill.",
+  "purpose": "Take a typed value (email, phone, web address, US ZIP code, name, VIN, money, percent, Social Security number or driver's license) with the right keyboard, check, format and privacy handling.",
   "notFor": [
     {
       "use": "Input",
@@ -18,9 +18,9 @@
   ],
   "basis": {
     "library": "Vois",
-    "checkedAt": "2026-12-21",
-    "source": "registry/vois/specialized-inputs/specialized-inputs.tsx, built on registry/vois/input/input.tsx, read against vois-fields/data/field-types.json",
-    "note": "The Notion UI SDK inventory has no Specialized Inputs page, although component-names.json names one. Behaviors come from the vois-fields field table rows for email, phone, url, postal-code-us and person-name, checked against the Vois source on the checked date. Native rows rest on standard browser behavior. Not run on a phone."
+    "checkedAt": "2026-12-29",
+    "source": "registry/vois/specialized-inputs/specialized-inputs.tsx and field-formats.ts, built on registry/vois/input/input.tsx and input-group, read against vois-fields/data/field-types.json",
+    "note": "The Notion UI SDK inventory has no Specialized Inputs page, although component-names.json names one. Behaviors come from the vois-fields field table. Checks and formats are tested in registry/scripts/specialized-inputs.test.mjs, in Chromium only. Not run on a phone."
   },
   "anatomy": [
     {
@@ -41,12 +41,37 @@
     {
       "part": "UsZipCodeInput",
       "required": false,
-      "note": "type text, inputmode numeric, autocomplete postal-code, maxLength 10."
+      "note": "type text, inputmode numeric, autocomplete postal-code."
     },
     {
       "part": "PersonNameInput",
       "required": false,
       "note": "type text, autocomplete name, autocapitalize words."
+    },
+    {
+      "part": "VinInput",
+      "required": false,
+      "note": "Uppercases and strips separators, counts to 17, warns on a check digit mismatch."
+    },
+    {
+      "part": "MoneyInput",
+      "required": false,
+      "note": "inputmode decimal. Stores a decimal string; the currency sits outside."
+    },
+    {
+      "part": "PercentInput",
+      "required": false,
+      "note": "inputmode decimal, 0 to 100 by default."
+    },
+    {
+      "part": "SsnInput",
+      "required": false,
+      "note": "Masked to the last four after entry, with a Show button and a hidden field that posts the value."
+    },
+    {
+      "part": "DriversLicenseInput",
+      "required": false,
+      "note": "Masked like SSN. The caller passes the issuing state's length bounds."
     }
   ],
   "behaviors": [
@@ -63,7 +88,7 @@
       "group": "interaction",
       "text": "A caller cannot change an input's type or keyboard by mistake.",
       "support": "native",
-      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: type and inputMode are left out of the props and set after them",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: type and inputMode are left out of the props and set by each component",
       "rules": []
     },
     {
@@ -86,33 +111,37 @@
       "id": "BHV-SPECIALIZED-INPUTS-005",
       "group": "interaction",
       "text": "A value is checked on blur, never while typing.",
-      "support": "supply",
-      "note": "Nothing checks the value. Add the check from the field table row on blur, and show the error in a FieldError.",
-      "rules": []
+      "support": "native",
+      "note": "Show result.error in a FieldError. A required check belongs to submit.",
+      "rules": [],
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: CheckedInput runs the check on blur, rechecks while an error shows, sets aria-invalid and calls onCheck"
     },
     {
       "id": "BHV-SPECIALIZED-INPUTS-006",
       "group": "interaction",
       "text": "A web address without a scheme gets https:// on blur.",
-      "support": "supply",
-      "note": "Add it on blur. Until then, a form that is not noValidate blocks submit of \"example.com\" with the browser's own message, because type is url.",
-      "rules": []
+      "support": "native",
+      "note": "Pressing Enter formats first. A script that submits the form skips it, so run checkUrl on submit.",
+      "rules": [],
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: UrlInput; field-formats.ts checkUrl adds https://"
     },
     {
       "id": "BHV-SPECIALIZED-INPUTS-007",
       "group": "interaction",
       "text": "A phone number is grouped for the user's region on blur and stored with its country code.",
-      "support": "supply",
-      "note": "Format on blur and keep the cursor; store E.164 (vois-fields phone row).",
-      "rules": []
+      "support": "native",
+      "note": "Pass storedName to post E.164, or run checkPhone on the server. US and Canada unless the value starts with +.",
+      "rules": [],
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: PhoneInput; field-formats.ts checkPhone"
     },
     {
       "id": "BHV-SPECIALIZED-INPUTS-008",
       "group": "interaction",
       "text": "A ZIP+4 gets its hyphen on blur.",
-      "support": "supply",
-      "note": "The numeric keyboard has no hyphen on some phones. Accept 9 digits and add the hyphen on blur.",
-      "rules": []
+      "support": "native",
+      "note": "No maxLength, so a paste with spaces is not cut.",
+      "rules": [],
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: UsZipCodeInput; field-formats.ts checkUsZip"
     },
     {
       "id": "BHV-SPECIALIZED-INPUTS-009",
@@ -128,7 +157,7 @@
       "group": "state",
       "text": "Every state of the Input (focus, error, disabled, read-only, prefill) applies.",
       "support": "native",
-      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: each wrapper renders the Vois Input and passes the other props through",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: each input renders the Vois Input or InputGroup and passes the other props through",
       "rules": []
     },
     {
@@ -141,6 +170,15 @@
         "DS-A11Y-006",
         "DS-A11Y-031"
       ]
+    },
+    {
+      "id": "BHV-SPECIALIZED-INPUTS-015",
+      "group": "state",
+      "text": "A Social Security or license number is masked after entry, can be shown, and is never posted as dots.",
+      "support": "native",
+      "evidence": "registry/vois/specialized-inputs/specialized-inputs.tsx: MaskedInput shows the mask when not focused and posts the value from a hidden input",
+      "note": "Submit with POST: a GET form would put the value in the URL. With react-hook-form, use Controller and onValueChange, not register.",
+      "rules": []
     }
   ],
   "mistakes": [

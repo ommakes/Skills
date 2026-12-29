@@ -43,21 +43,8 @@
 // "Slider plus number input"). For 2 to 5 unordered choices use the SegmentedControl, and for a long list a Select.
 import * as React from "react"
 
+import { useControllable } from "@/lib/control-logic"
 import { cn } from "@/lib/utils"
-
-function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void) {
-  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
-  const controlled = value !== undefined
-  const current = controlled ? value : uncontrolled
-  const set = React.useCallback(
-    (next: T) => {
-      if (!controlled) setUncontrolled(next)
-      onChange?.(next)
-    },
-    [controlled, onChange]
-  )
-  return [current, set] as const
-}
 
 type InputBase = Omit<
   React.ComponentProps<"input">,
@@ -197,22 +184,12 @@ function StepSlider({ className, style, steps, value: valueProp, defaultValue, o
         )}
         {...props}
       />
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {steps.map((s, i) => (
-          <span
-            key={s.value}
-            className="absolute top-1/2 size-[var(--space-4)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--shape-circle)] bg-[color:var(--icon-subtle)] group-data-[disabled]/step:bg-[color:var(--text-state-disabled)]"
-            style={{
-              left: `calc(var(--vois-step-inset) + var(--vois-step-thumb) / 2 + (100% - 2 * var(--vois-step-inset) - var(--vois-step-thumb)) * ${at(i)})`,
-            }}
-          />
-        ))}
-      </span>
+      {/* The thumb comes right after the input so its focus ring sits on the input's next sibling. z-1 keeps it over the dots. */}
       <span
         aria-hidden="true"
         data-slot="step-slider-thumb"
         className={cn(
-          "pointer-events-none absolute top-1/2 inline-flex h-[var(--size-28)] w-[var(--vois-step-thumb)] -translate-y-1/2 items-center justify-center rounded-[var(--radii-6)] whitespace-nowrap",
+          "pointer-events-none absolute top-1/2 z-[1] inline-flex h-[var(--size-28)] w-[var(--vois-step-thumb)] -translate-y-1/2 items-center justify-center rounded-[var(--radii-6)] whitespace-nowrap",
           "bg-[color:var(--segment-active)] text-[color:var(--text-on-light)] shadow-[inset_0_0_0_1px_var(--border-pretty),var(--shadow-base)]",
           "transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
           "peer-enabled:peer-not-focus-visible:peer-hover:shadow-[inset_0_0_0_1px_var(--border-state-hover),var(--shadow-base)]",
@@ -223,6 +200,17 @@ function StepSlider({ className, style, steps, value: valueProp, defaultValue, o
         style={{ left: `calc(var(--vois-step-inset) + (100% - 2 * var(--vois-step-inset) - var(--vois-step-thumb)) * ${at(index)})` }}
       >
         {current?.label}
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {steps.map((s, i) => (
+          <span
+            key={s.value}
+            className="absolute top-1/2 size-[var(--space-4)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--shape-circle)] bg-[color:var(--icon-subtle)] group-data-[disabled]/step:bg-[color:var(--text-state-disabled)]"
+            style={{
+              left: `calc(var(--vois-step-inset) + var(--vois-step-thumb) / 2 + (100% - 2 * var(--vois-step-inset) - var(--vois-step-thumb)) * ${at(i)})`,
+            }}
+          />
+        ))}
       </span>
     </div>
   )

@@ -69,7 +69,7 @@
       "group": "interaction",
       "text": "In a choice question, a press anywhere on a row checks it.",
       "support": "native",
-      "evidence": "registry/vois/questionnaire/choice-group.tsx: each row is a <label> tied to its native input",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx: each row is a <label> tied to the Vois Checkbox or RadioGroupItem inside it",
       "rules": []
     },
     {
@@ -165,7 +165,7 @@
       "group": "keyboard",
       "text": "Choice rows and Likert points are native radios and checkboxes, with the browser's keys.",
       "support": "native",
-      "evidence": "registry/vois/questionnaire/choice-group.tsx and likert-scale.tsx render native inputs",
+      "evidence": "registry/vois/questionnaire/choice-group.tsx and likert-scale.tsx render the Vois Checkbox and RadioGroup, which Radix backs with form inputs",
       "rules": []
     },
     {

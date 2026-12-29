@@ -1,8 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { copy as defaultCopy, type Copy } from "@/lib/questionnaire/copy";
 import type { Option } from "@/lib/questionnaire/types";
-import { FieldShell, rowFocusRing } from "./field-shell";
+import { FieldShell, rowClasses } from "./field-shell";
 
 export interface ChoiceGroupProps {
   name: string;
@@ -21,6 +23,8 @@ export interface ChoiceGroupProps {
   copy?: Copy;
   className?: string;
 }
+
+const listClasses = "flex flex-col gap-[var(--space-8)]";
 
 /** Single or multi choice. Whole 56px row is the target (DS-RESPONSIVE-013). */
 export function ChoiceGroup({
@@ -62,17 +66,13 @@ export function ChoiceGroup({
       aria-describedby={[helper ? helperId : null, limitText ? limitId : null].filter(Boolean).join(" ") || undefined}
     >
       {limitText ? (
-        <p id={limitId} className="text-sm text-muted-foreground">
+        <p id={limitId} className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">
           {limitText}
           {max !== undefined ? <span aria-live="polite"> · {copy.selectedCount(value.length, max)}</span> : null}
         </p>
       ) : null}
-      <div
-        role={multiple ? "group" : "radiogroup"}
-        aria-required={!multiple && required ? true : undefined}
-        className="flex flex-col gap-2"
-      >
-        {options.map((opt) => {
+      {(() => {
+        const rows = options.map((opt) => {
           const checked = value.includes(opt.id);
           const blocked = atMax && !checked && !opt.exclusive;
           const inputId = `${uid}-${opt.id}`;
@@ -83,31 +83,41 @@ export function ChoiceGroup({
               data-slot="choice-row"
               data-checked={checked || undefined}
               data-blocked={blocked || undefined}
-              className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground",
-                "transition-colors",
-                "hover:bg-muted",
-                rowFocusRing,
-                "data-[checked]:border-primary data-[checked]:bg-muted",
-                "data-[blocked]:cursor-not-allowed data-[blocked]:text-muted-foreground"
-              )}
+              className={cn(rowClasses, "data-[blocked]:cursor-not-allowed data-[blocked]:text-[color:var(--text-secondary)]")}
             >
-              <input
-                id={inputId}
-                type={multiple ? "checkbox" : "radio"}
-                name={name}
-                checked={checked}
-                aria-disabled={blocked || undefined}
-                aria-describedby={blocked ? limitId : undefined}
-                onChange={() => toggle(opt)}
-                className="size-5 shrink-0 accent-primary"
-              />
+              {multiple ? (
+                <Checkbox
+                  id={inputId}
+                  name={name}
+                  value={opt.id}
+                  checked={checked}
+                  aria-disabled={blocked || undefined}
+                  aria-describedby={blocked ? limitId : undefined}
+                  onCheckedChange={() => toggle(opt)}
+                />
+              ) : (
+                <RadioGroupItem id={inputId} value={opt.id} />
+              )}
               <span>{opt.label}</span>
             </label>
           );
-        })}
-      </div>
-      {atMax ? <p role="status" className="text-sm text-muted-foreground">{copy.maxReached}</p> : null}
+        });
+        return multiple ? (
+          <div role="group" className={listClasses}>{rows}</div>
+        ) : (
+          <RadioGroup
+            name={name}
+            value={value[0] ?? ""}
+            disabled={disabled}
+            aria-required={required || undefined}
+            className={listClasses}
+            onValueChange={(id) => { const opt = options.find((o) => o.id === id); if (opt) toggle(opt); }}
+          >
+            {rows}
+          </RadioGroup>
+        );
+      })()}
+      {atMax ? <p role="status" className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.maxReached}</p> : null}
     </FieldShell>
   );
 }

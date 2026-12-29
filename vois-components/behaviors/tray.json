@@ -19,7 +19,7 @@
   "basis": {
     "library": "Vois",
     "checkedAt": "2026-12-22",
-    "source": "registry/vois/tray/tray.tsx, registry/vois/drawer/drawer.tsx, registry/vois/icon-morph/icon-morph.tsx, registry/vois/text-morph/text-morph.tsx, registry/vois/motion/motion-logic.ts (trayPlan, inputSource) and registry/scripts/motion-components.test.mjs",
+    "source": "registry/vois/tray/tray.tsx, registry/vois/tray/tray-motion.ts, registry/vois/drawer/drawer.tsx, registry/vois/icon-morph/icon-morph.tsx, registry/vois/text-morph/text-morph.tsx, registry/vois/motion/motion-logic.ts (trayPlan, inputSource) and registry/scripts/motion-components.test.mjs",
     "note": "Written with the component on the checked date, from motion-tray.md sections 1 and 2 (the grow from a button and the expand to a full screen were added in vois-components 1.70.0) and the helpers in motion-logic.md (vois-motion-logic). Type-checked in strict mode and rendered in jsdom (the step swap, Close turning to Back, the title, focus on the title after the swap, Back); the browser tests in registry/scripts/motion-components.test.mjs cover the motion and were not run here, because this environment has no Chromium. Not run on a phone or with a screen reader. The height move uses the clip-path approach, the first in motion-tray.md's order; the tray benchmark ran on desktop Chromium only."
   },
   "anatomy": [

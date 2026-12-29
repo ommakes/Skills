@@ -6,6 +6,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { copy as defaultCopy, type Copy } from "@/lib/questionnaire/copy";
 import type { Option } from "@/lib/questionnaire/types";
 import { FieldShell } from "./field-shell";
@@ -28,9 +29,7 @@ export interface TapToRankProps {
   className?: string;
 }
 
-const btn =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-input bg-background px-3 text-sm text-foreground " +
-  "transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)] aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground";
+const dimmed = "aria-disabled:cursor-not-allowed aria-disabled:text-[color:var(--text-state-disabled)]";
 
 interface RowProps {
   id: string; label: string; index: number; total: number; ranked: boolean;
@@ -63,31 +62,32 @@ function Row({ id, label, index, total, ranked, showMoveButtons, onMove, copy }:
       onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLLIElement> | undefined}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "flex min-h-14 select-none items-center gap-2 rounded-lg border border-input bg-background px-3 py-2",
-        "data-[ranked]:border-primary data-[ranked]:bg-muted",
+        "flex min-h-14 select-none items-center gap-[var(--space-8)] rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)] px-[var(--space-12)] py-[var(--space-8)]",
+        "data-[ranked]:border-[color:var(--border-state-active)] data-[ranked]:bg-[color:var(--bg-hover)]",
         "data-[dragging]:relative data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:shadow-[var(--shadow-small)]"
       )}
     >
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="icon-lg"
         ref={setActivatorNodeRef}
         {...attributes}
         onKeyDown={listeners?.onKeyDown as React.KeyboardEventHandler<HTMLButtonElement> | undefined}
         aria-label={copy.rankHandle(label, index + 1, total)}
-        className={cn(btn, "cursor-grab px-2")}
+        className="cursor-grab"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="currentColor">
           <circle cx="5" cy="4" r="1.2" /><circle cx="11" cy="4" r="1.2" />
           <circle cx="5" cy="8" r="1.2" /><circle cx="11" cy="8" r="1.2" />
           <circle cx="5" cy="12" r="1.2" /><circle cx="11" cy="12" r="1.2" />
         </svg>
-      </button>
-      <span className="w-6 text-sm font-medium text-foreground">{index + 1}</span>
-      <span className="flex-1 text-base text-foreground">{label}</span>
+      </Button>
+      <span className="w-6 text-[length:var(--font-size-xsmall)] font-medium text-[color:var(--text-primary)]">{index + 1}</span>
+      <span className="flex-1 text-[length:var(--font-size-small)] text-[color:var(--text-primary)]">{label}</span>
       {showMoveButtons ? (
         <>
-          <button type="button" className={btn} onClick={() => { if (index > 0) onMove(-1); }} aria-disabled={index === 0 || undefined} aria-label={copy.rankMoveUp(label)}>{copy.rankUp}</button>
-          <button type="button" className={btn} onClick={() => { if (index < total - 1) onMove(1); }} aria-disabled={index === total - 1 || undefined} aria-label={copy.rankMoveDown(label)}>{copy.rankDown}</button>
+          <Button variant="outline" size="lg" className={dimmed} onClick={() => { if (index > 0) onMove(-1); }} aria-disabled={index === 0 || undefined} aria-label={copy.rankMoveUp(label)}>{copy.rankUp}</Button>
+          <Button variant="outline" size="lg" className={dimmed} onClick={() => { if (index < total - 1) onMove(1); }} aria-disabled={index === total - 1 || undefined} aria-label={copy.rankMoveDown(label)}>{copy.rankDown}</Button>
         </>
       ) : null}
     </li>
@@ -152,10 +152,10 @@ export function TapToRank({
 
   return (
     <FieldShell legend={legend} requirementLabel={requirementLabel} helper={helperText} className={className}>
-      <p className="text-sm text-muted-foreground">{copy.rankHelperKeys}</p>
+      <p className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.rankHelperKeys}</p>
       <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={{ announcements }} onDragStart={onStart} onDragOver={onOver} onDragEnd={onEnd} onDragCancel={onCancel}>
         <SortableContext items={shown} strategy={verticalListSortingStrategy}>
-          <ol aria-label={copy.rankListLabel} className="flex flex-col gap-2">
+          <ol aria-label={copy.rankListLabel} className="flex flex-col gap-[var(--space-8)]">
             {shown.map((id, i) => (
               <React.Fragment key={id}>
                 <Row
@@ -164,7 +164,7 @@ export function TapToRank({
                   onMove={(d) => move(order.indexOf(id), d)} copy={copy}
                 />
                 {mode === "top_n" && i === limit - 1 && shown.length > limit ? (
-                  <li aria-hidden="true" className="border-t border-input pt-1 text-sm text-muted-foreground">{copy.rankCutoff(limit)}</li>
+                  <li aria-hidden="true" className="border-t border-[color:var(--border-default)] pt-[var(--space-4)] text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.rankCutoff(limit)}</li>
                 ) : null}
               </React.Fragment>
             ))}
@@ -172,9 +172,9 @@ export function TapToRank({
         </SortableContext>
       </DndContext>
       {!touched ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-muted-foreground">{copy.rankNotSet}</p>
-          <button type="button" className={btn} onClick={() => onChange(order)}>{copy.rankKeep}</button>
+        <div className="flex flex-wrap items-center gap-[var(--space-12)]">
+          <p className="text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.rankNotSet}</p>
+          <Button variant="outline" size="lg" onClick={() => onChange(order)}>{copy.rankKeep}</Button>
         </div>
       ) : null}
       <p role="status" aria-live="polite" className="sr-only">{msg}</p>

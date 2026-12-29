@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Data table: cut text is much cheaper to draw. All truncated strings share one size watcher and one canvas, and no longer re-render to show the cut. In our test on a slowed processor, the work to load 500 rows halved. No visible change.
+- XY pad (also in the color picker, gradient editor and control panel): its two sliders are 24 square, the smallest target WCAG allows. Nothing looks different.
+- Step slider: the thumb now comes right after the input in the markup, so the accessibility check can see the focus ring it already drew.
+- Tray: the DOM motion moved to `tray-motion.ts`, which the registry item now installs beside `tray.tsx`. Opening and closing a relocated button share one setup. No behavior change.
+- Data table: the middle truncation, hover preview and scroll lock code moved to `data-table-parts.tsx`, which the registry item now installs beside `data-table.tsx`. Imports do not change.
+- Questionnaire: built on Vois tokens and the registry Button, Input, Textarea, Checkbox and RadioGroup. `rowFocusRing` is gone; `rowClasses` replaces it.
+- Specialized inputs: check on blur, format, and clear errors as they are fixed. New VIN, money, percent, SSN and driver's license inputs; checks exported from `lib/field-formats`. `storedName` posts the stored form. SSN and license take `value`/`onValueChange`, not `onChange`.
+- Segmented control, choice list, slider and swatch picker share `useControllable`. Pagination uses a real ellipsis.
+- Segmented control is much simpler: one CSS-placed thumb slides behind the items and the label color fades, instead of cloning the labels into a clipped layer. A press during the resizable hover wait now turns the line active at once.
+
 - DataTable: under 600px at most two buttons float on the selected row before the more menu, the bulk bar starts at two selected rows, and row lines use --border-pretty.
 - DropdownMenu: under 640px it opens as a tray at the bottom of the screen.
 - New `vois-filters`: one button for every filter of a list (an icon button below sm, a full screen drawer on a phone) and `FilterChips`.

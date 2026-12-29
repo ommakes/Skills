@@ -68,6 +68,8 @@ function ResizableHandle({
         // aria-orientation is the line's own direction: vertical is a line between two columns.
         "aria-[orientation=vertical]:w-px aria-[orientation=horizontal]:h-px",
         "data-[separator=hover]:bg-[color:var(--border-state-active)] data-[separator=active]:bg-[color:var(--border-state-active)]",
+        // A press during the hover wait must not sit out the wait: without this the delayed hover transition keeps running.
+        "data-[separator=active]:transition-none",
         // Hover intent (vois-tokens DS-SPLIT-001): the hover color waits --motion-duration-instant, so a pointer that only
         // crosses the line does not light it. The delay lives on the hover state alone, so leaving hover, a press and a drag
         // change the color at once. Nothing animates: the change is a step after the wait.

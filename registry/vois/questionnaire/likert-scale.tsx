@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { FieldShell, rowFocusRing } from "./field-shell";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldShell, rowClasses } from "./field-shell";
 
 export interface LikertScaleProps {
   name: string;
@@ -20,8 +21,17 @@ export function LikertScale({ name, legend, helper, requirementLabel, labels, va
   const uid = React.useId();
   const horizontal = labels.length === 5;
   return (
-    <FieldShell legend={legend} requirementLabel={requirementLabel} helper={helper} radio required={required} className={className}>
-      <div className={cn("flex flex-col gap-2", horizontal && "sm:flex-row")}>
+    // The fieldset itself is the radio group, so a screen reader hears the question once and that it is required.
+    <RadioGroup
+      asChild
+      name={name}
+      value={value === null ? "" : String(value)}
+      onValueChange={(next) => onChange(Number(next))}
+      aria-required={required || undefined}
+      className={cn("flex min-w-0 flex-col gap-[var(--space-12)]", className)}
+    >
+      <FieldShell legend={legend} requirementLabel={requirementLabel} helper={helper}>
+        <div className={cn("flex flex-col gap-[var(--space-8)]", horizontal && "sm:flex-row")}>
         {labels.map((label, i) => {
           const n = i + 1;
           const id = `${uid}-${n}`;
@@ -33,21 +43,18 @@ export function LikertScale({ name, legend, helper, requirementLabel, labels, va
               data-slot="likert-point"
               data-checked={checked || undefined}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground",
-                horizontal && "sm:min-w-0 sm:flex-1",
+                rowClasses,
                 "sm:min-h-12",
-                horizontal && "sm:flex-col sm:justify-center sm:gap-2 sm:text-center sm:text-sm",
-                "transition-colors hover:bg-muted",
-                rowFocusRing,
-                "data-[checked]:border-primary data-[checked]:bg-muted"
+                horizontal && "sm:min-w-0 sm:flex-1 sm:flex-col sm:justify-center sm:gap-[var(--space-8)] sm:text-center sm:text-[length:var(--font-size-xsmall)]"
               )}
             >
-              <input id={id} type="radio" name={name} checked={checked} onChange={() => onChange(n)} className="size-5 shrink-0 accent-primary" />
+              <RadioGroupItem id={id} value={String(n)} />
               <span>{label}</span>
             </label>
           );
         })}
-      </div>
-    </FieldShell>
+        </div>
+      </FieldShell>
+    </RadioGroup>
   );
 }

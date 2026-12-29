@@ -101,7 +101,7 @@
       "group": "interaction",
       "text": "One wheel or trackpad gesture scrolls one axis only. At the top or bottom the page takes over.",
       "support": "native",
-      "evidence": "data-table.tsx: useAxisLock moves the dominant axis; axisLock={false} turns it off",
+      "evidence": "data-table-parts.tsx: useAxisLock moves the dominant axis; axisLock={false} turns it off",
       "rules": [
         "DS-TABLE-014"
       ]
