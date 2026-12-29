@@ -22,7 +22,7 @@ Use a table when users compare the same attributes across many items, or sort an
 
 |           | Simple                                              | Complex                                                                 |
 | --------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| Toolbar   | Search, one filter, sort                            | Search, filter builder, columns, density, saved views                   |
+| Toolbar   | Search, filter button, sort                         | Search, button per filter, columns, density, saved views                |
 | Columns   | Fixed                                               | Show or hide, reorder, pin, reset to default                            |
 | Selection | None                                                | Checkbox column, tri-state header, floating bulk bar                    |
 | Scroll    | Vertical only. Page scroll, header sticks to page.  | Wrapper owns both axes, bounded height, header and first column pinned. |
@@ -75,8 +75,8 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 - Header row: pinned. On a simple table it sticks to the page. On a complex table it sticks inside the table's own scroll area. See `vois-tokens/references/data-tables.md`.
 - Row hover state → click opens the row's drawer. The first column is the real link, so keyboard and middle-click work.
 - Quick action buttons `[PATH-B-ROW-ACTIONS]`: 2 visible is preferred and 3 is the maximum. Everything beyond that, including secondary and destructive actions, goes in a DropdownMenu (see vois-components `JOB-EXPOSE-ACTIONS`)
-- Quick actions are right-aligned in a column pinned to the trailing edge
-- `[PATH-B-ROW-ACTIONS-REVEAL]`: Row actions are always visible, in a column pinned to the trailing edge. Do not hide them behind hover. In a narrow table (under 480px) show only More and repeat the quick actions in its menu. See `vois-data-table` in the registry.
+- Quick actions are right-aligned at the trailing edge, in a pinned column on a wide table
+- `[PATH-B-ROW-ACTIONS-REVEAL]`: Do not hide row actions behind hover. On a wide table they are always visible at the trailing edge, in a pinned column. On a narrow table or stacked list (PATH-B-NARROW) they take no column: tapping a row selects it, and its actions float over the trailing edge, vertically centered on that row, with a solid backing. Where the row opens a record, an Open button comes first. There are two buttons at most, then a more button for a menu that lists every action; on a phone that menu is a bottom tray. Every action in the menu has a leading icon, the same in the dropdown and in the tray. A checkbox or radio item keeps its check in that place. They leave when a second row is selected. While they show, the table leaves room at its end to scroll the last column clear of them. See `vois-data-table` in the registry.
 
 **Pagination:**
 
@@ -86,8 +86,8 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 
 **Filtering & Sorting:**
 
-- Filter and Sort are pinned top right of the table, on the search row (PATH-PAGE-SORT-FILTER)
-- Active filters shown as dismissible chips
+- Each filter has its own button after Search, and Sort is pinned top right (PATH-PAGE-SORT-FILTER). A filter builder is for queries the buttons cannot say
+- Where the buttons collapse into one Filter button, active filters show as dismissible chips
 - Sort indicator shows which column + direction
 - → **For filter/sort labels and chip copy, use righter skill**
 
@@ -109,7 +109,7 @@ When edits are saved is covered by `[PATH-TABLE-COMMIT-INSTANT]` and `[PATH-TABL
 Below the `sm` container width (`37.5em`):
 
 - **4 or fewer columns** (not counting the actions column): rows stack as list items, with the first column as the title and the remaining values beneath it
-- **More than 4 columns:** the table scrolls horizontally with the first column and header row pinned, as above. A table in this state is a scroll owner, so it follows the complex-table scroll rules whether or not it counts as complex otherwise.
+- **More than 4 columns:** the table scrolls horizontally with only the first column (with its selection box, if any) and the header row pinned. Row actions show on the tapped row instead of taking a column (`[PATH-B-ROW-ACTIONS-REVEAL]`). Order the columns so the ones being filtered or sorted come right after the first. A table in this state is a scroll owner, so it follows the complex-table scroll rules whether or not it counts as complex otherwise.
 
 Row anatomy, how a row opens, and selection on a narrow screen are in `table-interactions.md` under Narrow screens.
 
