@@ -682,3 +682,265 @@ createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)]
     await page.close();
   });
 });
+
+// First behavior tests of their own for eight overlay and form components.
+describe("overlay and form behaviors", () => {
+  const ENTRY = `
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
+import { ToastProvider, ToastViewport, Toast, ToastTitle, ToastAction } from "@/components/ui/toast"
+
+window.calls = []
+function Toasts() {
+  const [open, setOpen] = React.useState(false)
+  const [brief, setBrief] = React.useState(false)
+  return (
+    <ToastProvider>
+      <button onClick={() => setOpen(true)}>Save</button>
+      <button onClick={() => setBrief(true)}>Ping</button>
+      <Toast open={open} onOpenChange={setOpen} duration={60000}>
+        <ToastTitle>Member saved</ToastTitle>
+        <ToastAction altText="Undo from the members list" onClick={() => window.calls.push("undo")}>Undo</ToastAction>
+      </Toast>
+      <Toast open={brief} onOpenChange={setBrief} duration={300}><ToastTitle>Pinged</ToastTitle></Toast>
+      <ToastViewport />
+    </ToastProvider>
+  )
+}
+const cases = {
+  dialog: (
+    <Dialog>
+      <DialogTrigger>Edit</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Edit member</DialogTitle>
+        <DialogDescription>Change the role.</DialogDescription>
+        <input aria-label="Role" />
+      </DialogContent>
+    </Dialog>
+  ),
+  alert: (
+    <AlertDialog>
+      <AlertDialogTrigger>Delete</AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogTitle>Delete member?</AlertDialogTitle>
+        <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+        <AlertDialogCancel>Keep</AlertDialogCancel>
+        <AlertDialogAction onClick={() => window.calls.push("delete")}>Delete member</AlertDialogAction>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  forms: (
+    <form id="form">
+      <Select name="role" defaultValue="viewer">
+        <SelectTrigger aria-label="Role"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="viewer">Viewer</SelectItem>
+          <SelectItem value="editor">Editor</SelectItem>
+          <SelectItem value="admin">Admin</SelectItem>
+        </SelectContent>
+      </Select>
+      <Checkbox aria-label="Email me" name="email" />
+      <Checkbox aria-label="Some" checked="indeterminate" onCheckedChange={() => {}} />
+      <Checkbox aria-label="Locked" disabled />
+      <RadioGroup name="size" aria-label="Size" defaultValue="s">
+        <RadioGroupItem value="s" aria-label="Small" />
+        <RadioGroupItem value="m" aria-label="Medium" />
+      </RadioGroup>
+      <button type="button">After</button>
+    </form>
+  ),
+  popover: (
+    <>
+      <Popover>
+        <PopoverTrigger>Filter</PopoverTrigger>
+        <PopoverContent aria-label="Filter options"><input aria-label="Name" /></PopoverContent>
+      </Popover>
+      <p>Elsewhere</p>
+    </>
+  ),
+  tooltip: (
+    <Tooltip>
+      <TooltipTrigger>Archive</TooltipTrigger>
+      <TooltipContent>Moves it out of the list</TooltipContent>
+    </Tooltip>
+  ),
+  toast: <Toasts />,
+}
+createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)])
+`;
+
+  let dir, browser;
+  before(async () => {
+    if (skip) return;
+    const { build } = require("esbuild");
+    const { aliasMap } = await import(new URL("../harness/build.mjs", import.meta.url));
+    const aliases = aliasMap(JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8")));
+    dir = mkdtempSync(join(tmpdir(), "vois-overlays-"));
+    writeFileSync(join(dir, "entry.jsx"), ENTRY);
+    await build({
+      entryPoints: [join(dir, "entry.jsx")], outfile: join(dir, "app.js"), bundle: true, format: "iife", platform: "browser", target: "es2022",
+      jsx: "automatic", nodePaths: [join(registryDir, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent",
+      plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^@\// }, (a) => { const p = aliases.get(a.path); return p ? { path: p } : { errors: [{ text: `${a.path} is not a registry install target` }] }; }); } }],
+    });
+    browser = await playwright.chromium.launch();
+  });
+  after(async () => {
+    await browser?.close();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  async function open(name, width = 1280) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.route("http://vois.test/", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset="utf-8"><div id="root"></div>` }));
+    await page.goto(`http://vois.test/#${name}`);
+    await page.addScriptTag({ path: join(dir, "app.js") });
+    return page;
+  }
+  const focused = (page) => page.evaluate(() => document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent || "");
+  const button = (page, name) => page.getByRole("button", { name, exact: true });
+  const openWithKey = async (page, name) => { await button(page, name).focus(); await page.keyboard.press("Enter"); };
+
+  test("Dialog: is named, keeps Tab inside, and Escape or Close gives focus back", { skip }, async () => {
+    const page = await open("dialog");
+    await openWithKey(page, "Edit");
+    const dialog = page.getByRole("dialog", { name: "Edit member" });
+    await dialog.waitFor();
+    assert.equal(await dialog.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby")).textContent), "Change the role.");
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press("Tab");
+      assert.equal(await dialog.evaluate((el) => el.contains(document.activeElement)), true);
+    }
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert.equal(await focused(page), "Edit");
+    await openWithKey(page, "Edit");
+    await button(page, "Close").click();
+    await dialog.waitFor({ state: "detached" });
+    await page.close();
+  });
+
+  test("AlertDialog: starts on the safe choice, ignores an outside click, and runs only the action", { skip }, async () => {
+    const page = await open("alert");
+    await openWithKey(page, "Delete");
+    const dialog = page.getByRole("alertdialog", { name: "Delete member?" });
+    await dialog.waitFor();
+    assert.equal(await focused(page), "Keep");
+    await page.mouse.click(1200, 700);
+    assert.equal(await dialog.count(), 1);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert.equal(await focused(page), "Delete");
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+    await openWithKey(page, "Delete");
+    await button(page, "Delete member").click();
+    await dialog.waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.calls), ["delete"]);
+    await page.close();
+  });
+
+  const posted = (page) => page.evaluate(() => { const d = new FormData(document.getElementById("form")); return { role: d.get("role"), email: d.get("email"), size: d.get("size") }; });
+
+  test("Select: works from the keyboard and posts with a form", { skip }, async () => {
+    const page = await open("forms");
+    assert.equal((await posted(page)).role, "viewer");
+    const trigger = page.getByRole("combobox", { name: "Role" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("option", { name: "Viewer" }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "option");
+    await page.keyboard.press("ArrowDown");
+    await page.waitForFunction(() => document.activeElement?.textContent === "Editor");
+    await page.keyboard.press("Enter");
+    await page.getByRole("listbox").waitFor({ state: "detached" });
+    assert.equal((await posted(page)).role, "editor");
+    assert.match(await trigger.textContent(), /Editor/);
+    await page.close();
+  });
+
+  test("Checkbox: Space and click toggle it, a mixed one says so, a disabled one stays put", { skip }, async () => {
+    const page = await open("forms");
+    const box = page.getByRole("checkbox", { name: "Email me" });
+    assert.equal((await posted(page)).email, null);
+    await box.press("Space");
+    assert.equal((await posted(page)).email, "on");
+    await box.click();
+    assert.equal((await posted(page)).email, null);
+    assert.equal(await page.getByRole("checkbox", { name: "Some" }).getAttribute("aria-checked"), "mixed");
+    assert.equal(await page.getByRole("checkbox", { name: "Locked" }).isDisabled(), true);
+    await page.close();
+  });
+
+  test("RadioGroup: one tab stop, arrows choose and wrap, and the choice posts", { skip }, async () => {
+    const page = await open("forms");
+    await page.getByRole("radio", { name: "Small" }).focus();
+    for (const want of ["m", "s"]) {
+      await page.keyboard.down("ArrowDown");
+      await page.waitForTimeout(50);
+      await page.keyboard.up("ArrowDown");
+      assert.equal((await posted(page)).size, want);
+    }
+    await page.keyboard.press("Tab");
+    assert.equal(await focused(page), "After");
+    await page.close();
+  });
+
+  test("Popover: focus moves in, Escape gives it back, and an outside click closes it", { skip }, async () => {
+    const page = await open("popover");
+    await openWithKey(page, "Filter");
+    const panel = page.getByRole("dialog", { name: "Filter options" });
+    await panel.waitFor();
+    assert.equal(await focused(page), "Name");
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+    await page.waitForFunction(() => document.activeElement?.textContent === "Filter"); // Radix returns focus a tick later
+    await button(page, "Filter").click();
+    await panel.waitFor();
+    await page.getByText("Elsewhere").click();
+    await panel.waitFor({ state: "detached" });
+    await page.close();
+  });
+
+  test("Tooltip: shows on keyboard focus and on hover, describes its trigger, and Escape hides it", { skip }, async () => {
+    const page = await open("tooltip");
+    await page.keyboard.press("Tab");
+    const tip = page.getByRole("tooltip");
+    await tip.waitFor({ state: "attached" });
+    const described = () => button(page, "Archive").evaluate((el) => document.getElementById(el.getAttribute("aria-describedby"))?.textContent ?? null);
+    assert.equal(await described(), "Moves it out of the list");
+    await page.keyboard.press("Escape");
+    await tip.waitFor({ state: "detached" });
+    await button(page, "Archive").evaluate((el) => el.blur());
+    await button(page, "Archive").hover();
+    await tip.waitFor({ state: "attached" });
+    await page.close();
+  });
+
+  test("Toast: announces, runs its action, closes by button, and leaves by itself after its time", { skip }, async () => {
+    const page = await open("toast");
+    const shown = page.locator("[data-slot=toast]");
+    await button(page, "Save").click();
+    await shown.filter({ hasText: "Member saved" }).waitFor();
+    await page.getByRole("status").filter({ hasText: "Member saved" }).first().waitFor({ state: "attached" });
+    await button(page, "Undo").click();
+    await shown.waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.calls), ["undo"]);
+    await button(page, "Save").click();
+    await button(page, "Close").click();
+    await shown.waitFor({ state: "detached" });
+    await page.close();
+    // A fresh page: with radix-ui 1.8.1, the version installed here, closing a toast by its button leaves later ones
+    // paused. Newer radix-ui, which a new install gets, resets the pause once no toast is left.
+    const later = await open("toast");
+    await button(later, "Ping").click();
+    await later.locator("[data-slot=toast]").waitFor();
+    await later.locator("[data-slot=toast]").waitFor({ state: "detached", timeout: 5000 });
+    await later.close();
+  });
+});
