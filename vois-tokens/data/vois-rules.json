@@ -529,7 +529,9 @@
       "enforcement": "advisory",
       "verification": "detector",
       "detector": "DS-COLOR-002",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-COLOR-003",
@@ -597,6 +599,16 @@
       "category_label": "Color",
       "source_file": "vois-tokens/references/color.md",
       "rule": "Pick the status role by meaning, not by hue. `info` is neutral context. `positive` is success or completion. `negative` is an error, a failure, or a destructive action. `notice` is caution or something that needs attention before it becomes an error. There is no separate `destructive` token: a destructive Button reads `--base-negative`, and `destructive` is only the shadcn variant name. Older names (`--color-destructive`, `--color-success`, `--color-warning`, `--color-{role}-surface`) become the Figma tokens: `warning` is `notice`, a surface is `--bg-{role}`.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-COLOR-012",
+      "category": "DS-COLOR",
+      "category_label": "Color",
+      "source_file": "vois-tokens/references/color.md",
+      "rule": "Button color carries meaning. Only the primary button of a payment action is green (the Button's `positive` variant). Every other primary button uses the primary action color. A negative button, solid or soft, is only for deleting. An overdue payment does not turn the pay button red.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"
@@ -1498,6 +1510,16 @@
       "verification": "judgment"
     },
     {
+      "id": "DS-SURFACE-015",
+      "category": "DS-SURFACE",
+      "category_label": "Surfaces and Motion Polish",
+      "source_file": "vois-tokens/references/surfaces.md",
+      "rule": "Do not put a border around a section or a page container as decoration. Use spacing or a surface to group. A border is for a control, or for a boundary the reader needs.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
       "id": "DS-SURFACE-008",
       "category": "DS-SURFACE",
       "category_label": "Surfaces and Motion Polish",
@@ -1576,7 +1598,9 @@
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-STYLEX-002",
@@ -1587,7 +1611,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-STYLEX-003",
@@ -1598,7 +1624,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-STYLEX-004",
@@ -1609,7 +1637,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-STYLEX-005",
@@ -1620,7 +1650,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-STYLEX-006",
@@ -1631,7 +1663,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["stylex"]
+      "engines": [
+        "stylex"
+      ]
     },
     {
       "id": "DS-TAILWIND-001",
@@ -1642,7 +1676,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-TAILWIND-002",
@@ -1653,7 +1689,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-TAILWIND-003",
@@ -1664,7 +1702,9 @@
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-TAILWIND-004",
@@ -1676,7 +1716,9 @@
       "enforcement": "blocking",
       "verification": "detector",
       "detector": "DS-TAILWIND-004",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-TAILWIND-005",
@@ -1688,7 +1730,9 @@
       "enforcement": "advisory",
       "verification": "detector",
       "detector": "DS-TAILWIND-005",
-      "engines": ["tailwind"]
+      "engines": [
+        "tailwind"
+      ]
     },
     {
       "id": "DS-TYPOGRAPHY-001",
@@ -1959,6 +2003,16 @@
       "category_label": "Layout",
       "source_file": "vois-tokens/references/layout-and-responsive.md",
       "rule": "Wrap field-sizing styles in @supports (field-sizing: content). Keep the rows attribute and resize: vertical as the fallback for browsers without support.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
+      "id": "DS-LAYOUT-FIELD-005",
+      "category": "DS-LAYOUT",
+      "category_label": "Layout",
+      "source_file": "vois-tokens/references/layout-and-responsive.md",
+      "rule": "An input never runs past its container. Date and time inputs need their native appearance removed, because iOS gives them a width that `width: 100%` and `min-width: 0` do not override. Check every input at 320 wide, inside dialogs too.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "judgment"

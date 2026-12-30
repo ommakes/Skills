@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.4.0] - 2026-12-30
+
+### Added
+- `DV-FORM-011` stacked bar with an interactive legend, `DV-CLARITY-010` prominent amounts and names, `DV-CONTEXT-008` sign, icon and color on every change.
+
 ## [1.3.1] - 2026-12-21
 
 ### Added

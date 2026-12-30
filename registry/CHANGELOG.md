@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Button: new `positive` variant (green), for the primary button of a payment action only.
+
+- Input: date and time inputs ran off narrow screens on iOS. They now size like other fields.
+
 - Stepper: a finished step that can be pressed was 32px. Its hit area is now at least 44px, and 48px on touch. It looks the same.
 
 - Carousel and anchor picker: your own `onClick` or `onKeyDown` now runs alongside the built-in behavior instead of replacing it. `preventDefault` stops the built-in part.

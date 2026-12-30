@@ -48,9 +48,18 @@ const isTextType = (type: string | undefined) => TEXT_TYPES.has(type ?? "text")
 const fieldPlaceholder = (placeholder: string | undefined, type?: string) => placeholder || (isTextType(type) ? " " : undefined)
 const filledClass = "not-placeholder-shown:bg-[color:var(--input-active)]"
 
+// iOS Safari gives date and time inputs a width of their own that `w-full` and `min-w-0` do not override, so
+// they run past a narrow dialog or screen. Dropping the native appearance makes them size like any other field.
+const dateClasses = [
+  "max-w-full",
+  "[&:is([type=date],[type=time],[type=datetime-local],[type=month],[type=week])]:appearance-none",
+  "[&::-webkit-date-and-time-value]:text-left",
+]
+
 const inputVariants = cva(
   [
     ...fieldClasses,
+    ...dateClasses,
     "placeholder:text-[color:var(--text-state-instruction)]",
     // Read-only shows the value as plain text, like the Figma Read-only state. :read-only also matches a
     // disabled input, so disabled is excluded.

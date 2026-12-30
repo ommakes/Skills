@@ -3804,6 +3804,69 @@
       "basis": "decision",
       "basis_note": "Vois decision.",
       "evidence": []
+    },
+    {
+      "id": "PATH-PAY-SUMMARY",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "Amount due leads",
+      "condition": "A screen asks someone to pay.",
+      "outcome": "The amount due is the most prominent thing on the card. Its status (Past due, Paid) sits on the same text baseline, right-aligned."
+    },
+    {
+      "id": "PATH-PAY-ITEMS",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "What the amount includes",
+      "condition": "The amount due is made of charges, fees or taxes.",
+      "outcome": "List them below the amount, marked as included in it. The section is open by default, with a chevron pointing up, and can be collapsed."
+    },
+    {
+      "id": "PATH-PAY-METHOD",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "Saved method and autopay",
+      "condition": "A payment method is on file, or autopay exists for this account.",
+      "outcome": "Show the saved method with its network's official logo first, then its name and last four digits. Never draw or imitate a logo. Show autopay status from real data, and never assume it."
+    },
+    {
+      "id": "PATH-PAY-ACTIONS",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "Pay now and schedule",
+      "condition": "The person can pay now or later.",
+      "outcome": "Pay now is the primary button, in the positive style (DS-COLOR-012). Schedule payment is the secondary button."
+    },
+    {
+      "id": "PATH-PAY-STATES",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "Pay button states",
+      "condition": "The person presses the pay button.",
+      "outcome": "The button goes from its label to a spinner, then to a checkmark with Paid, at one width (vois-components references/motion-morphs.md, Status button). On failure it returns to the label."
+    },
+    {
+      "id": "PATH-PAY-ALERT",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/payments.md",
+      "rule_name": "Deadline on a payment",
+      "condition": "A payment has a deadline or a consequence.",
+      "outcome": "Put it in an inline Alert that wraps only that message. Do not tint the card or section around it."
+    },
+    {
+      "id": "PATH-PAGE-FIRST-SCREEN",
+      "node_type": "cross_cutting_rule",
+      "parent": null,
+      "source_file": "vois-patterns/references/page-templates.md",
+      "rule_name": "First screen answers the main question",
+      "condition": "A page has more information than its main question needs.",
+      "outcome": "The first screen answers the main question and offers the main action. Put supporting detail behind a drill-down (a disclosure, drawer or detail page)."
     }
   ]
 }

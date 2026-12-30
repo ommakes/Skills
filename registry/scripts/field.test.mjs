@@ -646,6 +646,23 @@ createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)]
     }
   });
 
+  test("Input: date and time inputs drop the native appearance that makes iOS oversize them", { skip }, async () => {
+    // Chromium does not have the iOS width bug, so this checks the fix is applied and the box fits, not the bug.
+    writeFileSync(join(dir, "input.css"), `@import "tailwindcss" source(none);\n@import "${registryDir}/vois/tokens/vois-tokens.css";\n@source "${registryDir}/vois/input/input.tsx";\n`);
+    execFileSync(process.execPath, [join(registryDir, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs"), "-i", "input.css", "-o", "input.out.css"], { cwd: dir, stdio: "ignore", env: { ...process.env, NODE_PATH: join(registryDir, "node_modules") } });
+    const source = readFileSync(join(registryDir, "vois", "input", "input.tsx"), "utf8");
+    const classes = [...source.slice(source.indexOf("const dateClasses"), source.indexOf("const inputVariants")).matchAll(/"([^"]+)"/g)].map((m) => m[1]).join(" ");
+    const page = await browser.newPage({ viewport: { width: 320, height: 500 } });
+    await page.setContent('<div style="width:200px"><input type="date"><input type="time"><input type="text"></div>');
+    await page.addStyleTag({ path: join(dir, "input.out.css") });
+    await page.evaluate((classes) => document.querySelectorAll("input").forEach((el) => { el.className = "w-full min-w-0 " + classes; }), classes);
+    const seen = await page.$$eval("input", (els) => els.map((el) => [el.type, getComputedStyle(el).appearance, el.getBoundingClientRect().width <= 200]));
+    assert.deepEqual(seen.map((s) => s[2]), [true, true, true]);
+    assert.deepEqual(seen.slice(0, 2).map((s) => s[1]), ["none", "none"]);
+    assert.notEqual(seen[2][1], "none", "text inputs are left alone");
+    await page.close();
+  });
+
   test("ChoiceList: rows choose by click and keyboard, skip a disabled row, and post with a form", { skip }, async () => {
     const page = await open("choices");
     const posted = () => page.evaluate(() => { const d = new FormData(document.getElementById("form")); return { plan: d.get("plan"), extra: d.getAll("extra") }; });

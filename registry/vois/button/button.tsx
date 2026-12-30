@@ -86,6 +86,14 @@ const buttonVariantStyles = cva(
           "disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
           "data-[collapsed=true]:bg-[color:var(--action-secondary-disabled)] data-[collapsed=true]:text-[color:var(--text-state-disabled)]",
         ],
+        // The primary button of a payment action only (DS-COLOR-012). Figma has no solid green set yet, so hover and
+        // press darken --base-positive.
+        positive: [
+          "bg-[color:var(--base-positive)] text-[color:var(--label-on-solid-text-on-dark)] focus-visible:outline-[color:var(--border-state-focus)]",
+          "hover:brightness-95 active:brightness-90",
+          "disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
+          "data-[collapsed=true]:bg-[color:var(--action-secondary-disabled)] data-[collapsed=true]:text-[color:var(--text-state-disabled)]",
+        ],
         "destructive-soft": [
           "bg-[color:var(--soft-negative-resting)] text-[color:var(--text-negative)] focus-visible:outline-[color:var(--soft-negative-focus)]",
           "hover:bg-[color:var(--soft-negative-hover)] active:bg-[color:var(--soft-negative-pressed)]",

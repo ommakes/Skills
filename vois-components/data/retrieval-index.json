@@ -4,10 +4,10 @@
     "components": 104,
     "jobs": 25,
     "cards": 69,
-    "rules": 296,
-    "linkedRules": 137,
-    "globalRules": 159,
-    "pathNodes": 260,
+    "rules": 299,
+    "linkedRules": 138,
+    "globalRules": 161,
+    "pathNodes": 267,
     "fieldRules": 37
   },
   "aliases": {
@@ -1783,6 +1783,12 @@
         },
         {
           "rule": "DS-COLOR-009",
+          "via": [
+            "mentions"
+          ]
+        },
+        {
+          "rule": "DS-COLOR-012",
           "via": [
             "mentions"
           ]
@@ -6517,6 +6523,12 @@
       "verification": "judgment",
       "rule": "Pick the status role by meaning, not by hue. `info` is neutral context. `positive` is success or completion. `negative` is an error, a failure, or a destructive action. `notice` is caution or something that needs attention before it becomes an error. There is no separate `destructive` token: a destructive Button reads `--base-negative`, and `destructive` is only the shadcn variant name. Older names (`--color-destructive`, `--color-success`, `--color-warning`, `--color-{role}-surface`) become the Figma tokens: `warning` is `notice`, a surface is `--bg-{role}`."
     },
+    "DS-COLOR-012": {
+      "category": "DS-COLOR",
+      "severity": "required",
+      "verification": "judgment",
+      "rule": "Button color carries meaning. Only the primary button of a payment action is green (the Button's `positive` variant). Every other primary button uses the primary action color. A negative button, solid or soft, is only for deleting. An overdue payment does not turn the pay button red."
+    },
     "DS-COMPONENT-001": {
       "category": "DS-COMPONENT",
       "severity": "recommended",
@@ -8403,6 +8415,14 @@
         "PATH-DENSITY-STANDARD"
       ]
     },
+    "PATH-PAGE-FIRST-SCREEN": {
+      "kind": "cross_cutting_rule",
+      "name": "First screen answers the main question",
+      "group": "page-templates",
+      "parent": null,
+      "condition": "A page has more information than its main question needs.",
+      "outcome": "The first screen answers the main question and offers the main action. Put supporting detail behind a drill-down (a disclosure, drawer or detail page)."
+    },
     "PATH-PAGE-INVOICES": {
       "kind": "sub_decision",
       "name": "Invoices and billing",
@@ -8609,6 +8629,54 @@
         "PATH-E",
         "PATH-D"
       ]
+    },
+    "PATH-PAY-ACTIONS": {
+      "kind": "cross_cutting_rule",
+      "name": "Pay now and schedule",
+      "group": "payments",
+      "parent": null,
+      "condition": "The person can pay now or later.",
+      "outcome": "Pay now is the primary button, in the positive style (DS-COLOR-012). Schedule payment is the secondary button."
+    },
+    "PATH-PAY-ALERT": {
+      "kind": "cross_cutting_rule",
+      "name": "Deadline on a payment",
+      "group": "payments",
+      "parent": null,
+      "condition": "A payment has a deadline or a consequence.",
+      "outcome": "Put it in an inline Alert that wraps only that message. Do not tint the card or section around it."
+    },
+    "PATH-PAY-ITEMS": {
+      "kind": "cross_cutting_rule",
+      "name": "What the amount includes",
+      "group": "payments",
+      "parent": null,
+      "condition": "The amount due is made of charges, fees or taxes.",
+      "outcome": "List them below the amount, marked as included in it. The section is open by default, with a chevron pointing up, and can be collapsed."
+    },
+    "PATH-PAY-METHOD": {
+      "kind": "cross_cutting_rule",
+      "name": "Saved method and autopay",
+      "group": "payments",
+      "parent": null,
+      "condition": "A payment method is on file, or autopay exists for this account.",
+      "outcome": "Show the saved method with its network's official logo first, then its name and last four digits. Never draw or imitate a logo. Show autopay status from real data, and never assume it."
+    },
+    "PATH-PAY-STATES": {
+      "kind": "cross_cutting_rule",
+      "name": "Pay button states",
+      "group": "payments",
+      "parent": null,
+      "condition": "The person presses the pay button.",
+      "outcome": "The button goes from its label to a spinner, then to a checkmark with Paid, at one width (vois-components references/motion-morphs.md, Status button). On failure it returns to the label."
+    },
+    "PATH-PAY-SUMMARY": {
+      "kind": "cross_cutting_rule",
+      "name": "Amount due leads",
+      "group": "payments",
+      "parent": null,
+      "condition": "A screen asks someone to pay.",
+      "outcome": "The amount due is the most prominent thing on the card. Its status (Past due, Paid) sits on the same text baseline, right-aligned."
     },
     "PATH-PERM-DISABLE-BY-CONDITION": {
       "kind": "cross_cutting_rule",
