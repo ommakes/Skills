@@ -944,3 +944,312 @@ createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)]
     await later.close();
   });
 });
+
+// First behavior tests of their own for the rest: small wrappers and display parts, filters and the questionnaire.
+describe("remaining component behaviors", () => {
+  const ENTRY = `
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { AvatarGroup } from "@/components/ui/avatar-group"
+import { Badge } from "@/components/ui/badge"
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
+import { Card, CardTitle, CardLink } from "@/components/ui/card"
+import { ChoiceRadioGroup } from "@/components/ui/choice-list"
+import { ChoiceCardItem } from "@/components/ui/choice-card"
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible"
+import { CollectionGrid, CollectionGridItem } from "@/components/ui/collection-grid"
+import { PageFrame } from "@/components/ui/page-frame"
+import { Filters, FilterChips } from "@/components/ui/filters"
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card"
+import { InputGroup, InputGroupInput, InputGroupPasswordToggle } from "@/components/ui/input-group"
+import { NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink } from "@/components/ui/navigation-menu"
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext } from "@/components/ui/pagination"
+import { Panel, PanelTitle } from "@/components/ui/panel"
+import { Progress } from "@/components/ui/progress"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ChoiceGroup } from "@/components/ui/questionnaire/choice-group"
+import { LikertScale } from "@/components/ui/questionnaire/likert-scale"
+import { PollResults } from "@/components/ui/questionnaire/poll-results"
+import { TapToRank } from "@/components/ui/questionnaire/tap-to-rank"
+import { Question } from "@/components/ui/questionnaire/question"
+
+window.calls = []
+const call = (x) => window.calls.push(x)
+const stay = (x) => (e) => { e.preventDefault(); call(x) }
+const OPTIONS = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }, { id: "c", label: "Gamma" }, { id: "none", label: "None of these", exclusive: true }]
+function Filtering() {
+  const [applied, setApplied] = React.useState(["Admin", "Active"])
+  const list = applied.map((label) => ({ id: label, label, onRemove: () => setApplied((now) => now.filter((x) => x !== label)) }))
+  return (
+    <>
+      <Filters applied={list} onClear={() => setApplied([])} results={3}><p>Filter fields</p></Filters>
+      <FilterChips applied={list} onClear={() => setApplied([])} />
+    </>
+  )
+}
+function Multi() {
+  const [value, setValue] = React.useState([])
+  window.value = value
+  return <ChoiceGroup name="m" legend="Pick" multiple max={2} options={OPTIONS} value={value} onChange={setValue} />
+}
+function Ranking() {
+  const [value, setValue] = React.useState([])
+  window.value = value
+  return <TapToRank legend="Rank" options={OPTIONS.slice(0, 3)} mode="rank_all" value={value} onChange={setValue} />
+}
+function Scale() {
+  const [value, setValue] = React.useState(null)
+  window.value = value
+  return <LikertScale name="l" legend="Agree?" labels={["v1", "v2", "v3", "v4", "v5"]} value={value} onChange={setValue} />
+}
+function Asked() {
+  const [value, setValue] = React.useState(null)
+  window.value = value
+  return <Question question={{ id: "q", type: "open_text", title: "Your role", required: true, requirement_label: "Required", text: { maxlength: 5 } }} value={value} onChange={setValue} />
+}
+const cases = {
+  accordion: (
+    <Accordion>
+      <AccordionItem value="a"><AccordionTrigger level={2}>Billing</AccordionTrigger><AccordionContent>Card on file</AccordionContent></AccordionItem>
+      <AccordionItem value="b"><AccordionTrigger level={2}>Team</AccordionTrigger><AccordionContent>Five members</AccordionContent></AccordionItem>
+    </Accordion>
+  ),
+  collapsible: <Collapsible><CollapsibleTrigger>Advanced</CollapsibleTrigger><CollapsibleContent>Extra settings</CollapsibleContent></Collapsible>,
+  display: (
+    <>
+      <Avatar status="busy"><AvatarFallback>OM</AvatarFallback></Avatar>
+      <AvatarGroup label="Members" maxVisible={2} total={5} members={[{ id: "1", name: "Ada" }, { id: "2", name: "Lin" }, { id: "3", name: "Sam" }]} />
+      <Badge asChild aria-disabled="true"><a href="#gone" onClick={() => call("badge")}>Off</a></Badge>
+      <Card disabled><CardTitle>Plan</CardTitle><CardLink href="#plan" onClick={() => call("card")}>Open plan</CardLink></Card>
+      <Card><CardLink href="#live" onClick={stay("live")}>Open live</CardLink></Card>
+      <Progress aria-label="Upload" value={150} /><Progress aria-label="Waiting" value={null} />
+      <Separator data-testid="decor" /><Separator decorative={false} />
+      <ButtonGroup aria-label="Zoom"><button>In</button><ButtonGroupSeparator /><button>Out</button></ButtonGroup>
+      <Panel aria-label="Side"><PanelTitle>Record</PanelTitle></Panel>
+      <CollectionGrid cap={{ narrow: 1, md: 3 }}><CollectionGridItem>One</CollectionGridItem></CollectionGrid>
+      <PageFrame data-testid="frame">Body</PageFrame>
+      <Textarea aria-label="Notes" />
+    </>
+  ),
+  nav: (
+    <>
+      <Pagination><PaginationContent>
+        <PaginationItem><PaginationPrevious href="#p0" disabled onClick={() => call("prev")} /></PaginationItem>
+        <PaginationItem><PaginationLink href="#p1" isActive>1</PaginationLink></PaginationItem>
+        <PaginationItem><PaginationNext href="#p2" onClick={stay("next")} /></PaginationItem>
+      </PaginationContent></Pagination>
+      <NavigationMenu><NavigationMenuList><NavigationMenuItem>
+        <NavigationMenuTrigger>Product</NavigationMenuTrigger>
+        <NavigationMenuContent><NavigationMenuLink href="#tokens">Tokens</NavigationMenuLink></NavigationMenuContent>
+      </NavigationMenuItem></NavigationMenuList></NavigationMenu>
+      <ToggleGroup type="multiple" aria-label="Style" onValueChange={(v) => call(v.join())}>
+        <ToggleGroupItem value="b">Bold</ToggleGroupItem><ToggleGroupItem value="i">Italic</ToggleGroupItem>
+      </ToggleGroup>
+      <HoverCard openDelay={0} closeDelay={0}><HoverCardTrigger href="#ada">@ada</HoverCardTrigger><HoverCardContent>Ada Lovelace</HoverCardContent></HoverCard>
+    </>
+  ),
+  inputs: (
+    <>
+      <Password />
+      <ChoiceRadioGroup aria-label="Tier" defaultValue="x" onValueChange={call}>
+        <ChoiceCardItem value="x" label="Starter" description="For one" /><ChoiceCardItem value="y" label="Team" />
+      </ChoiceRadioGroup>
+    </>
+  ),
+  filters: <Filtering />,
+  multi: <Multi />,
+  scale: <Scale />,
+  rank: <Ranking />,
+  poll: <PollResults options={OPTIONS.slice(0, 2)} votes={{ a: 30, b: 10 }} selected={["b"]} correct={["a"]} />,
+  asked: <Asked />,
+}
+function Password() {
+  const [visible, setVisible] = React.useState(false)
+  return <InputGroup><InputGroupInput aria-label="Password" type={visible ? "text" : "password"} /><InputGroupPasswordToggle visible={visible} onVisibleChange={setVisible} /></InputGroup>
+}
+createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)])
+`;
+
+  let dir, browser;
+  before(async () => {
+    if (skip) return;
+    const { build } = require("esbuild");
+    const { aliasMap } = await import(new URL("../harness/build.mjs", import.meta.url));
+    const aliases = aliasMap(JSON.parse(readFileSync(join(registryDir, "registry.json"), "utf8")));
+    dir = mkdtempSync(join(tmpdir(), "vois-rest-"));
+    writeFileSync(join(dir, "entry.jsx"), ENTRY);
+    await build({
+      entryPoints: [join(dir, "entry.jsx")], outfile: join(dir, "app.js"), bundle: true, format: "iife", platform: "browser", target: "es2022",
+      jsx: "automatic", nodePaths: [join(registryDir, "node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "silent",
+      plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^@\// }, (a) => { const p = aliases.get(a.path); return p ? { path: p } : { errors: [{ text: `${a.path} is not a registry install target` }] }; }); } }],
+    });
+    browser = await playwright.chromium.launch();
+  });
+  after(async () => {
+    await browser?.close();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  async function open(name, width = 1280) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.route("http://vois.test/", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset="utf-8"><div id="root"></div>` }));
+    await page.goto(`http://vois.test/#${name}`);
+    await page.addScriptTag({ path: join(dir, "app.js") });
+    return page;
+  }
+  const button = (page, name) => page.getByRole("button", { name, exact: true });
+  const calls = (page) => page.evaluate(() => window.calls);
+  const value = (page) => page.evaluate(() => window.value);
+
+  test("Accordion: headings at the asked level, one section open at a time, from the keyboard", { skip }, async () => {
+    const page = await open("accordion");
+    assert.equal(await page.getByRole("heading", { level: 2 }).count(), 2);
+    await button(page, "Billing").press("Enter");
+    await page.getByText("Card on file").waitFor();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+    await page.getByText("Five members").waitFor();
+    assert.equal(await button(page, "Billing").getAttribute("aria-expanded"), "false");
+    await button(page, "Team").click();
+    assert.equal(await button(page, "Team").getAttribute("aria-expanded"), "false");
+    await page.close();
+  });
+
+  test("Collapsible: says whether it is open", { skip }, async () => {
+    const page = await open("collapsible");
+    const trigger = button(page, "Advanced");
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    await trigger.press("Enter");
+    await page.getByText("Extra settings").waitFor();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+    await page.close();
+  });
+
+  test("Display parts: names, roles and disabled links", { skip }, async () => {
+    const page = await open("display");
+    await page.getByText("Busy").waitFor({ state: "attached" });
+    assert.equal(await page.getByRole("list", { name: "Members" }).getByRole("listitem").count(), 3, "two faces and the rest");
+    await page.getByText("3 more people").waitFor({ state: "attached" });
+    for (const text of ["Off", "Open plan"]) {
+      const link = page.getByText(text, { exact: true });
+      assert.equal(await link.getAttribute("href"), null, text);
+      await link.click({ force: true });
+    }
+    await page.getByRole("link", { name: "Open live" }).click();
+    assert.deepEqual(await calls(page), ["live"]);
+    assert.equal(await page.getByRole("progressbar", { name: "Upload" }).getAttribute("aria-valuenow"), "100", "clamped to max");
+    assert.equal(await page.getByRole("progressbar", { name: "Waiting" }).getAttribute("aria-valuenow"), null);
+    assert.equal(await page.getByTestId("decor").getAttribute("role"), "none");
+    assert.equal(await page.getByRole("separator").count(), 2);
+    assert.equal(await page.getByRole("group", { name: "Zoom" }).getByRole("button").count(), 2);
+    await page.getByRole("complementary", { name: "Side" }).getByRole("heading", { name: "Record" }).waitFor({ state: "attached" });
+    assert.deepEqual(await page.locator("[data-slot=collection-grid]").evaluate((el) => ["narrow", "sm", "md", "lg"].map((k) => el.style.getPropertyValue(`--cap-${k}`))), ["1", "1", "3", "3"]);
+    assert.equal(await page.getByTestId("frame").getAttribute("data-frame"), "content");
+    const notes = page.getByRole("textbox", { name: "Notes" });
+    await notes.fill("line one\nline two");
+    assert.equal(await notes.inputValue(), "line one\nline two");
+    await page.close();
+  });
+
+  test("Pagination, navigation menu, toggle group and hover card", { skip }, async () => {
+    const page = await open("nav");
+    assert.equal(await page.getByRole("navigation", { name: "pagination" }).locator("[aria-current=page]").textContent(), "1");
+    const prev = page.getByLabel("Go to previous page");
+    assert.equal(await prev.getAttribute("aria-disabled"), "true");
+    await prev.click({ force: true });
+    await page.getByRole("link", { name: "Go to next page" }).click();
+    assert.deepEqual(await calls(page), ["next"]);
+    await button(page, "Product").press("Enter");
+    await page.getByRole("link", { name: "Tokens" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("link", { name: "Tokens" }).waitFor({ state: "detached" });
+    await button(page, "Bold").click();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.activeElement?.textContent === "Italic");
+    await page.keyboard.press("Space");
+    assert.deepEqual((await calls(page)).slice(1), ["b", "b,i"]);
+    await page.getByRole("link", { name: "@ada" }).focus();
+    await page.getByText("Ada Lovelace").waitFor();
+    await page.close();
+  });
+
+  test("InputGroup password toggle and ChoiceCard", { skip }, async () => {
+    const page = await open("inputs");
+    const input = page.getByLabel("Password", { exact: true });
+    await button(page, "Show password").click();
+    assert.equal(await input.getAttribute("type"), "text");
+    await button(page, "Hide password").click();
+    assert.equal(await input.getAttribute("type"), "password");
+    assert.equal(await page.getByRole("radio", { name: "Starter" }).isChecked(), true);
+    await page.getByText("Team").click();
+    assert.equal(await page.getByRole("radio", { name: "Team" }).isChecked(), true);
+    assert.deepEqual(await calls(page), ["y"]);
+    await page.close();
+  });
+
+  test("Filters: the count is in the name, chips remove and keep focus, and Clear empties", { skip }, async () => {
+    const page = await open("filters");
+    // Both triggers render; the page's CSS shows one of them by width. There is no CSS here.
+    await button(page, "Filters, 2 applied").first().click();
+    await page.getByRole("dialog", { name: "Filters" }).waitFor();
+    await button(page, "Show 3 results").click();
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await button(page, "Remove filter Admin").click();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Remove filter Active");
+    await button(page, "Clear filters").click();
+    assert.equal(await page.locator("[data-filter-chip]").count(), 0);
+    await button(page, "Filters").first().waitFor();
+    await page.close();
+  });
+
+  test("Questionnaire choices: a limit blocks more, and an exclusive choice clears the rest", { skip }, async () => {
+    const page = await open("multi");
+    for (const name of ["Alpha", "Beta"]) await page.getByText(name, { exact: true }).click();
+    await page.getByText("Maximum reached").waitFor();
+    await page.getByText("Gamma", { exact: true }).click({ force: true }); // blocked: marked disabled but focusable
+    assert.deepEqual(await value(page), ["a", "b"]);
+    await page.getByText("None of these").click();
+    assert.deepEqual(await value(page), ["none"]);
+    await page.getByText("Alpha", { exact: true }).click();
+    assert.deepEqual(await value(page), ["a"]);
+    await page.close();
+  });
+
+  test("Questionnaire scale and text question", { skip }, async () => {
+    const page = await open("scale");
+    await page.getByText("v4", { exact: true }).click();
+    assert.equal(await value(page), 4);
+    await page.close();
+    const asked = await open("asked");
+    const role = asked.getByRole("textbox", { name: /Your role/ });
+    await role.pressSequentially("designer");
+    assert.equal(await value(asked), "desig", "stops at the limit");
+    assert.equal(await role.getAttribute("aria-required"), "true");
+    await asked.close();
+  });
+
+  test("Questionnaire ranking: Move buttons reorder, and Space with arrows does too", { skip }, async () => {
+    const page = await open("rank");
+    await button(page, "Move Beta up").click();
+    assert.deepEqual(await value(page), ["b", "a", "c"]);
+    const handle = page.getByRole("button", { name: /Reorder Beta/ });
+    await handle.focus();
+    // dnd-kit starts listening for the arrows a tick after the pick-up.
+    for (const key of ["Space", "ArrowDown", "Space"]) { await page.keyboard.press(key); await page.waitForTimeout(150); }
+    assert.deepEqual(await value(page), ["a", "b", "c"]);
+    await page.close();
+  });
+
+  test("Questionnaire results: percentages, the right answer and yours in words", { skip }, async () => {
+    const page = await open("poll");
+    const rows = page.locator("[data-slot=poll-row]");
+    assert.match(await rows.nth(0).textContent(), /Alpha.*75%.*Correct answer/);
+    assert.match(await rows.nth(1).textContent(), /Beta.*25%.*Your answer/);
+    await page.getByRole("status").filter({ hasText: "Alpha" }).waitFor({ state: "attached" });
+    await page.close();
+  });
+});
