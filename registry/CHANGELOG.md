@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Stepper: a finished step that can be pressed was 32px. Its hit area is now at least 44px, and 48px on touch. It looks the same.
+
 - Carousel and anchor picker: your own `onClick` or `onKeyDown` now runs alongside the built-in behavior instead of replacing it. `preventDefault` stops the built-in part.
 - Number field and slider field: a typed decimal comma ("1,5") is read, where it was thrown away before.
 - Color picker, color field and swatch picker: new `name` and `form` props post the value with a form.

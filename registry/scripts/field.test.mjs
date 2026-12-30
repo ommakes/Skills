@@ -4,9 +4,9 @@
 // tests are skipped, not passed. Run: node registry/scripts/field.test.mjs
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -620,6 +620,30 @@ createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)]
     await page.getByRole("button", { name: /Step 1, Account, Completed/ }).click();
     assert.deepEqual(await calls(page), [1]);
     await page.close();
+  });
+
+  test("Stepper: a finished step is 44px to press, or 48 on touch, though its marker is 32", { skip }, async () => {
+    // This one needs the real classes, so it compiles the component's CSS.
+    writeFileSync(join(dir, "step.css"), `@import "tailwindcss" source(none);\n@import "${registryDir}/vois/tokens/vois-tokens.css";\n@source "${registryDir}/vois/stepper/stepper.tsx";\n`);
+    symlinkSync(join(registryDir, "node_modules"), join(dir, "node_modules"));
+    execFileSync(process.execPath, [join(dir, "node_modules", "@tailwindcss", "cli", "dist", "index.mjs"), "-i", "step.css", "-o", "step.out.css"], { cwd: dir, stdio: "ignore" });
+    for (const [touch, min] of [[false, 44], [true, 48]]) {
+      const context = await browser.newContext({ viewport: { width: 360, height: 700 }, hasTouch: touch, isMobile: touch });
+      const page = await context.newPage();
+      await page.route("http://vois.test/", (r) => r.fulfill({ contentType: "text/html", body: '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div id="root" style="padding:40px"></div>' }));
+      await page.goto("http://vois.test/#stepper");
+      await page.addStyleTag({ path: join(dir, "step.out.css") });
+      await page.addScriptTag({ path: join(dir, "app.js") });
+      const step = page.getByRole("button", { name: /Step 1, Account/ });
+      const marker = await step.locator("[data-slot=stepper-marker]").boundingBox();
+      assert.equal(marker.height, 32);
+      const [x, y] = [marker.x + marker.width / 2, marker.y + marker.height / 2];
+      const edge = min / 2 - 1;
+      for (const [dx, dy] of [[-edge, 0], [0, -edge], [0, edge]]) {
+        assert.equal(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-slot=stepper-trigger]"), [x + dx, y + dy]), true, `${min}px at ${dx},${dy}`);
+      }
+      await context.close();
+    }
   });
 
   test("ChoiceList: rows choose by click and keyboard, skip a disabled row, and post with a form", { skip }, async () => {
