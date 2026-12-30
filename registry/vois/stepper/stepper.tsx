@@ -102,6 +102,13 @@ const markerVariants = cva(
   }
 )
 
+// The marker is 32, so a step that can be pressed extends its hit area, without changing how it looks: at least
+// --hit-area-min both ways, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
+const hitArea = [
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-[var(--hit-area-min)] after:min-w-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
+  "[@media(any-pointer:coarse)]:after:min-h-[var(--hit-area-coarse)] [@media(any-pointer:coarse)]:after:min-w-[var(--hit-area-coarse)]",
+]
+
 const labelVariants = cva("text-[length:var(--font-size-small)] leading-[var(--line-height-small)] transition-[color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]", {
   variants: {
     status: {
@@ -190,7 +197,7 @@ function StepperItem({ className, step, status, label, description, onSelect, ..
           data-slot="stepper-trigger"
           onClick={onSelect}
           // This file installs as components/ui/stepper.tsx, a primitive, so the raw button is the base element.
-          className={cn(rowClasses, "group/step-trigger cursor-pointer rounded-[var(--shape-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]")}
+          className={cn(rowClasses, hitArea, "group/step-trigger cursor-pointer rounded-[var(--shape-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]")}
         >
           {body}
         </button>
