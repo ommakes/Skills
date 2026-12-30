@@ -4,6 +4,11 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.68.0] - 2026-12-30
+
+### Added
+- `DS-COLOR-012` button colors, `DS-SURFACE-015` no decorative borders, `DS-LAYOUT-FIELD-005` inputs stay inside their container.
+
 ## [1.67.0] - 2026-12-28
 
 ### Changed

@@ -1,3 +1,9 @@
+## [1.33.0] - 2026-12-30
+
+### Added
+- Payment rules (`PATH-PAY-*`, `references/payments.md`).
+- `PATH-PAGE-FIRST-SCREEN`: answer the main question first, detail in a drill-down.
+
 ## [1.32.0] - 2026-12-28
 
 ### Changed

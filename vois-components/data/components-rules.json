@@ -28,6 +28,8 @@
       "source_file": "vois-components/SKILL.md",
       "framing": "The user needs a target to tap or click to make something happen.",
       "decision_tree": [
+        {"condition": "Choosing the button type for a labeled action", "recommendation": "Primary for the one main action in view, secondary for the choice beside it, ghost for a low-priority or repeated action, link for going somewhere. The primary button of a payment action uses the positive variant; a negative (solid or soft) button is only for deleting (vois-tokens DS-COLOR-012)."},
+        {"condition": "Download or export of the data on screen", "recommendation": "IconButton with a download icon, a name that says what downloads and a tooltip, at the top of the card or list it exports. Not a labeled button."},
         { "condition": "Action has a text label (most actions should)", "sub_branches": [
           { "condition": "Primary, secondary, destructive, outline, ghost", "recommendation": "Button (variant handles it). If the project has none, the registry's vois-button item: 36px by default on web, 48px on native (vois-tokens DS-COMPONENT-007)" },
           { "condition": "Action opens a menu of related choices", "recommendation": "Button + DropdownMenu (see JOB-EXPOSE-ACTIONS; the registry's vois-dropdown-menu if the project has none)" },
@@ -417,6 +419,7 @@
       "source_file": "vois-components/SKILL.md",
       "framing": "The user needs to select one or more items from a predefined set.",
       "decision_tree": [
+        {"condition": "Picking which month or period to show", "recommendation": "Select, newest first, defaulting to the latest. Not a pair of Previous and Next buttons."},
         { "condition": "Short list (under 8 items), no search needed, single select", "recommendation": "Select (dropdown, keyboard navigable). If the project has none, the registry's vois-select item: 36px on web, 48px native, 32px compact only inline in a table (vois-tokens DS-COMPONENT-007)" },
         { "condition": "Long list (8+ items) OR user might not know the exact option name", "recommendation": "Combobox (Select + search input, filters as user types)" },
         { "condition": "User needs to search across multiple data types or trigger actions (not just pick a value)", "recommendation": "Command (palette-style, supports search + sections + keyboard shortcuts; the registry's vois-command if the project has none)" },
