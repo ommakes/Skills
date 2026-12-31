@@ -7357,11 +7357,11 @@
     },
     "PATH-COMPOSITION-INVENT-LAST": {
       "kind": "cross_cutting_rule",
-      "name": "Invent New Structure Only As a Last Resort, and Say So",
+      "name": "Invent New Structure Only As a Last Resort, and Ask First",
       "group": "composition",
       "parent": null,
       "condition": "The job doesn't fit any existing container type directly (PATH-COMPOSITION-CHECK-FIRST) or as a composition of existing ones (PATH-COMPOSITION-COMBINE).",
-      "outcome": "Build new structure, but name which existing patterns were considered and why they didn't fit — the same reasoning vois_report_pattern_gap asks for, called if available, stated in your own output if not. A new pattern invented this way is a one-off for the brief in front of you, not automatically a new entry in this skill; promoting it to a sixth container type requires the same deliberate review (SKILL.md + patterns-rules.json) every existing path already had."
+      "outcome": "Stop and ask before building new structure. Name which existing patterns were considered, why they didn't fit (the same reasoning vois_report_pattern_gap asks for, called if available), and one or two ways forward. Build new structure only after a yes. If nobody can answer, use the closest pattern that does the job and say what is missing. A new pattern invented this way is a one-off for the brief in front of you, not automatically a new entry in this skill; promoting it to a sixth container type requires the same deliberate review (SKILL.md + patterns-rules.json) every existing path already had."
     },
     "PATH-COND-ACCORDION-EXCLUSIVE": {
       "kind": "cross_cutting_rule",

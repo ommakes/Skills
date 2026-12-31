@@ -299,10 +299,10 @@ test("query: exit codes and modes", () => {
 test("query: the job list and a component miss both tell the model to say so when nothing fits", () => {
   const all = loadAll();
   const jobs = main(["--jobs"], all).out;
-  assert.match(jobs, /If no job fits, say the skills have no rule for this task\. Do not use the nearest job\./);
+  assert.match(jobs, /If no job fits, say the skills have no rule for this task\. Do not use the nearest job, and ask the person before you build a new component\./);
   const miss = main(["CursorOverlay"], all);
   assert.equal(miss.code, 3);
-  assert.match(miss.out, /If nothing fits, say the skills have no rule for it\./);
+  assert.match(miss.out, /If nothing fits, say the skills have no rule for it, and ask the person before you build a new component\./);
 });
 
 test("query: a packet says what it lacks", () => {

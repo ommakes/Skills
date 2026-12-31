@@ -4,6 +4,14 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.70.0] - 2026-12-31
+
+### Changed
+- The build route, near the top, with `righter` as the last step, and a matching line in the checklist. The main file never named `righter` before.
+- `DS-COMPONENT-008`: when nothing fits, stop and ask before building a new component. It used to say build one and give the reason.
+
+---
+
 ## [1.69.0] - 2026-12-30
 
 ### Added

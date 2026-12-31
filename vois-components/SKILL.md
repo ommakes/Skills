@@ -1,7 +1,7 @@
 ---
 name: vois-components
-description: Component selection rubrics organized by job-to-be-done. Use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.89.0
+description: Component selection rubrics organized by job-to-be-done. For a small change to an interface (one control or component, or a fix on a screen that already exists), run its lookup, scripts/query.mjs, instead of reading whole skills. For anything larger, use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
+version: 1.90.0
 ---
 
 # Vois Component Selection Skill
@@ -14,11 +14,29 @@ The Quick Reference table below resolves most cases on its own. When it doesn't 
 
 ---
 
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**You are at step 3.** If this is more than a small change and the structure is not decided yet, open `vois-patterns` first. Run the lookup below for each component before you open a reference file. When a field takes a known kind of value (an email, a date, money, an ID), open `vois-fields` once its component is picked. Then **open `vois-tokens`** before you write any code.
+
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+
+---
+
 ## Start From What Exists
 
 Do this before you write markup for any piece of UI.
 
-1. **Look in the project.** Run `node vois-components/scripts/query.mjs --local <app dir> <Name>`. It reads `components.json`, the tsconfig paths and the component folders, and finds the component by its name, by its file name, or as a wrapper that renders it, so a renamed `Btn` or an `AcmeButton` is found too. It prints the Vois packet after the project's answer. `inventory.mjs <app dir> <Name>` gives only the project's answer, and `--local <app dir>` alone lists every component. Read `state`:
+1. **Look in the project.** Run `node vois-components/scripts/query.mjs --local <app dir> <Name>`. It reads `components.json`, the tsconfig paths and the component folders, and finds the component by its name, by its file name, or as a wrapper that renders it, so a renamed `Btn` or an `AcmeButton` is found too. It prints the Vois packet after the project's answer. The script paths in this file start at the folder the skills are installed in. From anywhere else, such as the app's folder, put that folder in front. `inventory.mjs <app dir> <Name>` gives only the project's answer, and `--local <app dir>` alone lists every component. Read `state`:
    - `match`: import it from the path it prints, and skip steps 2 and 3. If a wrapper is listed beside it, the project's own component comes first.
    - `ambiguous`: two or more fit equally. Ask which one the project means. Do not pick.
    - `not_found`: go on to step 2. If the output says `INCOMPLETE`, the scan did not cover the project, so search by hand before you decide it has none.
@@ -34,7 +52,15 @@ Do this before you write markup for any piece of UI.
    - Use it as it is: props, variants and tokens.
    - Wrap it or combine it with other components in your own file.
    - If it lacks a feature that others would need, propose adding it to the component. Do not fork a copy.
-   - Build a new component only when none fits. Record the reason: which project and registry components you checked, and why each did not fit.
+   - When none of these works, do not build a new component yet. See the next section.
+
+### When nothing fits, stop and ask
+
+"Nothing fits" means you checked all three: the project's components, the Vois registry, and using, wrapping or combining what exists. A registry component the project has not installed yet still fits, so install it. A failed install is not a missing component.
+
+Then stop before you write a new component, and ask the person one question. Say what you checked, why each did not fit, and one or two ways forward, such as the closest existing component or a new one. Build a new one only after they say yes.
+
+If nobody can answer, as in a background or scripted run, use the closest existing component when it does the job, and say plainly what is missing. When none does, finish the rest, leave that part out and say so. Do not build a new component.
 
 ---
 
@@ -67,7 +93,7 @@ Do this before you write markup for any piece of UI.
      reasoning: <what the rubrics don't cover>
    ```
 
-   There is no `description`/`closestPathId`/`gapDescription` argument shape on the real tool — use the fields above. If the tool isn't available, just note the gap in your own output and proceed with the closest match.
+   There is no `description`/`closestPathId`/`gapDescription` argument shape on the real tool — use the fields above. If the tool isn't available, note the gap in your own output. Then follow "When nothing fits, stop and ask" above.
 
 > **Note on workspace manifests.** These rubrics use standard shadcn/ui component names. Your workspace may extend or rename them — e.g. `Banner` instead of `Alert`, `DataTable` instead of `Table`. Check your workspace manifest for the exact name; use the rubric logic to make the selection, then record the workspace-specific name.
 

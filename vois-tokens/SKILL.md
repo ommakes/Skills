@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.69.0
+version: 1.70.0
 ---
 
 # Vois Tokens Skill
@@ -13,6 +13,24 @@ You are building UI for a design system that uses **shadcn/ui**, **Tailwind v4 o
 This SKILL.md is the entry point. Detailed rules for each topic live in `references/` — read only the file(s) relevant to what you're building, not all of them every time.
 
 **Automated checks:** a deterministic detector (`scripts/detect.mjs`) covers the mechanically-verifiable subset of the Pre-Submit Checklist below, plus ten lookalike checks from `vois-components`, and can run as a per-edit hook in Claude Code, Cursor, or Codex. The hook only nudges; `scripts/check.mjs` runs the same checks as a CI gate that fails a pull request on new findings, and `eslint-plugin/index.mjs` shows them in the editor as ESLint rules. See `references/hooks.md` for setup and which rules are covered.
+
+---
+
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**You are at step 4.** If no component has been picked yet, open `vois-components` first. On a website landing page or homepage, also read `references/marketing-type-and-spacing.md`. When the code is written, **open `righter`**, even if you used it earlier for a single line. The work is not finished until that pass is done.
+
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 
@@ -108,6 +126,9 @@ building fresh, not just the bare rule text:**
 ## Pre-Submit Checklist
 
 Run this regardless of which reference files you read — it's the universal gate before calling anything done.
+
+**Words**
+- [ ] `righter` opened after the code was written, every string checked, and the fixes made in the code
 
 **Spacing**
 - [ ] All spacing values divisible by 4 or 8 `[DS-SPACING-001]`

@@ -4,6 +4,14 @@ All notable changes to the Righter skill are documented here.
 
 ---
 
+## [1.13.0] - 2026-12-31
+
+### Changed
+- The build route, near the top, with this skill as the last step: check the words in the code that was just written, fix them there, and report only the changes.
+- The description says it closes every build.
+
+---
+
 ## [1.12.1] - 2026-11-27
 
 ### Fixed

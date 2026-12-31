@@ -1,11 +1,29 @@
 ---
 name: conversion-patterns
-version: 1.0.0
+version: 1.1.0
 author: Personify Labs
 description: Condition-gated paywall, checkout, retention, referral, and monetization-awareness patterns sourced from published A/B test case studies (abtest.design / Mobbin). Routes structure to vois-patterns, copy to righter, and instrumentation to metrics-tagging. Use when a ticket touches paywalls, trials, checkout, upsells, streaks/habit loops, or referral flows. Not a rulebook — every entry is a single validated hypothesis, not a universal law.
 ---
 
 # conversion-patterns
+
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**This skill joins after step 2.** It picks the lever, not the screen. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
+
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+
+---
 
 ## What this skill actually is
 
@@ -15,7 +33,7 @@ Every rule in `data/conversion-rules.json` is a real, published result — but e
 
 ## When this skill triggers
 
-Use this skill whenever a ticket touches: paywalls, trial structure or length, checkout flow, cart abandonment, upsell/upgrade prompts, streaks or habit loops, referral flows, or pricing-page/CTA display. If the ticket is about onboarding sequencing instead, that's `onboarding-flow`'s job, not this one — check there first if you're not sure which one owns the ticket.
+Use this skill whenever a ticket touches: paywalls, trial structure or length, checkout flow, cart abandonment, upsell/upgrade prompts, streaks or habit loops, referral flows, or pricing-page/CTA display. If the ticket is about onboarding, `onboarding-flow` owns which screens exist and in what order, and opens this skill for the levers. Use both.
 
 For pricing pages specifically, `vois-patterns` (PATH-F, `vois-patterns/references/pricing-pages.md`) owns layout and structure. This skill owns the test-backed levers: whether to show a billing timeline, how to frame the CTA, whether to gate immediately. Use both: structure from vois-patterns, levers from here.
 
@@ -32,6 +50,7 @@ Before touching `data/conversion-rules.json`, answer these against the actual ti
 Then:
 - Filter `data/conversion-rules.json` by category and condition match. Surface only rules whose `condition` field actually matches what you found in steps 1-3.
 - If two candidate rules appear in each other's `contradicts` list, that's a sign you haven't pinned the condition down yet — go back to step 1-2, don't average the two.
+- When you are building, a hand-off below means opening that skill at its step in the build route, not only naming it in your output.
 - Hand the picked lever's structural implications (placement, gating type, modal vs. full-screen) to **vois-patterns**.
 - Hand the picked lever's copy implications (framing, tone, badge text) to **righter**, along with the `mechanism` field so righter is writing copy in service of a specific effect, not generic UI text.
 - Always close with **metrics-tagging**: whatever lever is shipped gets tagged as an experiment with a defined success metric and a defined kill condition, not shipped as settled fact. This step is mandatory, not optional — the case studies in this file only became "proven" because someone measured them in their own context, and yours is the only context that counts for your product.

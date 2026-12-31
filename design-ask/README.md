@@ -50,6 +50,12 @@ It won't tell you what the right design is. That's your job. It just makes sure 
 
 ---
 
+## Before a build
+
+When someone asks for something to be built, this skill runs first and gives a short read instead of the full breakdown: the real ask, the type of work, what is assumed, and anything the request prescribes. Then it hands on to `vois-patterns`.
+
+---
+
 ## How to use it
 
 1. Open Claude with this skill installed

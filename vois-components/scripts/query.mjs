@@ -407,13 +407,13 @@ export function main(argv, all = loadAll()) {
   if (result.local && result.local.state === "ambiguous") code = 2;
   if (has("--json")) return { code, out: JSON.stringify(result, null, 2) };
   let out;
-  if (result.kind === "joblist") out = ["Pick the job IDs that fit, then run --job <ID> for each. If no job fits, say the skills have no rule for this task. Do not use the nearest job.", ...result.jobs.map((j) => `${j.id}  ${j.title}. ${j.framing}`), "Landing, marketing, pricing or any page layout, and tables, forms and dialogs: run --patterns, and read the page's group before you build. For form field types and sensitive data run --fields. Before you write markup for any of the shortcuts below, use the component instead (--id LOOKALIKE-<n> for the row):", ...result.lookalikes.map((l) => `  ${l.id.replace("LOOKALIKE-", "")}  ${l.short}`)].join("\n");
+  if (result.kind === "joblist") out = ["Pick the job IDs that fit, then run --job <ID> for each. If no job fits, say the skills have no rule for this task. Do not use the nearest job, and ask the person before you build a new component.", ...result.jobs.map((j) => `${j.id}  ${j.title}. ${j.framing}`), "Landing, marketing, pricing or any page layout, and tables, forms and dialogs: run --patterns, and read the page's group before you build. For form field types and sensitive data run --fields. Before you write markup for any of the shortcuts below, use the component instead (--id LOOKALIKE-<n> for the row):", ...result.lookalikes.map((l) => `  ${l.id.replace("LOOKALIKE-", "")}  ${l.short}`)].join("\n");
   else if (result.kind === "local-list") out = textInventory(result.inventory);
   else if (result.productOnly) out = `${textLocal(result.local)}\nnote       "${result.query}" is not in the Vois index: it is the project's own component.`;
   else if (result.kind === "component" && result.state === "match") out = `${result.local ? `${textLocal(result.local)}\n` : ""}${textComponent(result)}`;
   else if (result.kind === "component" && result.state === "ambiguous" && !result.candidates.length) out = textLocal(result.local);
   else if (result.kind === "component" && result.state === "ambiguous") out = `"${result.query}" names more than one component: ${result.candidates.join(", ")}. Run query.mjs with one of them.`;
-  else if (result.kind === "component") out = `${result.local ? `${textLocal(result.local)}\n` : ""}"${result.query}" is not a component in the index.${result.near.length ? ` Nearest: ${result.near.join(", ")}.` : ""} To choose by need instead, run --jobs. If nothing fits, say the skills have no rule for it.`;
+  else if (result.kind === "component") out = `${result.local ? `${textLocal(result.local)}\n` : ""}"${result.query}" is not a component in the index.${result.near.length ? ` Nearest: ${result.near.join(", ")}.` : ""} To choose by need instead, run --jobs. If nothing fits, say the skills have no rule for it, and ask the person before you build a new component.`;
   else if (result.kind === "jobs") out = textJobs(result);
   else out = textOther(result);
   return { code, out };

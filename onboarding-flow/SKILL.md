@@ -1,6 +1,6 @@
 ---
 name: onboarding-flow
-version: 1.2.0
+version: 1.3.0
 author: Personify Labs
 description: >
   Design new onboarding flows or evaluate/critique existing ones — signup sequences, setup
@@ -35,6 +35,24 @@ This skill defines the *sequence and screen types*. It is not a copywriting or s
   routes to **vois-patterns → vois-components → vois-tokens**, in that order.
 - This skill sits *above* both: it tells you which screens exist and in what order (or should);
   righter tells you what words go on them; vois tells you how they're built.
+
+---
+
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**This skill joins after step 2**, for sign-up, setup and first-run work. It decides which screens exist and in what order. Two more to open while you are here: `conversion-patterns`, to check whether one of its levers fits this moment (none may), and `vois-patterns/references/motion.md`, because onboarding moves people from step to step. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
+
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 
@@ -73,8 +91,8 @@ This skill defines the *sequence and screen types*. It is not a copywriting or s
    durable baseline. A competitor doing something doesn't override a rule here without a stated
    reason ("Apple does X" is not itself an argument for X).
 4. **Read the matching reference file** for the full screen-by-screen breakdown.
-5. **Route copy to righter and structure to vois** as you build each screen — don't batch this
-   at the end.
+5. **Route copy to righter and structure to vois** as you build each screen. Don't leave real
+   wording or structure for the end. The closing `righter` pass is a check, not a first draft.
 6. **Output in the New Flow format below.**
 
 ---

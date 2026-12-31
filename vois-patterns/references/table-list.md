@@ -1,5 +1,7 @@
 # Table/List with Details `[PATH-B]`
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 This file is the decision tree and the structure. Behavior inside a table (selection, bulk actions, states, errors) lives in `table-interactions.md`. Scroll, sticky, and scrollbar CSS lives in `vois-tokens/references/data-tables.md`.
 
 **Basis tags.** `observed` means seen in several shipped products on Mobbin (links given). `decision` means set by Om. `judgment` means Claude's call, so challenge it.

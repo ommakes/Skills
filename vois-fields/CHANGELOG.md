@@ -4,6 +4,13 @@ All notable changes to the Vois Fields skill are documented here.
 
 ---
 
+## [1.2.0] - 2026-12-31
+
+### Changed
+- The build route, near the top: this skill joins after `vois-components` and leads to `vois-tokens`.
+
+---
+
 ## [1.1.1] - 2026-12-20
 
 ### Changed

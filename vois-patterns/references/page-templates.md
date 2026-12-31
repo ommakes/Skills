@@ -1,5 +1,7 @@
 # Page Templates `[PATH-PAGE]`
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 Whole-page skeletons for consumer and SaaS web products, in five levels. This is the layer above the container patterns: `PATH-A` to `PATH-G` say how one container behaves, a page template says which containers a page holds, in what order, and what happens to them at each width.
 
 The structured version is `data/page-templates.json`. Read the entry for your page there: purpose, navigation, what changes at phone, tablet and desktop, the overlays and states, the density tier, and the Mobbin screens the layout came from. This file holds the rules and the index.

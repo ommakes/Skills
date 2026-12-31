@@ -1,5 +1,7 @@
 # Dialog / Bottom Sheet `[PATH-D]`
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 ## When to use:
 
 - Single quick input needed (amount, selection, confirmation)
