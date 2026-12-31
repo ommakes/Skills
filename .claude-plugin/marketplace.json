@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "personify-labs",
+  "description": "Design skills for Claude Code: the Vois skills and Righter as one install, or each skill by itself.",
+  "owner": {
+    "name": "Personify Labs",
+    "url": "https://github.com/ommakes/Skills"
+  },
+  "plugins": [
+    {
+      "name": "vois",
+      "displayName": "Vois design skills",
+      "description": "The Vois skills in one install: read the ticket, pick the structure, components and tokens, then finish the copy with Righter. Includes the skills they hand off to.",
+      "source": "./",
+      "skills": [
+        "./design-ask",
+        "./vois-patterns",
+        "./vois-dataviz",
+        "./vois-components",
+        "./vois-fields",
+        "./vois-tokens",
+        "./conversion-patterns",
+        "./onboarding-flow",
+        "./metrics-tagging",
+        "./design-rationale",
+        "./righter"
+      ]
+    },
+    { "name": "design-ask", "source": "./design-ask", "description": "Turns an unclear ticket into the design work it asks for, with questions for the PM." },
+    { "name": "vois-patterns", "source": "./vois-patterns", "description": "Picks the structure of a page, form, table or dialog before you build it." },
+    { "name": "vois-dataviz", "source": "./vois-dataviz", "description": "Rules for choosing, building and reviewing charts and dashboards." },
+    { "name": "vois-components", "source": "./vois-components", "description": "Picks the right component for each job, such as Dialog or Drawer." },
+    { "name": "vois-fields", "source": "./vois-fields", "description": "Rules for specialized inputs such as email, phone, money and dates." },
+    { "name": "vois-tokens", "source": "./vois-tokens", "description": "Spacing, type, color, motion and accessibility rules for shadcn/ui, Tailwind v4 or StyleX." },
+    { "name": "righter", "source": "./righter", "description": "Writes and reviews interface copy." },
+    { "name": "conversion-patterns", "source": "./conversion-patterns", "description": "Patterns for paywalls, checkout, retention and referral, from published A/B tests." },
+    { "name": "onboarding-flow", "source": "./onboarding-flow", "description": "Designs or reviews onboarding for web products and mobile apps." },
+    { "name": "metrics-tagging", "source": "./metrics-tagging", "description": "Turns a screen into an analytics event list for handoff." },
+    { "name": "design-rationale", "source": "./design-rationale", "description": "Explains a design decision with named principles and product examples." },
+    { "name": "designer-ic-assessment", "source": "./designer-ic-assessment", "description": "Runs a structured interview to assess an IC designer's level." },
+    { "name": "gtm-positioning", "source": "./gtm-positioning", "description": "Positioning, go-to-market strategy and website messaging for B2B products." },
+    { "name": "longform", "source": "./longform", "description": "Writes and reviews essays, blog posts and newsletters." },
+    { "name": "shortform", "source": "./shortform", "description": "Writes and reviews social posts and threads." },
+    { "name": "case-study", "source": "./case-study", "description": "Writes and reviews portfolio case study teasers." },
+    { "name": "changelog-writer", "source": "./changelog-writer", "description": "Writes and checks changelog entries and release notes for end users." },
+    { "name": "storyboard", "source": "./storyboard", "description": "Turns a job story into a visual storyboard of up to six beats." },
+    { "name": "survey-architect", "source": "./ux-research/survey-architect", "description": "Turns a research question into a survey that is ready to send." },
+    { "name": "feedback-synthesizer", "source": "./ux-research/feedback-synthesizer", "description": "Scores survey results and groups open feedback into themes." },
+    { "name": "research-reporter", "source": "./ux-research/research-reporter", "description": "Writes a research report for a chosen audience." },
+    { "name": "research-loop", "source": "./ux-research/research-loop", "description": "Runs the survey, synthesis and report skills as one loop. Install those three as well." }
+  ]
+}
