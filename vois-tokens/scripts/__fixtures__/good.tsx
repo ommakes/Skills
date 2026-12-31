@@ -97,3 +97,14 @@ function GoodDialog() {
 export function PaletteAlias() {
   return <span className="bg-(--action-primary-resting) text-(--text-primary) [--chip-accent:var(--blue-9)]">Draft</span>;
 }
+
+// DS-COMPONENT-009 passes: layout classes on a component, a surface on a container that has none, a color from data
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
+export function PlacedNotRestyled({ tag }: { tag: { name: string; color: string } }) {
+  return (
+    <ScrollArea className="rounded-[var(--shape-rounded)] border border-[color:var(--border-default)]">
+      <Badge variant="outline" className="ml-auto w-fit" style={{ backgroundColor: tag.color }}>{tag.name}</Badge>
+    </ScrollArea>
+  );
+}

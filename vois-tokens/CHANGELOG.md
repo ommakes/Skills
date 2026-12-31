@@ -4,6 +4,14 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.69.0] - 2026-12-30
+
+### Added
+- `DS-COMPONENT-009`: do not change a component's color, corner radius or shadow where you use it. Use a variant it has, or propose a new one. Layout classes are fine.
+- A detector for it (`scripts/override-checks.mjs`), in the hook, the CI gate and the ESLint plugin (`vois/ds-component-009`). It warns and does not fail the gate at its default level. It covers the registry components that draw their own look; containers, text and layout parts are left alone. The lists are checked against the registry, so a new component has to be put in one. Gaps are in `references/hooks.md`.
+
+---
+
 ## [1.68.0] - 2026-12-30
 
 ### Added

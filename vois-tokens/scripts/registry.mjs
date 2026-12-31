@@ -26,6 +26,7 @@ import { paletteRefs } from "./token-layer-checks.mjs";
 import { chromeTransition, pageScaleBlur, repeatedListName } from "./page-transition-checks.mjs";
 import { panelWithoutMin, dividerAccess, groupWithoutSave, panelSizeTransition } from "./resizable-checks.mjs";
 import { todayFromIso, dateOnlyParse, calendarMath, placeholderOnlyFormat } from "./date-checks.mjs";
+import { restyledComponent } from "./override-checks.mjs";
 import { zoomBlocked, fluidTypeZoom, hoverOnlyReveal, containerSetup } from "./responsive-checks.mjs";
 
 export { cssBlocks };
@@ -666,6 +667,14 @@ export const RULES = [
     extensions: ALL_EXT,
     fixHint: "Use a panel token: --panel-push-default (between --panel-push-min and --panel-push-max), a --panel-overlay-sm, -md or -lg tier, or --pane-min.",
     check: rawPanelWidth,
+  },
+  {
+    id: "DS-COMPONENT-009",
+    title: "Design-system component restyled where it is used",
+    severity: "quality",
+    extensions: CODE_EXT,
+    fixHint: "Take these off and use a variant or prop the component already has. If none fits, propose a new variant in the component itself. Classes for margin, width, flex and grid are fine.",
+    check: restyledComponent,
   },
   {
     id: "DS-SPLIT-002",

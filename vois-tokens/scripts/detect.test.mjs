@@ -2,7 +2,7 @@
 // No new dependency — uses Node's built-in test runner.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, symlinkSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, copyFileSync, symlinkSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -11,6 +11,7 @@ import { detectFile } from "./detect.mjs";
 import { RULES } from "./registry.mjs";
 import { TUNABLES, UNCHECKED_TUNABLES, loadTeams, paramsFor, matchesScope, summarizeTeams } from "./team-overrides.mjs";
 import { isFileIgnored } from "./hook-lib.mjs";
+import { CLOSED, OPEN } from "./override-checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, "__fixtures__");
@@ -25,7 +26,7 @@ const badCssFindings = findingsFor("bad.css");
 const goodTsxFindings = findingsFor("good.tsx");
 
 const CSS_EXT_ONLY_RULE_IDS = new Set(["DS-CSS-002", "DS-CSS-003", "DS-CSS-007", "DS-MOTION-009"]);
-const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-RESPONSIVE-014", "DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
+const CODE_EXT_ONLY_RULE_IDS = new Set(["DS-COMPONENT-009", "DS-RESPONSIVE-014", "DS-DATE-005", "DS-DATE-007", "DS-DATE-009", "DS-DATE-013", "DS-MOTION-011", "DS-SPLIT-002", "DS-SPLIT-005", "DS-SPLIT-006", "DS-ELEVATION-006", "DS-MODAL-005", "DS-MODAL-006", "DS-A11Y-010", "DS-A11Y-012", "DS-SPACING-001", "DS-ANIMATION-008", "DS-ICON-001", "DS-ICON-002", "DS-ICON-005", "DS-TYPOGRAPHY-009", "DS-MODAL", "DS-COLOR-002", ...RULES.filter((r) => r.id.startsWith("LOOKALIKE-")).map((r) => r.id)]);
 
 for (const rule of RULES) {
   if (CSS_EXT_ONLY_RULE_IDS.has(rule.id)) {
@@ -3399,5 +3400,218 @@ test("responsive checks read long inputs in linear time", () => {
     const t0 = performance.now();
     detectFile(file, src);
     assert.ok(performance.now() - t0 < 4000, `${file}: ${src.slice(0, 30)} took too long`);
+  }
+});
+
+// --- DS-COMPONENT-009: a component restyled where it is used ---
+
+const UI = `import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardFooter, CardTitle } from "@/components/ui/card";
+import { Command } from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { SharedElement } from "@/components/ui/shared-element";
+`;
+const restyled = (code, file = "src/a.tsx") => detectFile(file, code).filter((f) => f.ruleId === "DS-COMPONENT-009");
+
+test("DS-COMPONENT-009 flags a color, corner radius or shadow set on a component", () => {
+  for (const jsx of [
+    '<Button className="bg-positive rounded-full shadow-none">Pay</Button>',
+    '<Button className="bg-[var(--bg-brand)] rounded-lg text-white">Pay</Button>',
+    "<Button className='bg-red-500' />",
+    '<Button className="text-destructive" />',
+    '<Button className="text-red-500/50" />',
+    '<Button className="text-[#fff]" />',
+    '<Button className="text-[color:var(--text-negative)]" />',
+    '<Button className="text-[var(--text-negative)]" />',
+    '<Button className="text-(--text-negative)" />',
+    '<Button className="text-(color:--x)" />',
+    '<Button className="rounded" />',
+    '<Button className="rounded-t-none" />',
+    '<Button className="shadow" />',
+    '<Input className="ring-2 ring-primary" />',
+    '<Card className="border-primary" />',
+    '<Card className="border-t-red-500" />',
+    '<Card className="border-[color:var(--border-info)]" />',
+    '<Card className="bg-gradient-to-r from-a to-b" />',
+    '<Card className="bg-white/50" />',
+    '<Button className="hover:bg-black/90" />',
+    '<Button className="md:dark:rounded-none" />',
+    '<Button className="data-[state=open]:bg-accent" />',
+    '<Button className="[&:hover]:bg-accent" />',
+    '<Button className="[.dark_&]:bg-accent" />',
+    '<Button className="!bg-accent" />',
+    '<Button className="bg-accent!" />',
+    '<Button className="[background-color:red]" />',
+    '<Button className="[border-radius:4px]" />',
+    '<Button className={"bg-accent"} />',
+    '<Button className={`mt-2 bg-accent`} />',
+    '<Button className={`bg-${tone}-500`} />',
+    '<Button className={`mt-2 ${on ? "bg-accent" : ""}`} />',
+    '<Button className={cn("mt-2", on && "bg-accent")} />',
+    '<Button className={cn("mt-2", on ? "mt-3" : "rounded-full", className)} />',
+    '<Button className={cn(["mt-2", "shadow-md"])} />',
+    '<Button className={clsx({ "bg-accent": on, "mt-2": true })} />',
+    '<Button className={cn({ rounded: on })} />',
+    '<Button className={["mt-2", "bg-accent"].join(" ")} />',
+    '<Button className={cn(buttonVariants({ variant: "outline" }), "bg-accent")} />',
+    '<Button className={size === "lg" ? "rounded-xl" : undefined} />',
+    '<Button\n  onClick={() => go(a > b)}\n  className="bg-accent"\n/>',
+    '<Button icon={<p>Don\'t</p>} className="bg-accent" />',
+    `<Button icon={<p>Don't</p>}\n  className={cn('mt-2', 'bg-accent')} />`,
+    '<Button {...props} className="bg-accent" />',
+    '<Button style={{ backgroundColor: "#fff" }} />',
+    '<Button style={{ marginTop: 4, borderRadius: 12 }} />',
+    '<Button style={{ "boxShadow": "none" } as React.CSSProperties} />',
+    "<Button style={{ color: `red` }} />",
+    '<Alert className="rounded-none" />',
+    '<Alert placement="inline" className="rounded-none" />',
+    '<Alert placement={"inline"} className="rounded-none" />',
+    '<Alert placement="top" className="bg-accent" />',
+    '<Card className="text-sidebar-accent-foreground" />',
+    '<Card className="border-sidebar-border" />',
+    '<Badge className="text-chart-1" />',
+    '<Alert icon={<Badge className="bg-accent" />}>x</Alert>',
+    '<Alert icon={<p>{() => <Button className="mt-2 bg-accent" />}</p>} className="mt-2" />',
+    '<Button className={cn(["mt-2", "rounded"].filter(Boolean))} />',
+  ]) assert.equal(restyled(`${UI}const A = () => ${jsx};`).length, 1, jsx);
+});
+
+test("DS-COMPONENT-009 leaves layout, children, data and open containers alone", () => {
+  for (const jsx of [
+    '<Button className="mt-4 w-full flex-1 grid gap-2 px-6 absolute top-2 h-12" />',
+    '<Button className="text-sm text-left text-balance text-[14px] text-[length:var(--x)] text-(length:--x)" />',
+    '<Button className="text-[var(--font-size-small)] text-(--text-size)" />',
+    '<Button className="text-hero-title" />', // a size or a color: not known
+    '<Card className="border border-2 border-t border-x-0 border-dashed border-none border-[3px]" />',
+    '<Card className="bg-cover bg-center bg-no-repeat bg-[url(/a.png)] bg-clip-text bg-none" />',
+    '<Button className="surrounded background text-shadow-sm" />',
+    '<Button className="[&_svg]:text-red-500 [&>span]:bg-red-500 *:rounded-full" />',
+    '<Card className="print:shadow-none forced-colors:border-black contrast-more:border-black" />',
+    '<Button className={buttonVariants({ variant: "rounded" })} />',
+    '<Button className={cn(tone("shadow"), styles["rounded"])} />',
+    '<Button className={size === "rounded" ? "mt-2" : "mt-3"} />',
+    '<Button className={"rounded" === size && "mt-2"} />',
+    '<Button className={clsx({ "mt-2": tone, x: "shadow" })} />',
+    '<Button className={className} />',
+    '<Button data-className="bg-accent" title="bg-accent" />',
+    '<Button icon={<Icon className="bg-accent" />} />',
+    '<Button><span className="bg-accent rounded-full" /></Button>',
+    "<Badge style={{ backgroundColor: tag.color }} />",
+    '<Badge style={{ "--tone": "red", marginTop: 4 }} />',
+    "<Badge style={{ background: `var(${tone})` }} />",
+    "<Badge style={styles.badge} />",
+    '<Alert placement="top" className="rounded-t-none" />',
+    '<Alert placement={edge} className="rounded-none" />',
+    '<Card className="bg-[center_top_1rem] bg-[auto_100px] bg-[50%_50%]" />',
+    '<Card className="text-[smaller] text-[x-large] border-[thin]" />',
+    '<Card className="[@media_print]:shadow-none [@media(forced-colors:active)]:bg-[Canvas]" />',
+    '<Card style={{ background: "center / cover url(/a.png)" }} />',
+    '<Button className={cn(["rounded", "pill"].includes(shape) && "px-6")} />',
+    '<Button className={cn("shadow" in props && "mt-3", shape === ("rounded") && "mt-2", (shape as "rounded") && "mt-1")} />',
+    '<ScrollArea className="rounded-lg border-red-500 bg-white" />',
+    '<Command className="rounded-lg shadow-md" />',
+    '<SharedElement className="bg-[color:var(--bg-subtle)]" />',
+    '<CardTitle className="text-primary" />',
+    '<ButtonLike className="bg-accent" />',
+    '<div className="bg-accent rounded-full" />',
+  ]) assert.deepEqual(restyled(`${UI}const A = () => ${jsx};`).map((f) => f.message), [], jsx);
+});
+
+test("DS-COMPONENT-009 reads where a component is imported from", () => {
+  const use = (imp, tag = "Button") => restyled(`${imp}\nconst A = () => <${tag} className="bg-accent" />;`).length;
+  for (const [imp, tag] of [
+    ['import { Button } from "@/components/ui/button";'],
+    ['import { Button } from "../ui/button";'],
+    ['import { Button } from "~/ui";'],
+    ['import { Button } from "@acme/ui";'],
+    ['import { Button } from "@workspace/ui/components/button";'],
+    ['import { Button } from "@/registry/vois/button/button"'],
+    ["import {\n  type ButtonProps,\n  Button,\n} from '@/components/ui/button'"],
+    ['import Button from "@/components/ui/button";'],
+    ['import { Button as Btn } from "@/components/ui/button";', "Btn"],
+    ['import { Button as $B } from "@/components/ui/button";', "$B"],
+    ['import * as Ui from "@/components/ui";', "Ui.Button"],
+    ['import Btn from "@/components/ui/button";', "Btn"],
+    ['import { default as Btn } from "@/components/ui/button";', "Btn"],
+    ['import Confirm from "@/components/ui/tooltip-content.tsx";', "Confirm"],
+  ]) assert.equal(use(imp, tag), 1, imp);
+  for (const [imp, tag] of [
+    [""], // no import: a component of this file
+    ['import { Button } from "./Button";'],
+    ['import { Button } from "@mui/material";'],
+    ['import { Button } from "@base-ui/react";'],
+    ['import { Button } from "@/build/button";'],
+    ['import type { Button } from "@/components/ui/button";'],
+    ['import { Button as Btn } from "@/components/ui/button";', "Button"],
+    ['import { Fancy as Button } from "@/components/ui/fancy";'],
+    ['import { Button } from "@acme/ui/icons";'],
+    ['import { Button } from "@/components/ui/icon/button";'],
+  ]) assert.equal(use(imp, tag), 0, imp);
+});
+
+test("DS-COMPONENT-009 does not read the design system's own files", () => {
+  const code = `${UI}const A = () => <Button className="bg-accent" />;`;
+  for (const f of ["src/components/ui/dialog.tsx", "/a/components/ui/x.tsx", "C:\\a\\components\\ui\\x.tsx", "registry/vois/carousel/carousel.tsx", "packages/ui/src/x.tsx"]) assert.equal(restyled(code, f).length, 0, f);
+  for (const f of ["src/components/uikit/x.tsx", "src/ui-page.tsx", "app/my-components/ui.tsx", "src/features/pay/ui/x.tsx", "/home/me/ui/src/x.tsx"]) assert.equal(restyled(code, f).length, 1, f);
+  // A design system kept in another ui folder, building on itself. Only the folder it imports from counts.
+  const from = (path, f) => restyled(`import { Button } from "${path}";\nconst A = () => <Button className="bg-accent" />;`, f).length;
+  for (const [path, f] of [["@/ui/button", "src/ui/dialog.tsx"], ["@/shared/ui/button", "src/shared/ui/dialog.tsx"], ["@acme/ui", "libs/ui/src/dialog.tsx"], ["../../ui/button", "src/ui/forms/x.tsx"], ["@/ui/button", "C:\\\\a\\\\src\\\\ui\\\\x.tsx"]]) assert.equal(from(path, f), 0, `${path} in ${f}`);
+  for (const [path, f] of [["@/ui/button", "src/pages/x.tsx"], ["@/shared/ui/button", "src/pay/ui/x.tsx"], ["../ui/button", "src/pages/x.tsx"], ["../../ui/button", "src/pages/ui/x.tsx"]]) assert.equal(from(path, f), 1, `${path} in ${f}`);
+});
+
+test("DS-COMPONENT-009 gives one finding per tag, on the line of the first class, naming what changed", () => {
+  const [f, ...rest] = restyled(`${UI}const A = () => (\n  <Button\n    size="sm"\n    className="mt-2 bg-accent hover:bg-accent rounded-full"\n  />\n);`);
+  assert.equal(rest.length, 0);
+  assert.equal(f.line, UI.split("\n").length + 3);
+  assert.match(f.snippet, /^className=/);
+  assert.match(f.message, /<Button> has its color and corner radius changed where it is used: bg-accent, hover:bg-accent, rounded-full\./);
+  assert.match(f.fixHint, /variant or prop the component already has/);
+  assert.match(f.fixHint, /propose a new variant/);
+  const [many] = restyled(`${UI}const A = () => <Button className="bg-a text-white rounded shadow ring-2 border-red-500" />;`);
+  assert.match(many.message, /color, corner radius and shadow changed .*bg-a, text-white, rounded, shadow and 2 more\./);
+});
+
+test("DS-COMPONENT-009 knows every component the registry exports, and names none it does not", () => {
+  const dir = join(HERE, "..", "..", "registry", "vois");
+  const listed = new Map();
+  for (const [side, list] of [["CLOSED", CLOSED], ["OPEN", OPEN]]) for (const [item, names] of Object.entries(list)) for (const n of names) {
+    assert.ok(!listed.has(n), `${n} is listed twice`);
+    listed.set(n, `${item} (${side})`);
+  }
+  const exported = new Map();
+  for (const item of readdirSync(dir)) for (const file of readdirSync(join(dir, item)).filter((f) => f.endsWith(".tsx"))) {
+    const code = readFileSync(join(dir, item, file), "utf8").replace(/\/\/.*$/gm, "");
+    const names = [...code.matchAll(/^export\s*\{([^}]*)\}/gm)].flatMap((m) => m[1].split(",")).map((s) => s.trim()).filter((s) => s && !/^type\s/.test(s)).map((s) => s.split(/\s+as\s+/).pop());
+    for (const m of code.matchAll(/^export\s+(?:default\s+)?(?:function|const|class)\s+([\w$]+)/gm)) names.push(m[1]);
+    // A component is PascalCase. SPINNER_DELAY and buttonVariants are not.
+    for (const n of names) if (/^[A-Z]/.test(n) && !/^[A-Z0-9_]+$/.test(n)) exported.set(n, item);
+  }
+  // The Alert item is still on its way to this repo. Once registry/vois/alert is here, its names are checked like the rest.
+  const waiting = new Set(existsSync(join(dir, "alert")) ? [] : ["Alert", "AlertAction", "AlertTitle", "AlertDescription"]);
+  assert.ok(exported.size > 200, `only ${exported.size} components read from the registry`);
+  for (const [n, item] of exported) assert.equal(listed.get(n)?.split(" ")[0], item, `${n} (registry/vois/${item}) must be in CLOSED or OPEN in override-checks.mjs, under "${item}"`);
+  for (const n of listed.keys()) if (!waiting.has(n)) assert.ok(exported.has(n), `${n} is listed in override-checks.mjs but the registry does not export it`);
+});
+
+test("DS-COMPONENT-009 reads long inputs in linear time", () => {
+  const long = (s, n) => s.repeat(n);
+  for (const src of [
+    UI + long('<Button className="bg-accent" />\n', 5000),
+    UI + long('<Button className={cn("a", { "b": c }\n', 4000),
+    UI + "<Button className={" + long("`${", 900),
+    UI + "<Button className={" + long("(", 2900),
+    UI + "<Button className={" + long("[", 2900),
+    UI + long("<Button icon={", 3000),
+    UI + long("<Button a={" + long("<Button b={", 200) + long("1}/>", 200) + "}/>\n", 50),
+    long("import ", 20000) + UI,
+    "import " + long(" ", 200000),
+    long('import { Button } from "@/components/ui/button";\n', 3000),
+  ]) {
+    const t0 = performance.now();
+    restyled(src);
+    assert.ok(performance.now() - t0 < 4000, `${src.slice(-40)} took ${Math.round(performance.now() - t0)}ms`);
   }
 });

@@ -4,9 +4,33 @@ Claude skills for UX and product design workflows.
 The Vois design system skills here (`vois-tokens`, `vois-patterns`, `vois-components`, `vois-fields`, `vois-dataviz`, `righter`) are part of **Vois design intelligence**, the name for the whole Vois suite. Skill and folder names do not change.
 
 ## Install
+
+### Any agent
+
 ```bash
 npx skills add ommakes/Skills
 ```
+
+### Claude Code
+
+Run this in Claude Code to get the Vois skills and Righter as one plugin:
+
+```
+/plugin install vois --marketplace ommakes/Skills
+```
+
+Then run `/reload-plugins` or restart Claude Code. This needs Claude Code 2.1.275 or later. The plugin holds `design-ask`, `vois-patterns`, `vois-dataviz`, `vois-components`, `vois-fields`, `vois-tokens` and `righter`, plus the skills they work with: `conversion-patterns`, `onboarding-flow`, `metrics-tagging` and `design-rationale`.
+
+Every skill in this repo is also a plugin with the skill's own name. To install only Righter:
+
+```
+/plugin install righter --marketplace ommakes/Skills
+```
+
+- **Updates are off until you turn them on.** Run `/plugin`, open **Marketplaces**, select `personify-labs` and turn on auto-update. To update by hand, run `claude plugin update vois@personify-labs` in a terminal.
+- **Install each skill one way.** A plugin does not replace a copy from `npx skills`, your Claude account or another plugin. Both load, and Claude can pick the older one. Remove the other copy first.
+
+The list of plugins is in [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json).
 
 ---
 
