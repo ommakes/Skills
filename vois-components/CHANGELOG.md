@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.92.0] - 2026-12-31
+
+### Added
+- `Table` and `Chart` have registry items (`vois-table`, `vois-chart`) and behavior cards. The lookup finds both, and `JOB-DISPLAY-DATA` and `JOB-VISUALIZE-DATA` name them. Before, both had only a shadcn source, so an agent built its own.
+- `LOOKALIKE-015` (a hand-built table) and `LOOKALIKE-016` (a hand-drawn or bare Recharts chart).
+
+### Changed
+- The `DataTable` card says when to use `Table` instead by row count, bulk actions, row actions and paging. It no longer says `Table` can't sort.
+
+---
+
 ## [1.91.0] - 2026-12-31
 
 ### Changed

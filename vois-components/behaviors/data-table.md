@@ -6,7 +6,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 
 **Use something else when:**
 
-- Table: There are few rows and no sorting, selection or row actions.
+- Table: There are under about 100 rows, with no bulk selection, row actions or paging. Table sorts too.
 - List: Items have one or two values and nothing to compare across them.
 - Grid of Cards: People browse items and do not compare attributes.
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New: Table (`vois-table`), a simple table from the Figma Table / Cell and Table / Column Header sets: three densities, sortable headers, selected rows, a sticky header, and rows that stack in a narrow space. It has shadcn's part names and takes the place of its `table.tsx`.
+- New: Chart (`vois-chart`), shadcn's Chart over Recharts on Vois tokens. It needs a text alternative, keeps the focus ring, and adds a table view and loading, empty and failed states. It installs `recharts`, a new dependency.
+- New check, `table-chart.test.mjs`: both in a real browser. `check-registry.mjs` lets a component read `--app-header-h`, which the app sets, when it has a fallback.
+
 - 41 component files now start with `"use client"`, because they crashed on a Next.js server page: Card and Button when rendered at all, Switch and Pagination because they attach a handler, Badge only as a disabled link. The other component files work without the line and stay without it.
 - **A changed limit:** a server page can no longer call the helpers those files export, such as `buttonVariants()` and `badgeVariants()`. Render `<Button asChild>` or `<Badge asChild>` around the link instead, or call the helper from a client file.
 - Segmented control: with no `defaultValue`, it chose nothing when a server page rendered it. It now picks the first enabled item there too.

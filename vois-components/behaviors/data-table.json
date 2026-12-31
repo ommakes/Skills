@@ -5,7 +5,7 @@
   "notFor": [
     {
       "use": "Table",
-      "when": "There are few rows and no sorting, selection or row actions."
+      "when": "There are under about 100 rows, with no bulk selection, row actions or paging. Table sorts too."
     },
     {
       "use": "List",

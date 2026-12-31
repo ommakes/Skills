@@ -4,6 +4,15 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.72.0] - 2026-12-31
+
+### Changed
+- `DS-COMPONENT-009` knows the registry's new Table and Chart. A `TableHead` or `ChartTooltipContent` restyled where it is used gets the warning.
+- `DS-COLOR-001` skips a hex inside an attribute selector, such as `[stroke='#ccc']`. It looks for a color and sets none. The detector flagged every line of it in shadcn's own `chart.tsx`.
+- `references/data-tables.md` names `vois-table` as the simple table, and `references/hooks.md` lists `LOOKALIKE-015` and `LOOKALIKE-016` as judgment only.
+
+---
+
 ## [1.71.0] - 2026-12-31
 
 ### Changed

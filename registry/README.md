@@ -14,6 +14,8 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-card-stack`: a pile of cards, such as a wallet, where a press brings a card to the front and the front card opens into its detail header as one element. The `card-stack` page shows it.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
+- `vois-table`: the simple table, from the Figma Table / Cell and Table / Column Header sets, in three densities with sortable headers. Rows stack in a narrow space.
+- `vois-chart`: shadcn's Chart over Recharts, with a text alternative, a table view, and loading, empty and failed states at the same height.
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
 - `vois-checkbox` and `vois-switch`: the Figma Checkbox and the Web and iOS Switch.
 - `vois-radio-group` and `vois-tabs`: the Figma Radio, and the Tab (pill) and Tab Nav (underline) sets.
@@ -771,10 +773,65 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run reduced-motion:test` (in `registry/`) | No for the source half; Playwright with Chromium for the browser half | `DS-ANIMATION-004` in every component. Source: a part that slides, grows or opens by height has a `motion-reduce:` fade for the same state; that fade changes opacity only, comes in on `--motion-duration-fast` and goes out on `--motion-duration-instant` with `forwards`; `motion-reduce:animate-none` only stops a loop; `motion-reduce:transition-none` only sits on a transition that moves something; no `0.01ms`. Browser: each overlay, the drawer, the accordion, the collapsible, the toast and the carousel fade in place with reduced motion emulated, and still move without it |
+| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the Figma heights, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
 CI runs all of these on every PR; the first three need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
+
+### `vois-table`
+
+`vois/table/table.tsx` has shadcn's parts (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), so it takes the place of `components/ui/table.tsx`. Use it for up to about 100 rows that people read and compare. For bulk selection, row actions, pinned columns or paging, use `vois-data-table`. See [the example](harness/src/stories/table.tsx).
+
+```tsx
+<Table>
+  <TableCaption>Open invoices</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead sort="ascending" onSort={sortByStudio}>Studio</TableHead>
+      <TableHead align="end">Amount</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell rowHeader>Harbor Pilates</TableCell>
+      <TableCell align="end" label="Amount">$2,015.00</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+`density` is `compact` (rows 48, header 40), `balanced` (61 and 54, the default) or `spacious` (72 and 64). In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
+
+Not the same as `vois-data-table` yet, which has 14px text, a medium header over a 1px line, and rows of 48 or 64.
+
+### `vois-chart`
+
+`vois/chart/chart.tsx` is shadcn's Chart on Vois tokens. It installs `recharts` and `vois-table`. Pick the chart with `vois-dataviz` first. Then draw it with Recharts' own parts inside a `ChartContainer`. See [the example](harness/src/stories/chart.tsx).
+
+```tsx
+const config = {
+  current: { label: "This week", color: "var(--icon-accent)" },
+  previous: { label: "Last week", color: "var(--icon-subtle)", dashed: true },
+} satisfies ChartConfig
+
+<ChartContainer config={config} label="Class visits by day. Every day is up on last week, and Saturday is highest at 2,140.">
+  <LineChart data={week} accessibilityLayer>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="day" tickLine={false} axisLine={false} />
+    <ChartTooltip />
+    <ChartLegend />
+    <Line dataKey="current" stroke="var(--color-current)" strokeWidth={2} dot={false} />
+    <Line dataKey="previous" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+  </LineChart>
+</ChartContainer>
+```
+
+`label` is required, because it is the chart's text alternative. `ChartTable` shows the same data as a table, from the same config. `ChartSkeleton` and `ChartMessage` keep the chart's height while it loads or when there is nothing to draw, and `refetching` dims the old chart while new data loads.
+
+Vois has no chart color tokens yet. `--icon-accent` and `--icon-subtle` cover one series and what it is compared with. For more, set your own `--chart-1` to `--chart-8`: after `shadcn init`, `--chart-1` to `--chart-5` hold shadcn's colors. `FIGMA-TODO.md` lists what is missing.
+
+Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium installed. It builds the harness itself.
 
 ### `vois-data-table`
 

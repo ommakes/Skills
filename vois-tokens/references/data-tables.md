@@ -46,7 +46,7 @@ The wrapper must have a bounded block size. Without one it grows to fit its rows
 }
 ```
 
-The header sticks to the page, offset by any fixed app header. A simple table never scrolls sideways. If its columns stop fitting, stack the rows below the `sm` container width (`PATH-B-NARROW`) or treat the table as complex.
+The registry's `vois-table` is this table: `<TableHeader sticky>` sticks to the page below `--app-header-h`. The header sticks to the page, offset by any fixed app header. A simple table never scrolls sideways. If its columns stop fitting, stack the rows below the `sm` container width (`PATH-B-NARROW`) or treat the table as complex.
 
 ## 4. `overflow: auto clip` does not fix sticky `[DS-TABLE-004]`
 

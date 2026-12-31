@@ -436,6 +436,14 @@ test("token reads: names compare exactly, never by prefix or case", () => {
   assert.equal(refs('h-[var(--size-360)]').length, 1, "a real token as a prefix");
 });
 
+test("token reads: a property the app sets passes only with a fallback", () => {
+  assert.deepEqual(refs("top-[var(--app-header-h,0px)]"), []);
+  assert.deepEqual(refs("top-[var( --app-header-h , 0px )]"), []);
+  for (const t of ["top-[var(--app-header-h)]", "top-(--app-header-h)", "top-[var(--app-header-h,)]", "top-[var(--app-header,0px)]", "top-[var(--app-header-h,0px)] mt-[var(--app-header-h)]"]) {
+    assert.equal(refs(t).length, 1, t);
+  }
+});
+
 test("token reads: a fallback does not excuse a missing token", () => {
   assert.equal(refs('duration-[var(--motion-duration-fast,150ms)]').length, 1);
 });

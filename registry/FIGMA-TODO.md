@@ -1,5 +1,16 @@
 # Figma to-do
 
+## Table and Chart (added December 31, 2026)
+
+Nothing was changed in Figma. What `vois-table` and `vois-chart` still need from it:
+
+- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-card` for the surface. It has no colors for several series.
+- **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-card`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
+- **Table sizes.** `DS-TABLE-019` in vois-tokens names `--table-header-h` and three `--table-row-h-*` tokens (40 for the header; 32, 44 and 56 for rows). Figma has no such variables, and its Table / Cell set is 48, 60 and 72. Decide which is right.
+- **Row line.** Divider Bottom is bound to `Border-Subtle` and Divider Right to `Border-Default`. `DS-A11Y-004` says row lines are `Border-Pretty`, never `Border-Default`. Code follows the rule and has no column line.
+- **The assembled table** (Table / Slotted, `8476:1011`) still uses the older Table Header and Interactive Row, not the new cell and header.
+- **No chart component** in Figma yet.
+
 ## Colors synced from Figma (December 30, 2026)
 
 - `--action-link-active`: `Blue-10` in Figma, `Blue-11` in code in light, so the Alert's Action link passes 4.5:1 on the tinted fills.

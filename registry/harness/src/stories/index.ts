@@ -1,5 +1,7 @@
 import { dataTable } from "./data-table"
 import type { Story } from "../frame"
+import { chart } from "./chart"
+import { table } from "./table"
 import { button, buttonDestructive, iconButton } from "./button"
 import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
@@ -18,7 +20,9 @@ import { accordion, buttonGroup, card, cardDisabled, collapsible, inputGroup, sc
 export const STORIES: Record<string, Story> = {
   alert,
   accordion,
+  chart,
   "data-table": dataTable,
+  table,
   "alert-dialog": alertDialog,
   "amount-field": amountField,
   "anchor-picker": anchorPicker,
