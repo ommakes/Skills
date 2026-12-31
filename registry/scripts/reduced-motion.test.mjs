@@ -311,9 +311,12 @@ test("select: from the keyboard it opens, chooses, gives focus back after the fa
   const field = p.getByRole("combobox", { name: "Country" });
   const list = p.locator("[data-slot=select-content]");
   await field.focus();
+  // Radix moves focus to the chosen item once the list is placed, a moment after it appears, and by timer on each arrow key.
+  const focused = (option) => p.waitForFunction((name) => document.activeElement?.matches("[role=option]") && document.activeElement.textContent === name, option, { timeout: 1000 });
   await p.keyboard.press("ArrowDown");
-  await list.waitFor();
+  await focused("United Kingdom");
   await p.keyboard.press("ArrowDown");
+  await focused("France");
   await p.keyboard.press("Enter");
   await list.waitFor({ state: "detached", timeout: 1000 });
   assert.match(await field.textContent(), /France/);
