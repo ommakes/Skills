@@ -9,7 +9,7 @@ Standalone: no orchestrator or MCP server required. It can optionally call `vois
 | | |
 |---|---|
 | **14 principles**, each with do and don't lists | Purpose, form, honesty, clarity, color, consistency, context, accessibility, interaction, filters, states, layout, sustainability, implementation |
-| **114 rules** (64 required, 50 recommended) | Each has severity, how it's enforced (`auto`, `spec` or `judgment`), a do, a don't, a check, sources and evidence |
+| **117 rules** (67 required, 50 recommended) | Each has severity, how it's enforced (`auto`, `spec` or `judgment`), a do, a don't, a check, sources and evidence |
 | **A decision tree** | 12 viewer jobs to 49 result nodes to a form, with six gates every result clears |
 | **A chart catalog** | 48 forms, including all 23 families from the UX Magazine playbook, each tagged core, situational or rare for dashboards |
 | **Dashboard patterns** | Six page templates and eight reusable pieces with the shadcn components to build them |

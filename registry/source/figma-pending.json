@@ -21,6 +21,30 @@
     "--toggle-group-disabled": "=--bg-disabled"
   },
   "change": {
+    "--action-link-active": {"from": ["=--blue-10", "=--blue-7"], "to": ["=--blue-11", "=--blue-7"]},
+    "--base-positive": {"from": ["=--lawn-10", "=--lawn-6"], "to": ["=--lawn-11", "=--lawn-6"]},
+    "--base-negative": {"from": ["=--tomato-9", "=--tomato-7"], "to": ["=--tomato-11", "=--tomato-7"]},
+    "--base-info": {"from": ["=--blue-9", "=--blue-7"], "to": ["=--blue-10", "=--blue-7"]},
+    "--text-hint": {"from": ["=--gray-8", "=--gray-5"], "to": ["=--gray-8", "=--gray-4"]},
+    "--text-state-resting": {"from": ["=--gray-8", "=--gray-5"], "to": ["=--gray-8", "=--gray-4"]},
+    "--label-solid-aqua": {"from": ["=--aqua-10", "=--label-text-aqua"], "to": ["=--aqua-11", "=--label-text-aqua"]},
+    "--label-solid-cyan": {"from": ["=--cyan-10", "=--label-text-cyan"], "to": ["=--cyan-11", "=--label-text-cyan"]},
+    "--label-solid-nude": {"from": ["=--nude-10", "=--label-text-nude"], "to": ["=--nude-11", "=--label-text-nude"]},
+    "--label-solid-orange": {"from": ["=--orange-10", "=--label-text-orange"], "to": ["=--orange-11", "=--label-text-orange"]},
+    "--label-solid-rose": {"from": ["=--rose-9", "=--label-text-rose"], "to": ["=--rose-11", "=--label-text-rose"]},
+    "--label-solid-smurf": {"from": ["=--smurf-9", "=--label-text-smurf"], "to": ["=--smurf-11", "=--label-text-smurf"]},
+    "--label-solid-tomato": {"from": ["=--tomato-9", "=--label-text-tomato"], "to": ["=--tomato-11", "=--label-text-tomato"]},
+    "--text-info": {"from": ["=--blue-10", "=--blue-6"], "to": ["=--blue-11", "=--blue-6"]},
+    "--border-state-focus": {
+      "from": [
+        "=--blue-10",
+        "=--blue-8"
+      ],
+      "to": [
+        "=--blue-11",
+        "=--blue-8"
+      ]
+    },
     "--width-dialog-sm": {
       "from": 344,
       "to": 480
@@ -45,11 +69,11 @@
     },
     "--text-negative": {
       "from": [
-        "=--tomato-9",
+        "=--tomato-11",
         "=--tomato-7"
       ],
       "to": [
-        "=--tomato-9",
+        "=--tomato-11",
         "=--tomato-6"
       ]
     }

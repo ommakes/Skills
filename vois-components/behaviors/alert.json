@@ -1,0 +1,100 @@
+{
+  "id": "alert",
+  "name": "Alert",
+  "purpose": "An inline message that stays on the page, next to what it is about.",
+  "notFor": [
+    {
+      "use": "Toast",
+      "when": "The message reports something that just happened and can go away."
+    },
+    {
+      "use": "AlertDialog",
+      "when": "The person must answer before going on."
+    },
+    {
+      "use": "Field",
+      "when": "The message is about one input."
+    }
+  ],
+  "basis": {
+    "library": "none",
+    "checkedAt": "2026-12-30",
+    "source": "registry/vois/alert/alert.tsx",
+    "note": "Vois source, styled from the Figma Alert set (node 3603:4785). Checked against the file, and the role and icon rows in a browser."
+  },
+  "anatomy": [
+    {
+      "part": "Alert",
+      "required": true,
+      "note": "The tinted box with its icon."
+    },
+    {
+      "part": "AlertTitle",
+      "required": false,
+      "note": "A short heading."
+    },
+    {
+      "part": "AlertDescription",
+      "required": true,
+      "note": "The message."
+    },
+    {
+      "part": "AlertAction",
+      "required": false,
+      "note": "One trailing control, a text button or an icon button, never both."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-ALERT-001",
+      "group": "state",
+      "text": "The tint wraps only the message. The card or section around it keeps its own background.",
+      "support": "supply",
+      "note": "A layout choice the caller makes.",
+      "rules": []
+    },
+    {
+      "id": "BHV-ALERT-002",
+      "group": "accessibility",
+      "text": "Each status has an icon of its own shape, hidden from screen readers, so color is not the only signal. The text says what is wrong.",
+      "support": "native",
+      "evidence": "registry/vois/alert/alert.tsx: PATHS and aria-hidden on the icon",
+      "rules": [
+        "DS-COLOR-003"
+      ]
+    },
+    {
+      "id": "BHV-ALERT-003",
+      "group": "accessibility",
+      "text": "An alert that appears after an action is announced.",
+      "support": "supply",
+      "note": "No role by default. Pass role=\"alert\" for an error, role=\"status\" otherwise.",
+      "rules": []
+    },
+    {
+      "id": "BHV-ALERT-004",
+      "group": "interaction",
+      "text": "It stays until the thing it reports changes. It never times out.",
+      "support": "native",
+      "evidence": "registry/vois/alert/alert.tsx: no timer and no dismiss control",
+      "rules": []
+    },
+    {
+      "id": "BHV-ALERT-005",
+      "group": "interaction",
+      "text": "An alert has at most one trailing control: a text button or an icon button, never both. It uses a soft overlay fill that darkens in light mode and lightens in dark mode, one step stronger on hover and on press.",
+      "support": "supply",
+      "note": "AlertAction takes one element and styles it. An alert that needs a next step is not also dismissible.",
+      "rules": []
+    },
+    {
+      "id": "BHV-ALERT-006",
+      "group": "state",
+      "text": "A message about the whole container can sit flush at its top or bottom edge. A container has at most one.",
+      "support": "native",
+      "evidence": "registry/vois/alert/alert.tsx: placement top and bottom",
+      "rules": []
+    }
+  ],
+  "mistakes": []
+}

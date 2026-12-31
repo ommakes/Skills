@@ -3,7 +3,7 @@
   "counts": {
     "components": 104,
     "jobs": 25,
-    "cards": 69,
+    "cards": 70,
     "rules": 299,
     "linkedRules": 138,
     "globalRules": 161,
@@ -669,6 +669,12 @@
         "kind": "registry"
       }
     ],
+    "voisalert": [
+      {
+        "component": "Alert",
+        "kind": "registry"
+      }
+    ],
     "voisalertdialog": [
       {
         "component": "AlertDialog",
@@ -1127,9 +1133,16 @@
     {
       "id": "Alert",
       "from": "outsideInventory",
-      "status": null,
-      "registry": null,
-      "card": null,
+      "status": "have",
+      "registry": "vois-alert",
+      "card": {
+        "id": "alert",
+        "rows": 6,
+        "support": {
+          "native": 3,
+          "supply": 3
+        }
+      },
       "jobs": [
         "JOB-EMPTY-CONTENT",
         "JOB-TRANSIENT-FEEDBACK"
@@ -1145,6 +1158,12 @@
           "rule": "DS-COLOR-002",
           "via": [
             "lookalike"
+          ]
+        },
+        {
+          "rule": "DS-COLOR-003",
+          "via": [
+            "card"
           ]
         },
         {
@@ -1164,7 +1183,8 @@
       "lookalikes": [
         "LOOKALIKE-010",
         "LOOKALIKE-013"
-      ]
+      ],
+      "note": "Inline message that stays put. A message that comes and goes is a Toast."
     },
     {
       "id": "AlertDialog",

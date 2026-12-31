@@ -133,7 +133,7 @@ Generated from `data/*.json` by `scripts/build-reference.mjs`, so they can't dri
 
 | File | Use it for |
 |---|---|
-| `references/principles.md` | Do's and don'ts for each principle, and all 114 rules with do, don't, check and evidence |
+| `references/principles.md` | Do's and don'ts for each principle, and all 117 rules with do, don't, check and evidence |
 | `references/decision-tree.md` | The full chart-selection tree with a diagram per branch and the gates |
 | `references/chart-catalog.md` | 48 forms: when to use, when not, baseline, limits, color job, build hint |
 | `references/dashboard-patterns.md` | Six page templates and eight reusable pieces |
@@ -151,7 +151,7 @@ Written by hand:
 
 | File | Keyed by | Holds |
 |---|---|---|
-| `data/dataviz-rules.json` | `DV-<AREA>-NNN` | 14 principles and 114 rules: severity, enforcement, verification, do, don't, check, sources, evidence |
+| `data/dataviz-rules.json` | `DV-<AREA>-NNN` | 14 principles and 117 rules: severity, enforcement, verification, do, don't, check, sources, evidence |
 | `data/decision-tree.json` | question and result node ids | The tree as a graph, job entry points, gates |
 | `data/chart-catalog.json` | `FORM-*` | 48 forms with fit, audience, baseline, color job, build hint |
 | `data/dashboard-patterns.json` | `DASH-*` | Templates and pieces: structure, components, rules, evidence |

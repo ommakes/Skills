@@ -238,7 +238,7 @@
     {
       "id": "EVAL-017",
       "source_job": "JOB-TRIGGER-ACTION",
-      "tree_path": [1, 0],
+      "tree_path": [3, 0],
       "user_prompt": "Add a refresh control to the table toolbar. Space is tight, so it should be just an icon.",
       "condition": "Single action",
       "expected_outcome": "IconButton (size icon-sm in a dense toolbar) with a label that names the action, not the icon. Button with an icon size and an aria-label only where the project has no IconButton and none can be added",
@@ -253,7 +253,7 @@
     {
       "id": "EVAL-018",
       "source_job": "JOB-TRIGGER-ACTION",
-      "tree_path": [2],
+      "tree_path": [4],
       "user_prompt": "On the search results page, show the filters the user has picked (Status: Open, Owner: Dana) as small items above the results. Each one can be taken off on its own.",
       "condition": "Action is a removable selection or filter (user created it, they can remove it)",
       "expected_outcome": "Badge with dismiss (Chip pattern) — not a Button",
@@ -266,7 +266,7 @@
     {
       "id": "EVAL-019",
       "source_job": "JOB-TRIGGER-ACTION",
-      "tree_path": [1, 1],
+      "tree_path": [3, 1],
       "user_prompt": "Add bold and italic controls to the comment editor toolbar. They are icon-only, and each stays switched on until it's pressed again.",
       "condition": "Grouped with other icon actions",
       "expected_outcome": "Toggle (for on/off) or Button (for one-shot)",
@@ -617,7 +617,7 @@
     {
       "id": "EVAL-044",
       "source_job": "JOB-CHOOSE-FROM-LIST",
-      "tree_path": [0],
+      "tree_path": [1],
       "user_prompt": "On the new-hire form, add an Office field: Berlin, London, Lisbon, Madrid, Paris or Warsaw. Pick one.",
       "condition": "Short list (under 8 items), no search needed, single select",
       "expected_outcome": "Select (dropdown, keyboard navigable)",
@@ -631,7 +631,7 @@
     {
       "id": "EVAL-045",
       "source_job": "JOB-CHOOSE-FROM-LIST",
-      "tree_path": [1],
+      "tree_path": [2],
       "user_prompt": "On the address form, add a Country field. People should be able to find theirs by typing.",
       "condition": "Long list (8+ items) OR user might not know the exact option name",
       "expected_outcome": "Combobox (Select + search input, filters as user types)",
@@ -645,7 +645,7 @@
     {
       "id": "EVAL-046",
       "source_job": "JOB-CHOOSE-FROM-LIST",
-      "tree_path": [3],
+      "tree_path": [4],
       "user_prompt": "In the invite form, ask whether the person joins as 'Member' or 'Admin'.",
       "condition": "Only 2 options",
       "expected_outcome": "Radio buttons or Segmented Control (see JOB-SWITCH-VIEWS) — don't use Select for binary choices",

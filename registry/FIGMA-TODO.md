@@ -1,5 +1,24 @@
 # Figma to-do
 
+## Colors synced from Figma (December 30, 2026)
+
+- `--action-link-active`: `Blue-10` in Figma, `Blue-11` in code in light, so the Alert's Action link passes 4.5:1 on the tinted fills.
+- `--base-positive`: `Lawn-10` in Figma, `Lawn-11` in code in light, so white text on a solid fill passes 4.5:1.
+- `--base-negative`: `Tomato-9` in Figma, `Tomato-11` in code in light, for the same reason.
+- `--base-info`: `Blue-9` in Figma, `Blue-10` in code in light, for the same reason.
+- `--label-solid-aqua`: `aqua-10` in Figma, `aqua-11` in code, for text contrast.
+- `--label-solid-cyan`: `cyan-10` in Figma, `cyan-11` in code, for text contrast.
+- `--label-solid-nude`: `nude-10` in Figma, `nude-11` in code, for text contrast.
+- `--label-solid-orange`: `orange-10` in Figma, `orange-11` in code, for text contrast.
+- `--label-solid-rose`: `rose-9` in Figma, `rose-11` in code, for text contrast.
+- `--label-solid-smurf`: `smurf-9` in Figma, `smurf-11` in code, for text contrast.
+- `--label-solid-tomato`: `tomato-9` in Figma, `tomato-11` in code, for text contrast.
+- `--text-info`: `blue-10` in Figma, `blue-11` in code, for text contrast.
+- `--text-hint`: `Gray-5` in Figma, `Gray-4` in code in dark, for text contrast in menus.
+- `--text-state-resting`: `Gray-5` in Figma, `Gray-4` in code in dark, for text contrast in menus.
+- `--text-accent` (brand slot, default theme): `Blue-11` in light (was `Blue-10`), `Blue-6` in dark (was `Blue-7`).
+- `--border-state-focus`: Figma's light value, `Blue-10`, is 4.22:1 on the page with the new palette, under the registry's 4.5:1 floor for the focus ring. Code uses `Blue-11` in light (`figma-pending.json`). In Figma, move the light value to `Blue-11`, or decide the floor should be WCAG's 3:1.
+
 ## Icon Button Outlined (synced December 27, 2026)
 
 - New Figma variables under `Component/Action Icon Outlined/Action-Icon-Outlined-*`: Resting, Hover, Pressed, Disabled, Border, Border-Pressed, Border-Disabled and Focus-Ring. All are mode-aware aliases to existing primitive or system tokens. No Secondary component aliases and no new primitives.

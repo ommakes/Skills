@@ -323,6 +323,7 @@ test("pending: the committed figma-pending.json has no duplicate names", () => {
 
 // ---- Form control edges ----
 // All functional resting boundaries resolve to the shared default; test against the actual recessed surface.
+const shipped = applyPending(realExport.tokens, realExport.brandSlots, realPending);
 const edgeColors = (() => {
   const parse = (hex) => {
     const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})?$/i.exec(hex);
@@ -332,7 +333,8 @@ const edgeColors = (() => {
   // mode 0 is light, 1 is dark. A token with one value (not a pair) has it in both modes.
   const value = (token, mode, seen = []) => {
     assert.ok(!seen.includes(token), `alias loop at ${token}`);
-    let v = Object.hasOwn(realBrand.tokens, token) ? realBrand.tokens[token] : realExport.tokens[token];
+    // The values that ship: the export with figma-pending.json applied.
+    let v = Object.hasOwn(realBrand.tokens, token) ? realBrand.tokens[token] : shipped[token];
     assert.ok(v !== undefined && v !== null, `${token} is not in the export`);
     if (Array.isArray(v)) v = v[mode];
     return typeof v === "string" && v.startsWith("=") ? value(v.slice(1), mode, [...seen, token]) : v;

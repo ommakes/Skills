@@ -496,6 +496,7 @@ import { ChoiceRadioGroup, ChoiceCheckboxGroup, ChoiceListItem } from "@/compone
 import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandItem } from "@/components/ui/command"
 import { Calendar } from "@/components/ui/calendar"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 window.calls = []
 function Panels() {
@@ -546,6 +547,13 @@ const cases = {
         <ChoiceListItem value="b" label="Backups" />
       </ChoiceCheckboxGroup>
     </form>
+  ),
+  alerts: (
+    <>
+      <Alert><AlertDescription>Due Jan 20</AlertDescription></Alert>
+      <Alert variant="negative" role="alert"><AlertTitle>Payment failed</AlertTitle></Alert>
+      <Alert variant="positive" icon={false}>Paid</Alert>
+    </>
   ),
   palette: <Palette />,
   days: <Days />,
@@ -644,6 +652,17 @@ createRoot(document.getElementById("root")).render(cases[location.hash.slice(1)]
       }
       await context.close();
     }
+  });
+
+  test("Alert: no role unless given, a hidden icon per status, and none when turned off", { skip }, async () => {
+    const page = await open("alerts");
+    const alerts = page.locator("[data-slot=alert]");
+    await alerts.first().waitFor();
+    assert.deepEqual(await alerts.evaluateAll((els) => els.map((el) => [el.dataset.variant, el.getAttribute("role")])), [["info", null], ["negative", "alert"], ["positive", null]]);
+    assert.equal(await page.locator("[data-slot=alert-icon][aria-hidden=true]").count(), 2);
+    const shapes = await page.locator("[data-slot=alert-icon] svg").evaluateAll((els) => els.map((el) => el.innerHTML));
+    assert.notEqual(shapes[0], shapes[1]);
+    await page.close();
   });
 
   test("Input: date and time inputs drop the native appearance that makes iOS oversize them", { skip }, async () => {

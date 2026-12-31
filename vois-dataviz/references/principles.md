@@ -7,12 +7,12 @@ Fourteen principles. Each has a headline do and don't list, then the checkable r
 | Principle | Rules | Required | Auto or spec checked |
 |---|---|---|---|
 | [Start with the question and the audience](#dv-purpose) | 4 | 2 | 2 |
-| [Pick the simplest form that tells the story](#dv-form) | 10 | 5 | 5 |
+| [Pick the simplest form that tells the story](#dv-form) | 11 | 6 | 5 |
 | [Show the data truthfully](#dv-honest) | 10 | 7 | 3 |
-| [Maximize data, minimize ink](#dv-clarity) | 9 | 5 | 3 |
+| [Maximize data, minimize ink](#dv-clarity) | 10 | 6 | 3 |
 | [Color is assigned by the job it does](#dv-color) | 11 | 9 | 3 |
 | [Stay consistent](#dv-consist) | 6 | 3 | 0 |
-| [Give the number a frame](#dv-context) | 7 | 4 | 0 |
+| [Give the number a frame](#dv-context) | 8 | 5 | 0 |
 | [Accessible by construction](#dv-a11y) | 11 | 8 | 2 |
 | [Interactive by default](#dv-interact) | 10 | 3 | 1 |
 | [One set of filters, one slice of truth](#dv-filter) | 8 | 4 | 0 |
@@ -204,6 +204,15 @@ Render funnels as aligned bars with the step conversion and drop-off between sta
 - **Check:** Stage marks share one hue; step conversion is a number, not inferred from taper.
 - **Sources:** mobbin
 - **Seen in:** [MOB-43](https://mobbin.com/screens/fb9ccefe-4ae1-4997-a2fc-562b34b502db) Google Analytics, [MOB-44](https://mobbin.com/screens/1fb0830e-e657-4cba-bcdd-6c8bf12b51d7) Squarespace
+
+##### `[DV-FORM-011]` required, judgment
+
+The parts of one total (a bill by vehicle) are one stacked bar with a legend below it, five or fewer parts with the rest as Other. Each legend item has its name and amount and works by hover, focus and press, highlighting its part.
+
+- **Do:** One bar, the total above it, the legend as buttons.
+- **Don't:** A separate bar for each part, or a legend that does nothing.
+- **Check:** Legend items are buttons with a pressed state, and each highlights its segment.
+- **Sources:** mobbin
 
 ## DV-HONEST
 
@@ -439,6 +448,15 @@ One hero figure per view. KPI hierarchy: value, then label, then delta. Large st
 - **Check:** Exactly one hero per view; figure style matches the context.
 - **Sources:** dataviz-skill
 - **Seen in:** [MOB-12](https://mobbin.com/screens/8439f27d-0396-4236-96e2-ce595af04b98) Exa
+
+##### `[DV-CLARITY-010]` required, judgment
+
+The amounts and the names of the things they belong to (a vehicle, a plan) are visually prominent, above their supporting text.
+
+- **Do:** Name in primary text, amount semibold with tabular numbers, the total largest.
+- **Don't:** Amounts and names in the same small gray text as the notes around them.
+- **Check:** At a glance the total, then each name and amount, read before anything else.
+- **Sources:** dataviz-skill
 
 ## DV-COLOR
 
@@ -748,6 +766,15 @@ If a chart is narrower than the page scope (its own filter, a different source),
 - **Check:** Any chart-level scope is disclosed on the card.
 - **Sources:** mobbin
 - **Seen in:** [MOB-04](https://mobbin.com/screens/8e9ffe26-ef22-4540-b5e4-101f78abf96a) Asana
+
+##### `[DV-CONTEXT-008]` required, judgment
+
+Every change value, in a list or table as much as in a stat tile, shows its sign, a trend icon and the positive or negative color. Judge good or bad from the reader's side: a higher bill is negative.
+
+- **Do:** +$15.00 with an up arrow in the negative color; a lower bill with a down arrow in the positive color.
+- **Don't:** A bare +$15.00 in body text, or color with no icon or sign.
+- **Check:** Each change has sign, icon and color, and the color matches whether it is good for the reader.
+- **Sources:** mobbin
 
 ## DV-A11Y
 
