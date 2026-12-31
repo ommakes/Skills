@@ -718,6 +718,17 @@
       "verification": "judgment"
     },
     {
+      "id": "DS-COMPONENT-009",
+      "category": "DS-COMPONENT",
+      "category_label": "Components",
+      "source_file": "vois-tokens/references/components.md",
+      "rule": "Do not change a component's color, corner radius or shadow where you use it (`className`, `style`). Use a variant or prop it already has. If none fits, propose a new variant in the component itself. Layout classes (margin, width, flex, grid) are fine. A color that comes from data, such as a tag color, is fine as an inline value. A few containers take the surface of the place they sit in, so a surface class on them is fine; components.md names them.",
+      "severity": "recommended",
+      "enforcement": "advisory",
+      "verification": "detector",
+      "detector": "DS-COMPONENT-009"
+    },
+    {
       "id": "DS-MODAL-001",
       "category": "DS-MODAL",
       "category_label": "Components",

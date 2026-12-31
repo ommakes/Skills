@@ -4,11 +4,31 @@
 
 - **Check the manifest first.** If `<Button>`, `<AlertBanner>`, or `<DataTable>` exists, use it. Don't rebuild it. `[DS-COMPONENT-001]`
 - **Build on top of it.** Use it through its props, variants and tokens, then wrap or combine it, then add a missing feature to the component itself. Do not copy or rewrite it. Build a new one only when none fits, and say why. `[DS-COMPONENT-008]`
+- **Do not restyle it where you use it.** Do not change a component's color, corner radius or shadow with `className` or `style`. Use a variant or prop it already has. If none fits, propose a new variant in the component itself. Layout classes (margin, width, flex, grid) are fine. `[DS-COMPONENT-009]`
 - Use a typed, centralized variant-authorship mechanism for all variant styling — **Class Variance Authority (cva)** under Tailwind, composed `stylex.create()` keys under StyleX. No ad-hoc className/style ternaries. `[DS-COMPONENT-002]`
 - Use `data-slot` attributes for styling component internals — don't reach into component children with arbitrary CSS selectors. `[DS-COMPONENT-003]`
 - **New-York style** is the default for shadcn. The "default" style is deprecated. `[DS-COMPONENT-004]`
 - Components use a 2-layer architecture: Radix UI (or another unstyled primitive library) for structure/behavior, the project's styling engine — Tailwind or StyleX — for style. Don't collapse these. `[DS-COMPONENT-005]`
 - **Control heights come from the size tokens.** Button heights are 28 (`--size-action-medium`), 36 (`--size-action-large`) and 48 (`--size-action-x-large`), and 36 is the default on web, 48 on native. The circular action is 56 (`--size-action-circular`) and no other action or control is 56 (an avatar can be, and so can the `icon-lg` icon button on a coarse pointer, `DS-ICON-003`). Input and Select are `--size-field-web` (36) on web and `--size-field-native` (48) on native. `--size-field-compact` (32) is only for an inline field nested in a table or a dense row. A Button next to a field matches the field's height. `[DS-COMPONENT-007]`
+
+## Restyling at the call site
+
+A Button gets its color, corners and shadow from its own variants. A class at the call site replaces them for one screen, and the next screen does it a little differently. `[DS-COMPONENT-009]`
+
+```tsx
+// Wrong: a new look for one caller
+<Button className="bg-[var(--bg-brand)] rounded-lg text-white">Pay now</Button>
+<Badge variant="outline" className="border-transparent bg-positive text-positive">Synced</Badge>
+
+// Right: the look comes from the component, the place in the layout from the caller
+<Button variant="positive" className="mt-[var(--space-16)] w-full">Pay now</Button>
+<Badge variant="soft" color="positive">Synced</Badge>
+```
+
+- **No variant fits:** add one to the component, or ask the design system's owner for one. Do not restyle this one caller and move on.
+- **A color from data** (a tag color, a chart series, a picked swatch): pass it as an inline value, `style={{ backgroundColor: tag.color }}`. Do not write a fixed color there.
+- **`ScrollArea`, `SharedElement`, `Collapsible` and `Command`** take the surface of the place they sit in, so a surface class on them is fine. The check also skips text and layout parts such as `CardTitle` and `DialogFooter`, but a tinted footer is still a new look: look for a variant first.
+- **An `Alert` that has a `placement` prop, set to `"top"` or `"bottom"`,** may take the corners of the container it sits flush with.
 
 ## Component Variants
 
