@@ -3,10 +3,10 @@ name: design-ask
 version: 1.1.0
 author: Personify Labs
 description: >
-  The first step for any request to build, add or change something people will
-  see: a ticket, a brief, or one short line. Works out what is really being
-  asked, what is assumed and what is missing, then leads to vois-patterns. Also
-  unpacks Jira or Azure DevOps tickets into design-relevant framing. Trigger
+  The first step for any request to build or add a screen, form, dialog or
+  flow, whether it is a ticket, a brief, or one short line. Works out what is
+  really being asked, what is assumed and what is missing, then leads to
+  vois-patterns. Also unpacks Jira or Azure DevOps tickets into design-relevant framing. Trigger
   when someone says "build this," "add this screen," "can you help me
   understand this ticket," "decode this ticket," "unpack this AC," "what design
   work does this require," or pastes raw ticket text or acceptance criteria.
@@ -41,7 +41,9 @@ When someone asks you to build, add or change something people will see, take th
 
 **You are at step 1.** Give the short read below, then **open `vois-patterns`** in the same turn.
 
-A small request takes the same route and reads less at each stop. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: vois-patterns
-description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one button or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
+description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one form or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
 version: 1.34.0
 ---
 
@@ -26,7 +26,9 @@ When someone asks you to build, add or change something people will see, take th
 
 **You are at step 2.** If step 1 has not run, open `design-ask` first. Pick the path, open the extra skills it needs (the table under Before You Write Anything), then **open `vois-components`** before you write any code.
 
-A small request takes the same route and reads less at each stop. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 
@@ -65,12 +67,14 @@ A small request takes the same route and reads less at each stop. When there is 
 
    | The request involves | Also open |
    |---|---|
-   | A chart, a dashboard, or figures people compare | `vois-dataviz` |
-   | Sign-up, setup or a first run | `onboarding-flow` |
+   | A dashboard, a chart, or figures people compare | `vois-dataviz` |
+   | Onboarding: sign-up, setup or a first run | `onboarding-flow`, and `conversion-patterns` |
+   | A website landing page or homepage | `references/marketing-pages.md` and `references/marketing-sections.md` now, `references/marketing-feature-media.md` when a block shows the product, then `vois-tokens/references/marketing-type-and-spacing.md` at step 4 and `righter/references/marketing-copy.md` at step 5 |
+   | A pricing page | `references/pricing-pages.md`, and `conversion-patterns` |
    | Paying, upgrading, a trial, checkout, a referral, or bringing people back | `conversion-patterns` |
    | Something that changes in place, moves through steps, or reports the result of an action | `references/motion.md` |
 
-7. **Open `vois-components`** and pick the components.
+7. **Open `vois-components`** and pick the components. Run its lookup for each one.
 8. **Open `vois-tokens`** for tokens, spacing and motion values, write the code, then finish with `righter`.
 
 ---

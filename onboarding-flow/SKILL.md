@@ -50,7 +50,9 @@ When someone asks you to build, add or change something people will see, take th
 
 **This skill joins after step 2**, for sign-up, setup and first-run work. It decides which screens exist and in what order. Two more to open while you are here: `conversion-patterns`, to check whether one of its levers fits this moment (none may), and `vois-patterns/references/motion.md`, because onboarding moves people from step to step. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
 
-A small request takes the same route and reads less at each stop. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+
+A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 

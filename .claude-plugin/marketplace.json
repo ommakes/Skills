@@ -24,7 +24,20 @@
         "./metrics-tagging",
         "./design-rationale",
         "./righter"
-      ]
+      ],
+      "hooks": {
+        "SessionStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/start/vois-route.md\"; echo \"Here that is: ${CLAUDE_PLUGIN_ROOT}\"",
+                "timeout": 5
+              }
+            ]
+          }
+        ]
+      }
     },
     { "name": "design-ask", "source": "./design-ask", "description": "Turns an unclear ticket into the design work it asks for, with questions for the PM." },
     { "name": "vois-patterns", "source": "./vois-patterns", "description": "Picks the structure of a page, form, table or dialog before you build it." },

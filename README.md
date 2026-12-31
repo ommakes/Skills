@@ -11,6 +11,8 @@ The Vois design system skills here (`vois-tokens`, `vois-patterns`, `vois-compon
 npx skills add ommakes/Skills
 ```
 
+Then paste the text of [`start/vois-route.md`](./start/vois-route.md) into your project's `AGENTS.md` (or `CLAUDE.md`, or a Cursor rule that always applies). It says which skill to start with, and sends small changes to a quick lookup instead. Replace `<skills>` with the folder your skills are in, for example `.claude/skills` or `.agents/skills`. Without it, agents often open one skill and start building.
+
 ### Claude Code
 
 Run this in Claude Code to get the Vois skills and Righter as one plugin:
@@ -20,6 +22,8 @@ Run this in Claude Code to get the Vois skills and Righter as one plugin:
 ```
 
 Then run `/reload-plugins` or restart Claude Code. This needs Claude Code 2.1.275 or later. The plugin holds `design-ask`, `vois-patterns`, `vois-dataviz`, `vois-components`, `vois-fields`, `vois-tokens` and `righter`, plus the skills they work with: `conversion-patterns`, `onboarding-flow`, `metrics-tagging` and `design-rationale`.
+
+At the start of each session the plugin also gives Claude a few short lines that say which skill to start with. A hook does this by printing [`start/vois-route.md`](./start/vois-route.md). It prints that one file and the folder the plugin is installed in, and does nothing else. The single-skill plugins below don't have it.
 
 Every skill in this repo is also a plugin with the skill's own name. To install only Righter:
 
@@ -36,7 +40,7 @@ The list of plugins is in [`.claude-plugin/marketplace.json`](./.claude-plugin/m
 
 ## Design System Skills (Read in Order)
 
-These skills work together as a stack, and each one works standalone — no orchestrator or MCP server required. When you build UI, they run in this order: design-ask → vois-patterns → vois-components → vois-tokens → righter. Each one names the next near the top of its `SKILL.md`, under "The build route". Extra skills join where they are needed: vois-dataviz, onboarding-flow and conversion-patterns after vois-patterns, and vois-fields after vois-components. Righter can also be used earlier for a single line, but it always closes the build. Any telemetry tool call a skill mentions (`vois_record_pattern_choice`, `vois_record_component_choice`, `vois_record_rule_usage`, `vois_get_microcopy`) is optional — if the tool isn't available in your environment, the skill degrades gracefully and the instruction is simply skipped.
+These skills work together as a stack, and each one works standalone — no orchestrator or MCP server required. A small change, such as one button, goes to the lookup in vois-components (`scripts/query.mjs`) instead. When you build a new screen, form, dialog or flow, they run in this order: design-ask → vois-patterns → vois-components → vois-tokens → righter. Each one names the next near the top of its `SKILL.md`, under "The build route". Extra skills join where they are needed: vois-dataviz, onboarding-flow and conversion-patterns after vois-patterns, and vois-fields after vois-components. Righter can also be used earlier for a single line, but it always closes the build. Any telemetry tool call a skill mentions (`vois_record_pattern_choice`, `vois_record_component_choice`, `vois_record_rule_usage`, `vois_get_microcopy`) is optional — if the tool isn't available in your environment, the skill degrades gracefully and the instruction is simply skipped.
 
 Each skill's `data/*.json` is the canonical source for its rules — `references/*.md` restates them for readability and worked examples, but the JSON wins on conflict. [`scripts/check-rule-sync.mjs`](./scripts/check-rule-sync.mjs) enforces that the two never silently disagree, and runs in CI alongside [`scripts/check-verification.py`](./scripts/check-verification.py) (every rule in `vois-tokens`, `vois-dataviz` and the `vois-components` lookalike table declares `verification`, and each `detector` it names exists in code and each detector in code is claimed by a rule; it needs `node`) and `vois-tokens`' own detector regression suite (see [`.github/workflows/design-system-checks.yml`](./.github/workflows/design-system-checks.yml)).
 
