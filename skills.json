@@ -195,7 +195,7 @@
     {
       "name": "design-ask",
       "path": "design-ask",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Personify Labs",
       "description": "Unpacks poorly written Jira or Azure DevOps tickets into design-relevant framing. Identifies what design work is actually being asked for, flags when tickets prescribe a UI solution instead of describing a user need.",
       "tags": [
