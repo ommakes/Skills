@@ -1,6 +1,12 @@
 # Implementation in the Vois stack
 
-How to turn a chosen form into code that follows the rules. The stack is shadcn/ui `Chart` (Recharts under the hood), Tailwind v4 or StyleX, and Motion. Check the workspace manifest for real component names before you copy anything. Rule ids are in `data/dataviz-rules.json`.
+How to turn a chosen form into code that follows the rules. The stack is Chart (Recharts under the hood), Tailwind v4 or StyleX, and Motion. If the app has no Chart, install the registry's:
+
+```
+cd <your app> && yes n | npx shadcn@4.23.0 add https://registry.voisdesign.com/r/vois-chart.json
+```
+
+`vois-chart` keeps shadcn's part names (`ChartContainer`, `ChartTooltip`, `ChartLegend`) and adds the text alternative, the table view and the loading, empty and failed states used below. An app with shadcn's own Chart lacks those, so write them there. Check the workspace manifest for real component names before you copy anything. Rule ids are in `data/dataviz-rules.json`.
 
 ## Order of work
 
@@ -13,7 +19,7 @@ How to turn a chosen form into code that follows the rules. The stack is shadcn/
 
 ## Chart token roles
 
-Token values are live, not stored here. Ask for these roles. If the workspace lacks one, report the gap (`vois_report_pattern_gap` if available) and stop short of inventing a value `[DV-IMPL-004]`.
+Token values are live, not stored here. Ask for these roles. If the workspace lacks one, report the gap (`vois_report_pattern_gap` if available) and stop short of inventing a value `[DV-IMPL-004]`. The Vois tokens have none of these roles yet. Until they do, `vois-chart` draws the furniture in the system border and text tokens, one series can use `var(--icon-accent)`, and what it is compared with `var(--icon-subtle)`. For more series, ask the person for the colors. After `shadcn init`, `--chart-1` to `--chart-5` exist but hold shadcn's colors, so do not take them for Vois ones.
 
 | Role | Used for | Rule |
 |---|---|---|
@@ -34,40 +40,32 @@ Dark mode is its own selection of steps from the same ramps, checked against the
 ```tsx
 import type { ChartConfig } from "@/components/ui/chart";
 
+// `format` is the one formatter for the metric: tiles, tooltips, tables and exports. DV-CONSIST-001
 export const trafficConfig = {
-  visitors: { label: "Visitors", color: "var(--chart-1)" },
-  signups: { label: "Signups", color: "var(--chart-2)" },
+  visitors: { label: "Visitors", color: "var(--chart-1)", format: (v) => v.toLocaleString() },
+  signups: { label: "Signups", color: "var(--chart-2)", format: (v) => v.toLocaleString() },
 } satisfies ChartConfig;
-
-// One formatter per metric, used by tiles, axes, tooltips, tables and exports. DV-CONSIST-001
-export const trafficFormat = {
-  visitors: (v: number) => new Intl.NumberFormat(undefined, { notation: "compact" }).format(v),
-  signups: (v: number) => v.toLocaleString(),
-} satisfies Record<keyof typeof trafficConfig, (v: number) => string>;
 ```
 
-The same config and formatters feed the plot, the tooltip, the legend, the table view and the CSV export. Colors are keyed by series key, so filtering never repaints a survivor `[DV-COLOR-004]`.
+The same config feeds the plot, the tooltip, the legend, the table view and the CSV export. Colors are keyed by series key, so filtering never repaints a survivor `[DV-COLOR-004]`.
 
 ## A line chart that passes
 
 ```tsx
-<figure>
-  <figcaption className="sr-only">Visitors and signups, Jun 11 to Jun 17. Visitors peaked on Jun 15.</figcaption>
-  <ChartContainer config={trafficConfig} className="min-h-[240px] w-full">
-    <LineChart data={data} accessibilityLayer>
-      <CartesianGrid vertical={false} />
-      <XAxis dataKey="date" tickLine={false} axisLine={false} tickFormatter={formatDay} />
-      <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={compact} />
-      <ChartTooltip content={<ChartTooltipContent />} />
-      <ChartLegend content={<ChartLegendContent />} />
-      <Line dataKey="visitors" type="monotone" stroke="var(--color-visitors)" strokeWidth={2} dot={false} animationDuration={300} />
-      <Line dataKey="signups" type="monotone" stroke="var(--color-signups)" strokeWidth={2} dot={false} animationDuration={300} />
-    </LineChart>
-  </ChartContainer>
-</figure>
+<ChartContainer config={trafficConfig} label="Visitors and signups, Jun 11 to Jun 17. Visitors peaked on Jun 15.">
+  <LineChart data={data} accessibilityLayer margin={{ top: 8, right: 16 }}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="date" tickLine={false} axisLine={false} tickFormatter={formatDay} />
+    <YAxis width={44} tickLine={false} axisLine={false} tickFormatter={compact} />
+    <ChartTooltip />
+    <ChartLegend />
+    <Line dataKey="visitors" type="monotone" stroke="var(--color-visitors)" strokeWidth={2} dot={false} animationDuration={300} />
+    <Line dataKey="signups" type="monotone" stroke="var(--color-signups)" strokeWidth={2} dot={false} animationDuration={300} />
+  </LineChart>
+</ChartContainer>
 ```
 
-Points that carry rules: `accessibilityLayer` `[DV-IMPL-003]`, a responsive container with a min height `[DV-IMPL-007]`, solid horizontal grid only `[DV-CLARITY-002]`, `monotone` not `natural` `[DV-HONEST-005]`, 2px lines `[DV-CLARITY-006]`, a legend because there are two series `[DV-CLARITY-004]`, 300ms or less `[DV-A11Y-008]`.
+`label` becomes the caption of the chart's `figure`. With shadcn's own Chart, write the `<figure>` and `<figcaption className="sr-only">` around it yourself, and pass `content={<ChartTooltipContent />}`. Points that carry rules: `label` `[DV-A11Y-003]`, `accessibilityLayer` `[DV-IMPL-003]`, a responsive container with a fixed height (240, or `h-80` and so on in `className`) `[DV-IMPL-007]`, solid horizontal grid only `[DV-CLARITY-002]`, `monotone` not `natural` `[DV-HONEST-005]`, 2px lines `[DV-CLARITY-006]`, a legend because there are two series `[DV-CLARITY-004]`, 300ms or less `[DV-A11Y-008]`.
 
 ## Partial periods and forecasts
 
@@ -88,6 +86,8 @@ Points that carry rules: `accessibilityLayer` `[DV-IMPL-003]`, a responsive cont
 <Line dataKey="forecast" stroke="var(--color-actual)" strokeWidth={2} strokeDasharray="4 4" />
 ```
 
+Set `dashed: true` on that key in the config, so the legend and the tooltip show a dashed line too.
+
 Dashing the data line is meaningful (it says "not yet real"). Dashing the grid is not `[DV-CLARITY-002]`.
 
 ## The card and its states
@@ -105,17 +105,14 @@ export function ChartCard({ title, scope, state, isRefetching, onRetry, onClearF
         </div>
         <ChartCardMenu /> {/* expand, view as table, export CSV, edit. One place, every card. DV-INTERACT-006 */}
       </CardHeader>
-      <CardContent className="min-h-[240px]" aria-busy={isRefetching}>
+      <CardContent>
+        {/* ChartSkeleton and ChartMessage are in the Chart file, and fill the same 240 height as ChartContainer. */}
         {state === "loading" && <ChartSkeleton />}                       {/* final geometry. DV-STATE-001 */}
         {state === "empty-not-set-up" && <EmptyNotSetUp />}               {/* explain + connect action */}
         {state === "empty-collecting" && <EmptyCollecting />}             {/* threshold + when to check back */}
         {state === "empty-filtered" && <EmptyFiltered onClear={onClearFilters} />}
         {state === "error" && <CardError onRetry={onRetry} />}            {/* stays inside the card. DV-STATE-003 */}
-        {state === "ready" && (
-          <div className={cn("transition-opacity", isRefetching && "opacity-60")}> {/* hold the frame. DV-FILTER-008 */}
-            {children}
-          </div>
-        )}
+        {state === "ready" && children(isRefetching)}                    {/* pass it to ChartContainer's refetching: holds the frame, dimmed. DV-FILTER-008 */}
       </CardContent>
       <CardFooter>{/* scope disclosure and a See all link. DV-CONTEXT-007, DV-PURPOSE-004 */}</CardFooter>
     </Card>
@@ -123,34 +120,19 @@ export function ChartCard({ title, scope, state, isRefetching, onRetry, onClearF
 }
 ```
 
+Each empty and error part is a `ChartMessage` with the words and one Button, and `role="alert"` for the error: `<ChartMessage role="alert"><p>We could not load this chart.</p><Button variant="secondary" onClick={onRetry}>Try again</Button></ChartMessage>`.
+
 Copy for each state goes through `righter`. Empty and error copy examples are in `references/dashboard-patterns.md` under `DASH-STATE-MATRIX`.
 
 ## Table view twin
 
+`ChartTable` is in the same file as `ChartContainer`, and reads the same config:
+
 ```tsx
-export function ChartTable<T extends Record<string, unknown>>({ config, format, data, xKey }: { config: ChartConfig; format: Record<string, (v: number) => string>; data: T[]; xKey: keyof T & string }) {
-  const keys = Object.keys(config);
-  return (
-    <Table>
-      <TableCaption className="sr-only">Same data as the chart</TableCaption>
-      <TableHeader><TableRow>
-        <TableHead scope="col">{xKey}</TableHead>
-        {keys.map((k) => <TableHead key={k} scope="col" className="text-right">{config[k].label}</TableHead>)}
-      </TableRow></TableHeader>
-      <TableBody>
-        {data.map((row) => (
-          <TableRow key={String(row[xKey])}>
-            <TableCell>{String(row[xKey])}</TableCell>
-            {keys.map((k) => <TableCell key={k} className="text-right tabular-nums">{format[k](row[k] as number)}</TableCell>)}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
+<ChartTable config={trafficConfig} data={data} xKey="date" xLabel="Date" xFormat={formatDay} label="Visitors and signups" />
 ```
 
-Put a `Chart | Table` `ToggleGroup` in the card header `[DV-A11Y-004]`. Use `tabular-nums` in table cells, proportional figures on tiles `[DV-CLARITY-009]`.
+Put a Chart or Table `SegmentedControl` in the card header `[DV-A11Y-004]`. The table right-aligns its numbers with tabular figures, and says "No data" for a missing one `[DV-HONEST-008]`. Tiles use proportional figures `[DV-CLARITY-009]`. In an app whose Chart has no `ChartTable`, build one from Table and the config.
 
 ## Stat tile and delta
 
@@ -174,8 +156,8 @@ Arrow, sign, number and baseline are all text or icon, so color is a second chan
 ## Sparkline
 
 ```tsx
-<ChartContainer config={cfg} className="h-8 w-24">
-  <LineChart data={points} margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
+<ChartContainer config={cfg} aria-hidden className="h-8 w-24">
+  <LineChart data={points} accessibilityLayer={false} margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
     <Line dataKey="v" dot={false} strokeWidth={2} stroke="var(--chart-muted)" isAnimationActive={false} />
   </LineChart>
 </ChartContainer>

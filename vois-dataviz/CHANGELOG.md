@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.7.0] - 2026-12-31
+
+### Added
+- The chart guide is a command. `check-spec.mjs --tree single time` prints the questions, results and gates for the jobs you name, about a quarter of the length of the full tree. It used to print form names only, and `--tree` with no job said "Unknown job 'undefined'".
+
+### Changed
+- The table of jobs no longer has a "Default form" column. Agents took the form from it and never opened the tree. It now lists all 12 jobs, by the name the command takes.
+- `references/implementation.md` builds on the registry's new Chart (`vois-chart`): `label` for the text alternative, `format` and `dashed` in the config, `ChartTable`, `ChartSkeleton` and `ChartMessage`. It says which chart colors Vois doesn't have yet.
+- The detector skips a hex inside an attribute selector, such as `[stroke='#ccc']`.
+
+---
+
 ## [1.6.0] - 2026-12-31
 
 ### Changed
