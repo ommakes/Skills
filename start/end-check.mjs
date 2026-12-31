@@ -75,11 +75,11 @@ export function facts(lines) {
     if (name === "Bash") {
       const line = String(i.command ?? "");
       if (/query\.mjs/.test(line)) { if (denied) out.push({ t: "blocked" }); else out.push({ t: "lookup" }); } // "not found" is an answer too
-      if (denied) return;
+      const saved = [...line.matchAll(/>\s*["']?([^\s"'<>|;&]+)["']?\s*<<|<<-?\s*["']?\w+["']?\s*>\s*["']?([^\s"'<>|;&]+)/g)].map((m) => m[1] ?? m[2]).filter((path) => SCREEN.test(path) && !NOT_SCREEN.test(path));
+      if (denied) { for (const path of saved) out.push({ ...writeFact(path, "", line, true), t: "refused" }); return; }
       const reads = !/^\s*(ls|wc|find)\b[^;&|\n]*$/.test(line); // only listing or counting files is not reading them
       for (const s of SKILLS) if (reads && new RegExp(`(?<![\\w-])${s}(?![\\w-])`).test(line)) { if (/SKILL\.md/.test(line)) out.push({ t: "skill", skill: s }); if (new RegExp(`${s}/(references|data|scripts)/`).test(line)) out.push({ t: "file", skill: s, path: line }); }
-      const made = line.match(/>\s*["']?([^\s"'<>|;&]+)["']?\s*<<|<<-?\s*["']?\w+["']?\s*>\s*["']?([^\s"'<>|;&]+)/); const path = made?.[1] ?? made?.[2];
-      if (!failed && path && SCREEN.test(path) && !NOT_SCREEN.test(path)) out.push(writeFact(path, "", line, true));
+      if (!failed) for (const path of saved) out.push(writeFact(path, "", line, true));
       return;
     }
     if (failed) return;
@@ -90,7 +90,13 @@ export function facts(lines) {
     } else if (name === "Write" || name === "Edit") {
       const path = String(i.file_path ?? "").replace(/\\/g, "/"); if (!SCREEN.test(path) || NOT_SCREEN.test(path)) return;
       if (name === "Edit") out.push(writeFact(path, String(i.old_string ?? ""), String(i.new_string ?? ""), false));
-      else { const before = result?.originalFile ?? ""; out.push(writeFact(path, before, String(i.content ?? ""), !before.trim() || !strings(before).length)); }
+      else {
+        const before = result?.originalFile ?? "", fact = writeFact(path, before, String(i.content ?? ""), !before.trim() || !strings(before).length);
+        // Some agents save with `cat > file <<EOF`, get refused, and save it with Write later, with righter's fixes in it. It was written at the first try.
+        const first = out.findLast((f) => f.t === "refused" && path.endsWith(`/${f.path.replace(/^(\.?\/)+/, "")}`));
+        if (first && fact.words.filter((w) => first.words.includes(w)).length * 2 >= fact.words.length) Object.assign(first, fact);
+        else out.push(fact);
+      }
     }
   }
 }

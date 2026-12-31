@@ -36,6 +36,13 @@ test("righter before the code does not count, and neither does code with new wor
   assert.match(why([...chain(), ...skill("righter"), ...write("page.tsx", SCREEN)], "righter"), /before the last/);
   assert.deepEqual(steps([...chain(), ...write("page.tsx", SCREEN), ...skill("righter"), ...write("done.tsx", SCREEN.replace("Email settings", "You are all set"))]), ["righter"]);
 });
+test("code refused on the command line and then saved with Write counts from the first try", () => {
+  const no = { error: "This command requires approval" }, cat = (code) => call("Bash", { command: `mkdir -p app && cat > app/page.tsx <<'EOF'\n${code}\nEOF` }, no);
+  assert.equal(steps([...chain(), ...cat(SCREEN), ...skill("righter"), ...write("app/page.tsx", SCREEN.replace("Pick which", "Choose which"))]), null);
+  assert.deepEqual(steps([...chain(), ...cat(SCREEN), ...write("app/page.tsx", SCREEN)]), ["righter"], "still nobody checked the words");
+  assert.deepEqual(steps([...chain(), ...cat(SCREEN), ...skill("righter"), ...write("app/page.tsx", "<main><h1>Pick a plan</h1><p>You can change it at any time.</p><Button>Start</Button></main>")]), ["righter"], "other words came later");
+  assert.equal(steps([...chain(), ...cat(SCREEN)]), null, "nothing was saved");
+});
 test("a screen that skipped steps gets the list", () => {
   assert.deepEqual(steps([...say("Build it"), ...write("page.tsx", SCREEN)]), ["design-ask", "vois-patterns", "vois-components", "vois-tokens", "righter"]);
   assert.deepEqual(steps([...say("Build it"), ...skill("design-ask"), ...skill("vois-patterns"), ...lookup(), ...write("page.tsx", SCREEN), ...skill("righter")]), ["vois-tokens"]);
