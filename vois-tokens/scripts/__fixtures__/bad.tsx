@@ -178,3 +178,9 @@ export function BadResponsiveRow() {
     </section>
   );
 }
+
+// DS-COMPONENT-009: a Vois Button given a new color, corner and shadow by one caller.
+import { Button as RestyledButton } from "@/components/ui/button";
+export function BadRestyledButton() {
+  return <RestyledButton className="bg-positive mt-4 rounded-full shadow-none">Pay now</RestyledButton>;
+}
