@@ -71,7 +71,7 @@ Ships as `SKILL.md` (the quick-reference table, the job index and the lookalike 
 ---
 
 ### Vois Dataviz
-Data visualization and dashboard guidance, usable for both building and reviewing. A chart-selection decision tree (12 viewer jobs to 49 results), do's and don'ts for 14 principles, 114 checkable rules, a 48-form chart catalog covering the 23 families in the UX Magazine data viz playbook, six dashboard templates, and 57 pieces of Mobbin evidence marked adopt or watch-out. Everything is machine-readable JSON, with a chart spec checker, a code detector for Recharts and shadcn chart code, and a review protocol so agents can audit and improve existing dashboards.
+Data visualization and dashboard guidance, usable for both building and reviewing. A chart-selection decision tree (12 viewer jobs to 49 results), do's and don'ts for 14 principles, 117 checkable rules, a 48-form chart catalog covering the 23 families in the UX Magazine data viz playbook, six dashboard templates, and 57 pieces of Mobbin evidence marked adopt or watch-out. Everything is machine-readable JSON, with a chart spec checker, a code detector for Recharts and shadcn chart code, and a review protocol so agents can audit and improve existing dashboards.
 
 **Read after** vois-patterns decides the screen is a dashboard or contains charts, and before vois-components.
 

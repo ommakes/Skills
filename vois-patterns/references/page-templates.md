@@ -122,3 +122,7 @@ Token values come from the token source, not from this table. Do not copy values
 ## What this is built from
 
 The templates were drawn as an interactive, responsive wireframe set, then checked against these rules. The wireframe set is a review aid. The JSON is the source an agent should read.
+
+## First screen answers the main question `[PATH-PAGE-FIRST-SCREEN]`
+
+The first screen answers the main question and offers the main action. Put supporting detail behind a drill-down (a disclosure, drawer or detail page).

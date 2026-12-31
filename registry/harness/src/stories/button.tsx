@@ -14,6 +14,7 @@ export const button: Story = {
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="destructive-soft">Remove</Button>
+        <Button variant="positive">Pay now</Button>
         <Button variant="link">Learn more</Button>
       </Row>
       <Row label="Sizes">

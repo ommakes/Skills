@@ -129,6 +129,9 @@ START: What is the user trying to accomplish?
 ├─ PATH H: Someone answers a series of questions written by someone else (survey, intake, assessment, quiz, poll)
 │  └─ → read references/questionnaires.md                    [PATH-H]
 
+PAYMENT: The screen shows an amount due or takes a payment
+   └─ → also read references/payments.md                     [PATH-PAY-*]
+
 PAGE: The task is a whole page or screen layout, not one container (regions, order, behavior at each width)
    └─ → read references/page-templates.md, then your page's entry in data/page-templates.json   [PATH-PAGE]
       Use it together with the path the template routes to. The routed path wins on content.
@@ -172,6 +175,7 @@ existing paths.
 | `references/spacing-relationships.md` | Which gap goes between two elements, by how they relate, and how grouping uses space | `[PATH-SPACE-*]` (cross-cutting) |
 | `references/content-density.md` | Deciding how much breathing room a screen should have — admin grid vs. everyday form vs. onboarding/confirmation moment, and the product setting (`workbench` or `relaxed`) | `[PATH-DENSITY-*]` (cross-cutting) |
 | `references/native-behavior.md` | Phone sheets (modal or nonmodal), form sheets, dismiss, swipe on rows, back and close, pull to refresh. Android not observed | `[PATH-NATIVE-*]` (cross-cutting) |
+| `references/payments.md` | Amount due, what it includes, saved method and autopay, pay and schedule actions, pay button states, deadline alerts | `[PATH-PAY-*]` (cross-cutting) |
 | `references/microcopy-routing.md` | Full list of what counts as UI copy and must route to righter | — (cross-cutting) |
 
 ---

@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { AvatarGroup } from "@/components/ui/avatar-group"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { Badge } from "@/components/ui/badge"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
@@ -105,6 +106,53 @@ export const avatarUpload: Story = {
   ),
 }
 
+export const alert: Story = {
+  title: "Alert",
+  items: ["vois-alert"],
+  render: () => (
+    <div className="flex max-w-[620px] flex-col gap-3">
+      <Alert variant="notice">
+        <AlertTitle>Card expires soon</AlertTitle>
+        <AlertDescription>Write one or two lines that help the person know what to do here.</AlertDescription>
+        <AlertAction><button type="button">Action</button></AlertAction>
+      </Alert>
+      <Alert variant="info">
+        <AlertTitle>Your next bill is due Jan 20</AlertTitle>
+        <AlertDescription>Write one or two lines that help the person know what to do here.</AlertDescription>
+        <AlertAction><button type="button">Action</button></AlertAction>
+      </Alert>
+      <Alert variant="negative">
+        <AlertTitle>Payment failed</AlertTitle>
+        <AlertDescription>Write one or two lines that help the person know what to do here.</AlertDescription>
+        <AlertAction><button type="button">Action</button></AlertAction>
+      </Alert>
+      <Alert variant="positive">
+        <AlertTitle>Payment received</AlertTitle>
+        <AlertDescription>Write one or two lines that help the person know what to do here.</AlertDescription>
+        <AlertAction><button type="button">Action</button></AlertAction>
+      </Alert>
+      <Alert variant="branded">
+        <AlertTitle>New in billing</AlertTitle>
+        <AlertDescription>Write one or two lines that help the person know what to do here.</AlertDescription>
+        <AlertAction><button type="button">Action</button></AlertAction>
+      </Alert>
+      <Alert variant="negative"><AlertTitle>Pay by Jan 4 or your policy is cancelled that day.</AlertTitle></Alert>
+      <Alert variant="info">
+        <AlertTitle>Autopay is off</AlertTitle>
+        <AlertAction><button type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></AlertAction>
+      </Alert>
+      <div className="flex flex-col gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] p-[var(--space-padding-medium)] shadow-[var(--shadow-base)]">
+        <Alert variant="negative" placement="top"><AlertTitle>Past due</AlertTitle></Alert>
+        <p>Top and bottom strips sit flush with the container.</p>
+        <Alert variant="positive" placement="bottom">
+          <AlertTitle>Payment scheduled</AlertTitle>
+          <AlertAction><button type="button">Change</button></AlertAction>
+        </Alert>
+      </div>
+    </div>
+  ),
+}
+
 export const badge: Story = {
   title: "Badge",
   items: ["vois-badge"],
@@ -122,6 +170,11 @@ export const badge: Story = {
         <Badge variant="secondary">secondary</Badge>
         <Badge variant="destructive">destructive</Badge>
         <Badge variant="outline">outline</Badge>
+      </Row>
+      <Row label="solid status">
+        {(["info", "positive", "negative"] as const).map((c) => (
+          <Badge key={c} variant="solid" color={c}>{c}</Badge>
+        ))}
       </Row>
     </div>
   ),

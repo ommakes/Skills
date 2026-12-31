@@ -35,7 +35,7 @@
       "path": "vois-dataviz",
       "version": "1.5.0",
       "author": "Personify Labs",
-      "description": "Data visualization and dashboard rules for web apps, usable for both building and reviewing: a chart-selection decision tree, 14 principles with do's and don'ts, 114 checkable rules, a 48-form chart catalog, six dashboard templates, 57 pieces of Mobbin evidence, a chart spec checker, a code detector, and a review protocol. Read after vois-patterns when a screen contains charts or KPI tiles. Standalone: any MCP telemetry call is optional.",
+      "description": "Data visualization and dashboard rules for web apps, usable for both building and reviewing: a chart-selection decision tree, 14 principles with do's and don'ts, 117 checkable rules, a 48-form chart catalog, six dashboard templates, 57 pieces of Mobbin evidence, a chart spec checker, a code detector, and a review protocol. Read after vois-patterns when a screen contains charts or KPI tiles. Standalone: any MCP telemetry call is optional.",
       "tags": [
         "design",
         "vois",
@@ -49,7 +49,7 @@
           "path": "data/dataviz-rules.json",
           "keyedBy": "id",
           "schemaVersion": 1,
-          "describes": "14 principles and 114 [DV-AREA-NNN] rules with severity, enforcement, do, don't, check, sources and evidence"
+          "describes": "14 principles and 117 [DV-AREA-NNN] rules with severity, enforcement, do, don't, check, sources and evidence"
         },
         {
           "path": "data/decision-tree.json",

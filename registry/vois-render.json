@@ -3,6 +3,10 @@
   "requiredStates": [],
   "surfaces": [
     {
+      "id": "alert",
+      "path": "/alert"
+    },
+    {
       "id": "accordion",
       "path": "/accordion",
       "states": [

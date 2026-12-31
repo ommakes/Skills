@@ -13,7 +13,7 @@
   "--action-primary-disabled": "=--blue-a4",
   "--action-primary-text": "=--white",
   "--bg-accent": ["=--blue-2", "=--blue-a5"],
-  "--text-accent": ["=--blue-10", "=--blue-7"],
+  "--text-accent": ["=--blue-11", "=--blue-6"],
   "--icon-accent": ["=--blue-10", "=--blue-7"],
   "--border-accent": ["=--blue-10", "=--blue-7"],
   "--font-family-brand": {"css": "system-ui, sans-serif"},

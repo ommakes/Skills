@@ -1201,7 +1201,7 @@
       "purpose": "A dense, spreadsheet-like table for people who live in it all day. Sorting, column control, and bulk edits matter more than looks.",
       "navigation": "Same app shell. View tabs sit above the toolbar. Selecting rows swaps in a bulk action bar. Rows open a detail page, not a panel, because the grid already uses the width.",
       "responsive": {
-        "phone": "The grid keeps every column and scrolls sideways inside its card, with the selection box and name pinned on the left. Never hide columns on a table (PATH-B-NARROW). Filter and Sort stay pinned top right as two buttons. Selecting rows shows a bar above the list with one Actions button.",
+        "phone": "The grid keeps every column and scrolls sideways inside its card, with the selection box and name pinned on the left. Never hide columns on a table (PATH-B-NARROW). Filter and Sort stay pinned top right as two icon buttons. A tap on a row selects it and shows its actions. Selecting rows shows a bar above the list with one Actions button.",
         "tablet": "All columns stay and the grid scrolls sideways with the name pinned. Toolbar keeps search on the left with Filter and Sort pinned top right, under one view tab row.",
         "desktop": "All columns, a Columns menu, row height control, export, and a bulk action bar above the header when rows are checked. Scrolls sideways when columns outrun the width, with the name column pinned."
       },
