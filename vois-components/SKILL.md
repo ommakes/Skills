@@ -52,7 +52,15 @@ Do this before you write markup for any piece of UI.
    - Use it as it is: props, variants and tokens.
    - Wrap it or combine it with other components in your own file.
    - If it lacks a feature that others would need, propose adding it to the component. Do not fork a copy.
-   - Build a new component only when none fits. Record the reason: which project and registry components you checked, and why each did not fit.
+   - When none of these works, do not build a new component yet. See the next section.
+
+### When nothing fits, stop and ask
+
+"Nothing fits" means you checked all three: the project's components, the Vois registry, and using, wrapping or combining what exists. A registry component the project has not installed yet still fits, so install it. A failed install is not a missing component.
+
+Then stop before you write a new component, and ask the person one question. Say what you checked, why each did not fit, and one or two ways forward, such as the closest existing component or a new one. Build a new one only after they say yes.
+
+If nobody can answer, as in a background or scripted run, use the closest existing component when it does the job, and say plainly what is missing. When none does, finish the rest, leave that part out and say so. Do not build a new component.
 
 ---
 
@@ -85,7 +93,7 @@ Do this before you write markup for any piece of UI.
      reasoning: <what the rubrics don't cover>
    ```
 
-   There is no `description`/`closestPathId`/`gapDescription` argument shape on the real tool — use the fields above. If the tool isn't available, just note the gap in your own output and proceed with the closest match.
+   There is no `description`/`closestPathId`/`gapDescription` argument shape on the real tool — use the fields above. If the tool isn't available, note the gap in your own output. Then follow "When nothing fits, stop and ask" above.
 
 > **Note on workspace manifests.** These rubrics use standard shadcn/ui component names. Your workspace may extend or rename them — e.g. `Banner` instead of `Alert`, `DataTable` instead of `Table`. Check your workspace manifest for the exact name; use the rubric logic to make the selection, then record the workspace-specific name.
 

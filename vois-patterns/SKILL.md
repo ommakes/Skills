@@ -60,7 +60,7 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
      reasoning: <why the available decision tree didn't fit this goal>
    ```
 
-   If neither tool is available, just proceed with your best-fit path and note the low confidence in your own output.
+   If neither tool is available, name the gap in your own output. Either way, when no path and no combination of paths fits, stop and ask before you invent new structure `[PATH-COMPOSITION-INVENT-LAST]`.
 
 5. **For every word that appears in UI**, check `righter` skill. See `references/microcopy-routing.md` for the full list of what counts as copy.
 6. **Open the extra skills this request needs**, before you pick components:

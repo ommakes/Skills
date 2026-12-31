@@ -113,7 +113,7 @@ The packet reads `data/retrieval-index.json`, which `scripts/retrieval.mjs --wri
 
 ## Questions?
 
-If a job doesn't match what you're building and a `vois_report_pattern_gap` tool is available, call it with details — these reports feed future versions of this skill. If the tool isn't available, just note the gap yourself and proceed with the closest match.
+If a job doesn't match what you're building and a `vois_report_pattern_gap` tool is available, call it with details — these reports feed future versions of this skill. If the tool isn't available, note the gap yourself. Either way, when no existing component fits, the agent stops and asks before it builds a new one.
 
 If you think a decision tree is ambiguous or incomplete and `vois_record_component_choice` is available, note it when you call it with reasoning — that feedback helps calibrate the rubrics.
 

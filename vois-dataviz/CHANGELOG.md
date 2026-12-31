@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - The build route, near the top: this skill joins after `vois-patterns` and leads to `vois-components`.
+- When no chart form fits, ask before building a new one.
 
 ---
 

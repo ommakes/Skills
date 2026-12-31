@@ -12,6 +12,7 @@ Before you write code, look at the project first: its screens, its components an
 - **A dashboard or chart:** add `vois-dataviz` after `vois-patterns`.
 - **A website landing page:** add the marketing guides: `marketing-pages.md` and `marketing-sections.md` in `vois-patterns/references`, `marketing-type-and-spacing.md` in `vois-tokens/references`, `marketing-copy.md` in `righter/references`.
 - **A pricing page:** add `pricing-pages.md` in `vois-patterns/references`, and `conversion-patterns`.
+- **Nothing fits:** check the project's components and the Vois registry, and try combining them. Then stop and ask before you build a new component.
 - **A question, a copy fix or a review:** only the skill that answers it.
 
 `<skills>` is the folder the Vois skills are installed in.

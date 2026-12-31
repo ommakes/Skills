@@ -55,17 +55,19 @@ group of content needs its own container at all — see
 a Card?"): a named section of a page is semantic HTML + a heading, not
 automatically a new container, even an existing one.
 
-## Rule 3: Invent new structure only when composition doesn't cover it, and say so `[PATH-COMPOSITION-INVENT-LAST]`
+## Rule 3: Invent new structure only when composition doesn't cover it, and ask first `[PATH-COMPOSITION-INVENT-LAST]`
 
 If you've checked Rule 1 and tried composing under Rule 2 and the job still
 doesn't fit — genuinely novel interaction, not just an unfamiliar name for a
-familiar job — build new structure. But don't do it silently:
+familiar job — stop and ask before you build new structure:
 
 - Name which existing patterns you considered and why they didn't fit, the
   same way `vois_report_pattern_gap` (see `SKILL.md`) asks for a
   `reasoning` field when no path fits well. If that tool is available, call
-  it. If not, say so in your own output anyway — the point is making the gap
-  visible, not just filling it quietly.
+  it. Give one or two ways forward, such as the closest existing pattern or a
+  new one, and build the new one only after a yes.
+- If nobody can answer, as in a background or scripted run, use the closest
+  pattern that does the job and say plainly what is missing.
 - A new pattern invented this way is a one-off for the brief in front of you,
   not a new entry in this skill. Don't retroactively promote it to a sixth
   container type without it being reviewed and added to `SKILL.md` and

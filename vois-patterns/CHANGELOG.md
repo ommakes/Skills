@@ -3,6 +3,7 @@
 ### Changed
 - The build route, near the top: five skills in order, with `vois-components` as the next one. The old steps went straight to `vois-tokens` and skipped it.
 - A table of the extra skills and files a request can need, picked right after the path: dashboards, onboarding, landing pages, pricing, payment and motion.
+- `PATH-COMPOSITION-INVENT-LAST`: when nothing fits, stop and ask before inventing new structure. It used to say build it and name the gap.
 - Each path file says to read `SKILL.md` first, for agents that open the file on its own.
 - The description covers short requests, down to one form or dialog, and questions about which container fits.
 

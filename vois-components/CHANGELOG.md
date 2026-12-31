@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - The build route, near the top, with `vois-tokens` as the next skill.
 - A small change (one control or component, or a fix on a screen that already exists) goes to the lookup, `scripts/query.mjs`, not to a chain of whole skills. The description and every route block say so.
+- When nothing fits, stop and ask before building a new component. It used to allow a new one if the reason was recorded. The section says what counts as nothing fitting, what the question holds, and what to do when nobody can answer. `query.mjs` says it too when it finds no match.
 - Script paths: where they start, and what to put in front from the app's folder.
 
 ---
