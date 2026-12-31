@@ -1,7 +1,7 @@
 ---
 name: vois-patterns
 description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one form or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
-version: 1.34.0
+version: 1.35.0
 ---
 
 # Vois Patterns Skill
@@ -10,7 +10,7 @@ You are building the *structure* of pages and containers for a design system. Th
 
 After you determine structure here, `vois-components` picks the components, and `vois-tokens` covers implementation (spacing, typography, tokens).
 
-This skill routes to `righter` skill for all microcopy (button labels, error messages, field descriptions, helper text). Don't guess at words—follow the righter skill.
+All microcopy (button labels, error messages, field descriptions, helper text) is checked with the `righter` skill once the code is saved. Write plain, specific words until then.
 
 ---
 
@@ -21,12 +21,12 @@ When someone asks you to build, add or change something people will see, take th
 1. `design-ask`: what is really being asked, and what you are assuming.
 2. `vois-patterns`: the structure, and which extra skills this request needs.
 3. `vois-components`: which components, and which of them the project already has.
-4. `vois-tokens`: spacing, type, color and motion. Then write the code.
-5. `righter`: go back over every word in the code you just wrote, and fix it there.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
+5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
 **You are at step 2.** If step 1 has not run, open `design-ask` first. Pick the path, open the extra skills it needs (the table under Before You Write Anything), then **open `vois-components`** before you write any code.
 
-**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
 A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
@@ -62,20 +62,20 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
 
    If neither tool is available, name the gap in your own output. Either way, when no path and no combination of paths fits, stop and ask before you invent new structure `[PATH-COMPOSITION-INVENT-LAST]`.
 
-5. **For every word that appears in UI**, check `righter` skill. See `references/microcopy-routing.md` for the full list of what counts as copy.
+5. **Write plain, specific words as you build**, never placeholder text. `righter` checks all of them once the code is saved, at step 5 of the route. See `references/microcopy-routing.md` for the full list of what counts as copy.
 6. **Open the extra skills this request needs**, before you pick components:
 
    | The request involves | Also open |
    |---|---|
-   | A dashboard, a chart, or figures people compare | `vois-dataviz` |
+   | A dashboard, a chart, or figures people compare | `vois-dataviz`, and `vois-dataviz/references/decision-tree.md` |
    | Onboarding: sign-up, setup or a first run | `onboarding-flow`, and `conversion-patterns` |
    | A website landing page or homepage | `references/marketing-pages.md` and `references/marketing-sections.md` now, `references/marketing-feature-media.md` when a block shows the product, then `vois-tokens/references/marketing-type-and-spacing.md` at step 4 and `righter/references/marketing-copy.md` at step 5 |
    | A pricing page | `references/pricing-pages.md`, and `conversion-patterns` |
    | Paying, upgrading, a trial, checkout, a referral, or bringing people back | `conversion-patterns` |
    | Something that changes in place, moves through steps, or reports the result of an action | `references/motion.md` |
 
-7. **Open `vois-components`** and pick the components. Run its lookup for each one.
-8. **Open `vois-tokens`** for tokens, spacing and motion values, write the code, then finish with `righter`.
+7. **Open `vois-components`** and pick the components. Run its lookup for them: one plain command, with all the names in it.
+8. **Open `vois-tokens`** for tokens, spacing and motion values, write the code and save it. Only then open `righter` and check the words in those files.
 
 ---
 
@@ -204,7 +204,7 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 - [ ] `vois_record_pattern_choice` called with `skillVersion`, `pathId`, `userGoal`, and `thresholdInputs`, if that tool is available
 - [ ] Page structure sketched (what sections, what's visible, what's hidden by role)
 - [ ] Permissions applied (hide/disable rules — see `references/permissions-and-conditional-logic.md`)
-- [ ] All copy routed to righter skill and reviewed
+- [ ] All copy in the saved files checked with righter and fixed
 - [ ] `vois-components` opened next, then `vois-tokens` for tokens and spacing
 - [ ] Mobile breakpoint behavior defined (bottom sheets vs dialogs, sidebar, rail or bottom links, etc.)
 
@@ -236,7 +236,7 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 
 **This skill ↔ righter skill:**
 
-- Every word in UI comes from righter
+- Every word in UI is checked by righter, after the code is saved
 - This skill tells you which container type
 - Righter skill tells you what words go in that container
-- Always check righter for: button labels, error messages, field descriptions, status copy, confirmations
+- Always check with righter, in the finished files: button labels, error messages, field descriptions, status copy, confirmations

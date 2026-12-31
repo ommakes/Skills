@@ -86,6 +86,7 @@ Download `design-ask.skill` and install it via Claude's skill settings.
 
 | Version | Notes |
 |---|---|
+| 1.1.2 | The route opens `righter` only after the code is saved, and runs the lookup as one plain command |
 | 1.1.1 | Lets `vois-router` or `vois-loop` go first on a build when one is installed |
 | 1.1.0 | The build route, and a short read before a build |
 | 1.0.0 | Initial release |

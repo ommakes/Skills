@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Answers one design question with a small packet, from the retrieval index (see prds/jit-retrieval.md).
 //   node vois-components/scripts/query.mjs Dialog                      build path: rules, card, registry item for one component
+//   node vois-components/scripts/query.mjs Dialog Button               the same for several components, one packet after another
 //   node vois-components/scripts/query.mjs --jobs                      the jobs to choose from, one line each
 //   node vois-components/scripts/query.mjs --job JOB-CONFIRM-DESTRUCTIVE [--job ...]   pick path: decision trees, merged
 //   node vois-components/scripts/query.mjs --id DS-MODAL-004           one rule, behavior row, lookalike or job; also a PATH-* node or a FIELD-* rule
@@ -67,6 +68,21 @@ export function resolve(index, name) {
     .sort((x, y) => x.d - y.d || byText(x.a, y.a))
     .flatMap((x) => index.aliases[x.a].map((o) => o.component));
   return { state: "no_match", ids: [], near: [...new Set(near)].slice(0, 5) };
+}
+
+/** Several names in one command ("Card Button Alert Dialog"), or null when the words read as one name that is not in the index.
+ * The longest run of words that is a known name wins, so "Alert Dialog" stays one. At least two parts, and one of them known:
+ * otherwise the caller answers for the whole phrase, with its nearest names. */
+export function splitNames(index, words) {
+  const parts = []; let known = 0;
+  for (let i = 0; i < words.length; ) {
+    let n = 1;
+    for (let k = Math.min(3, words.length - i); k > 1; k--) if (resolve(index, words.slice(i, i + k).join(" ")).state !== "no_match") { n = k; break; }
+    const part = words.slice(i, i + n).join(" ");
+    if (resolve(index, part).state !== "no_match") known++;
+    parts.push(part); i += n;
+  }
+  return parts.length > 1 && known ? parts : null;
 }
 
 const compById = (index, id) => index.components.find((c) => c.id === id);
@@ -345,7 +361,7 @@ export function localLookup(all, name, r, dir, { noTs = false } = {}) {
   const next = res.state === "match" ? "Reuse it. Do not install the registry item or write another."
     : res.state === "ambiguous" ? "Ask which one the project means. Do not pick."
     : item ? `The project has none. Install the registry item ${item} (SKILL.md, Start From What Exists, step 3).${res.complete ? "" : " The scan was incomplete: check by hand first."}`
-    : `The project has none and the registry has no item. Compose existing components, or build one and record why.${res.complete ? "" : " The scan was incomplete: check by hand first."}`;
+    : `The project has none and the registry has no item. Compose existing components. If none fits, ask the person before you build one.${res.complete ? "" : " The scan was incomplete: check by hand first."}`;
   const { root, engine, typescriptFrom, complete, problems, scanned, skipped } = inv;
   return { source, registryItem: source === "registry" ? item : null, next, ...res, scan: { root, engine, typescriptFrom, complete, problems, scanned, skipped } };
 }
@@ -364,7 +380,7 @@ function textLocal(l) {
 
 export function main(argv, all = loadAll()) {
   const has = (f) => argv.includes(f);
-  const USAGE = "usage: query.mjs <component> | --jobs | --job <JOB-ID> [--job ...] | --id <id> | --patterns | --group <name> | --fields | --audit  [--local <project dir> [--no-ts]] [--full] [--json]";
+  const USAGE = "usage: query.mjs <component> [<component> ...] | --jobs | --job <JOB-ID> [--job ...] | --id <id> | --patterns | --group <name> | --fields | --audit  [--local <project dir> [--no-ts]] [--full] [--json]";
   const KNOWN = new Set(["--job", "--id", "--group", "--jobs", "--patterns", "--fields", "--audit", "--full", "--json", "--local", "--no-ts"]);
   const flagArgs = new Set(["--job", "--id", "--group", "--local"]);
   for (let i = 0; i < argv.length; i++) {
@@ -398,6 +414,14 @@ export function main(argv, all = loadAll()) {
     const r = resolve(all.index, name);
     const local = localDir === undefined || r.state === "ambiguous" ? null : localLookup(all, name, r, localDir, { noTs });
     if (local && local.scan.problems.length === 1 && /: not a folder$/.test(local.scan.problems[0])) return { code: 1, out: local.scan.problems[0] };
+    // Several names: one packet each. Not when the whole phrase is a component the project has ("Policy Card").
+    const parts = r.state === "no_match" && (!local || local.state === "not_found") ? splitNames(all.index, positional) : null;
+    if (parts) {
+      const rest = argv.filter((a, i) => a.startsWith("--") || flagArgs.has(argv[i - 1]));
+      const each = parts.map((p) => main([p, ...rest], all));
+      const json = has("--json") && each.every((e) => e.code !== 1);
+      return { code: Math.max(...each.map((e) => e.code)), out: json ? JSON.stringify(each.map((e) => JSON.parse(e.out)), null, 2) : each.map((e) => e.out).join("\n\n") };
+    }
     if (r.state === "match") { result = componentPacket(all, r.ids[0], { full }); if (local) result.local = local; }
     else if (local && local.state !== "not_found") result = { kind: "component", state: local.state, query: name, candidates: [], near: r.near, local, productOnly: true };
     else result = { kind: "component", state: r.state, query: name, candidates: r.ids, near: r.near, ...(local ? { local } : {}) };

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.91.0] - 2026-12-31
+
+### Changed
+- `query.mjs` takes several names in one command (`--local . Dialog Button`), so nobody needs a loop.
+- Run the lookup alone, as one plain command: many setups block variables, loops and pipes. When it can't run, open this skill instead.
+- When neither the project nor the registry has the component, `query.mjs --local` says to ask before building one. It still said to build it and record why.
+
+---
+
 ## [1.90.0] - 2026-12-31
 
 ### Changed
