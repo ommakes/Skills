@@ -661,10 +661,22 @@ test("dependencies: the exact list passes; a missing, bare, extra or repeated on
   const dir = depDir({ "vois/a.tsx": 'import { cn } from "@/lib/utils"\nimport { B } from "@/components/ui/b"\n', "vois/b.tsx": "export const B = 1\n" });
   const run = (deps) => dependencyProblems(dir, [uiItem("a", deps), uiItem("b", STYLE)]);
   try {
-    assert.deepEqual(run(["utils", ...STYLE, url("b")]), []);
-    assert.deepEqual(run([url("b"), "utils", ...STYLE].reverse()), [], "order does not matter");
-    for (const bad of [undefined, [], ["utils", ...STYLE], ["utils", ...STYLE, "b"], ["utils", ...STYLE, url("b"), "button"], ["utils", "utils", ...STYLE], "utils"]) {
+    assert.deepEqual(run([...STYLE, url("b")]), []);
+    assert.deepEqual(run([url("b"), ...STYLE].reverse()), [], "order does not matter");
+    for (const bad of [undefined, [], STYLE, [...STYLE, "b"], [...STYLE, url("b"), "button"], [...STYLE, STYLE[0]], "utils"]) {
       assert.equal(run(bad).length, 1, JSON.stringify(bad));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("dependencies: shadcn's utils is never listed, whether or not a file imports cn", () => {
+  const dir = depDir({ "vois/a.tsx": 'import { cn } from "@/lib/utils"\nexport const A = cn("a")\n', "vois/b.tsx": "export const B = 1\n" });
+  try {
+    assert.deepEqual(dependencyProblems(dir, [uiItem("a", STYLE), uiItem("b", STYLE)]), []);
+    for (const n of ["a", "b"]) {
+      const out = dependencyProblems(dir, [uiItem(n, ["utils", ...STYLE])]);
+      assert.equal(out.length, 1);
+      assert.match(out[0], /Leave out utils/);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

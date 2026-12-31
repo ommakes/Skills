@@ -464,7 +464,8 @@ export function checkRegistry(registryDir) {
 export const REGISTRY_URL = "https://registry.voisdesign.com/r/";
 
 // Every item's registryDependencies must be exactly what its files need: the items that install what they
-// import from "@/", shadcn's "utils" for "@/lib/utils", and the tokens and theme for anything styled.
+// import from "@/", and the tokens and theme for anything styled. shadcn's own "utils" is never one of them: an app set
+// up with shadcn has lib/utils.ts, and listing it makes `shadcn add` stop at an overwrite question where that differs.
 // An import no item installs is a problem, never a skip.
 export function dependencyProblems(registryDir, items) {
   const problems = [];
@@ -486,8 +487,8 @@ export function dependencyProblems(registryDir, items) {
       for (const [, written] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`]((?:@|\.{1,2})\/[^"'`]+)["'`]/g)) {
         // A relative import is resolved against where the file installs, so it cannot skip the check.
         const spec = written.startsWith("@/") || typeof f.target !== "string" ? written : "@/" + posix.join(posix.dirname(f.target), written);
-        if (spec === "@/lib/utils") want.add("utils");
-        else if (!owner.has(spec)) problems.push(`${item.name}: ${f.path} imports ${spec}, which no registry item installs`);
+        if (spec === "@/lib/utils") continue; // the app's own file
+        if (!owner.has(spec)) problems.push(`${item.name}: ${f.path} imports ${spec}, which no registry item installs`);
         else if (owner.get(spec) !== item.name) want.add(REGISTRY_URL + owner.get(spec) + ".json");
       }
     }
@@ -495,7 +496,7 @@ export function dependencyProblems(registryDir, items) {
     else if (styled) for (const n of ["vois-tokens", "vois-theme"]) want.add(REGISTRY_URL + n + ".json");
     const have = item.registryDependencies ?? [];
     const same = Array.isArray(have) && have.length === want.size && new Set(have).size === want.size && have.every((d) => want.has(d));
-    if (!same) problems.push(`${item.name}: registryDependencies must be ${JSON.stringify(sortDependencies(want))}`);
+    if (!same) problems.push(`${item.name}: registryDependencies must be ${JSON.stringify(sortDependencies(want))}${[].concat(have).includes("utils") ? ". Leave out utils: the app has its own lib/utils.ts" : ""}`);
   }
   return problems;
 }
@@ -538,7 +539,7 @@ export function motionDependencyProblems(registryDir, items, packageJsonText) {
 }
 
 export function sortDependencies(deps) {
-  const rank = (d) => (d === "utils" ? 0 : d.endsWith("/vois-tokens.json") ? 1 : d.endsWith("/vois-theme.json") ? 2 : 3);
+  const rank = (d) => (d.endsWith("/vois-tokens.json") ? 1 : d.endsWith("/vois-theme.json") ? 2 : 3);
   return [...deps].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 

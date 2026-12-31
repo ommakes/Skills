@@ -112,7 +112,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -134,7 +133,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-spinner.json"
@@ -156,7 +154,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -178,7 +175,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-input.json"
@@ -201,7 +197,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -223,7 +218,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -245,7 +239,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -267,7 +260,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -288,7 +280,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-input.json"
@@ -309,7 +300,6 @@
       "registryDependencies": [
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "utils",
         "https://registry.voisdesign.com/r/vois-input.json",
         "https://registry.voisdesign.com/r/vois-input-group.json",
         "https://registry.voisdesign.com/r/vois-control-logic.json"
@@ -337,7 +327,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-tooltip.json"
@@ -359,7 +348,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -381,7 +369,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -399,7 +386,6 @@
       "title": "Vois Avatar Group",
       "description": "A named, non-interactive group of avatars with 25% overlap, a transparent 2px subtractive mask, and an automatic +N overflow circle. Supports all Avatar sizes, RTL and accessible member names and counts.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-avatar.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -421,7 +407,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-avatar.json",
         "https://registry.voisdesign.com/r/vois-dropdown-menu.json",
         "https://registry.voisdesign.com/r/vois-spinner.json",
@@ -446,7 +431,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -467,7 +451,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -508,7 +491,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-input.json"
@@ -530,7 +512,6 @@
         "input-otp"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -551,7 +532,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -573,7 +553,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -594,7 +573,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -616,7 +594,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
@@ -640,7 +617,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-choice-list.json"
@@ -662,7 +638,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -683,7 +658,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -704,7 +678,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -725,7 +698,6 @@
         "react-day-picker"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -744,7 +716,6 @@
       "description": "shadcn/ui's Pagination parts (a nav of links, no Radix) from the Figma Pagination: 32 by 32 numbers with an --action-icon-hover fill on hover, a filled active page, 28 tall Previous and Next with 16 chevrons, and an ellipsis. The active page uses --select-solid-active, not Figma's --action-icon-selected, which gives white text about 3.4:1.",
       "dependencies": [],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -765,7 +736,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -786,7 +756,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -804,7 +773,6 @@
       "title": "Vois Page Grid",
       "description": "The page grid of vois-tokens grid.md: PageFrame (a size container, the content max, safe-area aware margins from --grid-margin, a fill opt-out) and CollectionGrid (a column count from the DS-GRID-007 formula in CSS, a cap per grid class, a gap from --grid-gutter).",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -827,7 +795,6 @@
       "title": "Vois Panel Layout",
       "description": "Places a vois-panel beside the main area by the DS-PANEL rules: push when it fits, a non-modal docked overlay with the Large side shadow when it does not, full screen below md. The numbers come from the token variables. usePanelLayout says whether the app shell shows a sidebar, a rail or a bottom bar.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-panel.json"
@@ -854,7 +821,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -875,7 +841,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -896,7 +861,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -917,7 +881,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -935,7 +898,7 @@
       "title": "Vois Alert",
       "description": "shadcn/ui's Alert on Vois tokens: an inline message that stays next to what it is about, in info, positive, notice and negative, each with its own icon. Parts: Alert, AlertTitle, AlertDescription, AlertAction.",
       "dependencies": ["class-variance-authority"],
-      "registryDependencies": ["utils", "https://registry.voisdesign.com/r/vois-tokens.json", "https://registry.voisdesign.com/r/vois-theme.json"],
+      "registryDependencies": ["https://registry.voisdesign.com/r/vois-tokens.json", "https://registry.voisdesign.com/r/vois-theme.json"],
       "files": [
         { "path": "vois/alert/alert.tsx", "type": "registry:ui", "target": "components/ui/alert.tsx" }
       ]
@@ -949,7 +912,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -970,7 +932,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-safe-polygon.json"
@@ -992,7 +953,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-safe-polygon.json"
@@ -1014,7 +974,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-button.json"
@@ -1036,7 +995,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-button.json"
@@ -1058,7 +1016,6 @@
         "vaul"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-button.json"
@@ -1080,7 +1037,6 @@
         "embla-carousel-react"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-button.json"
@@ -1102,7 +1058,6 @@
         "react-resizable-panels"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -1123,7 +1078,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
       ],
@@ -1144,7 +1098,6 @@
         "cmdk"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-dialog.json"
@@ -1167,7 +1120,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-input.json",
@@ -1188,7 +1140,6 @@
       "title": "Vois Slider",
       "description": "Two sliders on a native range input: Slider for a continuous value (a 4px track and a 20 thumb on the Control tokens) and StepSlider for a short named scale (the Segments geometry with stop dots and the step's label in the thumb). Keyboard, touch and the slider role come from the browser.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -1210,7 +1161,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-collapsible.json"
@@ -1233,7 +1183,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
@@ -1266,7 +1215,6 @@
       "title": "Vois Range Slider",
       "description": "One track with two thumbs for a minimum and a maximum, on two native range inputs. The thumbs never pass each other, and dragging between them moves both. Commit callback, form names and a least distance.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -1288,7 +1236,6 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-range-slider.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
@@ -1312,7 +1259,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -1331,7 +1277,6 @@
       "title": "Vois XY Pad",
       "description": "A square with one point that sets two values at once, on two native range inputs. The arrow keys move the point the way they point, Shift holds an axis, and words can name the four sides.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-range-slider.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
@@ -1351,7 +1296,6 @@
       "title": "Vois Angle Field",
       "description": "A direction or rotation in degrees: AngleDial, a dial to turn, and AngleField, a number field with the dial at its end. 0 points up and it goes round past 359.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-number-field.json",
         "https://registry.voisdesign.com/r/vois-range-slider.json",
@@ -1372,7 +1316,6 @@
       "title": "Vois Anchor Picker",
       "description": "One of nine points on a box, as a radio group on a three by three grid. The value is a CSS position for transform-origin or object-position.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json"
@@ -1394,7 +1337,6 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-input.json",
         "https://registry.voisdesign.com/r/vois-number-field.json",
@@ -1421,7 +1363,6 @@
       "title": "Vois Gradient Editor",
       "description": "Edits a CSS gradient: linear, radial or conic, its angle, and color stops you add, drag and recolor. Each stop is a slider, so it works from the keyboard.",
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-control-logic.json",
         "https://registry.voisdesign.com/r/vois-angle-field.json",
         "https://registry.voisdesign.com/r/vois-color-picker.json",
@@ -1450,7 +1391,6 @@
         "@dnd-kit/utilities"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-button.json",
@@ -1585,7 +1525,6 @@
         "motion@15.0.3"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-motion-logic.json",
@@ -1608,7 +1547,6 @@
         "motion@15.0.3"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-motion-logic.json",
@@ -1631,7 +1569,6 @@
         "motion@15.0.3"
       ],
       "registryDependencies": [
-        "utils",
         "https://registry.voisdesign.com/r/vois-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
         "https://registry.voisdesign.com/r/vois-motion-logic.json",
@@ -1657,8 +1594,7 @@
         "https://registry.voisdesign.com/r/vois-motion-logic.json",
         "https://registry.voisdesign.com/r/vois-motion-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "https://registry.voisdesign.com/r/vois-tokens.json",
-        "utils"
+        "https://registry.voisdesign.com/r/vois-tokens.json"
       ],
       "files": [
         {
@@ -1679,8 +1615,7 @@
       "registryDependencies": [
         "https://registry.voisdesign.com/r/vois-motion-tokens.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "https://registry.voisdesign.com/r/vois-tokens.json",
-        "utils"
+        "https://registry.voisdesign.com/r/vois-tokens.json"
       ],
       "files": [
         {
@@ -1702,8 +1637,7 @@
         "https://registry.voisdesign.com/r/vois-motion-tokens.json",
         "https://registry.voisdesign.com/r/vois-shared-element.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "https://registry.voisdesign.com/r/vois-tokens.json",
-        "utils"
+        "https://registry.voisdesign.com/r/vois-tokens.json"
       ],
       "files": [
         {
@@ -1728,8 +1662,7 @@
         "https://registry.voisdesign.com/r/vois-motion-tokens.json",
         "https://registry.voisdesign.com/r/vois-text-morph.json",
         "https://registry.voisdesign.com/r/vois-theme.json",
-        "https://registry.voisdesign.com/r/vois-tokens.json",
-        "utils"
+        "https://registry.voisdesign.com/r/vois-tokens.json"
       ],
       "files": [
         {

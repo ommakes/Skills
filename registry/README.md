@@ -59,10 +59,12 @@ The registry is hosted at `https://registry.voisdesign.com`. Add the namespace t
 Then add what you need:
 
 ```bash
-npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
+yes n | npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
 ```
 
-Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has one of these files, such as your own `vois-tokens.css`, shadcn asks before it overwrites it. Answer no to keep yours. In a script, pipe `yes n` into the command: with only `-y`, it stops at the question, exits 0 and installs nothing. Without the namespace, pass the full URL, for example `https://registry.voisdesign.com/r/vois-button.json`.
+Set your app up with `npx shadcn init` first. The components import `cn` from `lib/utils.ts`, which that makes and the registry does not install. If the file is missing, the build says `Can't resolve '@/lib/utils'`, and `npx shadcn@4.23.0 add utils` adds it.
+
+Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has a different version of one of these files, such as your own `vois-tokens.css` or shadcn's `button.tsx`, shadcn asks before it overwrites it. `yes n` answers no, so your files stay as they are and the rest is installed. Leave it out to answer each question yourself. A script or an agent needs it: with nobody to answer, even with `-y`, the command stops at the first question, leaves out what is left and still exits 0. Without the namespace, pass the full URL, for example `https://registry.voisdesign.com/r/vois-button.json`.
 
 To test a change that is not deployed yet, run `npm ci --ignore-scripts && npm run build`, serve `public/` on your machine, and point `@vois` at it. The dependencies inside the built files still use the hosted URL, so replace it in `public/r/*.json` first.
 
@@ -746,7 +748,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 ## Adding an item
 
 1. Put its files under `vois/<item-name>/` and add the item to `registry.json`. Build inputs that are not shipped go in `source/`.
-   - For a component (`registry:ui`), list its npm packages in `dependencies` and `utils` in `registryDependencies`, and give it a `target` under `components/ui/`.
+   - For a component (`registry:ui`), list its npm packages in `dependencies`, and give it a `target` under `components/ui/`. Do not list shadcn's `utils`: it stops the install in any app whose `lib/utils.ts` differs.
    - Style it in the `.tsx` itself. Any `.css` file other than the token files is checked as a theme mapping block.
    - Every custom property it reads must be a generated token (or one it defines itself).
 2. Every file must be a type the `vois-tokens` detector reads (`.tsx`, `.jsx`, `.ts`, `.js`, `.css`, `.scss`) and pass it with no findings.
