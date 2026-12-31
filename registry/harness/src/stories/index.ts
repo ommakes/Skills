@@ -3,7 +3,7 @@ import type { Story } from "../frame"
 import { button, buttonDestructive, iconButton } from "./button"
 import { input, inputOtp, specializedInputs, textarea } from "./inputs"
 import { checkbox, radioGroup, switchStory } from "./toggles"
-import { avatar, avatarUpload, badge, carousel, progress, separator, spinner, tooltip } from "./display"
+import { alert, avatar, avatarUpload, badge, carousel, progress, separator, spinner, tooltip } from "./display"
 import { choiceCard, choiceCardDisabled, choiceList, combobox, segmentedControl, select, selectPlaceholder, stepper, tabs, toggleGroup } from "./choosing"
 import { anchorPicker, angleField, colorPicker, controlPanel, gradientEditor, inspector, numberField, rangeSlider, slider, sliderField, stepSlider, swatchPicker, xyPad } from "./controls"
 import { questionnaire, questionnaireNps } from "./questionnaire"
@@ -16,6 +16,7 @@ import { accordion, buttonGroup, card, cardDisabled, collapsible, inputGroup, sc
 
 /** Page id (the path) -> story. The id is also the surface id in vois-render.json, so keep it lowercase with dashes. */
 export const STORIES: Record<string, Story> = {
+  alert,
   accordion,
   "data-table": dataTable,
   "alert-dialog": alertDialog,

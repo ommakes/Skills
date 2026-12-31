@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Alert: the action is now one soft-filled control, a text or icon button, in place of the blue link, and `AlertAction` takes exactly one element. New `placement` of `top` or `bottom` for a strip flush with a container's edge.
+
+- Colors: synced from the Figma variables. The base palette changed, so most colors shift. A few status text, icon and solid-negative tokens point at a different step, as in Figma. The focus ring is `--blue-11` in light to keep 4.5:1.
+
+- New: Alert (`vois-alert`), an inline message in info, positive, notice, negative and branded, styled from the Figma Alert set.
+
 - Button: new `positive` variant (green), for the primary button of a payment action only.
 
 - Input: date and time inputs ran off narrow screens on iOS. They now size like other fields.

@@ -112,6 +112,10 @@ The example below shows how a shadow works as an edge. In Vois components use th
 
 ---
 
+### No decorative borders
+
+Do not put a border around a section or a page container as decoration. Use spacing or a surface to group. A border is for a control, or for a boundary the reader needs. `[DS-SURFACE-015]`
+
 ## Image Outlines `[DS-SURFACE-IMAGE]`
 
 Add a subtle `1px` outline to images for consistent depth, especially in systems that already use borders/shadows elsewhere. `[DS-SURFACE-009]`

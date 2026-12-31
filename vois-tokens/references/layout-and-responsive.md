@@ -131,6 +131,8 @@ Set the minimum and maximum height in text lines with the `lh` unit, plus the fi
 
 Wrap the styles in `@supports`. Keep the `rows` attribute and `resize: vertical` as the fallback for browsers without support. `[DS-LAYOUT-FIELD-004]`
 
+An input never runs past its container. Date and time inputs need their native appearance removed, because iOS gives them a width that `width: 100%` and `min-width: 0` do not override. Check every input at 320 wide, inside dialogs too. `[DS-LAYOUT-FIELD-005]`
+
 ```css
 /* Form textarea */
 @supports (field-sizing: content) {

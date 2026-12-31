@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.89.0] - 2026-12-30
+
+### Changed
+- `Alert` card: one trailing control with a soft fill (`BHV-ALERT-005`), and top or bottom placement (`BHV-ALERT-006`).
+
+## [1.88.0] - 2026-12-30
+
+### Added
+- `Alert` behavior card, and the registry item `vois-alert` for an inline message that stays on the page.
+
 ## [1.87.0] - 2026-12-30
 
 ### Added

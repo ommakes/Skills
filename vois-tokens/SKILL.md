@@ -128,6 +128,7 @@ Run this regardless of which reference files you read — it's the universal gat
 **Color**
 - [ ] Every corner uses a shape role chosen for the component, not a one-off radius: controls fixed, tags and chips pill, and only visual surfaces that resize with the layout responsive (structural UI stays fixed) `[DS-SHAPE-001]` `[DS-SHAPE-002]` `[DS-SHAPE-003]` `[DS-SHAPE-005]` `[DS-SHAPE-010]`
 - [ ] No hardcoded hex values `[DS-COLOR-001]`
+- [ ] Green button only for a payment action, negative button only for deleting `[DS-COLOR-012]`
 - [ ] Status uses the `info`/`positive`/`negative`/`notice` role tokens, never a palette class or stock variant `[DS-COLOR-008]`
 - [ ] No raw Tailwind palette classes where tokens exist `[DS-COLOR-002]`
 - [ ] Both light and dark mode verified manually `[DS-COLOR-007]`
@@ -149,6 +150,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Nested rounded elements use concentric radius (`outer = inner + padding`) `[DS-SURFACE-001]`
 - [ ] Icons/buttons optically aligned, not just geometrically centered `[DS-SURFACE-003]`
 - [ ] Shadows used instead of borders for depth (not for dividers) `[DS-SURFACE-007]`
+- [ ] No decorative border around a section or page container `[DS-SURFACE-015]`
 - [ ] Image outlines are pure black/white at 0.1 opacity, never tinted `[DS-SURFACE-010]`
 - [ ] Enter animations split into chunks and staggered, not one big container `[DS-SURFACE-011]`
 - [ ] Exit animations are subtler/shorter than enters `[DS-SURFACE-013]`
@@ -224,6 +226,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] URLs, emails, ids and other supplied strings wrap with `overflow-wrap: anywhere`; text tracks are `minmax(0, 1fr)` `[DS-LAYOUT-COMP-007]`
 - [ ] Images with set dimensions have `object-fit` `[DS-LAYOUT-COMP-006]`
 - [ ] `aspect-ratio` used instead of padding-top percentage hack `[DS-LAYOUT-COMP-005]`
+- [ ] No input runs past its container at 320 wide, date and time inputs included `[DS-LAYOUT-FIELD-005]`
 
 **Data tables** (details in `references/data-tables.md`)
 - [ ] One scroll owner per table: the page for a simple table, the wrapper for a complex one `[DS-TABLE-001]` `[DS-TABLE-002]` `[DS-TABLE-003]`
