@@ -27,7 +27,7 @@ A simple table for reading and comparing records: real columns, headers that can
 | Table | yes | density (compact, balanced, spacious), narrow (stack or keep) and striped. |
 | TableHeader, TableBody, TableFooter, TableRow | yes | The sections and rows. TableHeader takes sticky. TableFooter is for totals. |
 | TableHead | yes | A column header, with optional sort and onSort, leading and align. |
-| TableCell | yes | A value, with optional rowHeader, label, leading and align. |
+| TableCell | yes | A value, with optional rowHeader, label, leading, align and numeric. |
 | TableCaption | no | The table's name. Without one, pass aria-label. |
 
 ## Interaction
@@ -46,6 +46,7 @@ A simple table for reading and comparing records: real columns, headers that can
 
 - **BHV-TABLE-007** `supply` A selected row has a tint and a checked box, never a tint alone. Set data-state="selected" on the TableRow and put a Checkbox in the first cell's leading. (DS-A11Y-017)
 - **BHV-TABLE-008** `supply` An empty table says why, in place of the rows. See the PATH-TABLE-STATE-EMPTY rules.
+- **BHV-TABLE-016** `native` Numbers are in the mono font at medium weight, and semibold in a TableFooter. A cell with align="end" counts as a number. Pass numeric for an ID or another number at the start, and numeric={false} for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono. (DS-TABLE-009)
 
 ## Accessibility
 

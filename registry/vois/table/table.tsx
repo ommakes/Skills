@@ -6,9 +6,13 @@
 //   density: compact (row 48, header 40), balanced (61 and 54, the default) or spacious (72 and 64), set once on Table.
 //     The odd sizes are Figma's: a 60 row plus its 1px line, and a 52 header plus its 2px line.
 //   TableCell: 16/24 regular in --text-primary on --bg-card, 12 at the sides and 8 above and below.
-//   TableHead: 16/24 semibold in --text-subtle on a tinted fill, over a 2px --border-subtle line.
+//   TableHead: 16/24 semibold in --text-subtle on a tinted fill, over a 2px --border-pretty line. (Figma's line is
+//     --border-subtle, which read too strong at rest. FIGMA-TODO.md has the difference.)
 //   Hover and selected fill the whole row. For selected, set data-state="selected" on the TableRow, as in shadcn/ui.
-//   align="end": numbers, in the header and the cell, with tabular figures.
+//   align="end": right-aligned, in the header and the cell. For numbers.
+//   numeric: the value in the mono font, 16/24 medium, semibold in a TableFooter (Figma's Mono Label Medium and Mono
+//     Heading Small 3X), with tabular figures. On by default where align is "end". Set it on a number that sits at the
+//     start, such as an ID, and numeric={false} on right-aligned words. The font is the brand slot --font-family-mono.
 //   leading: Figma's Leading Checkbox and Leading Expand. A control before the content, 8 apart from it.
 //   sort and onSort: the header becomes a button. Give every sortable column a `sort`, "none" for the ones not sorted.
 //     Sorting the rows is yours. The icons are the Figma icons.
@@ -183,7 +187,7 @@ function TableHead({
       // Only the sorted column says so (DS-TABLE-015).
       aria-sort={sort && sort !== "none" ? sort : undefined}
       className={cn(
-        "relative h-13.5 border-b-2 border-[color:var(--border-subtle)] px-[var(--space-12)] py-[var(--space-4)] text-left align-middle",
+        "relative h-13.5 border-b-2 border-[color:var(--border-pretty)] px-[var(--space-12)] py-[var(--space-4)] text-left align-middle",
         "group-data-[density=compact]/table:h-10 group-data-[density=spacious]/table:h-16",
         "font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]",
         // The tint is see-through, so it lies on the card fill and rows do not show under a sticky header.
@@ -206,6 +210,7 @@ function TableHead({
 function TableCell({
   className,
   align = "start",
+  numeric = align === "end",
   leading,
   rowHeader = false,
   label,
@@ -214,6 +219,8 @@ function TableCell({
 }: Omit<React.ComponentProps<"td">, "align"> & CellProps & {
   /** The cell that names its row, usually the first. It becomes a <th scope="row"> and looks the same. */
   rowHeader?: boolean
+  /** Sets the value in the mono font (DS-TYPOGRAPHY-003). On by default with align="end". */
+  numeric?: boolean
   /** The column's name, shown before the value when the row is stacked. Leave it out where the value explains itself. */
   label?: string
 }) {
@@ -224,17 +231,19 @@ function TableCell({
       role={rowHeader ? "rowheader" : "cell"}
       data-slot="table-cell"
       data-label={label}
+      data-numeric={numeric ? "" : undefined}
       className={cn(
         // A long word breaks instead of widening the table.
         "h-15.25 border-b border-[color:var(--border-pretty)] px-[var(--space-12)] py-[var(--space-8)] text-left align-middle wrap-anywhere",
         "group-data-[density=compact]/table:h-12 group-data-[density=spacious]/table:h-18",
         rowHeader && "font-[number:var(--font-weight-regular)] in-[tfoot]:font-[number:var(--font-weight-semi-bold)]",
-        align === "end" && "text-right tabular-nums",
+        align === "end" && "text-right",
+        numeric && "font-[family-name:var(--font-family-mono)] font-[number:var(--font-weight-medium)] tabular-nums in-[tfoot]:font-[number:var(--font-weight-semi-bold)]",
         // The height is important, to win over the density.
         "@max-[37.5em]/stack:block @max-[37.5em]/stack:empty:hidden @max-[37.5em]/stack:h-auto! @max-[37.5em]/stack:border-b-0 @max-[37.5em]/stack:py-[var(--space-4)] @max-[37.5em]/stack:text-left",
         "@max-[37.5em]/stack:first:font-[number:var(--font-weight-medium)] @max-[37.5em]/stack:not-first:text-[color:var(--text-secondary)]",
         // The empty text after the slash keeps screen readers from reading the name twice: the header gives it to them.
-        "@max-[37.5em]/stack:data-label:before:mr-[var(--space-8)] @max-[37.5em]/stack:data-label:before:content-[attr(data-label)_/_'']",
+        "@max-[37.5em]/stack:data-label:before:mr-[var(--space-8)] @max-[37.5em]/stack:data-label:before:font-[family-name:var(--font-family-system)] @max-[37.5em]/stack:data-label:before:font-[number:var(--font-weight-regular)] @max-[37.5em]/stack:data-label:before:content-[attr(data-label)_/_'']",
         className
       )}
       {...props}

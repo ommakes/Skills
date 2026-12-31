@@ -2636,9 +2636,9 @@
       "registry": "vois-data-table",
       "card": {
         "id": "data-table",
-        "rows": 53,
+        "rows": 54,
         "support": {
-          "native": 36,
+          "native": 37,
           "supply": 17
         }
       },
@@ -4865,10 +4865,10 @@
       "registry": "vois-segmented-control",
       "card": {
         "id": "segmented-control",
-        "rows": 24,
+        "rows": 25,
         "support": {
           "differs": 5,
-          "native": 12,
+          "native": 13,
           "supply": 7
         }
       },
@@ -4886,6 +4886,12 @@
         },
         {
           "rule": "DS-A11Y-002",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-A11Y-004",
           "via": [
             "card"
           ]
@@ -5621,9 +5627,9 @@
       "registry": "vois-table",
       "card": {
         "id": "table",
-        "rows": 15,
+        "rows": 16,
         "support": {
-          "native": 6,
+          "native": 7,
           "supply": 9
         }
       },
@@ -6376,7 +6382,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "rendered",
-      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table and its row lines use the decorative --border-pretty, never --border-default. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text and Base elevation; validate selected boundary against the track. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators."
+      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table and its row lines use the decorative --border-pretty, never --border-default. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text, Base elevation and a --border-subtle edge by default; use --border-default where the choice must be clear by itself in light. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators."
     },
     "DS-A11Y-005": {
       "category": "DS-A11Y",
@@ -7108,7 +7114,7 @@
       "category": "DS-TABLE",
       "severity": "recommended",
       "verification": "judgment",
-      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers with tabular-nums, and left-align text."
+      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers in the mono font at medium weight with tabular-nums (DS-TYPOGRAPHY-003), and left-align text."
     },
     "DS-TABLE-010": {
       "category": "DS-TABLE",

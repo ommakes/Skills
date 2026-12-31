@@ -10,12 +10,16 @@
 // The rows share one tab stop: Up, Down, Home and End move, Enter opens, Space selects [PATH-TABLE-KEYBOARD].
 // The controls inside a row stay in the Tab order.
 //
+// The header and cells follow the Figma Table / Column Header and Table / Cell sets, as vois-table does, with 14/20 text
+// and rows of 48 or 64: a semibold --text-subtle header on a tinted fill, over a 2px line. Every resting line is
+// --border-pretty. Numbers are in the mono font, 14/20 medium (Figma's Mono Label Small).
+//
 // `striped` shades every other row. A column's `preview` puts a hover card on its cells, so people can check a
 // detail before they open the record. A hover card does not open on touch, so keep the same detail in the record.
 import * as React from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { IconButton, type IconButtonProps } from "@/components/ui/icon-button"
-import { CellPreview, MiddleTruncate, useAxisLock, useTouchLock } from "@/components/ui/data-table-parts"
+import { CellPreview, MiddleTruncate, SortIcon, useAxisLock, useTouchLock } from "@/components/ui/data-table-parts"
 
 // Still exported from here, so existing imports keep working.
 export { MiddleTruncate }
@@ -36,6 +40,8 @@ export type DataColumn<T> = {
   minWidth?: number
   /** "end" for numbers. */
   align?: "start" | "end"
+  /** Sets the values in the mono font (DS-TYPOGRAPHY-003). On by default with align "end". Set it for an ID at the start, and false for right-aligned words. */
+  numeric?: boolean
 }
 
 export type DataSort = { id: string, descending: boolean }
@@ -95,6 +101,8 @@ const useLayoutEffect = typeof window === "undefined" ? React.useEffect : React.
 
 const CHECK = 48
 const MIN = 120
+// Room for the sort icon and its gap beside a semibold label, on top of the column's own minimum.
+const SORT_ROOM = 8
 const STACKED = 600
 const OPEN_ICON = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
 const SKELETONS = 6
@@ -110,9 +118,11 @@ const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-vis
 // Pinned cells need a solid base, and the see-through row tints laid over it.
 const PINNED = "sticky bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
 const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
-const HEAD = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)] bg-[color:var(--bg-subtle)] font-medium"
+// The tint is see-through, so it lies on the card fill and rows do not show under the header.
+const HEAD = "sticky top-0 h-10 border-b-2 border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]"
 // The header over floating row actions has no background, so the column under it shows through.
-const HEAD_BARE = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)]"
+const HEAD_BARE = "sticky top-0 h-10 border-b-2 border-[color:var(--border-pretty)]"
+const NUMERIC = "font-[family-name:var(--font-family-mono)] font-[number:var(--font-weight-medium)] tabular-nums"
 const EDGE_START = "group-data-[more-start=true]/table:shadow-[var(--shadow-base)]"
 const EDGE_END = "group-data-[more-end=true]/table:shadow-[var(--shadow-base)]"
 
@@ -155,6 +165,7 @@ export function DataTable<T>({
   // Column widths. Every column gets its minimum, and spare room is shared equally. A narrow table gives the pinned
   // first column at most 60% of what the checkbox column leaves, so something is always left to scroll.
   const narrow = width > 0 && width < STACKED
+  const sorts = (column: DataColumn<T>) => !!column.compare || (!!onSortChange && !!column.sortable)
   // A narrow table has no checkboxes and no actions column. A tap selects the row, and the row's actions float at
   // its right edge [PATH-TABLE-NARROW-SELECT].
   const picks = narrow && (!!bulkActions || !!actions)
@@ -168,7 +179,7 @@ export function DataTable<T>({
   // The end column is empty space on a narrow table, there so the last column can be scrolled clear of the buttons.
   const endWidth = !endColumn ? 0 : narrow ? floatingId ? actionsWidth || (actions ? 144 : 44) : 0 : actionsWidth || 164
   const minimums = columns.map((column, index) => {
-    const minimum = column.minWidth ?? MIN
+    const minimum = (column.minWidth ?? MIN) + (sorts(column) ? SORT_ROOM : 0)
     return index === 0 && narrow ? Math.min(minimum, Math.floor((inner - checkWidth) * 0.6)) : minimum
   })
   const total = checkWidth + endWidth + minimums.reduce((sum, value) => sum + value, 0)
@@ -300,6 +311,7 @@ export function DataTable<T>({
     setIds(next)
   }
 
+  const isNumber = (column: DataColumn<T>) => column.numeric ?? column.align === "end"
   const content = (value: React.ReactNode) => typeof value === "string" ? <MiddleTruncate text={value} /> : value
 
   const open = (row: T) => {
@@ -440,7 +452,7 @@ export function DataTable<T>({
   const atEnd = !pagination || pagination.page * pagination.pageSize >= pagination.total || loading
 
   return (
-    <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
+    <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full font-[family-name:var(--font-family-system)] text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
       {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-card)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
       {stacked ? (
         <div>
@@ -469,11 +481,11 @@ export function DataTable<T>({
                   {pickBox(row, index)}
                   {lead(row)}
                   {columns.slice(1).filter(column => !column.trailing).map(column => (
-                    <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
+                    <div key={column.id} className={"min-w-0 text-[color:var(--text-secondary)]" + (isNumber(column) ? " " + NUMERIC : "")}><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
                   ))}
                 </div>
                 {columns.slice(1).filter(column => column.trailing).map(column => (
-                  <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
+                  <div key={column.id} className={"shrink-0 text-right" + (isNumber(column) ? " " + NUMERIC : " tabular-nums")}><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
                 ))}
                 {floatingId === rowId(row) && floatingActions(row)}
               </li>
@@ -488,7 +500,9 @@ export function DataTable<T>({
         // Scroll padding keeps a focused control out from under the pinned header and columns.
         style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
         <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"
-          style={{ width: Math.max(width, total) }}>
+          // The scroller's inside width. The outer one is wider by the scrollbar, and the table would then always
+          // scroll by that much and keep the edge of its pinned column showing.
+          style={{ width: Math.max(inner || width, total) }}>
           <colgroup>
             {checks && <col style={{ width: checkWidth }} />}
             {columns.map((column, index) => <col key={column.id} style={{ width: widths[index] }} />)}
@@ -515,12 +529,13 @@ export function DataTable<T>({
                   className={[HEAD, "px-3", index === 0 ? "z-3 " + EDGE_START : "z-2", column.align === "end" ? "text-right" : ""].join(" ")}
                   style={index === 0 ? { left: checkWidth } : undefined}
                   aria-sort={sort.id === column.id ? sort.descending ? "descending" : "ascending" : undefined}>
-                  {column.compare || (onSortChange && column.sortable) ? (
-                    // Ascending, descending, none [PATH-TABLE-SORT].
-                    <button type="button" className="min-h-10 max-w-full cursor-pointer truncate" onClick={() =>
+                  {sorts(column) ? (
+                    // Ascending, descending, none [PATH-TABLE-SORT]. The press area is the whole header cell.
+                    <button type="button" className="inline-flex max-w-full cursor-pointer items-center gap-[var(--space-4)] align-middle before:absolute before:inset-0" onClick={() =>
                       changeSort(sort.id !== column.id ? { id: column.id, descending: false }
                         : sort.descending ? { id: "", descending: false } : { id: column.id, descending: true })}>
-                      {column.label}<span aria-hidden className="inline-block w-4">{sort.id === column.id ? sort.descending ? "↓" : "↑" : ""}</span>
+                      <span className="min-w-0 truncate">{column.label}</span>
+                      <SortIcon direction={sort.id !== column.id ? "none" : sort.descending ? "descending" : "ascending"} />
                     </button>
                   ) : <div className="truncate">{column.label}</div>}
                 </th>
@@ -549,7 +564,7 @@ export function DataTable<T>({
                   {checks && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
                   {columns.map((column, position) => (
                     <td key={column.id}
-                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (checks ? "" : " " + OPEN + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
+                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (checks ? "" : " " + OPEN + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right" : "", isNumber(column) ? NUMERIC : ""].join(" ")}
                       style={position === 0 ? { left: checkWidth } : undefined}>
                       {position === 0 && pickBox(row, index)}
                       {position === 0 ? lead(row) : previewed(row, column, content(column.cell(row)))}

@@ -25,7 +25,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 | Part | Required | Note |
 |---|---|---|
 | DataTable | yes | The component. Needs label, rows, rowId, rowLabel and columns. |
-| columns | yes | id, label and cell, with optional compare, minWidth, align, trailing and sortable. |
+| columns | yes | id, label and cell, with optional compare, minWidth, align, numeric, trailing and sortable. |
 | MiddleTruncate | no | For long text inside your own cell markup. |
 | actions | no | Two quick IconButtons and a More trigger. |
 | bulkActions | no | Adds the checkbox column and the floating bar. |
@@ -50,7 +50,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-009** `native` Text that does not fit is cut in the middle, keeping the start and the end, and grows back when there is room. (DS-TABLE-009)
 - **BHV-DATA-TABLE-010** `supply` Text inside your own cell markup is cut in the middle too. Wrap it in MiddleTruncate, and give each flex parent min-w-0. (DS-TABLE-009)
 - **BHV-DATA-TABLE-011** `native` Columns share spare width equally and never go below their minWidth. Past that the table scrolls sideways. (DS-TABLE-009)
-- **BHV-DATA-TABLE-012** `native` A sortable header cycles ascending, descending, none, with one sort at a time.
+- **BHV-DATA-TABLE-012** `native` A sortable header cycles ascending, descending, none, with one sort at a time. Its icon shows that it sorts, and the whole header cell takes the press.
 - **BHV-DATA-TABLE-013** `native` Sorting can run on the server, and a paged table shows the range and total, steps between pages and can offer 25, 50 or 100 rows.
 - **BHV-DATA-TABLE-014** `native` Shift-click selects or clears a range of rows.
 - **BHV-DATA-TABLE-015** `native` The first column is a real button or link that opens the row. A click or tap anywhere else on the row does the same, except on a checkbox, action or menu.
@@ -87,6 +87,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-047** `native` The open row stays marked with a tint and a bar at its leading edge. (DS-A11Y-017)
 - **BHV-DATA-TABLE-048** `supply` A failed row action marks its row and offers Retry, and a failed edit rolls back. See PATH-TABLE-ERROR-ROW-ACTION.
 - **BHV-DATA-TABLE-050** `native` Striped rows shade every other row, and hover, open and selected still show.
+- **BHV-DATA-TABLE-054** `native` Numbers are in the mono font at medium weight, stacked rows included. A column with align "end" counts as numbers. Set numeric on a column of IDs, and numeric: false for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono. (DS-TABLE-009)
 
 ## Accessibility
 

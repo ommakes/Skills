@@ -41,7 +41,7 @@
     {
       "part": "TableCell",
       "required": true,
-      "note": "A value, with optional rowHeader, label, leading and align."
+      "note": "A value, with optional rowHeader, label, leading, align and numeric."
     },
     {
       "part": "TableCaption",
@@ -125,6 +125,17 @@
       "support": "supply",
       "note": "See the PATH-TABLE-STATE-EMPTY rules.",
       "rules": []
+    },
+    {
+      "id": "BHV-TABLE-016",
+      "group": "state",
+      "text": "Numbers are in the mono font at medium weight, and semibold in a TableFooter. A cell with align=\"end\" counts as a number.",
+      "support": "native",
+      "note": "Pass numeric for an ID or another number at the start, and numeric={false} for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono.",
+      "evidence": "registry/vois/table/table.tsx: TableCell, numeric",
+      "rules": [
+        "DS-TABLE-009"
+      ]
     },
     {
       "id": "BHV-TABLE-009",

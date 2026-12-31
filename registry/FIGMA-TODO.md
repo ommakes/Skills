@@ -2,14 +2,22 @@
 
 ## Table and Chart (added December 31, 2026)
 
-Nothing was changed in Figma. What `vois-table` and `vois-chart` still need from it:
+Nothing was changed in Figma. What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
 
 - **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-card` for the surface. It has no colors for several series.
 - **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-card`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
 - **Table sizes.** `DS-TABLE-019` in vois-tokens names `--table-header-h` and three `--table-row-h-*` tokens (40 for the header; 32, 44 and 56 for rows). Figma has no such variables, and its Table / Cell set is 48, 60 and 72. Decide which is right.
 - **Row line.** Divider Bottom is bound to `Border-Subtle` and Divider Right to `Border-Default`. `DS-A11Y-004` says row lines are `Border-Pretty`, never `Border-Default`. Code follows the rule and has no column line.
+- **Header line.** Table / Column Header draws its 2px line in `Border-Subtle`. Code uses `Border-Pretty`, because the line read too strong at rest (December 31, 2026). Rebind it to match.
+- **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. A Number option on Table / Cell would show it.
+- **A 14px cell.** Data table keeps 14/20 text in rows of 48 and 64. Table / Cell and Table / Column Header have 16/24 only.
 - **The assembled table** (Table / Slotted, `8476:1011`) still uses the older Table Header and Interactive Row, not the new cell and header.
 - **No chart component** in Figma yet.
+
+## Segmented control and Badge (December 31, 2026)
+
+- **Segments, selected edge.** `Border-Default` in Figma, `Border-Subtle` in code, because it read too strong at rest. In light the soft edge is 1.6:1 against the white fill, so the choice shows by fill, shadow and text color together. Rebind it to match, or keep a stronger option beside it.
+- **Solid accent label in dark.** Code uses `Icon/Accent`: `Blue-10` in light, as before, and `Blue-7` in dark, 10:1 under dark text. `Base/Accent Solid` is `Blue-9` in dark, 5.1:1. If the Status Label's accent is bound to `Base/Accent Solid`, rebind it.
 
 ## Colors synced from Figma (December 30, 2026)
 

@@ -1,5 +1,5 @@
 // Real-browser tests of the Table and the Chart on their harness pages: the Figma sizes, sorting, the stacked rows, the
-// sticky header, and what a chart gives to someone who can't see it or uses a keyboard.
+// sticky header, the statuses beside them in dark, and what a chart gives to someone who can't see it or uses a keyboard.
 // Run: node registry/scripts/table-chart.test.mjs
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ const open = async (path, width = 900) => {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(`${run.base}/${path}`);
-  await page.locator("table, figure").first().waitFor();
+  await page.locator("table, figure, [data-slot=badge]").first().waitFor();
   return { page, errors };
 };
 
@@ -28,6 +28,19 @@ describe("Table and Chart in a browser", { skip }, () => {
       assert.equal((await t.locator("tbody th").first().boundingBox()).height, row, `${density} row`);
     }
     assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test("Table: numbers are in the mono font, totals are semibold, and no line at rest is stronger than --border-pretty", async () => {
+    const { page } = await open("table?theme=light");
+    const t = page.getByRole("table", { name: "Open invoices" });
+    const look = (l) => l.evaluate((el) => { const s = getComputedStyle(el); return [/mono/.test(s.fontFamily), s.fontWeight, s.fontSize, s.fontVariantNumeric]; });
+    assert.deepEqual(await look(t.locator("tbody tr").first().locator("td").last()), [true, "500", "16px", "tabular-nums"]);
+    assert.deepEqual(await look(t.locator("tfoot td").last()), [true, "600", "16px", "tabular-nums"]);
+    assert.equal((await look(t.locator("tbody th").first()))[0], false, "words keep the text font");
+    assert.equal((await look(t.locator("thead th").last()))[0], false, "so does a number column's header");
+    const pretty = await page.evaluate(() => { const i = document.body.appendChild(document.createElement("i")); i.style.color = "var(--border-pretty)"; const c = getComputedStyle(i).color; i.remove(); return c; });
+    for (const cell of ["thead th", "tbody td", "tfoot td"]) assert.equal(await t.locator(cell).last().evaluate((el) => getComputedStyle(el).borderBottomColor), pretty, cell);
     await page.close();
   });
 
@@ -53,6 +66,7 @@ describe("Table and Chart in a browser", { skip }, () => {
     const [title, due] = [await cells.nth(0).boundingBox(), await cells.nth(1).boundingBox()];
     assert.ok(due.y >= title.y + title.height && due.x === title.x, "the second value sits under the first");
     assert.match(await cells.nth(1).evaluate((el) => getComputedStyle(el, "::before").content), /^"Due"/);
+    assert.doesNotMatch(await cells.nth(3).evaluate((el) => getComputedStyle(el, "::before").fontFamily), /mono/, "the name beside a number keeps the text font");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await t.getByRole("columnheader").count(), 4);
     assert.equal(await t.getByRole("row").count(), 6);
@@ -75,6 +89,18 @@ describe("Table and Chart in a browser", { skip }, () => {
     await page.evaluate(() => scrollTo(0, 400));
     assert.equal((await head.boundingBox()).y, 0);
     assert.doesNotMatch(await head.evaluate((el) => getComputedStyle(el).backgroundColor), /\/ 0?\.|, 0?\.\d+\)|transparent/);
+    await page.close();
+  });
+
+  test("Badge: every solid color in dark is a light fill under dark text", async () => {
+    const { page } = await open("badge?theme=dark");
+    const pale = await page.locator("[data-slot=badge][data-variant=solid]").evaluateAll((els) => {
+      const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const light = (color) => { x.fillStyle = color; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return els.map((el) => { const s = getComputedStyle(el); return { color: el.dataset.color, ratio: (light(s.backgroundColor) + 0.05) / (light(s.color) + 0.05) }; });
+    });
+    assert.ok(pale.some((b) => b.color === "accent"));
+    for (const { color, ratio } of pale) assert.ok(ratio >= 7, `${color}: ${ratio.toFixed(2)}`);
     await page.close();
   });
 

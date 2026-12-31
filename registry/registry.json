@@ -1472,7 +1472,7 @@
       "name": "vois-table",
       "type": "registry:ui",
       "title": "Vois Table",
-      "description": "shadcn/ui's Table on Vois tokens, from the Figma Table / Cell and Table / Column Header sets: a simple, readable table in three densities, with sortable headers, right-aligned numbers, selected rows, a sticky header, and rows that stack on a narrow screen. For bulk actions, pinned columns or paging, use vois-data-table.",
+      "description": "shadcn/ui's Table on Vois tokens, from the Figma Table / Cell and Table / Column Header sets: a simple, readable table in three densities, with sortable headers, right-aligned numbers in the mono font, selected rows, a sticky header, and rows that stack on a narrow screen. For bulk actions, pinned columns or paging, use vois-data-table.",
       "dependencies": [],
       "registryDependencies": [
         "https://registry.voisdesign.com/r/vois-tokens.json",

@@ -93,7 +93,7 @@ export const OPEN = {
   collapsible: ["Collapsible", "CollapsibleTrigger", "CollapsibleContent"],
   "color-picker": ["ColorPicker"],
   command: ["Command", "CommandInput", "CommandList", "CommandEmpty", "CommandGroup", "CommandShortcut"],
-  "data-table": ["DataTable", "MiddleTruncate", "CellPreview"],
+  "data-table": ["DataTable", "MiddleTruncate", "CellPreview", "SortIcon"],
   dialog: ["Dialog", "DialogTrigger", "DialogPortal", "DialogClose", "DialogHeader", "DialogBody", "DialogFooter", "DialogTitle", "DialogDescription"],
   drawer: ["Drawer", "DrawerTrigger", "DrawerPortal", "DrawerClose", "DrawerHeader", "DrawerBody", "DrawerFooter", "DrawerTitle", "DrawerDescription"],
   "dropdown-menu": ["DropdownMenu", "DropdownMenuPortal", "DropdownMenuTrigger", "DropdownMenuGroup", "DropdownMenuLabel", "DropdownMenuRadioGroup", "DropdownMenuShortcut", "DropdownMenuSub"],

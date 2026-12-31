@@ -96,7 +96,7 @@ th { border-block-end: 1px solid var(--color-border); }
 
 - `table-layout: fixed` with explicit column widths, so columns do not jump as data loads.
 - Truncate long text in the middle (`PATH-TABLE-TRUNCATE`), with the full value available to screen readers and in the drawer. CSS `text-overflow: ellipsis` only cuts the end, so this needs a component such as `MiddleTruncate` in `vois-data-table`.
-- Numbers right-aligned with `font-variant-numeric: tabular-nums`. Text left-aligned. Headers align with their data.
+- Numbers right-aligned, in the mono font (`--font-mono`) at medium weight, with `font-variant-numeric: tabular-nums` `[DS-TYPOGRAPHY-003]`. Totals are semibold. Mono digits are a little wider, so check the column's width. Text left-aligned, in the body font. Headers align with their data.
 
 ## 10. Scrollbar styling `[DS-TABLE-010]`
 

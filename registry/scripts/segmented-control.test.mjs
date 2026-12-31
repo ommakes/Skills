@@ -147,6 +147,25 @@ test("a second press during a slide ends on the last choice", { skip }, async ()
   await page.close();
 });
 
+test("the chosen item has the soft edge, treatment asks for a stronger one, and more contrast gets the strongest", { skip }, async () => {
+  const { page, root } = await open();
+  const edge = () => page.evaluate((sel) => {
+    const thumb = document.querySelector(sel).querySelector("[data-slot=segmented-control-thumb]");
+    const color = (value) => { const i = document.body.appendChild(document.createElement("i")); i.style.color = value; const c = getComputedStyle(i).color; i.remove(); return c; };
+    const now = color(getComputedStyle(thumb).getPropertyValue("--segment-edge"));
+    return ["subtle", "default", "aux"].filter((name) => color(`var(--border-${name})`) === now);
+  }, ROOT);
+  assert.deepEqual(await edge(), ["subtle"]);
+  await root.evaluate((el) => { el.dataset.treatment = "defined"; });
+  assert.deepEqual(await edge(), ["default"]);
+  for (const treatment of ["subtle", "defined", "strong"]) {
+    await page.emulateMedia({ contrast: "more" });
+    await root.evaluate((el, t) => { el.dataset.treatment = t; }, treatment);
+    assert.deepEqual(await edge(), ["aux"], `${treatment}, more contrast`);
+  }
+  await page.close();
+});
+
 test("forced colors hides the thumb and outlines the chosen item", { skip }, async () => {
   const { page, root, item } = await open({ forcedColors: "active" });
   await item("Board").click();

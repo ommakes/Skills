@@ -157,6 +157,21 @@ try {
       await all.click()
     }
     assert.equal(await rows.first().evaluate(el => el.offsetHeight), 48)
+    if (!narrow) {
+      // The header is the Figma column header's, the number cells are mono, and nothing scrolls sideways when it all fits.
+      const head = page.locator("thead th").nth(1)
+      assert.deepEqual(await head.evaluate(el => [el.offsetHeight, getComputedStyle(el).fontWeight, getComputedStyle(el).borderBottomWidth]), [40, "600", "2px"])
+      assert.equal(await page.locator("thead [data-sort-icon=none]").count(), 3)
+      const mono = index => rows.nth(1).locator("td").nth(index).evaluate(el => [/mono/.test(getComputedStyle(el).fontFamily), getComputedStyle(el).fontWeight])
+      assert.deepEqual(await mono(5), [true, "500"], "Visits")
+      assert.equal((await mono(4))[0], false, "Email")
+      // On touch the buttons are bigger and the six columns do not all fit.
+      if (!touch) {
+        await page.setViewportSize({ width: 1300, height: 844 })
+        await page.waitForFunction(() => { const el = document.querySelector("[role=region][aria-label=Members]"); return el.clientWidth > 900 && el.scrollWidth === el.clientWidth })
+        await page.setViewportSize({ width, height: 844 })
+      }
+    }
     await page.getByText("Relaxed rows").click()
     assert.equal(await rows.first().evaluate(el => el.offsetHeight), 64)
     // Ascending, descending, none.

@@ -475,7 +475,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 | | `solid` | `soft` | `outline` |
 |---|---|---|---|
 | 16 hues | `--label-solid-<hue>` with Figma's on-solid text | `--label-soft-<hue>`, `--label-text-<hue>` | a 1px `--label-outline-<hue>` edge |
-| statuses | `--base-<status>`, `--label-solid-blue` for info, `--base-accent-solid` for accent | `--label-<status>`, `--text-<status>` | a 1px `--border-<status>` edge |
+| statuses | `--base-<status>`, `--label-solid-blue` for info, `--icon-accent` for accent | `--label-<status>`, `--text-<status>` | a 1px `--border-<status>` edge |
 
 `color` is one of 16 hues, or `info`, `positive`, `warning`, `negative`, `neutral`, `accent` or `aux`. shadcn's names still work: `default` is solid accent, `secondary` is soft gray, `destructive` is soft negative, `outline` is outline gray. `size="default"` is 20 tall (12/16 medium) and `size="lg"` is 24 tall (14/20 semibold). `--shape-pill`. As a link or button (`asChild`) it gets hover, pressed, focus and disabled looks, with a hit area of at least `--hit-area-min`. All 23 solid colors reach 4.5:1 in both modes. The Figma "Good" status is left out: its label token has no code syntax. In Figma, Labels has a swappable leading icon (off by default) and Status Labels a swappable trailing icon.
 
@@ -487,7 +487,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 `vois/segmented-control/segmented-control.tsx` is shadcn's ToggleGroup fixed to one choice (no `type` prop, always `single`), from the Figma Segments set. It exports `SegmentedControl` and `SegmentedControlItem`, the names `vois-components` uses. It no longer exports `ToggleGroup` or `ToggleGroupItem`: those names are `vois-toggle-group`'s.
 
-A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-pretty`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
+A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-subtle`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`). `treatment` sets the active edge: `subtle` (the default), `defined` (`--border-default`) or `strong` (`--border-aux`). In light the default edge is 1.6:1 against the white fill, so pass `defined`, 3.7:1, where the choice must stand out by itself. A person who asks for more contrast gets `--border-aux`.
 
 ### `vois-toggle-group`
 
@@ -773,7 +773,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run reduced-motion:test` (in `registry/`) | No for the source half; Playwright with Chromium for the browser half | `DS-ANIMATION-004` in every component. Source: a part that slides, grows or opens by height has a `motion-reduce:` fade for the same state; that fade changes opacity only, comes in on `--motion-duration-fast` and goes out on `--motion-duration-instant` with `forwards`; `motion-reduce:animate-none` only stops a loop; `motion-reduce:transition-none` only sits on a transition that moves something; no `0.01ms`. Browser: each overlay, the drawer, the accordion, the collapsible, the toast and the carousel fade in place with reduced motion emulated, and still move without it |
-| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the Figma heights, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
+| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the Figma heights, soft lines, mono numbers, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
@@ -803,7 +803,16 @@ CI runs all of these on every PR; the first three need no install, and the insta
 
 `density` is `compact` (rows 48, header 40), `balanced` (61 and 54, the default) or `spacious` (72 and 64). In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
 
-`vois-data-table` keeps its own look on purpose: 14px text, a medium header over a 1px line, and rows of 48 or 64.
+Numbers are in the mono font, 16/24 medium with tabular figures, and semibold in a `TableFooter` (`DS-TYPOGRAPHY-003`). `align="end"` turns that on. Pass `numeric` for a number that sits at the start, such as an ID, and `numeric={false}` for right-aligned words. The font is the brand slot `--font-family-mono`, which is the system's own mono until your app sets it. For Geist Mono in Next.js:
+
+```tsx
+import { Geist_Mono } from "next/font/google"
+const mono = Geist_Mono({ subsets: ["latin"] })
+// in the root layout
+<html lang="en" style={{ "--font-family-mono": mono.style.fontFamily } as React.CSSProperties}>
+```
+
+`vois-data-table` has the same header, cells, lines and numbers, with 14/20 text.
 
 ### `vois-chart`
 
@@ -838,6 +847,8 @@ Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium
 Install `vois-checkbox`, `vois-hover-card`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
 
 Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
+
+It looks like `vois-table` with 14/20 text: a semibold `--text-subtle` header on a tinted fill, and `--border-pretty` lines. Every column that can sort shows an icon, and a press anywhere in its header cell sorts. A column with `align: "end"` has its values in the mono font at medium weight. Set `numeric` on a column to turn that on for an ID or off for right-aligned words. `vois-table` above says how to set the font.
 
 Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
 

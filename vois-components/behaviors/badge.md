@@ -39,7 +39,7 @@ A short label on a piece of content that gives its status or category, such as D
 - **BHV-BADGE-005** `native` It comes in three styles, solid, soft and outline, in the 16 label hues and the status colors info, positive, warning, negative, neutral, accent and aux. (DS-COLOR-008)
 - **BHV-BADGE-006** `native` The shadcn names still work: default is solid accent, secondary is soft gray, destructive is soft negative and outline is a gray edge, unless a color is given.
 - **BHV-BADGE-007** `native` Two sizes: 20 tall with 12/16 medium text, and lg at 24 tall with 14/20 semibold text. The shape is a pill. (DS-SHAPE-002)
-- **BHV-BADGE-008** `native` On a solid fill the text and icon take the on-solid color Figma picks for that hue, light or dark.
+- **BHV-BADGE-008** `native` On a solid fill the text and icon take the on-solid color Figma picks for that hue, light or dark. In dark mode every solid fill is a light tone under dark text.
 - **BHV-BADGE-009** `native` The label stays on one line at its full width. It does not wrap, shrink or truncate. A long label can push past a narrow cell. Keep labels to a word or two.
 - **BHV-BADGE-010** `supply` A badge whose text changes while the page is open, such as Saving to Saved, tells screen readers about the change. Badge is a plain span with no live region. Put the changing badge inside a polite role status element, or announce the change elsewhere.
 
