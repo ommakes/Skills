@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Combobox. Search a list of options and choose one value, or several with `multiple`. It is built from the
 // registry's own Popover and Command (cmdk), so it adds no library: a trigger that looks like the Vois Select opens a
 // Popover with a Command search field and list inside, the pattern shadcn/ui's combobox recipe uses.

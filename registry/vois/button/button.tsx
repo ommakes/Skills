@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Button. Replaces shadcn/ui's components/ui/button.tsx and keeps its variant and size names, so
 // shadcn components that call buttonVariants({ variant: "outline" }) or size "icon" keep working.
 //
@@ -346,26 +348,29 @@ function Button({
   // It unmounts when loading ends, so each loading run starts its own delay.
   const status = loading ? <LoadingStatus label={loadingLabel} /> : null
 
-  if (asChild && React.isValidElement<{ children?: React.ReactNode; onClick?: React.MouseEventHandler; type?: string }>(children)) {
+  // From a server page the child can arrive as a lazy node, which isValidElement calls no element. toArray unwraps it.
+  const only = asChild ? React.Children.toArray(children) : []
+  const child = only.length === 1 ? only[0] : null
+  if (React.isValidElement<{ children?: React.ReactNode; onClick?: React.MouseEventHandler; type?: string }>(child)) {
     // Slot runs the child's own onClick before the Button's, so the child's handler is guarded here. The child keeps
     // its own type: it may be a link, which has none. A native <button> child with no type gets "button", like the
     // Button itself.
-    const childClick = children.props.onClick
-    const childType = type ?? (children.type === "button" && children.props.type === undefined ? "button" : undefined)
+    const childClick = child.props.onClick
+    const childType = type ?? (child.type === "button" && child.props.type === undefined ? "button" : undefined)
     // A disabled link can't be followed and leaves the tab order (BHV-BUTTON-008). A plain <a> loses its href, so a
     // middle-click and "Open in new tab" do nothing too. A router link component keeps its href (it may need one), so
     // its middle-click is stopped here; drop its href yourself if "Open in new tab" from the context menu matters.
     const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
     const disabledLink = disabled
-      ? { tabIndex: -1, onAuxClick: stop, ...(children.type === "a" ? { href: undefined } : {}) }
+      ? { tabIndex: -1, onAuxClick: stop, ...(child.type === "a" ? { href: undefined } : {}) }
       : {}
     return (
       <>
         <Slot.Root {...props} ref={setRef} {...(childType ? { type: childType } : {})} {...shared}>
           {React.cloneElement(
-            children,
+            child,
             { onClick: (event: React.MouseEvent) => (inert ? stop(event) : childClick?.(event)), ...disabledLink },
-            <>{content(children.props.children)}{spinner}</>
+            <>{content(child.props.children)}{spinner}</>
           )}
         </Slot.Root>
         {status}

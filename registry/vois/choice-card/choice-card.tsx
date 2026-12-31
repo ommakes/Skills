@@ -1,3 +1,5 @@
+"use client"
+
 // Vois ChoiceCard. A card with a label, a description and a radio or checkbox on the right, for a
 // choice that reads better as a tile (a plan, a delivery speed). It uses the groups from
 // vois-choice-list (ChoiceRadioGroup, ChoiceCheckboxGroup), which compose vois-radio-group and

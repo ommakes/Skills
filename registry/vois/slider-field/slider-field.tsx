@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Slider Field. A slider with its label and its value inside the track, for a properties pane or a control panel
 // where every row is one line. From the Figma Slider Field set (Selectors page). shadcn/ui has nothing like it.
 //

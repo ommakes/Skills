@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Segmented Control. SegmentedControl and SegmentedControlItem, built on Radix ToggleGroup (shadcn/ui's
 // ToggleGroup parts) and fixed to one choice: there is no `type` prop, the group is always type="single".
 // The names are the ones the vois-components jobs use. This file does not export ToggleGroup or
@@ -64,8 +66,12 @@ function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   const items = React.Children.toArray(children).filter(React.isValidElement)
-  const first = items.find((item) => item.type === SegmentedControlItem && !(item.props as { disabled?: boolean }).disabled)
-  const firstValue = first ? (first.props as { value?: string }).value : undefined
+  // Read the props, not item.type: from a server page the type is a client reference, so it never equals the component.
+  const first = items.find((item) => {
+    const { value, disabled } = item.props as { value?: unknown; disabled?: boolean }
+    return typeof value === "string" && !disabled
+  })
+  const firstValue = first ? (first.props as { value: string }).value : undefined
   const [value, setValue] = useControllable(valueProp, defaultValue ?? firstValue ?? "", onValueChange)
   // The value a pointer chose. Only that change slides (DS-ANIMATION-003).
   const [slideTo, setSlideTo] = React.useState<string | null>(null)

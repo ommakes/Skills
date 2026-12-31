@@ -1,3 +1,5 @@
+"use client"
+
 // Vois InputGroup. shadcn/ui's InputGroup (InputGroup, InputGroupAddon, InputGroupInput, InputGroupButton,
 // InputGroupText) on Vois tokens, built on the Vois Input. It covers the Figma Inputs page sets Search
 // Field, Email Address Field, Password, URL Input Field and Input Field with Button (with Inline Input

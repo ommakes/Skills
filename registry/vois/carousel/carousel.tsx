@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Carousel. shadcn/ui's components/ui/carousel.tsx (Embla) with the same parts: Carousel, CarouselContent,
 // CarouselItem, CarouselPrevious and CarouselNext, and the same props (`opts`, `plugins`, `orientation`, `setApi`). The
 // controls are Vois Buttons, so install vois-button with it.

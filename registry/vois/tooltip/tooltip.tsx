@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Tooltip. Replaces shadcn/ui's components/ui/tooltip.tsx (Radix Tooltip) with the same parts:
 // TooltipProvider, Tooltip, TooltipTrigger, TooltipContent.
 //

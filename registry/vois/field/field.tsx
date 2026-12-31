@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Field. shadcn/ui's components/ui/field.tsx parts (Field, FieldLabel, FieldDescription,
 // FieldError, FieldGroup, FieldSet, FieldLegend, FieldContent, FieldTitle) on Vois tokens, plus
 // FieldControl, which wires the ids so the caller doesn't have to.
@@ -358,7 +360,9 @@ function useFieldControl(own?: { "aria-describedby"?: string }) {
 }
 
 function FieldControl({ children }: { children: React.ReactElement<Record<string, unknown>> }) {
-  const child = React.Children.only(children)
+  // toArray unwraps a child that a server page sends as a lazy node, which Children.only rejects.
+  const only = React.Children.toArray(children)
+  const child = React.Children.only(only.length === 1 ? only[0] : children) as typeof children
   const wired = useFieldControl({ "aria-describedby": child.props["aria-describedby"] as string | undefined })
   return React.cloneElement(child, wired)
 }

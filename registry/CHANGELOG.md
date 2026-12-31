@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 41 component files now start with `"use client"`, because they crashed on a Next.js server page: Card and Button when rendered at all, Switch and Pagination because they attach a handler, Badge only as a disabled link. The other component files work without the line and stay without it.
+- **A changed limit:** a server page can no longer call the helpers those files export, such as `buttonVariants()` and `badgeVariants()`. Render `<Button asChild>` or `<Badge asChild>` around the link instead, or call the helper from a client file.
+- Segmented control: with no `defaultValue`, it chose nothing when a server page rendered it. It now picks the first enabled item there too.
+- Button and Badge with `asChild`, and FieldControl: a child that a server page sends late is now taken on. Button put the link inside a `<button>`, and FieldControl threw.
+- Avatar: `src` is typed as a string only, so `next build` type-checks an app that installed it.
+- New check, `check-client.mjs`: it fails when a component needs `"use client"` and lacks it, or has the line and tells its children apart by type.
+
 - Alert: the action is now one soft-filled control, a text or icon button, in place of the blue link, and `AlertAction` takes exactly one element. New `placement` of `top` or `bottom` for a strip flush with a container's edge.
 
 - Colors: synced from the Figma variables. The base palette changed, so most colors shift. A few status text, icon and solid-negative tokens point at a different step, as in Figma. The focus ring is `--blue-11` in light to keep 4.5:1.

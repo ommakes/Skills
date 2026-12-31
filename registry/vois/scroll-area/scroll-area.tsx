@@ -1,3 +1,5 @@
+"use client"
+
 // Vois ScrollArea. shadcn/ui's components/ui/scroll-area.tsx (Radix ScrollArea) with the same parts:
 // ScrollArea and ScrollBar. A ScrollBar is added for you; add a second one for the other direction.
 //

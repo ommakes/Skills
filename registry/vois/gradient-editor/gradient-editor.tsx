@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Gradient Editor. Edits a CSS gradient: its type, its angle and its color stops. shadcn/ui has nothing like it.
 // Like the ColorPicker, it is for something a person makes (a cover, a poster, a theme's artwork). A product's own surfaces
 // take tokens, and a gradient behind text needs its contrast checked at the lightest and the darkest point (DS-A11Y-004).

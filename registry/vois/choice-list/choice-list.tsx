@@ -1,3 +1,5 @@
+"use client"
+
 // Vois ChoiceList. A list of full-width rows, each a label with a radio or a checkbox on the left. It
 // composes vois-radio-group and vois-checkbox and does not restyle them beyond the states below.
 //

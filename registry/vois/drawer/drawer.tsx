@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Drawer. shadcn/ui's components/ui/drawer.tsx (Vaul, built on Radix Dialog) with the same parts: Drawer,
 // DrawerTrigger, DrawerPortal, DrawerOverlay, DrawerContent, DrawerClose, DrawerHeader, DrawerFooter, DrawerTitle and
 // DrawerDescription, plus DrawerBody (the middle that scrolls). `direction` is "bottom" (the default), "top", "left"

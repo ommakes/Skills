@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Calendar. shadcn/ui's components/ui/calendar.tsx (react-day-picker) with the same parts: Calendar and
 // CalendarDayButton. It takes DayPicker's props (mode, selected, onSelect, disabled, and the rest). Drawn as the
 // Figma Calendar Picker (`4646:6331`) and its Date Picker Dates set (`2719:4635`) in the Vois Figma file.

@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Command. shadcn/ui's components/ui/command.tsx (cmdk) with the same parts: Command, CommandDialog,
 // CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut and CommandSeparator.
 //

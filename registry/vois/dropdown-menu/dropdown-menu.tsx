@@ -1,3 +1,5 @@
+"use client"
+
 // Vois DropdownMenu. shadcn/ui's components/ui/dropdown-menu.tsx (Radix DropdownMenu) with the same parts:
 // DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel,
 // DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem,

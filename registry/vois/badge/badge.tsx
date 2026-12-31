@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Badge. Replaces shadcn/ui's components/ui/badge.tsx with the same API (variant, asChild),
 // plus `color` and `size`.
 //
@@ -131,14 +133,17 @@ function Badge({ className, variant, color, size = "default", asChild = false, .
   const Comp = asChild ? Slot.Root : "span"
   const disabled = props["aria-disabled"] === true || props["aria-disabled"] === "true"
   let { children } = props
-  if (asChild && disabled && React.isValidElement<{ onClick?: React.MouseEventHandler; href?: string }>(children)) {
+  // toArray unwraps a child that a server page sends as a lazy node, which isValidElement calls no element.
+  const only = asChild && disabled ? React.Children.toArray(children) : []
+  const child = only.length === 1 ? only[0] : null
+  if (React.isValidElement<{ onClick?: React.MouseEventHandler; href?: string }>(child)) {
     // Slot lets the child's own props win, so the child itself is changed. Its own onClick does not run either.
     const stop = (event: React.SyntheticEvent) => { event.preventDefault(); event.stopPropagation() }
-    children = React.cloneElement(children, {
+    children = React.cloneElement(child, {
       onClick: stop,
       onAuxClick: stop,
       tabIndex: -1,
-      ...(children.type === "a" ? { href: undefined } : {}),
+      ...(child.type === "a" ? { href: undefined } : {}),
     } as React.HTMLAttributes<HTMLElement>)
   }
   return (

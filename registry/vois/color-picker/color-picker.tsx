@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Color Picker. Any color, for something a person makes: a brand color in a theme editor, a label, a drawing, a
 // chart series. shadcn/ui has no color picker.
 //

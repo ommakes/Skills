@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Anchor Picker. One of nine points on a box: where a transform turns from, where an image is cropped to, which
 // corner a badge sits in. shadcn/ui has nothing like it.
 //

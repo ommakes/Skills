@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Switch. Replaces shadcn/ui's components/ui/switch.tsx (Radix Switch) with the same API, plus
 // `size` and optional decorative `showIO`.
 //

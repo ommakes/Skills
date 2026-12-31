@@ -1,3 +1,5 @@
+"use client"
+
 // Vois XY Pad. A square you drag a point in to set two values at once (position, a shadow's offset, saturation and
 // brightness, warm to cool against quiet to loud). shadcn/ui has nothing like it. Use it when the two values are felt
 // together. When people know the numbers, or the values have nothing to do with each other, use two SliderFields.

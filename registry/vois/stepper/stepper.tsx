@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Stepper. shadcn/ui ships no Stepper; this is the one vois-components references/stepper.md
 // specifies, for JOB-MULTISTEP-GUIDE: a step indicator above a sequential, required flow of 2 to 5 steps.
 // It shows where the user is. Back and Next buttons in the form move between steps, not the indicator.

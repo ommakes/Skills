@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Angle Field. A direction or a rotation, set by turning a dial or typing degrees. shadcn/ui has no dial.
 //
 // AngleDial: the dial alone. AngleField: a NumberField in degrees with a small dial at its end, for a properties pane.
