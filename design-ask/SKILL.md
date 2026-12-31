@@ -4,7 +4,8 @@ version: 1.1.2
 author: Personify Labs
 description: >
   The first step for any request to build or add a screen, form, dialog or
-  flow, whether it is a ticket, a brief, or one short line. Works out what is
+  flow, whether it is a ticket, a brief, or one short line. For a build, if
+  vois-router or vois-loop is installed, open that one first instead. Works out what is
   really being asked, what is assumed and what is missing, then leads to
   vois-patterns. Also unpacks Jira or Azure DevOps tickets into design-relevant framing. Trigger
   when someone says "build this," "add this screen," "can you help me
@@ -38,6 +39,8 @@ When someone asks you to build, add or change something people will see, take th
 3. `vois-components`: which components, and which of them the project already has.
 4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
 5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
+
+**Is `vois-router` or `vois-loop` in your list of skills?** If one is, and it is not already running the work, open it now, before the short read, and follow its order. If neither is, carry on here. Don't search the disk for them.
 
 **You are at step 1.** Give the short read below, then **open `vois-patterns`** in the same turn.
 

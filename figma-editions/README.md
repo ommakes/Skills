@@ -15,7 +15,7 @@ Rebuilt 2026-12-22: `vois-components`, `vois-patterns` and `vois-tokens` are lev
 | Edition | Built from | Before this rebuild |
 |---|---|---|
 | `gtm-positioning.md` | 1.0.0 | In sync, apart from one added sentence about page-fitting copy |
-| `design-ask.md` | 1.0.0 (behind: source is 1.1.1; the build route and the short read before a build) | In sync |
+| `design-ask.md` | 1.0.0 (behind: source is 1.1.2; the build route and the short read before a build) | In sync |
 | `metrics-tagging.md` | 1.1.0 | 1.0.0: missed the Properties column, task-level events, and the taxonomy-bloat rules |
 | `righter.md` | 1.12.1 (behind: source is 1.14.0; the closing pass in a build) | 1.9.0: missed the label-pair gate for motion morphs and the page-title exception in `no-pii-in-copy` |
 | `vois-components.md` | 1.74.0 (behind: source is 1.91.0; segmented-control motion, icon treatments, phone table and row menu changes, button types, period picking, Alert, the build route) | 1.73.2 missed the controls for tuning a value (`JOB-TUNE-VALUE`: SliderField, NumberField, XYPad, AngleField, AnchorPicker, ColorPicker, GradientEditor). Before that, 1.29.0 missed the motion section (shared elements, step-to-step changes, a tray growing from a button or a floating action button, sheet to full page, card stack), the newer components (Resizable, DateInput, AvatarUpload, NumberRoll, Carousel and others), icons in labeled buttons, the spinner timing and two lookalikes |

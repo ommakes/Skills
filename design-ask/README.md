@@ -52,7 +52,7 @@ It won't tell you what the right design is. That's your job. It just makes sure 
 
 ## Before a build
 
-When someone asks for something to be built, this skill runs first and gives a short read instead of the full breakdown: the real ask, the type of work, what is assumed, and anything the request prescribes. Then it hands on to `vois-patterns`.
+When someone asks for something to be built, this skill runs first, unless `vois-router` or `vois-loop` is installed: those two decide the order, so they go before it. It gives a short read instead of the full breakdown: the real ask, the type of work, what is assumed, and anything the request prescribes. Then it hands on to `vois-patterns`.
 
 ---
 
@@ -86,4 +86,7 @@ Download `design-ask.skill` and install it via Claude's skill settings.
 
 | Version | Notes |
 |---|---|
+| 1.1.2 | The route opens `righter` only after the code is saved, and runs the lookup as one plain command |
+| 1.1.1 | Lets `vois-router` or `vois-loop` go first on a build when one is installed |
+| 1.1.0 | The build route, and a short read before a build |
 | 1.0.0 | Initial release |
