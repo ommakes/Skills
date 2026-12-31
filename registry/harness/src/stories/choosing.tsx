@@ -58,6 +58,19 @@ export const select: Story = {
           <SelectContent><SelectItem value="eu">Europe</SelectItem></SelectContent>
         </Select>
       </Field>
+      <Field controlId={id("rows")}>
+        <FieldLabel>Rows per page</FieldLabel>
+        <Select defaultValue="25">
+          <FieldControl>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+          </FieldControl>
+          <SelectContent position="item-aligned">
+            <SelectItem value="10">10</SelectItem>
+            <SelectItem value="25">25</SelectItem>
+            <SelectItem value="50">50</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
     </div>
   ),
   states: { open: { expect: "[data-slot=select-content]" } },

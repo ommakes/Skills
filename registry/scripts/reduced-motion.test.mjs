@@ -206,6 +206,7 @@ const overlays = [
   { id: "alert-dialog", part: "[role=alertdialog]", open: (p) => p.getByRole("button", { name: "Delete project" }).first().click(), close: (p) => p.keyboard.press("Escape"), moving: "vois-alert-dialog-in" },
   { id: "dropdown-menu", part: "[data-slot=dropdown-menu-content]", open: (p) => p.getByRole("button", { name: "Options" }).first().click(), close: (p) => p.keyboard.press("Escape"), moving: "vois-menu-in" },
   { id: "menubar", part: "[role=menu]", open: (p) => p.getByRole("menuitem", { name: "File" }).first().click(), close: (p) => p.keyboard.press("Escape"), moving: "vois-menu-in" },
+  { id: "select", part: "[data-slot=select-content]", open: (p) => p.getByRole("combobox", { name: "Country" }).click(), close: (p) => p.keyboard.press("Escape"), moving: "vois-select-in" },
   { id: "popover", part: "[data-slot=popover-content]", open: (p) => p.getByRole("button", { name: "Change status" }).first().click(), close: (p) => p.keyboard.press("Escape"), moving: "vois-popover-in" },
   { id: "hover-card", part: "[data-slot=hover-card-content]", open: (p) => p.getByRole("link", { name: "@ada" }).first().focus(), close: (p) => p.keyboard.press("Escape"), moving: "vois-hover-card-in" },
   { id: "tooltip", part: "[data-slot=tooltip-content]", open: (p) => p.getByRole("button", { name: "Hover or focus me" }).first().focus(), close: (p) => p.keyboard.press("Escape"), moving: "vois-tooltip-in" },
@@ -241,6 +242,90 @@ for (const o of overlays) {
     await moving.context().close();
   });
 }
+
+// Opens the select and reads its list on the first and the last frame of the opening (DS-ANIMATION-006). The animation is
+// paused as it starts, so a slow machine can't miss it.
+async function openSelect(p, name, side) {
+  await p.evaluate(() => document.addEventListener("animationstart", (e) => {
+    if (!e.target.matches("[data-slot=select-content]")) return;
+    for (const a of e.target.getAnimations()) a.pause();
+    e.target.dataset.held = "";
+  }));
+  await p.getByRole("combobox", { name }).click();
+  await p.locator("[data-slot=select-content][data-held]").waitFor();
+  return p.evaluate((side) => {
+    const list = document.querySelector("[data-slot=select-content]");
+    const field = document.querySelector("[data-slot=select-trigger][data-state=open]").getBoundingClientRect();
+    const [grow] = list.getAnimations();
+    const at = (time) => {
+      grow.currentTime = time;
+      const r = list.getBoundingClientRect();
+      return { gap: side === "top" ? field.top - r.bottom : r.top - field.bottom, scale: r.width / list.offsetWidth };
+    };
+    const first = at(0);
+    const last = at(grow.effect.getComputedTiming().duration - 0.001);
+    return { side: list.dataset.side, name: grow.animationName, first, last };
+  }, side);
+}
+const near = (actual, expected, by, message) => assert.ok(Math.abs(actual - expected) <= by, `${message}: ${actual}, expected ${expected}`);
+
+for (const side of ["bottom", "top"]) {
+  test(`select: opening ${side === "top" ? "above, with no room below," : "below"} it grows from the edge nearest the field, 4px away the whole time`, { skip }, async () => {
+    const p = await page("/select?theme=light", "no-preference");
+    if (side === "top") {
+      // Leave 30px under the field, which is less than the list needs.
+      const box = await p.getByRole("combobox", { name: "Plan" }).boundingBox();
+      await p.setViewportSize({ width: 1200, height: Math.ceil(box.y + box.height + 30) });
+    }
+    const opened = await openSelect(p, "Plan", side);
+    assert.equal(opened.side, side);
+    assert.equal(opened.name, "vois-select-in");
+    near(opened.first.scale, 0.96, 0.005, "it starts at 96%");
+    near(opened.last.scale, 1, 0.005, "and ends at full size");
+    near(opened.first.gap, 4, 1, "the gap on the first frame");
+    near(opened.last.gap, 4, 1, "the gap at the end");
+    await p.context().close();
+  });
+}
+
+test("select: item-aligned keeps the chosen item on the field, and fades without scaling", { skip }, async () => {
+  const p = await page("/select?theme=light", "no-preference");
+  const field = p.getByRole("combobox", { name: "Rows per page" });
+  const at = await field.boundingBox();
+  await field.click();
+  const opened = await readMotion(p, "[data-slot=select-content]");
+  assert.equal(opened.name, "vois-select-fade-in");
+  assert.deepEqual(opened.props, ["opacity"]);
+  assert.equal(opened.duration, "0.15s");
+  const item = await p.getByRole("option", { name: "25" }).boundingBox();
+  near(item.y + item.height / 2, at.y + at.height / 2, 1, "the chosen item is centered on the field");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("[data-slot=select-content][data-state=closed]", { timeout: 1000 });
+  assert.equal((await readMotion(p, "[data-slot=select-content][data-state=closed]")).name, "vois-select-fade-out");
+  await p.locator("[data-slot=select-content]").waitFor({ state: "detached", timeout: 600 });
+  await p.context().close();
+});
+
+test("select: from the keyboard it opens, chooses, gives focus back after the fade, and opens again", { skip }, async () => {
+  const p = await page("/select?theme=light", "no-preference");
+  const field = p.getByRole("combobox", { name: "Country" });
+  const list = p.locator("[data-slot=select-content]");
+  await field.focus();
+  await p.keyboard.press("ArrowDown");
+  await list.waitFor();
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await list.waitFor({ state: "detached", timeout: 1000 });
+  assert.match(await field.textContent(), /France/);
+  await p.waitForFunction(() => document.activeElement?.matches("[data-slot=select-trigger]"), null, { timeout: 1000 }); // focus is back on the field
+  await p.keyboard.press("Enter");
+  await list.waitFor();
+  assert.deepEqual((await readMotion(p, "[data-slot=select-content]")).props, ["opacity", "transform"], "it still grows the second time");
+  await p.keyboard.press("Escape");
+  await list.waitFor({ state: "detached", timeout: 1000 });
+  assert.match(await field.textContent(), /France/, "Escape keeps the value");
+  await p.context().close();
+});
 
 test("drawer: the scrim keeps Vaul's fade, on the reduced-motion timing", { skip }, async () => {
   const p = await page("/drawer?theme=light");

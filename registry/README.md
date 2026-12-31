@@ -322,10 +322,10 @@ Motion is for new items only. The components that ship today keep their CSS tran
 - Items are 40 tall with 14px text. A long label wraps and the row grows.
 - Hover and keyboard highlight use `--select-hover`, on the selected item too, so focus always shows. The selected item uses `--select-soft-active` with `--text-accent` and a check mark, and keeps the accent text and check mark while highlighted.
 - A disabled trigger dims its chevron to `--icon-state-disabled`.
+- It opens 4 below the field, or 4 above when there is no room, and fades and grows from the edge nearest the field in `--motion-duration-fast`. It fades out in `--motion-duration-instant`. Under reduced motion, and with `position="item-aligned"`, it only fades.
 
 **Not covered here:**
 - The list sits on the `--z-dropdown` layer (1400).
-- Open and close are not animated.
 - The field's label, description and helper text are separate: use your form layout.
 
 ### `vois-specialized-inputs`
