@@ -136,7 +136,7 @@ el.addEventListener('wheel', (e) => {
 }, { passive: false });
 ```
 
-Ship it as one shared hook. It applies only to complex tables, and tables in the narrow scroll layout, that scroll on both axes. Simple tables never need it. Leave touch alone, because browsers already lock a touch pan to one axis after the first move. The handler replaces native wheel scrolling, so trackpad momentum feels slightly different. Offer an opt-out. Keyboard scrolling and dragging the scrollbar are unaffected.
+Ship it as one shared hook. It applies only to complex tables, and tables in the narrow scroll layout, that scroll on both axes. Simple tables never need it. Touch needs its own lock, because browsers do not reliably hold a slanted swipe to one axis. Set `touch-action: pan-y pinch-zoom` on the scroller so up and down stays native, move sideways swipes in a `touchmove` handler (`passive: false`) with a short glide after release, and remove `touch-action` while the page is zoomed so both directions still pan. The trade-off is that the sideways glide is yours, so it feels a little different from the system's. The handler replaces native wheel scrolling, so trackpad momentum feels slightly different. Offer an opt-out. Keyboard scrolling and dragging the scrollbar are unaffected.
 
 ## 15. Scroll regions are focusable and labeled `[DS-TABLE-015]`
 
