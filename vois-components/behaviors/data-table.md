@@ -77,7 +77,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 ## State
 
 - **BHV-DATA-TABLE-022** `native` The header checkbox shows none, some or all of the visible rows. (DS-A11Y-017)
-- **BHV-DATA-TABLE-023** `native` A selected row has a tint and a checked box, never a tint alone. (DS-A11Y-017)
+- **BHV-DATA-TABLE-023** `native` A selected row has a tint and a checked box, never a tint alone. The box is the 18px Checkbox, with a 44 hit area, and 48 on a coarse pointer. (DS-A11Y-017, DS-COMPONENT-010)
 - **BHV-DATA-TABLE-024** `native` Pass allRows and a row that a search, filter or page change hides stays selected. The bulk bar counts the hidden ones and bulkActions gets them as a second argument, so list them before you send. Without allRows, hidden rows are dropped.
 - **BHV-DATA-TABLE-025** `supply` Selecting every row across pages. See PATH-TABLE-SELECT-ALL-PAGES.
 - **BHV-DATA-TABLE-026** `native` Loading with no rows shows the real header over skeleton rows. Loading with rows keeps them, marks the table busy and says Updating.

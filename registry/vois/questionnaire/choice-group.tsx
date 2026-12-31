@@ -89,6 +89,7 @@ export function ChoiceGroup({
             >
               {multiple ? (
                 <Checkbox
+                  size="compact"
                   id={inputId}
                   name={name}
                   value={opt.id}
@@ -98,7 +99,7 @@ export function ChoiceGroup({
                   onCheckedChange={() => toggle(opt)}
                 />
               ) : (
-                <RadioGroupItem id={inputId} value={opt.id} />
+                <RadioGroupItem size="compact" id={inputId} value={opt.id} />
               )}
               <span>{opt.label}</span>
             </label>

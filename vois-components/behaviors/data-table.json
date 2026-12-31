@@ -351,8 +351,10 @@
       "support": "native",
       "evidence": "data-table.tsx: data-selected tints every cell",
       "rules": [
-        "DS-A11Y-017"
-      ]
+        "DS-A11Y-017",
+        "DS-COMPONENT-010"
+      ],
+      "note": "The box is the 18px Checkbox, with a 44 hit area, and 48 on a coarse pointer."
     },
     {
       "id": "BHV-DATA-TABLE-024",

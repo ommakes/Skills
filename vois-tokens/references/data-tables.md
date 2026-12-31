@@ -170,6 +170,8 @@ Header height and the row height for each density are tokens (`data/tokens.json`
 
 Check the workspace token set before you use them (`vois_get_token`, or `tokens.json`). If one is missing, propose adding it. Do not hardcode the value.
 
+A checkbox in a cell or a header is the compact one, 18px, with its hit area unchanged. `[DS-COMPONENT-010]`
+
 Two things are **not** tokens, because each page sets them: `--table-offset` (the space above the table, which bounds a complex table's height) and `--app-header-h` (a fixed app header the simple table's header sticks below). Set both in the page layout, and give the component a fallback. The scrollbar thumb color uses an existing neutral token, and the sticky layers are local numbers (`[DS-TABLE-006]`).
 
 ## Detector

@@ -92,17 +92,58 @@ describe("Table and Chart in a browser", { skip }, () => {
     await page.close();
   });
 
-  test("Badge: every solid color in dark is a light fill under dark text", async () => {
+  // Fill against text, as [name, ratio]. Both are read off the page, whatever color format the browser gives.
+  const ratios = (locator) => locator.evaluateAll((els) => {
+    const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    const light = (color) => { x.fillStyle = color; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return els.map((el) => { const s = getComputedStyle(el); return [el.dataset.color ?? el.textContent, (light(s.backgroundColor) + 0.05) / (light(s.color) + 0.05)]; });
+  });
+
+  test("Badge, Pagination and Calendar: a solid fill in dark is light, under dark text", async () => {
     const { page } = await open("badge?theme=dark");
-    const pale = await page.locator("[data-slot=badge][data-variant=solid]").evaluateAll((els) => {
-      const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-      const light = (color) => { x.fillStyle = color; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-      return els.map((el) => { const s = getComputedStyle(el); return { color: el.dataset.color, ratio: (light(s.backgroundColor) + 0.05) / (light(s.color) + 0.05) }; });
-    });
-    assert.ok(pale.some((b) => b.color === "accent"));
-    for (const { color, ratio } of pale) assert.ok(ratio >= 7, `${color}: ${ratio.toFixed(2)}`);
+    const badges = await ratios(page.locator("[data-slot=badge][data-variant=solid]"));
+    assert.ok(badges.some(([color]) => color === "accent"));
+    await page.goto(`${run.base}/pagination?theme=dark`);
+    const current = page.locator("[data-slot=pagination-link][data-active]");
+    await current.first().hover();
+    const pages = await ratios(current);
+    assert.equal(pages.length, 2);
+    await page.goto(`${run.base}/calendar?theme=dark`);
+    const days = await ratios(page.locator("[data-selected-single] > span, [data-range-edge] > span"));
+    assert.deepEqual(days.map(([day]) => day), ["7", "4", "14"]);
+    for (const [name, ratio] of [...badges, ...pages, ...days]) assert.ok(ratio >= 7, `${name}: ${ratio.toFixed(2)}`);
     await page.close();
   });
+
+  test("Checkbox: 24 on its own and 18 inside another component, with the radio beside it, and no hit area covers another (DS-COMPONENT-010)", async () => {
+    for (const hasTouch of [false, true]) {
+      const context = await run.browser.newContext({ viewport: { width: 900, height: 800 }, hasTouch });
+      const page = await context.newPage();
+      const boxes = async (path, slot) => {
+        await page.goto(`${run.base}/${path}?theme=light`);
+        const found = page.locator(`[data-slot=${slot}]:visible`);
+        await found.first().waitFor();
+        return found.evaluateAll((els) => els.filter((el) => !el.closest(".sr-only")).map((el) => {
+          const box = el.getBoundingClientRect(), hit = getComputedStyle(el, "::after"), row = el.closest("tr, label")?.getBoundingClientRect();
+          return { size: box.width, asked: el.dataset.size, hit: parseFloat(hit.height), middle: box.top + box.height / 2, row: row && row.top + row.height / 2 };
+        }));
+      };
+      for (const [path, slot] of [["data-table", "checkbox"], ["table", "checkbox"], ["choice-list", "checkbox"], ["choice-list", "radio-group-item"], ["choice-card", "checkbox"]]) {
+        const found = await boxes(path, slot);
+        assert.ok(found.length > 1, path);
+        found.forEach((one, i) => {
+          assert.equal(one.size, 18, `${path} ${slot}`);
+          assert.equal(one.hit, hasTouch ? 48 : 44);
+          if (path !== "choice-card") assert.ok(Math.abs(one.middle - one.row) <= 1, `${path}: ${one.middle - one.row} off the middle of its row`);
+          if (i) assert.ok(one.middle - found[i - 1].middle >= one.hit - 0.01, `${path}: ${one.middle - found[i - 1].middle} between two boxes`);
+        });
+      }
+      const alone = await boxes("checkbox", "checkbox");
+      assert.deepEqual([...new Set(alone.map((one) => `${one.asked} ${one.size}`))].sort(), ["auto 24", "compact 18"]);
+      await context.close();
+    }
+  });
+
 
   test("Chart: it has a text alternative, and the arrow keys read each point out", async () => {
     const { page, errors } = await open("chart?theme=light");

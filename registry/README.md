@@ -344,12 +344,14 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 
 | | Checkbox | Switch |
 |---|---|---|
-| Size | 24 box, 2px inside border | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
+| Size | 24 box, 2px inside border; 18 (`compact`) when it is nested | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
 | Off | `--control-border` border | `--switch-off` track with a 1px `--switch-outline` edge |
 | On | `--control-on`, mark `--icon-on-dark` (also indeterminate) | `--switch-on` track, `--switch-knob` knob |
 | Disabled | `--control-disabled`, mark `--icon-state-disabled` | `--switch-disabled`, knob `--icon-state-disabled` |
 | Focus | 2px `--control-focus` (the same color as `--border-state-focus`), 2px out | 2px `--border-state-focus`, 2px out |
 | Other | `variant="aux"` for a strong background | The knob slides in `--motion-duration-fast` |
+
+**A nested checkbox is 18.** On its own, as a field in a form, a Checkbox is 24. Inside another component it is 18 (`DS-COMPONENT-010`). With no `size` it finds out itself inside a table, a grid, a menu or a list of options, hand-written ones too. ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup set it, and their radios are 18 to match. In a row, card or list item of your own, pass `size="compact"`. `size` always wins.
 
 Both have a hit area of at least `--hit-area-min`, and disabled wins over on. Labels are separate, as in shadcn: pair each one with a `<label>`.
 
@@ -632,13 +634,13 @@ The card is 360 to 480 wide, `--elevation-surface-raised`, `--shape-rounded`, `-
 
 `vois/pagination/pagination.tsx` is shadcn's Pagination with `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext` and `PaginationEllipsis`. It is plain markup: a `nav` with `aria-label="pagination"` around a list of links. It does not know your page count. You pass `isActive` to the current page, which sets `aria-current="page"`, and `disabled` to Previous on page 1 or Next on the last page. A disabled link gets `aria-disabled`, leaves the tab order and ignores the click. The ellipsis hides its dots from a screen reader and says "More pages" instead.
 
-Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one takes a `--hit-area-min` (44) square to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer, where the gap grows from 12 to 16 so the areas meet and do not overlap. The active page fills with `--select-solid-active` and `--text-on-dark`, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. The active fill is about 3.5:1 in the dark theme (5.4:1 in light). It is what Figma draws, and `FIGMA-TODO.md` lists it.
+Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one takes a `--hit-area-min` (44) square to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer, where the gap grows from 12 to 16 so the areas meet and do not overlap. The active page fills with `--icon-accent` under `--label-on-solid-text-on-dark`, as the solid accent Badge does, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. That is white on the accent in light (4.7:1) and dark text on a lighter step of it in dark (10:1).
 
 ### `vois-calendar`
 
 `vois/calendar/calendar.tsx` wraps `react-day-picker` (exact version 10.0.2, a dependency) and exports `Calendar` and `CalendarDayButton`. It takes the library's props: `mode` (`single`, `multiple` or `range`), `selected`, `onSelect`, `disabled`, `showOutsideDays`. The library owns the keyboard model (arrow keys move by day, Page Up and Down by month) and the state data attributes. The styles read those attributes.
 
-Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use `--select-solid-active`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
+Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use the same pair as the active page: `--icon-accent` under `--label-on-solid-text-on-dark`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
 
 ### `vois-safe-polygon`
 
@@ -830,8 +832,8 @@ const config = {
     <XAxis dataKey="day" tickLine={false} axisLine={false} />
     <ChartTooltip />
     <ChartLegend />
-    <Line dataKey="current" stroke="var(--color-current)" strokeWidth={2} dot={false} />
-    <Line dataKey="previous" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+    <Line dataKey="current" stroke="var(--color-current)" strokeWidth={2} dot={false} animationDuration={300} />
+    <Line dataKey="previous" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} animationDuration={300} />
   </LineChart>
 </ChartContainer>
 ```

@@ -10,8 +10,9 @@
 //   Header: the month and year on the left, a previous and a next chevron on the right.
 //   Weekday row: two letters ("Su"), medium, one cell wide each.
 //   Date cell: --shape-subtle corners, medium text.
-//     Resting --text-state-resting. Hover --bg-hover fill with --text-state-active. Selected --select-solid-active
-//     fill with --text-on-dark. Disabled --text-state-disabled. In Figma a day from the next or last month looks
+//     Resting --text-state-resting. Hover --bg-hover fill with --text-state-active. Selected --icon-accent
+//     fill with --label-on-solid-text-on-dark (white on the accent in light, dark text on a lighter step of it in dark,
+//     as on the solid accent Badge; Figma has white on the mid blue in both). Disabled --text-state-disabled. In Figma a day from the next or last month looks
 //     disabled but can still be chosen. Here it is --calendar-text-outside, a step darker, so it can be read
 //     (DS-A11Y-004).
 //
@@ -164,8 +165,8 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
           "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-default)]",
           "group-data-[outside]/day:text-[color:var(--calendar-text-outside)]",
           "group-data-[range-middle=true]/btn:text-[color:var(--text-accent)]",
-          "group-data-[selected-single=true]/btn:bg-[color:var(--select-solid-active)] group-data-[selected-single=true]/btn:text-[color:var(--text-on-dark)]",
-          "group-data-[range-edge=true]/btn:bg-[color:var(--select-solid-active)] group-data-[range-edge=true]/btn:text-[color:var(--text-on-dark)]",
+          "group-data-[selected-single=true]/btn:bg-[color:var(--icon-accent)] group-data-[selected-single=true]/btn:text-[color:var(--label-on-solid-text-on-dark)]",
+          "group-data-[range-edge=true]/btn:bg-[color:var(--icon-accent)] group-data-[range-edge=true]/btn:text-[color:var(--label-on-solid-text-on-dark)]",
           "group-disabled/btn:text-[color:var(--text-state-disabled)]",
         )}
       >

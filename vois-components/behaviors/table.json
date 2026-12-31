@@ -113,7 +113,7 @@
       "group": "state",
       "text": "A selected row has a tint and a checked box, never a tint alone.",
       "support": "supply",
-      "note": "Set data-state=\"selected\" on the TableRow and put a Checkbox in the first cell's leading.",
+      "note": "Set data-state=\"selected\" on the TableRow and put a Checkbox in the first cell's leading. It is the 18px one there without a size.",
       "rules": [
         "DS-A11Y-017"
       ]

@@ -729,6 +729,16 @@
       "detector": "DS-COMPONENT-009"
     },
     {
+      "id": "DS-COMPONENT-010",
+      "category": "DS-COMPONENT",
+      "category_label": "Components",
+      "source_file": "vois-tokens/references/components.md",
+      "rule": "A checkbox nested in another component is the 18px compact size: in a table, a menu, a filter, a list row, a choice list or a card. A checkbox on its own, as a field in a form, is the 24px standard size. A radio is compact (18px) only where the same component can show a radio or a checkbox, so the two match. The hit area stays the same.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
+    },
+    {
       "id": "DS-MODAL-001",
       "category": "DS-MODAL",
       "category_label": "Components",

@@ -415,7 +415,7 @@ export function DataTable<T>({
   }
 
   const checkbox = (row: T, index: number) => (
-    <Checkbox aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))}
+    <Checkbox size="compact" className="mx-auto flex" aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))}
       // Shift-click selects a range of rows, not the text between them.
       onMouseDown={event => { if (event.shiftKey) event.preventDefault() }}
       onClick={event => toggle(index, event.shiftKey)} />
@@ -498,7 +498,7 @@ export function DataTable<T>({
       <div ref={scroller} role="region" aria-label={label} tabIndex={0} onScroll={updateEdges}
         className="isolate overflow-auto bg-[color:var(--bg-card)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
         // Scroll padding keeps a focused control out from under the pinned header and columns.
-        style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
+        style={{ maxHeight, scrollPaddingTop: "3rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
         <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"
           // The scroller's inside width. The outer one is wider by the scrollbar, and the table would then always
           // scroll by that much and keep the edge of its pinned column showing.
@@ -510,8 +510,9 @@ export function DataTable<T>({
           </colgroup>
           <thead>
             <tr>
-              {checks && <th className={HEAD + " left-0 z-3 text-center"}>
-                <Checkbox ref={header} aria-label="Select all visible rows" disabled={!ordered.length}
+              {checks && <th className={HEAD + " left-0 z-3 [@media(any-pointer:coarse)]:h-12"}>
+                {/* The header is 48 on a coarse pointer, so this 48 hit area does not cover part of the first row's. */}
+                <Checkbox ref={header} size="compact" className="mx-auto flex" aria-label="Select all visible rows" disabled={!ordered.length}
                   checked={all || (shown.length ? "indeterminate" : false)}
                   onCheckedChange={() => {
                     anchor.current = null
@@ -561,7 +562,7 @@ export function DataTable<T>({
               const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-pretty)]"].join(" ")
               return (
                 <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
-                  {checks && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
+                  {checks && <td className={[cell, PINNED, OPEN, "left-0 z-1", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
                   {columns.map((column, position) => (
                     <td key={column.id}
                       className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (checks ? "" : " " + OPEN + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right" : "", isNumber(column) ? NUMERIC : ""].join(" ")}

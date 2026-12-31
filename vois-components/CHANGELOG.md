@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - The `DataTable` card says when to use `Table` instead by row count, bulk actions, row actions and paging. It no longer says `Table` can't sort.
 - The `Table` and `DataTable` cards say that numbers are in the mono font, what turns it on, and where the font comes from. The `Segmented control` card has the new soft edge, its contrast, and when to ask for the stronger one.
+- The `Checkbox` card says when the box is 18px and when it is 24px (`DS-COMPONENT-010`), and the lookup returns that rule for a checkbox. The `Table` and `DataTable` cards say the same for theirs.
 
 ---
 

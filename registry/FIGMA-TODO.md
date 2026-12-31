@@ -19,6 +19,20 @@ Nothing was changed in Figma. What `vois-table`, `vois-data-table` and `vois-cha
 - **Segments, selected edge.** `Border-Default` in Figma, `Border-Subtle` in code, because it read too strong at rest. In light the soft edge is 1.6:1 against the white fill, so the choice shows by fill, shadow and text color together. Rebind it to match, or keep a stronger option beside it.
 - **Solid accent label in dark.** Code uses `Icon/Accent`: `Blue-10` in light, as before, and `Blue-7` in dark, 10:1 under dark text. `Base/Accent Solid` is `Blue-9` in dark, 5.1:1. If the Status Label's accent is bound to `Base/Accent Solid`, rebind it.
 
+## Pagination and Calendar (December 31, 2026)
+
+- **The current page and the selected day in dark.** Code uses `Icon/Accent` under dark text, the pair of the solid accent label: `Blue-10` with white in light, `Blue-7` with dark text in dark (10:1). Figma has white on a mid blue in both: `Action-Icon-Selected` in Pagination Numbers, `Select-Solid-Active` in Date Picker Dates. Rebind the Active and Selected variants.
+
+## Nested checkboxes (December 31, 2026)
+
+A checkbox inside another component is 18 in code (`DS-COMPONENT-010`), the size of `Checkbox / Compact` (`8598:5119`). These still nest the 24 `Checkbox` (`331:2153`). Swap the instance:
+
+- **Tables:** Table / Cell (`9920:2073`), Table / Column Header (`9921:2063`), Table / Interactive Row (`8475:1147`), Table / Stacked Row (`8495:1440`), Table / Slotted (`8476:1011`), and the older Table / Column Check Header (`580:1583`), Table / Cell Checkbox (`584:1478`), Table / Cell Checkbox-Zebra (`584:1477`), Table Header (`3712:3667`), Table Row (`5065:5069`) and Table (`3724:4455`).
+- **Choices:** Checkbox Select (`3931:3975`) and Checkbox Card (`5839:5184`). Radio Select (`3481:3877`) and Radio Card (`5839:5169`) take `Radio / Compact` (`8598:5152`), so the two match.
+- **Menus:** Dropdown Menu (`6609:8499`), Menu List Object (`2812:4779`) and Platforms Menu (`4714:7649`). In code a menu shows a check mark with no box.
+
+Checkbox Group (`3933:4311`) follows Checkbox Select. The other Checkbox Group (`6193:35742`) is a field in a form and keeps 24.
+
 ## Colors synced from Figma (December 30, 2026)
 
 - `--action-link-active`: `Blue-10` in Figma, `Blue-11` in code in light, so the Alert's Action link passes 4.5:1 on the tinted fills.
@@ -337,7 +351,7 @@ The five variables below were changed in the Vois Figma file (variable aliases o
    - **No Figma design:** Collapsible. It has no visual of its own, so there is nothing to build.
    - **The z-index ladder put overlays under the modal. Fixed in 0.8.1.** Figma now has `--z-modal` 1300, `--z-dropdown` 1400 and `--z-overlay` 1500 (export checksum `7e6728b4`, 880 tokens), so a menu, select, hover card or tooltip opened from inside a Dialog shows above it. It was 1000, 1200 and 1300 before.
 9. **Batch 2 findings (2026-11-24).**
-   - **Pagination:** the active page is `--select-solid-active` with `--text-on-dark`. Dark theme: white on `--blue-9` is about 3.5:1 (light is 5.4:1). Pick a darker fill or a different text token.
+   - **Pagination:** the active page is white on a mid blue in dark, about 3.4:1. Code changed on December 31, 2026 (see Pagination and Calendar at the top).
    - **Calendar:** Figma cells are 19 by 24 with 10/12 text, which fails `DS-A11Y-001`. Om chose to size up the code, so the Figma set should be redrawn: 44 by 44 cells with no gap (a 36 square fill inside), 14/20 text, 44 nav buttons with 16 chevrons, and a 332 wide card.
    - **Off the 4px grid:** some batch 2 Figma frames use 2px and 5px gaps. The code uses 4 (a spacing token). Fix the frames or add the tokens.
    - **Toast:** there is no `--z-toast` token. The viewport uses `--z-overlay`.

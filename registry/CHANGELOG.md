@@ -9,6 +9,9 @@
 - Table, Data table and Chart's table: numbers are in the mono font at medium weight, and semibold in a `TableFooter`. `align="end"` turns it on, and the new `numeric` prop on a cell or column decides it by itself.
 - **Segmented control looks softer:** the chosen item's edge is `--border-subtle`, where it was `--border-default`. `treatment="defined"` brings the old edge back.
 - **Badge, in dark:** the solid accent badge, which is the default, is now a light blue under dark text like every other solid color. It was a mid blue. Light is the same. It follows your theme's `--icon-accent`.
+- **Pagination and Calendar, in dark:** the current page, the selected day and both ends of a range have the same light blue under dark text, 10:1 where it was 3.4:1. Light is the same. Pagination's focus ring now has a 2px gap, so it shows around the current page.
+- **A nested checkbox is 18:** in a table, a grid, a menu or a list of options, a Checkbox with no `size` is now 18, and 24 everywhere else. Data table, ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup use the small checkbox, and the small radio beside it. Hit areas are the same. `size="default"` keeps the 24 box.
+- Data table: the checkboxes sit in the middle of their row. They were 3px high. On a coarse pointer a header with a checkbox is 48 tall, so its hit area no longer covers part of the first row's.
 - New check, `table-chart.test.mjs`: both in a real browser. `check-registry.mjs` lets a component read `--app-header-h`, which the app sets, when it has a fallback.
 
 - 41 component files now start with `"use client"`, because they crashed on a Next.js server page: Card and Button when rendered at all, Switch and Pagination because they attach a handler, Badge only as a disabled link. The other component files work without the line and stay without it.

@@ -146,7 +146,7 @@
       "group": "state",
       "text": "The current page is marked.",
       "support": "native",
-      "evidence": "pagination.tsx: isActive sets aria-current page and data-active",
+      "evidence": "pagination.tsx: isActive sets aria-current page and data-active; --icon-accent under --label-on-solid-text-on-dark, white on the accent in light and dark text on a lighter step in dark",
       "note": "Style it with the data-active attribute.",
       "rules": []
     },
