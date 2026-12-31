@@ -1,21 +1,20 @@
 ---
 name: design-ask
-version: 1.0.0
+version: 1.1.0
 author: Personify Labs
 description: >
-  Unpacks poorly written Jira or Azure DevOps tickets into design-relevant
-  framing. Use this skill whenever a designer pastes in a ticket description,
-  acceptance criteria, or any product/engineering requirement and wants to
-  understand what the actual design work is. Trigger when someone says things
-  like "can you help me understand this ticket," "what is this ticket actually
-  asking for," "decode this ticket," "unpack this AC," "what design work does
-  this require," or pastes raw ticket text and asks what to do with it. Also
-  trigger when a designer mentions they're confused about scope, unclear on
-  requirements, or trying to figure out if something is a content change vs.
-  a flow vs. a new pattern. This skill is especially useful when tickets are
-  written prescriptively (they specify a solution like "add a dropdown") instead
-  of descriptively (explaining the user need), or when acceptance criteria are
-  written from a dev/QA perspective with no design context.
+  The first step for any request to build, add or change something people will
+  see: a ticket, a brief, or one short line. Works out what is really being
+  asked, what is assumed and what is missing, then leads to vois-patterns. Also
+  unpacks Jira or Azure DevOps tickets into design-relevant framing. Trigger
+  when someone says "build this," "add this screen," "can you help me
+  understand this ticket," "decode this ticket," "unpack this AC," "what design
+  work does this require," or pastes raw ticket text or acceptance criteria.
+  Also trigger when a designer is confused about scope, unclear on
+  requirements, or unsure if something is a content change, a flow or a new
+  pattern. Especially useful when a request names a solution ("add a dropdown")
+  instead of the need behind it, or when acceptance criteria are written from a
+  dev or QA view with no design context.
 tags:
   - design
   - ux
@@ -30,9 +29,40 @@ Helps designers cut through poorly written tickets to understand what design wor
 
 ---
 
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**You are at step 1.** Give the short read below, then **open `vois-patterns`** in the same turn.
+
+A small request takes the same route and reads less at each stop. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
+
+---
+
+## Two ways to use it
+
+**Someone asks you to build, add or change something.** Give the short read, in five lines or fewer, and go on to step 2:
+
+- **The real ask:** what the person needs, without the interface words.
+- **Type of work:** one category from the list under Type of design work.
+- **Assuming:** what you are filling in yourself.
+- **Prescribed:** any control, layout or wording the request dictates, and the need it probably stands for. Leave this line out when there is none.
+
+Stop and ask only when a wrong guess would throw the work away. Otherwise say what you assume and carry on.
+
+**Someone asks what a ticket means, or how big it is.** Use the full format under Output format, and stop there. Use it too when `vois-loop` runs this skill, because the loop reads its verdict.
+
+---
+
 ## Your job
 
-When a designer pastes in a ticket, you are not designing anything. You are doing triage. Your job is to surface:
+In this step you are not designing anything. You are doing triage. Your job is to surface:
 
 1. What the ticket is actually asking for
 2. What's missing or ambiguous
@@ -46,7 +76,7 @@ Be direct. Don't pad the output. If something is unclear, say it's unclear. If a
 
 ## Output format
 
-Always produce output in this exact structure. Use the headers as written.
+For the full format, use this exact structure and the headers as written.
 
 ---
 

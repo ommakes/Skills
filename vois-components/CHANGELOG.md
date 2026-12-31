@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.90.0] - 2026-12-31
+
+### Changed
+- The build route, near the top, with `vois-tokens` as the next skill.
+
+---
+
 ## [1.87.0] - 2026-12-30
 
 ### Added

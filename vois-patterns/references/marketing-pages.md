@@ -1,5 +1,7 @@
 # Marketing Pages [PATH-G]
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 Reference for `vois-patterns`. Read this when the goal is "show people what a product or business offers before they sign up": a landing page, homepage, or product marketing page.
 
 **These are taste rules for marketing surfaces, not general laws.** They come from one reference site (america.gov) and one mockup (a local gym). They suit a short, focused page. A pricing page (`pricing-pages.md`, `[PATH-F]`), a docs page, or an app screen can break them for good reasons.

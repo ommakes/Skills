@@ -1,16 +1,32 @@
 ---
 name: vois-patterns
-description: Structural decision trees for container types, form states, table layouts, page-level patterns, and marketing feature media. Use before vois-tokens. Routes to righter skill for all microcopy (labels, errors, buttons, helpers). Use when building pages, forms, features, workflows.
-version: 1.33.0
+description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one button or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
+version: 1.34.0
 ---
 
 # Vois Patterns Skill
 
 You are building the *structure* of pages and containers for a design system. This skill defines the architectural decisions that come *before* implementation (tokens, components, styling).
 
-**Read this skill first.** After you determine structure here, read `vois-tokens` for implementation details (spacing, typography, components, tokens).
+After you determine structure here, `vois-components` picks the components, and `vois-tokens` covers implementation (spacing, typography, tokens).
 
 This skill routes to `righter` skill for all microcopy (button labels, error messages, field descriptions, helper text). Don't guess at words—follow the righter skill.
+
+---
+
+## The build route
+
+When someone asks you to build, add or change something people will see, take these steps in order. Open each skill when you reach it: load the skill, or read its `SKILL.md`. Seeing it named here does not count, and neither does reading one of its reference files.
+
+1. `design-ask`: what is really being asked, and what you are assuming.
+2. `vois-patterns`: the structure, and which extra skills this request needs.
+3. `vois-components`: which components, and which of them the project already has.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code.
+5. `righter`: go back over every word in the code you just wrote, and fix it there.
+
+**You are at step 2.** If step 1 has not run, open `design-ask` first. Pick the path, open the extra skills it needs (the table under Before You Write Anything), then **open `vois-components`** before you write any code.
+
+A small request takes the same route and reads less at each stop. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
 ---
 
@@ -45,7 +61,17 @@ This skill routes to `righter` skill for all microcopy (button labels, error mes
    If neither tool is available, just proceed with your best-fit path and note the low confidence in your own output.
 
 5. **For every word that appears in UI**, check `righter` skill. See `references/microcopy-routing.md` for the full list of what counts as copy.
-6. Then read `vois-tokens` for implementation (tokens, spacing, components).
+6. **Open the extra skills this request needs**, before you pick components:
+
+   | The request involves | Also open |
+   |---|---|
+   | A chart, a dashboard, or figures people compare | `vois-dataviz` |
+   | Sign-up, setup or a first run | `onboarding-flow` |
+   | Paying, upgrading, a trial, checkout, a referral, or bringing people back | `conversion-patterns` |
+   | Something that changes in place, moves through steps, or reports the result of an action | `references/motion.md` |
+
+7. **Open `vois-components`** and pick the components.
+8. **Open `vois-tokens`** for tokens, spacing and motion values, write the code, then finish with `righter`.
 
 ---
 
@@ -91,7 +117,7 @@ START: What is the user trying to accomplish?
          → choose one primary media treatment from claim/media structure
          → apply composable media treatment(s)
          → choose static/motion behavior
-         → read vois-components and vois-tokens for implementation
+         → open vois-components, then vois-tokens, for implementation
 
 ├─ PATH M: Compose product media inside a marketing feature block (screenshot, photo, illustration, device mockup)
 │  └─ → read references/marketing-feature-media.md           [PATH-M]
@@ -171,7 +197,7 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 - [ ] Page structure sketched (what sections, what's visible, what's hidden by role)
 - [ ] Permissions applied (hide/disable rules — see `references/permissions-and-conditional-logic.md`)
 - [ ] All copy routed to righter skill and reviewed
-- [ ] Ready to read vois-tokens for tokens, spacing, components
+- [ ] `vois-components` opened next, then `vois-tokens` for tokens and spacing
 - [ ] Mobile breakpoint behavior defined (bottom sheets vs dialogs, sidebar, rail or bottom links, etc.)
 
 ---
@@ -180,9 +206,8 @@ For exact class/style syntax (Tailwind or StyleX) and token values, see vois-tok
 
 **This skill ↔ vois-tokens:**
 
-- Read this first (what to build)
-- Then read vois-tokens (how to code it correctly)
-- vois-tokens handles tokens, spacing, components, animation, accessibility
+- Read this first (what to build), then vois-components (which pieces), then vois-tokens (how to code it correctly)
+- vois-tokens handles tokens, spacing, animation, accessibility
 - This skill handles structural decisions and microcopy routing
 
 **This skill ↔ vois-components:**

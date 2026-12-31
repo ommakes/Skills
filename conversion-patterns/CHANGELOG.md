@@ -1,5 +1,11 @@
 # Changelog: conversion-patterns
 
+## [1.1.0] - 2026-12-31
+
+### Changed
+- The build route, near the top: this skill joins after `vois-patterns` and leads to `vois-components`.
+- `onboarding-flow` owns the order of the screens and opens this skill for the levers.
+
 ## [1.0.0] - 2026-09-30
 
 **Add** | Initial release. Condition-gated paywall, checkout, retention, referral, monetization-awareness, and CTA/pricing-display patterns drawn from published A/B test case studies (abtest.design / Mobbin). 32 rules in `data/conversion-rules.json` across 6 categories, each with `lever`, `mechanism`, `condition`, `evidence`, `routes_to`, and `contradicts`. Two modes (diagnose a ticket, audit a screen) and a fixed output format that hands structure to `vois-patterns`, copy to `righter`, and instrumentation to `metrics-tagging`. `scripts/check-rule-sync.mjs` checks that rule IDs in `SKILL.md` and the JSON agree.

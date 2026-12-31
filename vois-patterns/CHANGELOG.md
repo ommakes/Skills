@@ -1,3 +1,13 @@
+## [1.34.0] - 2026-12-31
+
+### Changed
+- The build route, near the top: five skills in order, with `vois-components` as the next one. The old steps went straight to `vois-tokens` and skipped it.
+- A table of the extra skills a request can need, picked right after the path.
+- Each path file says to read `SKILL.md` first, for agents that open the file on its own.
+- The description covers small requests, such as one button or one dialog, and questions about which container fits.
+
+---
+
 ## [1.33.0] - 2026-12-30
 
 ### Added

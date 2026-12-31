@@ -1,5 +1,7 @@
 # Pricing Pages [PATH-F]
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 Reference for `vois-patterns`. Read this when the goal is "show people what it costs and help them pick a plan."
 
 **Evidence note:** Everything here comes from pattern observation across roughly 45 Mobbin screens (SaaS web, consumer web, iOS paywalls). No conversion data. Where a rule is my design judgment and not something seen in the wild, it says so. For paywall timing, placement, and test-backed claims, route to `conversion-patterns`. This file is about layout and structure only.

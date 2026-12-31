@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.5.0] - 2026-12-31
+
+### Changed
+- The build route, near the top: this skill joins after `vois-patterns` and leads to `vois-components`.
+
+---
+
 ## [1.4.0] - 2026-12-30
 
 ### Added

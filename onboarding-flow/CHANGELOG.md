@@ -4,6 +4,13 @@ All notable changes to the Onboarding Flow skill are documented here.
 
 ---
 
+## [1.3.0] — 2026-12-31
+
+### Changed
+- The build route, near the top: this skill joins after `vois-patterns`, opens `conversion-patterns` and the motion guide, and leads to `vois-components`.
+
+---
+
 ## [1.2.0] — 2026-09-26
 
 ### Added

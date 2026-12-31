@@ -1,5 +1,7 @@
 # Questionnaires `[PATH-H]`
 
+> Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
+
 Use this path when someone answers questions that another person wrote. Surveys, intake forms, assessments, and feedback forms all qualify. If the user edits their own record, use PATH-C. Dense desktop forms stay in PATH-C.
 
 Card sort is out of scope. Route it to a research tool. Copy for every state has guidance in `vois-patterns/data/questionnaire-copy.json`, default strings in the `vois-questionnaire` item, and is reviewed with the righter skill. Add a question, then send its copy to Righter for review.
