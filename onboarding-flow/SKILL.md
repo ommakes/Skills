@@ -1,6 +1,6 @@
 ---
 name: onboarding-flow
-version: 1.3.0
+version: 1.3.1
 author: Personify Labs
 description: >
   Design new onboarding flows or evaluate/critique existing ones — signup sequences, setup
@@ -45,12 +45,12 @@ When someone asks you to build, add or change something people will see, take th
 1. `design-ask`: what is really being asked, and what you are assuming.
 2. `vois-patterns`: the structure, and which extra skills this request needs.
 3. `vois-components`: which components, and which of them the project already has.
-4. `vois-tokens`: spacing, type, color and motion. Then write the code.
-5. `righter`: go back over every word in the code you just wrote, and fix it there.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
+5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
 **This skill joins after step 2**, for sign-up, setup and first-run work. It decides which screens exist and in what order. Two more to open while you are here: `conversion-patterns`, to check whether one of its levers fits this moment (none may), and `vois-patterns/references/motion.md`, because onboarding moves people from step to step. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
 
-**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
 A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
@@ -91,8 +91,8 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
    durable baseline. A competitor doing something doesn't override a rule here without a stated
    reason ("Apple does X" is not itself an argument for X).
 4. **Read the matching reference file** for the full screen-by-screen breakdown.
-5. **Route copy to righter and structure to vois** as you build each screen. Don't leave real
-   wording or structure for the end. The closing `righter` pass is a check, not a first draft.
+5. **Write real words, and route structure to vois,** as you build each screen. Never leave
+   placeholder text. Once the code is saved, `righter` checks every word in it.
 6. **Output in the New Flow format below.**
 
 ---
@@ -232,7 +232,7 @@ disagree, the JSON wins. `scripts/check-rule-sync.mjs` checks that every tagged 
 - [ ] Progress indicator defined and honest
 - [ ] Every screen has an exit except the final confirmation
 - [ ] Personalization inputs (if any) visibly reflected later in the flow
-- [ ] All copy drafted through righter (not placeholder text)
+- [ ] No placeholder text, and all copy checked through righter after the code was saved
 - [ ] All structure/spacing/components resolved through vois-patterns → vois-components → vois-tokens
 
 ---

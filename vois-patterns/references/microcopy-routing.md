@@ -41,7 +41,7 @@ Use righter skill for:
 ```
 1. You determine structure with this skill (page-templates)
 2. If a `vois_record_pattern_choice` tool is available, call it with the path ID, userGoal, and thresholdInputs
-3. For every word, check righter skill
-4. Get the exact copy from righter
-5. Then implement with vois-tokens rules (tokens, spacing, components)
+3. Implement with vois-components and vois-tokens, and write plain, specific words as you go
+4. Save the files
+5. Then open righter, check every word in them, and fix it in the code
 ```

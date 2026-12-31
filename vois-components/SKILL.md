@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. For a small change to an interface (one control or component, or a fix on a screen that already exists), run its lookup, scripts/query.mjs, instead of reading whole skills. For anything larger, use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.90.0
+version: 1.91.0
 ---
 
 # Vois Component Selection Skill
@@ -21,12 +21,12 @@ When someone asks you to build, add or change something people will see, take th
 1. `design-ask`: what is really being asked, and what you are assuming.
 2. `vois-patterns`: the structure, and which extra skills this request needs.
 3. `vois-components`: which components, and which of them the project already has.
-4. `vois-tokens`: spacing, type, color and motion. Then write the code.
-5. `righter`: go back over every word in the code you just wrote, and fix it there.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
+5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
-**You are at step 3.** If this is more than a small change and the structure is not decided yet, open `vois-patterns` first. Run the lookup below for each component before you open a reference file. When a field takes a known kind of value (an email, a date, money, an ID), open `vois-fields` once its component is picked. Then **open `vois-tokens`** before you write any code.
+**You are at step 3.** If this is more than a small change and the structure is not decided yet, open `vois-patterns` first. Run the lookup below for the components you need before you open a reference file: one plain command, with all the names in it. When a field takes a known kind of value (an email, a date, money, an ID), open `vois-fields` once its component is picked. Then **open `vois-tokens`** before you write any code.
 
-**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
 A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 
@@ -36,7 +36,7 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
 
 Do this before you write markup for any piece of UI.
 
-1. **Look in the project.** Run `node vois-components/scripts/query.mjs --local <app dir> <Name>`. It reads `components.json`, the tsconfig paths and the component folders, and finds the component by its name, by its file name, or as a wrapper that renders it, so a renamed `Btn` or an `AcmeButton` is found too. It prints the Vois packet after the project's answer. The script paths in this file start at the folder the skills are installed in. From anywhere else, such as the app's folder, put that folder in front. `inventory.mjs <app dir> <Name>` gives only the project's answer, and `--local <app dir>` alone lists every component. Read `state`:
+1. **Look in the project.** Run `node vois-components/scripts/query.mjs --local <app dir> <Name>`, or several names at once (`<Name> <Name>`). It reads `components.json`, the tsconfig paths and the component folders, and finds the component by its name, by its file name, or as a wrapper that renders it, so a renamed `Btn` or an `AcmeButton` is found too. It prints the Vois packet after the project's answer. The script paths in this file start at the folder the skills are installed in. From anywhere else, such as the app's folder, put that folder in front, written out in full. Run the command alone: no variables, loops or pipes, because many setups block those and you get no answer. `inventory.mjs <app dir> <Name>` gives only the project's answer, and `--local <app dir>` alone lists every component. Read `state`:
    - `match`: import it from the path it prints, and skip steps 2 and 3. If a wrapper is listed beside it, the project's own component comes first.
    - `ambiguous`: two or more fit equally. Ask which one the project means. Do not pick.
    - `not_found`: go on to step 2. If the output says `INCOMPLETE`, the scan did not cover the project, so search by hand before you decide it has none.
@@ -287,4 +287,4 @@ The job ids, which `scripts/check-rule-sync.mjs` checks against each job's `sour
 
 **Read `vois-tokens` after.** Once components are selected, `vois-tokens` handles tokens, spacing, animation, and accessibility implementation.
 
-**Righter for all copy.** Component labels, empty state messages, button text, error copy — all of it goes through `righter` (which calls `vois_get_microcopy` first when that tool is available). This skill says nothing about words.
+**Righter for all copy.** Component labels, empty state messages, button text, error copy — all of it is checked with `righter` once the code is saved (which calls `vois_get_microcopy` first when that tool is available). This skill says nothing about words.

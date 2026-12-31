@@ -4,6 +4,13 @@ All notable changes to the Righter skill are documented here.
 
 ---
 
+## [1.14.0] - 2026-12-31
+
+### Changed
+- This is a check on finished work. Opened before the code exists, it says to stop, write and save the code, and open it again. In the Dec 31 test, 7 of 24 builds read it before writing any code.
+
+---
+
 ## [1.13.0] - 2026-12-31
 
 ### Changed

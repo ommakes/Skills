@@ -1,5 +1,12 @@
 # Changelog: conversion-patterns
 
+## [1.1.1] - 2026-12-31
+
+### Changed
+- The route: open `righter` only after the code is saved. The lookup runs as one plain command, with `vois-components` as the fallback when it can't run.
+
+---
+
 ## [1.1.0] - 2026-12-31
 
 ### Changed

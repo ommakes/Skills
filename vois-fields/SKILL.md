@@ -1,6 +1,6 @@
 ---
 name: vois-fields
-version: 1.2.0
+version: 1.2.1
 description: >
   Rules for specialized input fields: which keyboard, autofill, stored format, check timing and privacy
   handling each kind of field needs. Use after vois-components has chosen an Input, Textarea, Select or
@@ -23,12 +23,12 @@ When someone asks you to build, add or change something people will see, take th
 1. `design-ask`: what is really being asked, and what you are assuming.
 2. `vois-patterns`: the structure, and which extra skills this request needs.
 3. `vois-components`: which components, and which of them the project already has.
-4. `vois-tokens`: spacing, type, color and motion. Then write the code.
-5. `righter`: go back over every word in the code you just wrote, and fix it there.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
+5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
 **This skill joins after step 3**, once the component for the field is picked. Then **open `vois-tokens`** and carry on from step 4. If you opened this skill first, finish here, then go to the first step above that you have not done.
 
-**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
 A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 

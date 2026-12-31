@@ -23,7 +23,7 @@ Run this in Claude Code to get the Vois skills and Righter as one plugin:
 
 Then run `/reload-plugins` or restart Claude Code. This needs Claude Code 2.1.275 or later. The plugin holds `design-ask`, `vois-patterns`, `vois-dataviz`, `vois-components`, `vois-fields`, `vois-tokens` and `righter`, plus the skills they work with: `conversion-patterns`, `onboarding-flow`, `metrics-tagging` and `design-rationale`.
 
-At the start of each session the plugin also gives Claude a few short lines that say which skill to start with. A hook does this by printing [`start/vois-route.md`](./start/vois-route.md). It prints that one file and the folder the plugin is installed in, and does nothing else. The single-skill plugins below don't have it.
+At the start of each session the plugin also gives Claude a few short lines that say which skill to start with. A hook does this by printing [`start/vois-route.md`](./start/vois-route.md). It prints that one file and the full lookup command for your machine, and does nothing else. The single-skill plugins below don't have it.
 
 Every skill in this repo is also a plugin with the skill's own name. To install only Righter:
 

@@ -305,6 +305,31 @@ test("query: the job list and a component miss both tell the model to say so whe
   assert.match(miss.out, /If nothing fits, say the skills have no rule for it, and ask the person before you build a new component\./);
 });
 
+test("query: several names in one command give one packet each, and two-word names stay whole", () => {
+  const all = loadAll();
+  const two = main(["Card", "Button"], all);
+  assert.equal(two.code, 0);
+  assert.match(two.out, /component: Card\b[\s\S]*component: Button\b/);
+  assert.equal(two.out, `${main(["Card"], all).out}\n\n${main(["Button"], all).out}`);
+  const mixed = main(["Alert", "Dialog", "Button"], all);
+  assert.match(mixed.out, /component: AlertDialog\b[\s\S]*component: Button\b/);
+  assert.equal(main(["Alert", "Dialog"], all).out, main(["AlertDialog"], all).out);
+  const json = JSON.parse(main(["Card", "Button", "--json"], all).out);
+  assert.equal(json.length, 2);
+  const miss = main(["Card", "CursorOverlay"], all);
+  assert.equal(miss.code, 3);
+  assert.match(miss.out, /component: Card\b[\s\S]*"CursorOverlay" is not a component/);
+  // none of the words is a component: one answer for the whole phrase, as before
+  assert.match(main(["flux", "capacitor"], all).out, /^"flux capacitor" is not a component/);
+  // a mode flag still can't be mixed with names
+  assert.equal(main(["Card", "Button", "--jobs"], all).code, 1);
+});
+
+test("query --local: a component neither the project nor the registry has says to ask, not to build", () => {
+  const src = readFileSync(join(ROOT, "vois-components/scripts/query.mjs"), "utf8");
+  assert.doesNotMatch(src, /or build one and record why/);
+});
+
 test("query: a packet says what it lacks", () => {
   const all = loadAll(join(ROOT, "vois-components"));
   const p = JSON.parse(main(["Meter", "--json"], all).out);
