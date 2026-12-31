@@ -11,7 +11,7 @@ import { check, facts, message } from "./end-check.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 let n = 0;
 const say = (text) => [{ type: "user", message: { content: text } }];
-const call = (name, input, { error, result } = {}) => { const id = `t${++n}`; return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } }, { type: "user", toolUseResult: result, message: { content: [{ type: "tool_result", tool_use_id: id, is_error: Boolean(error), content: error ?? "ok" }] } }]; };
+const call = (name, input, { error, result, said = "ok" } = {}) => { const id = `t${++n}`; return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } }, { type: "user", toolUseResult: result, message: { content: [{ type: "tool_result", tool_use_id: id, is_error: Boolean(error), content: error ?? said }] } }]; };
 const skill = (s) => call("Skill", { skill: `vois:${s}` });
 const lookup = (o) => call("Bash", { command: "node '/p/vois-components/scripts/query.mjs' --local . Dialog Button" }, o);
 const write = (path, content, before = null) => call("Write", { file_path: `/app/${path}`, content }, { result: { originalFile: before } });
@@ -78,7 +78,7 @@ test("the router and the loop keep their own order", () => assert.equal(steps([.
 test("extra steps for charts, onboarding, landing and pricing pages", () => {
   const built = (path, ...more) => steps([...chain(), ...more, ...write(path, SCREEN), ...skill("righter")]);
   assert.deepEqual(built("dashboard/page.tsx"), ["vois-dataviz"]);
-  assert.deepEqual(built("dashboard/page.tsx", ...skill("vois-dataviz")), ["vois-dataviz/references/decision-tree.md"]);
+  assert.deepEqual(built("dashboard/page.tsx", ...skill("vois-dataviz")), ["the chart guide in vois-dataviz"]);
   assert.equal(built("dashboard/page.tsx", ...skill("vois-dataviz"), ...call("Read", { file_path: "/p/vois-dataviz/references/decision-tree.md" })), null);
   assert.deepEqual(built("welcome/page.tsx"), ["conversion-patterns"]);
   assert.deepEqual(built("landing/hero.tsx"), ["the marketing guides"]);
@@ -92,6 +92,16 @@ const hook = (lines, extra = {}, env = {}) => {
   return spawnSync(process.execPath, [join(here, "end-check.mjs")], { input: JSON.stringify({ hook_event_name: "Stop", stop_hook_active: false, transcript_path, ...extra }), encoding: "utf8", env: { ...process.env, ...env } });
 };
 const bad = () => [...say("Build it"), ...write("page.tsx", SCREEN)];
+test("the chart guide counts as a command too, when it printed the guide", () => {
+  const tree = (o) => call("Bash", { command: "node '/p/vois-dataviz/scripts/check-spec.mjs' --tree single time" }, o), guide = "CHART GUIDE  single, time\n  CHART-Q-SINGLE  Is there a target, limit or threshold to compare it to?";
+  const built = (...more) => [...chain(), ...more, ...write("dashboard/page.tsx", SCREEN), ...skill("righter")], step = "the chart guide in vois-dataviz", no = { error: "This command requires approval" };
+  assert.equal(steps(built(...skill("vois-dataviz"), ...tree({ said: guide }))), null);
+  assert.deepEqual(steps(built(...skill("vois-dataviz"), ...tree({ said: `{ "job": "time", "forms": ["FORM-LINE"] }` }))), [step], "the older script lists form names only");
+  assert.deepEqual(steps(built(...skill("vois-dataviz"), ...tree({ error: "Exit code 1\nUnknown job: trend.\nUsage: check-spec.mjs --tree <job>" }))), [step]);
+  assert.match(why(built(...skill("vois-dataviz"), ...tree(no)), step), /blocked, not skipped/);
+  assert.deepEqual(steps(built(...tree({ said: guide }))), ["vois-dataviz"], "the guide picks the form, and the skill has the rest");
+  assert.doesNotMatch(why(built(...tree({ said: guide })), "vois-dataviz"), /get the chart guide/);
+});
 test("sends Claude back once, then lets it finish", () => {
   const r = hook(bad()); assert.equal(r.status, 0); const out = JSON.parse(r.stdout).hookSpecificOutput;
   assert.equal(out.hookEventName, "Stop"); assert.match(out.additionalContext, /5 steps were skipped/); assert.match(out.additionalContext, /query\.mjs' --local \. <Component>/);

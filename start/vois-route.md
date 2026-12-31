@@ -9,7 +9,7 @@ Before you write code, look at the project first: its screens, its components an
 - **A new screen, form, dialog or flow:** `design-ask`, `vois-patterns`, `vois-components` (then the lookup above for the components you need), `vois-tokens`. Write the code and save it. Only then open `righter`, and check every word in those files. Reading it earlier does not count.
 - **A pasted ticket or brief:** `design-ask` first, then the line that fits.
 - **Onboarding:** add `onboarding-flow` and `conversion-patterns` after `vois-patterns`.
-- **A dashboard or chart:** add `vois-dataviz` after `vois-patterns`, and walk its `references/decision-tree.md` before you pick a chart.
+- **A dashboard or chart:** add `vois-dataviz` after `vois-patterns`, and walk the chart guide it names (`references/decision-tree.md` holds all of it) before you pick a chart.
 - **A website landing page:** add the marketing guides: `marketing-pages.md` and `marketing-sections.md` in `vois-patterns/references`, `marketing-type-and-spacing.md` in `vois-tokens/references`, `marketing-copy.md` in `righter/references`.
 - **A pricing page:** add `pricing-pages.md` in `vois-patterns/references`, and `conversion-patterns`.
 - **Nothing fits:** check the project's components and the Vois registry, and try combining them. Then stop and ask before you build a new component.

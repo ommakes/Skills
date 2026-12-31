@@ -65,16 +65,18 @@ export function facts(lines) {
       for (const b of content ?? []) if (b.type === "tool_result" && pending.has(b.tool_use_id)) {
         const call = pending.get(b.tool_use_id); pending.delete(b.tool_use_id);
         const said = typeof b.content === "string" ? b.content : (b.content ?? []).map((x) => x.text ?? "").join(" ");
-        use(call, { failed: b.is_error === true, denied: b.is_error === true && DENIED.test(said), result: e.toolUseResult });
+        use(call, { failed: b.is_error === true, denied: b.is_error === true && DENIED.test(said), said, result: e.toolUseResult });
       }
     } else if (e?.type === "assistant" && Array.isArray(content)) for (const b of content) if (b.type === "tool_use") pending.set(b.id, b);
   }
   return out;
 
-  function use({ name, input: i = {} }, { failed, denied, result }) {
+  function use({ name, input: i = {} }, { failed, denied, said, result }) {
     if (name === "Bash") {
       const line = String(i.command ?? "");
       if (/query\.mjs/.test(line)) { if (denied) out.push({ t: "blocked" }); else out.push({ t: "lookup" }); } // "not found" is an answer too
+      // The chart guide as a command. An older copy of the script lists form names only, so what it printed decides.
+      if (/check-spec\.mjs\b.*--tree\b/.test(line)) { if (denied) out.push({ t: "guide blocked" }); else if (/\bCHART-[QR]-/.test(said)) out.push({ t: "file", skill: "vois-dataviz", path: "vois-dataviz/references/decision-tree.md" }); }
       const saved = [...line.matchAll(/>\s*["']?([^\s"'<>|;&]+)["']?\s*<<|<<-?\s*["']?\w+["']?\s*>\s*["']?([^\s"'<>|;&]+)/g)].map((m) => m[1] ?? m[2]).filter((path) => SCREEN.test(path) && !NOT_SCREEN.test(path));
       if (denied) { for (const path of saved) out.push({ ...writeFact(path, "", line, true), t: "refused" }); return; }
       const reads = !/^\s*(ls|wc|find)\b[^;&|\n]*$/.test(line); // only listing or counting files is not reading them
@@ -111,8 +113,11 @@ export function check(list) {
   if (big) {
     const at = writes.map((w) => w.path).join("\n");
     if (!opened("vois-patterns")) add("vois-patterns", "not opened. Open it and check the structure you built against it.");
-    if (/chart|dashboard|sparkline|trend(?!ing)/i.test(at) && !opened("vois-dataviz")) add("vois-dataviz", "not opened, and this shows data. Open it, walk `references/decision-tree.md`, and check each chart against it.");
-    else if (/chart|dashboard|sparkline|trend(?!ing)/i.test(at) && !read(/decision-tree/)) add("vois-dataviz/references/decision-tree.md", "not opened. Walk the branch for each chart, and check that its form is where you land.");
+    if (/chart|dashboard|sparkline|trend(?!ing)/i.test(at)) {
+      const guide = read(/decision-tree/), stopped = list.some((f) => f.t === "guide blocked"); // the guide is one file, or the command that prints part of it
+      if (!opened("vois-dataviz")) add("vois-dataviz", `not opened, and this shows data. Open it${guide ? "" : ", get the chart guide it names"}, and check each chart against it.`);
+      else if (!guide) add("the chart guide in vois-dataviz", stopped ? "the command was blocked, not skipped. Read `vois-dataviz/references/decision-tree.md` instead, and check that each chart's form is where you land." : "not opened. Get it the way `vois-dataviz` says, or read `references/decision-tree.md` there, and check that each chart's form is where you land.");
+    }
     if (/onboarding|welcome|get-?started|first-run/i.test(at) && !opened("conversion-patterns")) add("conversion-patterns", "not opened, and this looks like onboarding.");
     if (/landing|marketing/i.test(at) && !read(/marketing-/)) add("the marketing guides", "not opened, and this is a landing page: `vois-patterns/references/marketing-pages.md` and `marketing-sections.md`.");
     if (/pricing/i.test(at) && !read(/pricing-pages\.md/)) add("vois-patterns/references/pricing-pages.md", "not opened, and this is a pricing page.");
