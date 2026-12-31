@@ -803,7 +803,7 @@ CI runs all of these on every PR; the first three need no install, and the insta
 
 `density` is `compact` (rows 48, header 40), `balanced` (61 and 54, the default) or `spacious` (72 and 64). In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
 
-Not the same as `vois-data-table` yet, which has 14px text, a medium header over a 1px line, and rows of 48 or 64.
+`vois-data-table` keeps its own look on purpose: 14px text, a medium header over a 1px line, and rows of 48 or 64.
 
 ### `vois-chart`
 
