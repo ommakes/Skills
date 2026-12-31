@@ -31,7 +31,7 @@
             "hooks": [
               {
                 "type": "command",
-                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/start/vois-route.md\"; echo \"Here that is: ${CLAUDE_PLUGIN_ROOT}\"",
+                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/start/vois-route.md\"; echo \"Here the lookup is: node '${CLAUDE_PLUGIN_ROOT}/vois-components/scripts/query.mjs' --local . <Component>\"",
                 "timeout": 5
               }
             ]

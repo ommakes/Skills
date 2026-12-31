@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.6.0] - 2026-12-31
+
+### Changed
+- Open `references/decision-tree.md` before picking a form. The table in `SKILL.md` was called the decision tree, so agents stopped there. It is now "Which branch of the decision tree", and says what it leaves out.
+- The route: open `righter` only after the code is saved. The lookup runs as one plain command, with `vois-components` as the fallback when it can't run.
+
+---
+
 ## [1.5.0] - 2026-12-31
 
 ### Changed

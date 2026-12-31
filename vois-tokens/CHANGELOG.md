@@ -4,6 +4,14 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.71.0] - 2026-12-31
+
+### Changed
+- The last step: write and save the code first, then open `righter`.
+- The route: open `righter` only after the code is saved. The lookup runs as one plain command, with `vois-components` as the fallback when it can't run.
+
+---
+
 ## [1.70.0] - 2026-12-31
 
 ### Changed

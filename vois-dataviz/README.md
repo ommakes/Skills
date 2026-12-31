@@ -39,7 +39,7 @@ Start with `SKILL.md`. Read it after `vois-patterns` has decided that the screen
 
 ```
 vois-dataviz/
-  SKILL.md                     entry point: BUILD and REVIEW procedures, tree at a glance, quick reference
+  SKILL.md                     entry point: BUILD and REVIEW procedures, which branch of the tree, quick reference
   data/                        canonical, machine-readable (JSON wins on conflict)
     dataviz-rules.json         principles + rules
     decision-tree.json         chart selection as a graph

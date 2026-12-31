@@ -1,6 +1,6 @@
 ---
 name: conversion-patterns
-version: 1.1.0
+version: 1.1.1
 author: Personify Labs
 description: Condition-gated paywall, checkout, retention, referral, and monetization-awareness patterns sourced from published A/B test case studies (abtest.design / Mobbin). Routes structure to vois-patterns, copy to righter, and instrumentation to metrics-tagging. Use when a ticket touches paywalls, trials, checkout, upsells, streaks/habit loops, or referral flows. Not a rulebook — every entry is a single validated hypothesis, not a universal law.
 ---
@@ -14,12 +14,12 @@ When someone asks you to build, add or change something people will see, take th
 1. `design-ask`: what is really being asked, and what you are assuming.
 2. `vois-patterns`: the structure, and which extra skills this request needs.
 3. `vois-components`: which components, and which of them the project already has.
-4. `vois-tokens`: spacing, type, color and motion. Then write the code.
-5. `righter`: go back over every word in the code you just wrote, and fix it there.
+4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
+5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
 **This skill joins after step 2.** It picks the lever, not the screen. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
 
-**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
+**A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
 A new screen, form, dialog or flow takes every step. When there is nothing to build (a question, a copy fix, a review), use only the skill that answers it. If `vois-router` or `vois-loop` is running the work, follow its order instead. If a skill is not installed, say so in one line and go on.
 

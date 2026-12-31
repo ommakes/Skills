@@ -1,3 +1,12 @@
+## [1.35.0] - 2026-12-31
+
+### Changed
+- The route: open `righter` only after the code is saved. The lookup runs as one plain command, with `vois-components` as the fallback when it can't run.
+- Words are drafted while you build and checked by `righter` once the code is saved. Step 5 and `microcopy-routing.md` used to send every word there first.
+- A dashboard or chart also opens `vois-dataviz/references/decision-tree.md`.
+
+---
+
 ## [1.34.0] - 2026-12-31
 
 ### Changed

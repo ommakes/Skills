@@ -4,6 +4,13 @@ All notable changes to the Vois Fields skill are documented here.
 
 ---
 
+## [1.2.1] - 2026-12-31
+
+### Changed
+- The route: open `righter` only after the code is saved. The lookup runs as one plain command, with `vois-components` as the fallback when it can't run.
+
+---
+
 ## [1.2.0] - 2026-12-31
 
 ### Changed
