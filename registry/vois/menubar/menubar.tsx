@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Menubar. shadcn/ui's components/ui/menubar.tsx (Radix Menubar) with the same parts: Menubar, MenubarMenu,
 // MenubarTrigger, MenubarContent, MenubarItem, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem,
 // MenubarLabel, MenubarSeparator, MenubarShortcut, MenubarGroup, MenubarSub, MenubarSubTrigger,

@@ -1,3 +1,5 @@
+"use client"
+
 // Vois InputOTP. shadcn/ui's components/ui/input-otp.tsx (InputOTP, InputOTPGroup, InputOTPSlot,
 // InputOTPSeparator, built on the input-otp library) on Vois tokens, from the Figma Pin Code Input Cell
 // (1826:2365) and Pin Code (2263:3248).

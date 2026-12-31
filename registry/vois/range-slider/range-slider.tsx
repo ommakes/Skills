@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Range Slider. One track with two thumbs, for a minimum and a maximum (price, age, distance). It answers the
 // range branch of vois-components JOB-CHOOSE-ONE-FROM-OPTIONS. shadcn/ui's Slider is Radix Slider with an array value;
 // this draws the Vois Slider (vois-slider) with a second thumb and needs no library.

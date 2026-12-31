@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Slider. Two parts on a native <input type="range">, as vois-components JOB-ANSWER-SCALE-OR-RANK asks
 // ("Slider (native range)"): the browser gives the keyboard (arrows, Page Up and Down, Home, End), touch, form
 // submission and the slider role for free. shadcn/ui's Slider is Radix Slider; this replaces its look and keeps

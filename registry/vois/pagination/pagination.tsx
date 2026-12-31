@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Pagination. shadcn/ui's components/ui/pagination.tsx parts (Pagination, PaginationContent,
 // PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis), drawn as the
 // Figma Pagination (`3723:4093` in the Vois Figma file) and its Pagination Numbers set (`3723:4041`).

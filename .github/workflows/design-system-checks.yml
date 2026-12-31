@@ -198,6 +198,13 @@ jobs:
         run: npm run typecheck
       - name: The type check's own tests (misuse such as an IconButton without a label must not compile)
         run: npm run typecheck:test
+      # Nothing above runs a component as a Next.js server page does. This finds the ones that would crash there.
+      - name: Components that need "use client" have it
+        run: node scripts/check-client.mjs
+      - name: The "use client" check's own tests
+        run: node scripts/check-client.test.mjs
+      - name: Button, Badge, FieldControl and SegmentedControl with children the way a server page sends them
+        run: node scripts/server-page.test.mjs
       - name: IconButton renders its label as the name, and keeps its tooltip closed when disabled
         run: npm run icon-button:test
       - name: Spinner waits before it shows, and the Button's spinner does not

@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Card. Replaces shadcn/ui's components/ui/card.tsx with the same parts: Card, CardHeader,
 // CardTitle, CardDescription, CardAction, CardContent, CardFooter. It adds `disabled` on Card, and CardLink, for a
 // card that is itself the action target. A card with a CardLink inside draws the clickable states by itself

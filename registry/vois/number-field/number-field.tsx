@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Number Field. A number you type, step or scrub, from the Figma Numeric Stepper and Inline Stepper Input Field.
 // shadcn/ui has no number field. Not the vois-stepper item, which shows progress through the steps of a flow.
 //

@@ -59,10 +59,12 @@ The registry is hosted at `https://registry.voisdesign.com`. Add the namespace t
 Then add what you need:
 
 ```bash
-npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
+yes n | npx shadcn@4.23.0 add @vois/vois-button @vois/vois-data-table
 ```
 
-Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has one of these files, such as your own `vois-tokens.css`, shadcn asks before it overwrites it. Answer no to keep yours. In a script, pipe `yes n` into the command: with only `-y`, it stops at the question, exits 0 and installs nothing. Without the namespace, pass the full URL, for example `https://registry.voisdesign.com/r/vois-button.json`.
+Set your app up with `npx shadcn init` first. The components import `cn` from `lib/utils.ts`, which that makes and the registry does not install. If the file is missing, the build says `Can't resolve '@/lib/utils'`, and `npx shadcn@4.23.0 add utils` adds it.
+
+Each item brings the tokens, the theme and the other items it imports. You do not list them yourself. If your app already has a different version of one of these files, such as your own `vois-tokens.css` or shadcn's `button.tsx`, shadcn asks before it overwrites it. `yes n` answers no, so your files stay as they are and the rest is installed. Leave it out to answer each question yourself. A script or an agent needs it: with nobody to answer, even with `-y`, the command stops at the first question, leaves out what is left and still exits 0. Without the namespace, pass the full URL, for example `https://registry.voisdesign.com/r/vois-button.json`.
 
 To test a change that is not deployed yet, run `npm ci --ignore-scripts && npm run build`, serve `public/` on your machine, and point `@vois` at it. The dependencies inside the built files still use the hosted URL, so replace it in `public/r/*.json` first.
 
@@ -75,6 +77,8 @@ Then import them right after Tailwind, tokens first:
 @import "./styles/shape-tokens.css";
 @import "./styles/vois-theme.css";
 ```
+
+**Next.js.** Components that need the browser start with `"use client"`, so you can render any of them from a server page. Keep `"rsc": true` in `components.json`, or shadcn removes the line as it installs. A server page cannot call a function from one of those files, so use `<Button asChild><Link href="/x">Open</Link></Button>`, not `buttonVariants()`. A prop that takes a function still has to come from a client file or a server action.
 
 `vois-button` overwrites `components/ui/button.tsx`. It needs both token files, because it reads the motion tokens and `--hit-area-min`, and it needs `vois-spinner`, which it imports from `components/ui/spinner`. Add them together. `registryDependencies` can't point one local item at another until the registry has a URL. The same goes for these pairs: `vois-textarea` and `vois-input-group` import the Input's field classes (add `vois-input`), and `vois-dialog` and `vois-alert-dialog` import `vois-button`, `vois-command` imports `vois-dialog` (for `CommandDialog`), and `vois-button-group` is meant for `vois-button`. `vois-icon-button` imports `vois-button` and `vois-tooltip`. `vois-choice-card` imports from `vois-choice-list`, which composes `vois-radio-group` and `vois-checkbox`. `vois-inspector` imports `vois-collapsible`, and `vois-swatch-picker` imports the Input's field classes (add `vois-input`). `vois-combobox` imports `vois-popover`, `vois-command` and the Input's field classes (add `vois-input`).
 
@@ -744,7 +748,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 ## Adding an item
 
 1. Put its files under `vois/<item-name>/` and add the item to `registry.json`. Build inputs that are not shipped go in `source/`.
-   - For a component (`registry:ui`), list its npm packages in `dependencies` and `utils` in `registryDependencies`, and give it a `target` under `components/ui/`.
+   - For a component (`registry:ui`), list its npm packages in `dependencies`, and give it a `target` under `components/ui/`. Do not list shadcn's `utils`: it stops the install in any app whose `lib/utils.ts` differs.
    - Style it in the `.tsx` itself. Any `.css` file other than the token files is checked as a theme mapping block.
    - Every custom property it reads must be a generated token (or one it defines itself).
 2. Every file must be a type the `vois-tokens` detector reads (`.tsx`, `.jsx`, `.ts`, `.js`, `.css`, `.scss`) and pass it with no findings.
@@ -761,6 +765,8 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run syntax` (in `registry/`) | Yes (esbuild) | Parses every `.ts` and `.tsx` file under `vois/` and fails on a syntax error, with the file and line. It does not type-check. `shadcn build` copies a component without compiling it, and the other checks read it with regexes, so this is the check that catches a bracket lost in a merge |
 | `npm run syntax:test` (in `registry/`) | Yes (esbuild) | The syntax check's own tests |
 | `npm run typecheck` (in `registry/`) | Yes (TypeScript, React 19 types) | Compiles every `.ts` and `.tsx` file under `vois/` the way an app does: strict mode, `@/components/ui/*` and `@/lib/*` resolved to the registry files that install there (the harness's alias map), and shadcn's `cn` from `harness/src/lib/utils.ts`. A wrong prop, a missing export or a broken import between items fails here |
+| `node registry/scripts/check-client.mjs` and `check-client.test.mjs` | Yes (TypeScript, esbuild, React) | Every component file that would crash on a Next.js server page starts with `"use client"`. It reads each file's syntax for state, context, hooks, its own handlers and parts of client libraries, and asks the installed React and packages what works on a server. It also fails when a file with the line compares `child.type` to a component, which is always false from a server page. The second is its own tests |
+| `node registry/scripts/server-page.test.mjs` | Yes (esbuild) | Button, Badge, FieldControl and SegmentedControl rendered with children in the forms a Next.js server page sends: a child that arrives late, and a child whose type is a reference |
 | `npm run spinner:test` (in `registry/`) | Yes (esbuild) | A server render of the Spinner and a loading Button: the first render waits (invisible arc, empty status, a locked Button with no spinner yet), `delay={0}`, a bad delay and `aria-hidden`. The timers are not run. |
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |

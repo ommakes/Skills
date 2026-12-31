@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import type { AnswerValue, QuestionDef as Q } from "@/lib/questionnaire/types";
 import { copy as defaultCopy, type Copy } from "@/lib/questionnaire/copy";

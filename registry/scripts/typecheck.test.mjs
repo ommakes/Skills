@@ -31,6 +31,12 @@ test("the committed registry type-checks", () => {
   assert.ok(r.files > 40, "every component file is included");
 });
 
+// `next build` type-checks an app's own copy of each component with these types loaded, which widen some props.
+test("the committed registry type-checks with the experimental React types a Next.js app loads", () => {
+  const r = withFile('/// <reference types="react/experimental" />\n/// <reference types="react-dom/experimental" />\nexport {}\n');
+  assert.equal(r.ok, true, r.out);
+});
+
 test("correct use of IconButton and Button compiles", () => {
   const r = withFile(`${IMPORTS}export const A = () => <>
   <IconButton label="Close" icon={<svg />} />

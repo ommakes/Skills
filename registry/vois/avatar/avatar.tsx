@@ -1,3 +1,5 @@
+"use client"
+
 // Vois Avatar. Replaces shadcn/ui's components/ui/avatar.tsx (Radix Avatar) with the same parts
 // (Avatar, AvatarImage, AvatarFallback), plus `size` and optional `status` on Avatar and `variant` on AvatarFallback.
 //
@@ -128,7 +130,11 @@ function useNearViewport(lazy: boolean): [React.RefCallback<HTMLElement>, boolea
   return [setNode, near]
 }
 
-function AvatarImage({ className, src, loading, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+// src is a string only. Next.js loads React's experimental types, where an img also takes a Blob, and the preload below
+// needs an address.
+type AvatarImageProps = Omit<React.ComponentProps<typeof AvatarPrimitive.Image>, "src"> & { src?: string }
+
+function AvatarImage({ className, src, loading, ...props }: AvatarImageProps) {
   const [sentinel, near] = useNearViewport(loading === "lazy")
   const shown = useSteadySrc(near ? src : undefined)
   // Until it is near, a hidden mark over the avatar is watched, and the fallback shows (status idle, not error).

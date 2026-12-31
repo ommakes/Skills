@@ -1,3 +1,5 @@
+"use client"
+
 // Vois AvatarGroup: an identity summary, not a presence list or an interactive control.
 // Each next circle overlaps 25% of the previous circle. A subtractive 2px clearance
 // reveals the real surface, including gradients, instead of painting --border-overlap.

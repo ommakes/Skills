@@ -1,3 +1,5 @@
+"use client"
+
 // Vois AvatarUpload. A field for setting or changing a profile picture or a workspace logo, built on Vois Avatar
 // (AvatarImage, AvatarFallback) and Vois DropdownMenu.
 //

@@ -1,3 +1,5 @@
+"use client"
+
 // Vois PanelLayout. There is no shadcn/ui equivalent. It places a vois-panel beside the main area of a page
 // by the panel rules of vois-tokens references/grid.md (DS-PANEL-001 to DS-PANEL-006):
 //
