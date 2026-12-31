@@ -132,7 +132,7 @@ Copy for each state goes through `righter`. Empty and error copy examples are in
 <ChartTable config={trafficConfig} data={data} xKey="date" xLabel="Date" xFormat={formatDay} label="Visitors and signups" />
 ```
 
-Put a Chart or Table `SegmentedControl` in the card header `[DV-A11Y-004]`. The table right-aligns its numbers with tabular figures, and says "No data" for a missing one `[DV-HONEST-008]`. Tiles use proportional figures `[DV-CLARITY-009]`. In an app whose Chart has no `ChartTable`, build one from Table and the config.
+Put a Chart or Table `SegmentedControl` in the card header `[DV-A11Y-004]`. The table right-aligns its numbers, in the mono font at medium weight with tabular figures `[DS-TYPOGRAPHY-003]`, and says "No data" for a missing one `[DV-HONEST-008]`. Tiles use proportional figures `[DV-CLARITY-009]`. In an app whose Chart has no `ChartTable`, build one from Table and the config.
 
 ## Stat tile and delta
 

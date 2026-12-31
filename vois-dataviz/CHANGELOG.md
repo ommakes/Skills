@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - The table of jobs no longer has a "Default form" column. Agents took the form from it and never opened the tree. It now lists all 12 jobs, by the name the command takes.
 - `references/implementation.md` builds on the registry's new Chart (`vois-chart`): `label` for the text alternative, `format` and `dashed` in the config, `ChartTable`, `ChartSkeleton` and `ChartMessage`. It says which chart colors Vois doesn't have yet.
 - The detector skips a hex inside an attribute selector, such as `[stroke='#ccc']`.
+- Numbers in a table are in the mono font at medium weight, as `DS-TYPOGRAPHY-003` in `vois-tokens` asks. The text named only `tabular-nums`. A large figure on a tile stays in the body font (`DV-CLARITY-009`).
 
 ---
 
