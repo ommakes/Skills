@@ -6,9 +6,9 @@
 // (BHV-CARD-005, -006). The old `interactive` prop is ignored: on its own it made a card look clickable with nothing
 // to click, and with a CardLink it is no longer needed.
 //
-// From the Figma Card set (Components page, 8080:2089). All states share the surface: --bg-card,
+// From the Figma Card set (Components page, 8080:2089). All states share the surface: --bg-surface,
 // --shape-rounded corners (--radius-small-container, 12), 16 padding and 16 between sections, and the
-// 1px inner edge (--border-pretty for static cards and --border-default for linked cards), with --shadow-base (Figma's Elevation/Base).
+// 1px inner edge (--border-pretty for static cards and --border-interactive for linked cards), with --shadow-base (Figma's Elevation/Base).
 //   Static (no CardLink): a container that is not clickable. Nothing changes on hover.
 //   Linked (a CardLink inside), resting: the same look, and a pointer cursor (set on the link's layer).
 //   Hover: the edge becomes --border-state-hover and the shadow --shadow-small. In dark the fill steps up to
@@ -16,6 +16,8 @@
 //   Pressed: the edge stays --border-state-hover and the shadow goes, so the card sits flatter.
 //   Focus (CardLink has keyboard focus): a 2px --border-state-focus edge inside, with --shadow-base.
 //   Disabled: a --border-state-disabled edge, no shadow, --text-state-disabled text.
+// A Table or Data table inside lines up with the Card's text and runs its lines to the edges by itself. To change the
+// padding, set [--card-inset:...] and not a p-* class, so that the table still knows it (p-0 is understood).
 // Type: title 16/24 semibold --text-primary; description, content and footer 14/20 regular
 // --text-secondary, the same pairing as the Figma Popover.
 //
@@ -51,10 +53,13 @@ function Card({
         data-slot="card"
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--space-padding-medium)]",
-          "bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
+          "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--card-inset)]",
+          // The Card's padding, which a Table inside reads to line its text up with the Card's and run its lines to the
+          // edges. A Card with its padding taken off has none to give.
+          "[--card-inset:var(--space-padding-medium)] [&:is(.p-0,.px-0)]:[--card-inset:0px]",
+          "bg-[color:var(--bg-surface)] text-[color:var(--text-primary)]",
           "shadow-[inset_0_0_0_1px_var(--card-edge),var(--shadow-base)] [--card-edge:var(--border-pretty)]",
-          "has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
+          "has-[[data-slot=card-link]]:[--card-edge:var(--border-interactive)]",
           "transition-[box-shadow,background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
           // Linked states: a CardLink inside makes the card the target. has-* comes after hover and active, and each is
           // guarded so that disabled wins over focus, and focus wins over pressed and hover. Any CardLink in the card

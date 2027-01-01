@@ -113,10 +113,10 @@ test("the line turns the active color after a short hover, and the ring shows fr
   const read = () => inbox.evaluate((el) => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, state: el.dataset.separator }; });
   const colors = await page.evaluate(() => {
     const probe = (v) => { const d = document.createElement("div"); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-    return { rest: probe("--border-default"), active: probe("--border-state-active"), focus: probe("--border-state-focus") };
+    return { rest: probe("--border-interactive"), active: probe("--border-state-active"), focus: probe("--border-state-focus") };
   });
   const rest = await read();
-  assert.equal(rest.bg, colors.rest, "at rest the line is --border-default");
+  assert.equal(rest.bg, colors.rest, "at rest the line is --border-interactive");
   assert.equal(rest.outlineStyle, "none");
   const at = await centre(inbox);
   await page.mouse.move(at.x, at.y);

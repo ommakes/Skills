@@ -4,6 +4,37 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.74.0] - 2027-01-01
+
+### Changed
+- `DS-TABLE-019` says the sizes: a 40 header at every density, rows of 32, 44 and 56, and no row under 48 on a coarse pointer. The registry and Figma have the four size tokens now.
+- `references/data-tables.md` covers the frame around a table that stands alone: `--table-frame`, the solid fill a sticky header needs on it, why not to round it with `overflow: hidden`, and that a Card takes the frame's place.
+- `DS-TABLE-007`: a sticky header paints a solid fill.
+- `DS-A11Y-004` and `references/color.md`: the line between table rows is `--table-divider`, the same as `--border-pretty` in light and a step stronger in dark.
+
+## [1.73.0] - 2026-12-31
+
+### Changed
+- Two color tokens have clearer names. `--border-default` is now `--border-interactive`: it is the edge of something people press, type in or drag, and its old name made it look like the border to reach for first. `--bg-card` is now `--bg-surface`, which also takes the place of `--bg-foreground` (the two had the same value). The colors are the same. Every rule, reference page and example uses the new names.
+- The old names still work, as aliases in the registry's `vois-tokens.css`. Write the new ones in new code.
+- `DS-A11Y-004`: a divider never takes `--border-interactive`. One that marks a real division is `--border-subtle`, with a heading or clear space beside it.
+- `DS-SPLIT-001`: the resizable line keeps the stronger edge because people drag it. The page no longer calls it the same as any other border between two regions.
+- `DS-TOKEN-005`: shadcn's `card` points at `--bg-surface`.
+
+---
+
+## [1.72.0] - 2026-12-31
+
+### Changed
+- `DS-COMPONENT-009` knows the registry's new Table and Chart. A `TableHead` or `ChartTooltipContent` restyled where it is used gets the warning.
+- `DS-COLOR-001` skips a hex inside an attribute selector, such as `[stroke='#ccc']`. It looks for a color and sets none. The detector flagged every line of it in shadcn's own `chart.tsx`.
+- `references/data-tables.md` names `vois-table` as the simple table, and `references/hooks.md` lists `LOOKALIKE-015` and `LOOKALIKE-016` as judgment only.
+- `DS-TABLE-009` asks for the mono font at medium weight on numbers in a table, as `DS-TYPOGRAPHY-003` does. It named only `tabular-nums`.
+- New rule `DS-COMPONENT-010`: a checkbox nested in another component is the 18px compact size, and 24px on its own in a form. There is no detector: the Vois Checkbox sizes itself in tables, menus and lists of options, and whether a row you build counts as nested is a judgment.
+- `DS-A11Y-004`: a segmented control's chosen item has a `--border-subtle` edge by default. The text says what that costs in light, and when to use `--border-default`.
+
+---
+
 ## [1.71.0] - 2026-12-31
 
 ### Changed

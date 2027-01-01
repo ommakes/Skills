@@ -10,12 +10,22 @@
 // The rows share one tab stop: Up, Down, Home and End move, Enter opens, Space selects [PATH-TABLE-KEYBOARD].
 // The controls inside a row stay in the Tab order.
 //
+// The header and cells follow the Figma Table / Column Header and Table / Cell sets, as vois-table does, with 14/20 text,
+// a 40 header and rows of 44 or 56 (DS-TABLE-019). With a touch screen no row is under 48. Every line between rows is
+// --table-divider. Numbers are in the mono font, 14/20 medium (Figma's Mono Label Small).
+//
+// The header sits on a tinted, rounded frame and the rows scroll as one card inside it, as in vois-table. Inside a Card
+// the frame goes away by itself and the table runs to the Card's edges. frame={false} gives the plain table anywhere.
+//
+// `expanded` adds a chevron to the first column and opens more about a row under it, for a few extra facts
+// [PATH-TABLE-EXPAND-ROWS]. For the full record use onRowOpen with a drawer. A row can have both.
+//
 // `striped` shades every other row. A column's `preview` puts a hover card on its cells, so people can check a
 // detail before they open the record. A hover card does not open on touch, so keep the same detail in the record.
 import * as React from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { IconButton, type IconButtonProps } from "@/components/ui/icon-button"
-import { CellPreview, MiddleTruncate, useAxisLock, useTouchLock } from "@/components/ui/data-table-parts"
+import { CellPreview, MiddleTruncate, SortIcon, useAxisLock, useTouchLock } from "@/components/ui/data-table-parts"
 
 // Still exported from here, so existing imports keep working.
 export { MiddleTruncate }
@@ -36,6 +46,8 @@ export type DataColumn<T> = {
   minWidth?: number
   /** "end" for numbers. */
   align?: "start" | "end"
+  /** Sets the values in the mono font (DS-TYPOGRAPHY-003). On by default with align "end". Set it for an ID at the start, and false for right-aligned words. */
+  numeric?: boolean
 }
 
 export type DataSort = { id: string, descending: boolean }
@@ -72,6 +84,10 @@ export type DataTableProps<T> = {
   maxHeight?: string
   /** Shades every other row. */
   striped?: boolean
+  /** The tinted frame around the table. A Card turns it off by itself, because the Card is the frame there. */
+  frame?: boolean
+  /** More about a row, shown under it when its chevron is pressed. Return null for a row that has nothing more. */
+  expanded?: (row: T) => React.ReactNode
   /** One wheel gesture or swipe scrolls one axis. Turn off to keep native scrolling. */
   axisLock?: boolean
   /** Opens a row's record. The first column becomes its button, and a click on the row does the same. */
@@ -95,30 +111,58 @@ const useLayoutEffect = typeof window === "undefined" ? React.useEffect : React.
 
 const CHECK = 48
 const MIN = 120
+// Room for the sort icon and its gap beside a semibold label, on top of the column's own minimum.
+const SORT_ROOM = 8
 const STACKED = 600
 const OPEN_ICON = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
 const SKELETONS = 6
 const INTERACTIVE = "a,button,input,select,textarea,label,[role=checkbox],[role^=menuitem]"
 const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=middle-truncate-text]]:underline [&_[data-slot=middle-truncate-text]]:decoration-dotted [&_[data-slot=middle-truncate-text]]:underline-offset-4"
+// A row's color is set once, on the row: --row-fill is its base, --row-tint the see-through state laid over it. Each cell
+// paints both, so the pinned ones stay solid and always match their row.
+const ROW = "group/row [--row-tint:transparent] hover:[--row-tint:var(--bg-hover)] data-[open=true]:[--row-tint:var(--bg-hover)] data-[selected=true]:[--row-tint:var(--bg-info)]"
+const PAINT = "bg-[color:var(--row-fill)] bg-[image:linear-gradient(var(--row-tint),var(--row-tint))]"
+const PLAIN_ROW = "[--row-fill:var(--bg-surface)]"
 // Mixed from the text color, because --bg-subtle is the same as the card in the dark theme.
-const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
-// Pinned cells paint over the row, so they carry the stripe themselves. Hover, open and selected sit on top of it.
-const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
-const BAR = "h-3 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--border-default)_30%,transparent)] motion-reduce:animate-none"
+const STRIPED_ROW = "[--row-fill:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
+const BAR = "h-3 animate-pulse rounded-full bg-[color:var(--bg-recessed-strong)] motion-reduce:animate-none"
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
 
-// Pinned cells need a solid base, and the see-through row tints laid over it.
-const PINNED = "sticky bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
 const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
-const HEAD = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)] bg-[color:var(--bg-subtle)] font-medium"
-// The header over floating row actions has no background, so the column under it shows through.
-const HEAD_BARE = "sticky top-0 h-10 border-b border-[color:var(--border-pretty)]"
+// How the table looks is a set of variables on the box around the scroller, so every cell below has one class. As in
+// vois-table. --card-inset is the Card's padding (vois-card sets it).
+const PLAIN = [
+  "relative w-[calc(100%_+_var(--card-inset,0px)_*_2)] mx-[calc(var(--card-inset,0px)_*_-1)] [--table-pad:var(--card-inset,var(--space-12))] [--head-h:var(--table-header-h)]",
+  "[--table-fill:var(--bg-surface)] [--table-corner:0px] [--table-round:var(--shape-rounded)] in-data-[slot=card]:[--table-round:0px]",
+  "[--table-head-fill:var(--bg-surface)] [--table-head-tint:var(--bg-hover)] [--table-head-line:2px] [--table-end:1px] in-data-[slot=card]:[--table-end:0px]",
+].join(" ")
+// Everywhere but in a Card. The corners are concentric: the frame's less the 4 around the rows (DS-SURFACE-001).
+const FRAMED = [
+  "not-in-data-[slot=card]:rounded-[var(--shape-rounded)] not-in-data-[slot=card]:p-[var(--space-4)] not-in-data-[slot=card]:bg-[color:var(--bg-background)] not-in-data-[slot=card]:bg-[image:linear-gradient(var(--table-frame),var(--table-frame))]",
+  "not-in-data-[slot=card]:[--table-fill:transparent] not-in-data-[slot=card]:[--table-corner:calc(var(--shape-rounded)_-_var(--space-4))] not-in-data-[slot=card]:[--table-round:var(--table-corner)]",
+  "not-in-data-[slot=card]:[--table-head-fill:var(--bg-background)] not-in-data-[slot=card]:[--table-head-tint:var(--table-frame)] not-in-data-[slot=card]:[--table-head-line:0px] not-in-data-[slot=card]:[--table-end:0px]",
+].join(" ")
+// The card under the rows, as tall as the scroller less the header, so it also holds the scrollbar and the empty state.
+const PLATE = "pointer-events-none absolute inset-x-[var(--space-4)] top-[calc(var(--space-4)_+_var(--head-h))] bottom-[var(--space-4)] rounded-[var(--table-corner)] bg-[color:var(--bg-surface)] shadow-[var(--shadow-base)] in-data-[slot=card]:hidden"
+// The tint is see-through, so it lies on a solid fill and rows do not show under the header.
+const HEAD_LINE = "sticky top-0 h-[var(--head-h)] border-b-[length:var(--table-head-line)] border-[color:var(--table-divider)]"
+const HEAD = HEAD_LINE + " bg-[color:var(--table-head-fill)] bg-[image:linear-gradient(var(--table-head-tint),var(--table-head-tint))] font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]"
+// On a touch screen a row is never shorter than a finger needs (DS-A11Y-001).
+const HEIGHT = {
+  compact: "h-[var(--table-row-h-regular)] [@media(any-pointer:coarse)]:h-[var(--hit-area-coarse)]",
+  relaxed: "h-[var(--table-row-h-comfortable)]",
+}
+const LINE = "border-b border-[color:var(--table-divider)]"
+const END_LINE = "border-b-[length:var(--table-end)] border-[color:var(--table-divider)]"
+// The room a chevron takes, kept in rows that have none so the first column stays in line.
+const CHEVRON = "flex size-[var(--size-action-medium)] shrink-0 [@media(any-pointer:coarse)]:size-[var(--size-action-large)]"
+const NUMERIC = "font-[family-name:var(--font-family-mono)] font-[number:var(--font-weight-medium)] tabular-nums"
 const EDGE_START = "group-data-[more-start=true]/table:shadow-[var(--shadow-base)]"
 const EDGE_END = "group-data-[more-end=true]/table:shadow-[var(--shadow-base)]"
 
 export function DataTable<T>({
   label, rows, rowId, rowLabel, columns, density = "compact", actions, bulkActions, empty = "No results",
-  maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true, striped = false,
+  maxHeight = "min(32rem, calc(100dvh - 12rem))", axisLock = true, striped = false, frame = true, expanded,
   onRowOpen, rowHref, openId, sort: givenSort, onSortChange, loading = false, error, pagination, allRows,
 }: DataTableProps<T>) {
   const [ownSort, setOwnSort] = React.useState<DataSort>({ id: "", descending: false })
@@ -126,6 +170,8 @@ export function DataTable<T>({
   const [width, setWidth] = React.useState(0)
   const [inner, setInner] = React.useState(0)
   const [activeId, setActiveId] = React.useState("")
+  const [more, setMore] = React.useState(new Set<string>())
+  const panelId = React.useId()
   const root = React.useRef<HTMLDivElement>(null)
   const retry = React.useRef<HTMLButtonElement>(null)
   const lastFocus = React.useRef<{ id: string, index: number } | null>(null)
@@ -155,6 +201,7 @@ export function DataTable<T>({
   // Column widths. Every column gets its minimum, and spare room is shared equally. A narrow table gives the pinned
   // first column at most 60% of what the checkbox column leaves, so something is always left to scroll.
   const narrow = width > 0 && width < STACKED
+  const sorts = (column: DataColumn<T>) => !!column.compare || (!!onSortChange && !!column.sortable)
   // A narrow table has no checkboxes and no actions column. A tap selects the row, and the row's actions float at
   // its right edge [PATH-TABLE-NARROW-SELECT].
   const picks = narrow && (!!bulkActions || !!actions)
@@ -168,7 +215,7 @@ export function DataTable<T>({
   // The end column is empty space on a narrow table, there so the last column can be scrolled clear of the buttons.
   const endWidth = !endColumn ? 0 : narrow ? floatingId ? actionsWidth || (actions ? 144 : 44) : 0 : actionsWidth || 164
   const minimums = columns.map((column, index) => {
-    const minimum = column.minWidth ?? MIN
+    const minimum = (column.minWidth ?? MIN) + (sorts(column) ? SORT_ROOM : 0)
     return index === 0 && narrow ? Math.min(minimum, Math.floor((inner - checkWidth) * 0.6)) : minimum
   })
   const total = checkWidth + endWidth + minimums.reduce((sum, value) => sum + value, 0)
@@ -300,6 +347,7 @@ export function DataTable<T>({
     setIds(next)
   }
 
+  const isNumber = (column: DataColumn<T>) => column.numeric ?? column.align === "end"
   const content = (value: React.ReactNode) => typeof value === "string" ? <MiddleTruncate text={value} /> : value
 
   const open = (row: T) => {
@@ -402,8 +450,37 @@ export function DataTable<T>({
     }
   }
 
+  /** What a row's chevron shows, or nothing for a row without one. */
+  const details = (row: T) => {
+    const value = expanded?.(row)
+    return value === undefined || value === null || value === false ? null : value
+  }
+
+  /** The chevron before the first column's value [PATH-TABLE-EXPAND-ROWS]. */
+  function chevron(row: T, detail: React.ReactNode, index: number) {
+    const id = rowId(row)
+    const on = more.has(id)
+    return (
+      <span className={CHEVRON}>
+        {detail !== null && <IconButton size="icon-sm" label={"Details for " + rowLabel(row)} aria-expanded={on} aria-controls={on ? panelId + index : undefined}
+          icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            className={"transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none" + (on ? " rotate-90" : " rtl:rotate-180")}><path d="m9 6 6 6-6 6" /></svg>}
+          onClick={() => setMore(previous => {
+            const next = new Set(previous)
+            if (!next.delete(id)) next.add(id)
+            return next
+          })} />}
+      </span>
+    )
+  }
+
+  /** The first column: the chevron, if rows expand, and then its value. */
+  const leading = (row: T, detail: React.ReactNode, index: number) => expanded
+    ? <div className="flex min-w-0 items-center gap-[var(--space-8)]">{chevron(row, detail, index)}<div className="min-w-0 flex-1">{lead(row)}</div></div>
+    : lead(row)
+
   const checkbox = (row: T, index: number) => (
-    <Checkbox aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))}
+    <Checkbox size="compact" className="mx-auto flex" aria-label={'Select ' + rowLabel(row)} checked={ids.has(rowId(row))}
       // Shift-click selects a range of rows, not the text between them.
       onMouseDown={event => { if (event.shiftKey) event.preventDefault() }}
       onClick={event => toggle(index, event.shiftKey)} />
@@ -426,7 +503,7 @@ export function DataTable<T>({
     const buttons = actions?.(row)
     return (
       <div ref={node => { if (node && node.offsetWidth + 8 !== actionsWidth) setActionsWidth(node.offsetWidth + 8) }} data-floating-actions
-        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] px-1 shadow-[var(--shadow-base)]">
+        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)] px-1 shadow-[var(--shadow-base)]">
         {opens && <IconButton size="icon-sm" label={"Open " + rowLabel(row)} icon={OPEN_ICON} onClick={() => open(row)} />}
         {/* Two buttons, then the menu. With Open, the second quick action is only in the menu. */}
         {buttons?.quick.slice(0, opens ? 1 : 2).map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
@@ -440,11 +517,11 @@ export function DataTable<T>({
   const atEnd = !pagination || pagination.page * pagination.pageSize >= pagination.total || loading
 
   return (
-    <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
-      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-card)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
+    <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full font-[family-name:var(--font-family-system)] text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
+      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-surface)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
       {stacked ? (
-        <div>
-          <div className="flex flex-wrap items-center gap-3 pb-2">
+        <div className={PLAIN}>
+          <div className="flex flex-wrap items-center gap-3 px-[var(--card-inset,0px)] pb-2">
             {columns.filter(column => column.compare || (onSortChange && column.sortable)).length > 0 && (
               <label className="ml-auto flex min-h-11 items-center gap-2">Sort
                 <select value={sort.id ? sort.id + (sort.descending ? ":descending" : ":ascending") : ""} onChange={event => {
@@ -460,35 +537,43 @@ export function DataTable<T>({
           </div>
           {failure}
           {skeleton && <div aria-hidden>{Array.from({ length: SKELETONS }, (_, row) => (
-            <div key={row} data-skeleton className="space-y-2 border-b border-[color:var(--border-pretty)] p-3"><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
+            <div key={row} data-skeleton className={"space-y-2 p-3 " + LINE}><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
           ))}</div>}
-          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)]">
-            {ordered.map((row, index) => (
-              <li key={rowId(row)} {...rowProps(row, index)} className={["group/row relative flex min-h-14 items-center gap-3 border-b border-[color:var(--border-pretty)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)] data-[selected=true]:[box-shadow:inset_3px_0_0_var(--control-focus)]", OPEN, opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
+          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--table-round)] bg-[color:var(--bg-surface)]">
+            {ordered.map((row, index) => {
+              const detail = details(row)
+              const on = detail !== null && more.has(rowId(row))
+              return (
+              <li key={rowId(row)} {...rowProps(row, index)} className={[ROW, PAINT, striped && index % 2 ? STRIPED_ROW : PLAIN_ROW, LINE, "relative flex min-h-14 flex-wrap items-center gap-3 px-[var(--table-pad)] py-2 data-[selected=true]:[box-shadow:inset_3px_0_0_var(--control-focus)]", OPEN, opens || picks ? "cursor-pointer" : "", FOCUS].join(" ")}>
                 <div className="min-w-0 flex-1">
                   {pickBox(row, index)}
-                  {lead(row)}
+                  {leading(row, detail, index)}
                   {columns.slice(1).filter(column => !column.trailing).map(column => (
-                    <div key={column.id} className="min-w-0 text-[color:var(--text-secondary)]"><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
+                    <div key={column.id} className={"min-w-0 text-[color:var(--text-secondary)]" + (isNumber(column) ? " " + NUMERIC : "")}><span className="sr-only">{column.label}: </span>{previewed(row, column, content(column.cell(row)))}</div>
                   ))}
                 </div>
                 {columns.slice(1).filter(column => column.trailing).map(column => (
-                  <div key={column.id} className="shrink-0 text-right tabular-nums"><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
+                  <div key={column.id} className={"shrink-0 text-right" + (isNumber(column) ? " " + NUMERIC : " tabular-nums")}><span className="sr-only">{column.label}: </span>{previewed(row, column, column.cell(row))}</div>
                 ))}
                 {floatingId === rowId(row) && floatingActions(row)}
+                {on && <div id={panelId + index} data-row-detail className="w-full cursor-auto pb-1">{detail}</div>}
               </li>
-            ))}
+              )
+            })}
           </ul>
           {!ordered.length && !loading && !error && <div role="status" className="p-6 text-center">{empty}</div>}
         </div>
       ) : (
-      <>
+      <div data-slot="data-table-frame" className={[PLAIN, frame ? FRAMED : "", checks ? "[@media(any-pointer:coarse)]:[--head-h:var(--hit-area-coarse)]" : ""].join(" ")}>
+      {frame && <div aria-hidden className={PLATE} />}
       <div ref={scroller} role="region" aria-label={label} tabIndex={0} onScroll={updateEdges}
-        className="isolate overflow-auto bg-[color:var(--bg-card)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
+        className="relative isolate overflow-auto bg-[color:var(--table-fill)] overscroll-x-contain rounded-[var(--table-round)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
         // Scroll padding keeps a focused control out from under the pinned header and columns.
-        style={{ maxHeight, scrollPaddingTop: "2.5rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
-        <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"
-          style={{ width: Math.max(width, total) }}>
+        style={{ maxHeight, scrollPaddingTop: "var(--head-h)", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
+        <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap [--card-inset:initial]"
+          // The scroller's inside width. The outer one is wider by the scrollbar, and the table would then always
+          // scroll by that much and keep the edge of its pinned column showing.
+          style={{ width: Math.max(inner || width, total) }}>
           <colgroup>
             {checks && <col style={{ width: checkWidth }} />}
             {columns.map((column, index) => <col key={column.id} style={{ width: widths[index] }} />)}
@@ -496,8 +581,9 @@ export function DataTable<T>({
           </colgroup>
           <thead>
             <tr>
-              {checks && <th className={HEAD + " left-0 z-3 text-center"}>
-                <Checkbox ref={header} aria-label="Select all visible rows" disabled={!ordered.length}
+              {checks && <th className={HEAD + " left-0 z-3 overflow-clip"}>
+                {/* Clipped to the 40 header, so its hit area does not cover part of the first row's. On touch both are 48. */}
+                <Checkbox ref={header} size="compact" className="mx-auto flex" aria-label="Select all visible rows" disabled={!ordered.length}
                   checked={all || (shown.length ? "indeterminate" : false)}
                   onCheckedChange={() => {
                     anchor.current = null
@@ -512,20 +598,21 @@ export function DataTable<T>({
               </th>}
               {columns.map((column, index) => (
                 <th key={column.id} scope="col"
-                  className={[HEAD, "px-3", index === 0 ? "z-3 " + EDGE_START : "z-2", column.align === "end" ? "text-right" : ""].join(" ")}
+                  className={[HEAD, "px-3", index === 0 && !checks ? "pl-[var(--table-pad)]" : "", index === columns.length - 1 && !endColumn ? "pr-[var(--table-pad)]" : "", index === 0 ? "z-3 " + EDGE_START : "z-2", column.align === "end" ? "text-right" : ""].join(" ")}
                   style={index === 0 ? { left: checkWidth } : undefined}
                   aria-sort={sort.id === column.id ? sort.descending ? "descending" : "ascending" : undefined}>
-                  {column.compare || (onSortChange && column.sortable) ? (
-                    // Ascending, descending, none [PATH-TABLE-SORT].
-                    <button type="button" className="min-h-10 max-w-full cursor-pointer truncate" onClick={() =>
+                  {sorts(column) ? (
+                    // Ascending, descending, none [PATH-TABLE-SORT]. The press area is the whole header cell.
+                    <button type="button" className="inline-flex max-w-full cursor-pointer items-center gap-[var(--space-4)] align-middle before:absolute before:inset-0" onClick={() =>
                       changeSort(sort.id !== column.id ? { id: column.id, descending: false }
                         : sort.descending ? { id: "", descending: false } : { id: column.id, descending: true })}>
-                      {column.label}<span aria-hidden className="inline-block w-4">{sort.id === column.id ? sort.descending ? "↓" : "↑" : ""}</span>
+                      <span className="min-w-0 truncate">{column.label}</span>
+                      <SortIcon direction={sort.id !== column.id ? "none" : sort.descending ? "descending" : "ascending"} />
                     </button>
                   ) : <div className="truncate">{column.label}</div>}
                 </th>
               ))}
-              {endColumn && <th scope="col" className={narrow ? HEAD_BARE + " pointer-events-none right-0 z-3" : HEAD + " right-0 z-3 " + EDGE_END}><span className="sr-only">Actions</span></th>}
+              {endColumn && <th scope="col" className={narrow ? HEAD_LINE + " pointer-events-none right-0 z-3" : HEAD + " right-0 z-3 " + EDGE_END}><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -536,29 +623,37 @@ export function DataTable<T>({
             {skeleton && Array.from({ length: SKELETONS }, (_, row) => (
               <tr key={row} aria-hidden data-skeleton>
                 {Array.from({ length: columns.length + (checks ? 1 : 0) + (endColumn ? 1 : 0) }, (_, column) => (
-                  <td key={column} className={[density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-pretty)] px-3"].join(" ")}><div className={BAR} /></td>
+                  <td key={column} className={[HEIGHT[density], row === SKELETONS - 1 ? END_LINE : LINE, "px-3"].join(" ")}><div className={BAR} /></td>
                 ))}
               </tr>
             ))}
             {ordered.map((row, index) => {
               const id = rowId(row)
               const buttons = actions?.(row)
-              const cell = [density === "compact" ? "h-12" : "h-16", "border-b border-[color:var(--border-pretty)]"].join(" ")
+              const detail = details(row)
+              const on = detail !== null && more.has(id)
+              const last = index === ordered.length - 1
+              const cell = [HEIGHT[density], PAINT, on ? "" : last ? END_LINE : LINE].join(" ")
+              // The first row's outer cells round with the card under them. The scroller rounds the last row.
+              const start = index === 0 ? " rounded-tl-[var(--table-corner)]" : ""
+              const end = index === 0 ? " rounded-tr-[var(--table-corner)]" : ""
+              const fill = striped && index % 2 ? STRIPED_ROW : PLAIN_ROW
               return (
-                <tr key={id} {...rowProps(row, index)} className={["group/row hover:bg-[color:var(--bg-hover)] data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)]", opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
-                  {checks && <td className={[cell, PINNED, OPEN, "left-0 z-1 text-center", striped ? PINNED_STRIPE : ""].join(" ")}>{checkbox(row, index)}</td>}
+                <React.Fragment key={id}>
+                <tr {...rowProps(row, index)} className={[ROW, fill, opens || picks ? "cursor-pointer" : "", narrow ? PAINT : "", FOCUS].join(" ")}>
+                  {checks && <td className={[cell, "sticky left-0 z-1 overflow-clip", OPEN + start].join(" ")}>{checkbox(row, index)}</td>}
                   {columns.map((column, position) => (
                     <td key={column.id}
-                      className={[cell, "overflow-hidden px-3", position === 0 ? PINNED + " z-1 " + EDGE_START + (checks ? "" : " " + OPEN + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) + (striped ? " " + PINNED_STRIPE : "") : "", column.align === "end" ? "text-right tabular-nums" : ""].join(" ")}
+                      className={[cell, "overflow-hidden px-3", position === 0 ? "sticky z-1 " + EDGE_START + (checks ? "" : " pl-[var(--table-pad)] " + OPEN + start + (picks ? " group-data-[selected=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]" : "")) : "", position === columns.length - 1 && !endColumn ? "pr-[var(--table-pad)]" + end : "", column.align === "end" ? "text-right" : "", isNumber(column) ? NUMERIC : ""].join(" ")}
                       style={position === 0 ? { left: checkWidth } : undefined}>
                       {position === 0 && pickBox(row, index)}
-                      {position === 0 ? lead(row) : previewed(row, column, content(column.cell(row)))}
+                      {position === 0 ? leading(row, detail, index) : previewed(row, column, content(column.cell(row)))}
                     </td>
                   ))}
                   {endColumn && (narrow ? (
-                    <td className="pointer-events-none sticky right-0 z-2 border-b border-[color:var(--border-pretty)] p-0">{floatingId === id && floatingActions(row)}</td>
+                    <td className={["pointer-events-none sticky right-0 z-2 p-0", on ? "" : last ? END_LINE : LINE].join(" ")}>{floatingId === id && floatingActions(row)}</td>
                   ) : buttons && (
-                    <td className={[cell, "sticky right-0 z-1 cursor-default", PINNED, EDGE_END, striped ? PINNED_STRIPE : ""].join(" ")}>
+                    <td className={[cell, "sticky right-0 z-1 cursor-default", EDGE_END + end].join(" ")}>
                       <div ref={index === 0 ? firstActions : undefined} className="ml-auto flex w-max items-center justify-end gap-4 px-3">
                         {buttons.quick.map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
                         {buttons.more}
@@ -566,13 +661,25 @@ export function DataTable<T>({
                     </td>
                   ))}
                 </tr>
+                {on && (
+                  <tr id={panelId + index} data-row-detail className={fill}>
+                    <td colSpan={columns.length + (checks ? 1 : 0) + (endColumn ? 1 : 0)} className={"bg-[color:var(--row-fill)] p-0 whitespace-normal " + (last ? END_LINE : LINE)}>
+                      {/* It starts under the first column's value, and stays in view however far the table has scrolled sideways. */}
+                      <div className="sticky left-0 flex pt-1 pr-[var(--table-pad)] pb-4" style={{ width: inner || undefined, paddingLeft: checkWidth || undefined }}>
+                        <div className={checks ? "pl-3" : "pl-[var(--table-pad)]"}><span className={CHEVRON + " mr-[var(--space-8)] h-0! "} /></div>
+                        <div className="min-w-0 flex-1">{detail}</div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               )
             })}
           </tbody>
         </table>
         {!ordered.length && !loading && !error && <div role="status" className="sticky left-0 p-6 text-center">{empty}</div>}
       </div>
-      </>
+      </div>
       )}
       {pagination && pagination.total > 0 && !error && (
         <div className="flex flex-wrap items-center justify-end gap-3 py-2">

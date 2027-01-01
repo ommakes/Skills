@@ -48,7 +48,7 @@ export const PollResults = React.forwardRef<HTMLHeadingElement, PollResultsProps
             data-slot="poll-row"
             data-correct={row.isCorrect || undefined}
             className={cn(
-              "relative flex min-h-14 flex-col justify-center gap-[var(--space-4)] overflow-hidden rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)] px-[var(--space-16)] py-[var(--space-8)]",
+              "relative flex min-h-14 flex-col justify-center gap-[var(--space-4)] overflow-hidden rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-default)] px-[var(--space-16)] py-[var(--space-8)]",
               row.isCorrect && "border-[color:var(--border-positive)]"
             )}
           >

@@ -8,7 +8,7 @@
 //   in use    white fill (--input-focus), --border-state-active edge, and the 2px --border-state-focus ring 2px outside
 //   filled    white fill (--input-active), the functional edge again
 //   also error (aria-invalid), disabled, read-only (no box) and prefill (data-prefill="true")
-// The resting and filled edges alias --border-default (3:1 on supported surfaces). A visible label is
+// The resting and filled edges alias --border-interactive (3:1 on supported surfaces). A visible label is
 // required but does not replace the boundary. boundary="subtle" opts into a reviewed contextual alternative.
 // More contrast strengthens the light boundary; error keeps its edge even while focused.
 // The Select trigger, the Textarea and the InputGroup box take the box from here through fieldClasses.

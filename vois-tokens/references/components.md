@@ -5,6 +5,7 @@
 - **Check the manifest first.** If `<Button>`, `<AlertBanner>`, or `<DataTable>` exists, use it. Don't rebuild it. `[DS-COMPONENT-001]`
 - **Build on top of it.** Use it through its props, variants and tokens, then wrap or combine it, then add a missing feature to the component itself. Do not copy or rewrite it. When nothing fits, stop and ask before you build a new one, and say what you checked and why each did not fit. `[DS-COMPONENT-008]`
 - **Do not restyle it where you use it.** Do not change a component's color, corner radius or shadow with `className` or `style`. Use a variant or prop it already has. If none fits, propose a new variant in the component itself. Layout classes (margin, width, flex, grid) are fine. `[DS-COMPONENT-009]`
+- **A nested checkbox is the small one.** A checkbox nested in another component is the 18px compact size: in a table, a menu, a filter, a list row, a choice list or a card. A checkbox on its own, as a field in a form, is the 24px standard size. A radio is compact (18px) only where the same component can show a radio or a checkbox, so the two match. The hit area stays the same. The Vois Checkbox sets this itself in a table, a grid, a menu or a list of options. In a row or card you build, pass `size="compact"`. `[DS-COMPONENT-010]`
 - Use a typed, centralized variant-authorship mechanism for all variant styling — **Class Variance Authority (cva)** under Tailwind, composed `stylex.create()` keys under StyleX. No ad-hoc className/style ternaries. `[DS-COMPONENT-002]`
 - Use `data-slot` attributes for styling component internals — don't reach into component children with arbitrary CSS selectors. `[DS-COMPONENT-003]`
 - **New-York style** is the default for shadcn. The "default" style is deprecated. `[DS-COMPONENT-004]`
@@ -46,7 +47,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-[var(--action-primary-resting)] text-[color:var(--text-on-dark)] hover:bg-[var(--action-primary-hover)]",
         destructive: "bg-[var(--solid-negative-resting)] text-[color:var(--text-on-dark)] hover:bg-[var(--solid-negative-hover)]",
-        outline: "border border-[color:var(--border-default)] bg-[var(--action-secondary-resting)] hover:bg-[var(--action-secondary-hover)]",
+        outline: "border border-[color:var(--border-interactive)] bg-[var(--action-secondary-resting)] hover:bg-[var(--action-secondary-hover)]",
         ghost: "text-[color:var(--action-ghost-resting)] hover:bg-[var(--action-icon-hover)]",
       },
       size: {
@@ -129,7 +130,7 @@ This replaces the pattern of measuring scrollHeight in JavaScript and animating 
 
 | Control | Compact web | Standard web | Native/custom |
 | --- | --- | --- | --- |
-| Checkbox visual | 18px | 24px | 24px |
+| Checkbox visual | 18px, the default when nested `[DS-COMPONENT-010]` | 24px | 24px |
 | Radio visual | 18px | 22px | 24px |
 | Switch track | 32 × 20px | 40 × 24px | 52 × 32px |
 | Switch thumb | 14px | 18px | 28px |

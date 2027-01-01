@@ -347,7 +347,7 @@ function ControlPanelDemo({ id }: { id: (name: string) => string }) {
   const [scale, setScale] = React.useState([1, 1])
   return (
     <div className="flex flex-wrap items-center gap-10">
-      <div className="w-80 rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] px-4">
+      <div className="w-80 rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] px-4">
         <InspectorSection>
           <InspectorSectionTrigger>Shape</InspectorSectionTrigger>
           <InspectorSectionContent>

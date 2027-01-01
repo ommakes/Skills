@@ -1,3 +1,10 @@
+## [1.36.0] - 2026-12-31
+
+### Changed
+- A dashboard or chart opens `vois-dataviz` and runs its chart guide, one command that prints the branch it needs. It used to send every agent to the whole decision tree.
+
+---
+
 ## [1.35.0] - 2026-12-31
 
 ### Changed

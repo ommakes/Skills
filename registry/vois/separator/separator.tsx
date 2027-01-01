@@ -5,7 +5,8 @@
 // Horizontal is the default. A vertical one takes the height of its row (self-stretch in a flex row), or set a
 // height. `decorative` is on by default here, as in shadcn: the line has no role and screen readers skip it. Set
 // decorative={false} when the line is the only thing that shows a division, and the reader needs to hear it.
-// Decorative lines use --border-pretty. Meaningful dividers use --border-default.
+// Decorative lines use --border-pretty. Meaningful dividers use --border-subtle, one step
+// stronger and still quiet: under 3:1 in light, so give the groups a heading or space as well (DS-A11Y-004).
 import * as React from "react"
 import { Separator as SeparatorPrimitive } from "radix-ui"
 
@@ -24,7 +25,7 @@ function Separator({
       orientation={orientation}
       className={cn(
         "shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
-        decorative ? "bg-[color:var(--border-pretty)]" : "bg-[color:var(--border-default)]",
+        decorative ? "bg-[color:var(--border-pretty)]" : "bg-[color:var(--border-subtle)] contrast-more:bg-[color:var(--border-interactive)]",
         className
       )}
       {...props}

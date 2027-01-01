@@ -236,7 +236,7 @@ const walletCard = (c: CardStackCard) => cn(
   "aspect-[1.586/1] w-full p-[var(--space-padding-large)]",
   c.value === "everyday" && "bg-[color:var(--bg-always-dark)] text-[color:var(--text-on-dark)]",
   c.value === "savings" && "bg-[color:var(--bg-subtle)] text-[color:var(--text-primary)]",
-  c.value === "travel" && "border border-[color:var(--border-default)] bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
+  c.value === "travel" && "border border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] text-[color:var(--text-primary)]",
 )
 
 function WalletFace({ card }: { card: CardStackCard }) {
@@ -365,7 +365,7 @@ function TrayGrowDemo() {
   const [review, setReview] = React.useState(false)
   const [note, setNote] = React.useState("")
   return (
-    <div data-testid="tray-grow-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+    <div data-testid="tray-grow-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-pretty)]">
       <div className="flex flex-col gap-2 p-[var(--space-padding-large)]">
         <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Activity</h2>
         <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">Alex Rivera · $42.00 · Sent</p>
@@ -427,7 +427,7 @@ function TrayMoveDemo() {
   const send = React.useRef<HTMLButtonElement | null>(null)
   const [open, setOpen] = React.useState(false)
   return (
-    <div data-testid="tray-move-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+    <div data-testid="tray-move-demo" className="relative h-[480px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-pretty)]">
       <div className="flex flex-col gap-2 p-[var(--space-padding-large)]">
         <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Send to Alex Rivera</h2>
         <p className="text-[length:var(--font-size-small)] text-[color:var(--text-secondary)]">$42.00 from Everyday</p>
@@ -513,7 +513,7 @@ function SendJourney({ id }: { id: (name: string) => string }) {
 
   return (
     <SharedElementGroup id={id("journey")}>
-      <div data-testid="journey" className="relative h-[560px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-default)]">
+      <div data-testid="journey" className="relative h-[560px] w-full max-w-[390px] overflow-hidden rounded-[var(--radii-16)] border border-[color:var(--border-pretty)]">
         {screen === "home" ? (
           <div data-testid="journey-home" className="flex flex-col gap-3 p-[var(--space-padding-large)]">
             <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Activity</h2>
@@ -686,7 +686,7 @@ function SendScreen({ id }: { id: (name: string) => string }) {
     }, motionDuration.fast * 1000)
   }
   return (
-    <div data-testid="send-screen" className="mx-auto flex w-full max-w-[390px] flex-col gap-6 rounded-[var(--radii-16)] border border-[color:var(--border-default)] p-[var(--space-padding-large)]">
+    <div data-testid="send-screen" className="mx-auto flex w-full max-w-[390px] flex-col gap-6 rounded-[var(--radii-16)] border border-[color:var(--border-pretty)] p-[var(--space-padding-large)]">
       <h2 className="text-[length:var(--font-size-large)] leading-[var(--line-height-large)] [font-weight:var(--font-weight-semi-bold)]">Send money</h2>
       <div className="flex items-center gap-3">
         <Avatar size="md"><AvatarFallback>AR</AvatarFallback></Avatar>
@@ -764,7 +764,7 @@ function SendScreen({ id }: { id: (name: string) => string }) {
           <span className="text-[color:var(--text-secondary)]"><TextMorph>{phase === "sent" ? "Sent" : "Sending"}</TextMorph></span>
         </p>
       ) : null}
-      <nav aria-label="Sections" className="flex justify-around border-t border-[color:var(--border-default)] pt-[var(--space-padding-small)] text-[length:var(--font-size-tiny)]">
+      <nav aria-label="Sections" className="flex justify-around border-t border-[color:var(--border-pretty)] pt-[var(--space-padding-small)] text-[length:var(--font-size-tiny)]">
         <span aria-current="page" className="[font-weight:var(--font-weight-semi-bold)]">Send</span>
         <span data-testid="activity-tab" className="inline-flex items-center gap-[var(--space-4)] text-[color:var(--text-secondary)]">
           Activity

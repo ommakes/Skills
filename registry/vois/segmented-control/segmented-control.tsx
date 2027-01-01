@@ -10,7 +10,9 @@
 //     --radius-buttons-and-controls, 6px; the set is not a capsule).
 //   Inactive: label --text-state-resting, 16/24 medium.
 //   Active: a white indicator inset 3/3/4px, --segment-active fill,
-//     1px --border-default edge (subtle is explicit and requires review), --shadow-base (Figma's Elevation/Base style), label --text-on-light.
+//     1px --border-subtle edge, --shadow-base (Figma's Elevation/Base style), label --text-on-light. Figma's edge is
+//     --border-interactive, which read too strong at rest (FIGMA-TODO.md). In light the soft edge is under 3:1, so where the
+//     choice must be easy to see on its own, pass treatment="defined". More contrast switches to --border-aux by itself.
 //   Active focus: the indicator edge becomes 2px --segment-focus-ring.
 //   Inactive focus: the cell fills with --segment-focus-inactive and gets a 2px --segment-focus-ring ring
 //     inside it.
@@ -46,7 +48,7 @@ type SegmentedControlProps = Omit<
   "type" | "value" | "defaultValue" | "onValueChange"
 > & {
   size?: "compact" | "default" | "large"
-  /** Subtle requires verified alternative selected-state identification. Strong uses Border-Aux on tinted surfaces. */
+  /** The chosen item's edge. subtle (the default) is --border-subtle, defined is --border-interactive (3:1), strong is --border-aux, for tinted surfaces. */
   treatment?: "defined" | "subtle" | "strong"
   value?: string
   defaultValue?: string
@@ -57,7 +59,7 @@ function SegmentedControl({
   className,
   children,
   size = "default",
-  treatment = "defined",
+  treatment = "subtle",
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -109,7 +111,7 @@ function SegmentedControl({
       className={cn(
         "group/segments relative isolate inline-grid grid-flow-col auto-cols-fr h-[var(--segment-height)] w-fit items-stretch rounded-[var(--segment-radius)] bg-[color:var(--segment-inactive)]",
         "[--segment-direction:1] [&:dir(rtl)]:[--segment-direction:-1]",
-        "[--segment-edge:var(--border-default)] data-[treatment=subtle]:[--segment-edge:var(--border-subtle)] data-[treatment=strong]:[--segment-edge:var(--border-aux)] contrast-more:[--segment-edge:var(--border-aux)] contrast-more:data-[treatment=subtle]:[--segment-edge:var(--border-aux)]",
+        "[--segment-edge:var(--border-subtle)] data-[treatment=defined]:[--segment-edge:var(--border-interactive)] data-[treatment=strong]:[--segment-edge:var(--border-aux)] contrast-more:[--segment-edge:var(--border-aux)] contrast-more:data-[treatment=defined]:[--segment-edge:var(--border-aux)]",
         size === "compact" ? "[--segment-height:var(--size-28)] [--segment-inset:3px] [--segment-radius:8px] [--segment-font:var(--font-size-tiny)] [--segment-line:var(--line-height-tiny)]" :
           size === "large" ? "[--segment-height:var(--size-48)] [--segment-inset:var(--space-4)] [--segment-radius:12px] [--segment-font:var(--font-size-small)] [--segment-line:var(--line-height-small)]" :
           "[--segment-height:var(--size-36)] [--segment-inset:3px] [--segment-radius:8px] [--segment-font:var(--font-size-xsmall)] [--segment-line:var(--line-height-xsmall)]",

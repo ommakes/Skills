@@ -80,7 +80,7 @@
       "text": "An uncontrolled group defaults to its first enabled direct item when no starting value is passed.",
       "support": "native",
       "evidence": "registry/vois/segmented-control/segmented-control.tsx: the uncontrolled value starts as defaultValue or the first enabled direct item",
-      "note": "Prefer explicit defaultValue or value; controlled groups must keep one valid value. Use 2–4 equal-width items and heights 28/36/48. Defined selected edge is required unless sufficient alternative cues are verified. White knob, dark text, Base elevation in both modes.",
+      "note": "Prefer explicit defaultValue or value; controlled groups must keep one valid value. Use 2–4 equal-width items and heights 28/36/48. White knob, dark text, Base elevation in both modes.",
       "rules": []
     },
     {
@@ -183,6 +183,17 @@
       "support": "native",
       "evidence": "registry/vois/segmented-control/segmented-control.tsx: every item uses the chosen item's layout (3/3/4px inset and 12px label padding)",
       "rules": []
+    },
+    {
+      "id": "BHV-SEGMENTED-CONTROL-025",
+      "group": "state",
+      "text": "The chosen item is a white fill with a soft edge, a small shadow and darker text. With more contrast asked for, the edge is full strength.",
+      "support": "native",
+      "note": "In light the soft edge is 1.6:1 and the fill 1.1:1, under the 3:1 of DS-A11Y-004. In dark the white fill is 11:1 on the track. Pass treatment=\"defined\" (3.7:1) where people must see the choice by itself, such as a mode that changes what a save does.",
+      "evidence": "registry/vois/segmented-control/segmented-control.tsx: --segment-edge by treatment, and contrast-more",
+      "rules": [
+        "DS-A11Y-004"
+      ]
     },
     {
       "id": "BHV-SEGMENTED-CONTROL-017",

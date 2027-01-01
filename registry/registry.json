@@ -548,7 +548,7 @@
       "name": "vois-toggle-group",
       "type": "registry:ui",
       "title": "Vois Toggle Group",
-      "description": "shadcn/ui's ToggleGroup parts (Radix, single or multiple) on Vois tokens, from the Figma Toggle Group Button set: joined outline buttons with a contextual --border-subtle line or defined --border-default fallback and accent selection, --toggle-group-unselected, -hover, -selected and -disabled fills, a 2px --border-state-focus ring, and arrow keys with one tab stop.",
+      "description": "shadcn/ui's ToggleGroup parts (Radix, single or multiple) on Vois tokens, from the Figma Toggle Group Button set: joined outline buttons with a contextual --border-subtle line or defined --border-interactive fallback and accent selection, --toggle-group-unselected, -hover, -selected and -disabled fills, a 2px --border-state-focus ring, and arrow keys with one tab stop.",
       "dependencies": [
         "radix-ui"
       ],
@@ -612,7 +612,7 @@
       "name": "vois-choice-card",
       "type": "registry:ui",
       "title": "Vois Choice Card",
-      "description": "Choice cards from the Figma Radio Card and Checkbox Card sets: --bg-card, --radius-selectors, a 16/24 semibold label, a 14/20 description and an optional body, the radio or checkbox on the right, with resting, hover, active (2px --border-state-active) and focus (2px --border-state-focus) edges. Uses the ChoiceRadioGroup and ChoiceCheckboxGroup groups from vois-choice-list, and the whole card is the click target.",
+      "description": "Choice cards from the Figma Radio Card and Checkbox Card sets: --bg-surface, --radius-selectors, a 16/24 semibold label, a 14/20 description and an optional body, the radio or checkbox on the right, with resting, hover, active (2px --border-state-active) and focus (2px --border-state-focus) edges. Uses the ChoiceRadioGroup and ChoiceCheckboxGroup groups from vois-choice-list, and the whole card is the click target.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -653,7 +653,7 @@
       "name": "vois-hover-card",
       "type": "registry:ui",
       "title": "Vois Hover Card",
-      "description": "shadcn/ui's HoverCard (Radix) on the Figma Popover surface: Bg-Card with a border, a tail, 320 wide, on the overlay layer, kept inside the viewport, with a motion-token fade.",
+      "description": "shadcn/ui's HoverCard (Radix) on the Figma Popover surface: Bg-Surface with a border, a tail, 320 wide, on the overlay layer, kept inside the viewport, with a motion-token fade.",
       "dependencies": [
         "radix-ui"
       ],
@@ -731,7 +731,7 @@
       "name": "vois-popover",
       "type": "registry:ui",
       "title": "Vois Popover",
-      "description": "shadcn/ui's Popover (Radix) on the Figma Popover surface, the same as the Hover Card but opened by a click: Bg-Card with a border, a tail, 320 wide, on the overlay layer, kept inside the viewport, with a motion-token fade.",
+      "description": "shadcn/ui's Popover (Radix) on the Figma Popover surface, the same as the Hover Card but opened by a click: Bg-Surface with a border, a tail, 320 wide, on the overlay layer, kept inside the viewport, with a motion-token fade.",
       "dependencies": [
         "radix-ui"
       ],
@@ -856,7 +856,7 @@
       "name": "vois-scroll-area",
       "type": "registry:ui",
       "title": "Vois Scroll Area",
-      "description": "shadcn/ui's ScrollArea (Radix) with the Figma Scrollbar: a 16 wide transparent track and an 8 wide capsule thumb in --border-default (3:1 or more), darker on hover and drag, with an inside focus ring on the viewport.",
+      "description": "shadcn/ui's ScrollArea (Radix) with the Figma Scrollbar: a 16 wide transparent track and an 8 wide capsule thumb in --border-interactive (3:1 or more), darker on hover and drag, with an inside focus ring on the viewport.",
       "dependencies": [
         "radix-ui"
       ],
@@ -907,7 +907,7 @@
       "name": "vois-separator",
       "type": "registry:ui",
       "title": "Vois Separator",
-      "description": "shadcn/ui's Separator (Radix) on Vois tokens: a 1px line in --border-default, horizontal or vertical, decorative by default.",
+      "description": "shadcn/ui's Separator (Radix) on Vois tokens: a 1px line in --border-pretty, or --border-subtle when it marks a real division, horizontal or vertical, decorative by default.",
       "dependencies": [
         "radix-ui"
       ],
@@ -1053,7 +1053,7 @@
       "name": "vois-resizable",
       "type": "registry:ui",
       "title": "Vois Resizable",
-      "description": "shadcn/ui's Resizable (react-resizable-panels) on Vois tokens: a Group of Panels split by a Separator that a pointer drags and the arrow keys move, with a visible --border-default line, a grip, and a focus ring. Not the vois-panel-layout item, which places one side panel by the DS-PANEL rules.",
+      "description": "shadcn/ui's Resizable (react-resizable-panels) on Vois tokens: a Group of Panels split by a Separator that a pointer drags and the arrow keys move, with a visible --border-interactive line, a grip, and a focus ring. Not the vois-panel-layout item, which places one side panel by the DS-PANEL rules.",
       "dependencies": [
         "react-resizable-panels"
       ],
@@ -1465,6 +1465,45 @@
           "path": "vois/questionnaire/question-engine.d.ts",
           "type": "registry:lib",
           "target": "lib/questionnaire/question-engine.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "vois-table",
+      "type": "registry:ui",
+      "title": "Vois Table",
+      "description": "shadcn/ui's Table on Vois tokens, from the Figma Table / Cell and Table / Column Header sets: a simple, readable table in three densities, with sortable headers, right-aligned numbers in the mono font, selected rows, a sticky header, and rows that stack on a narrow screen. For bulk actions, pinned columns or paging, use vois-data-table.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/table/table.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-chart",
+      "type": "registry:ui",
+      "title": "Vois Chart",
+      "description": "shadcn/ui's Chart (Recharts) on Vois tokens: a frame with a text alternative, a shared tooltip and legend that read one config, the same data as a table, and loading, empty and failed states in the same frame. Adds the recharts package. Vois has no chart color tokens yet, so set chart-1 to chart-8 in your app for more than one series.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-table.json"
+      ],
+      "files": [
+        {
+          "path": "vois/chart/chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/chart.tsx"
         }
       ]
     },

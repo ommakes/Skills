@@ -4,7 +4,7 @@
 // Flagged: a palette step named as a value: `var(--blue-9)`, Tailwind v4's `bg-(--blue-9)` and
 // `bg-[color:var(--blue-9)]`, a style object string, a CSS declaration, a bare name in a string.
 // Not flagged: the palette defining itself (`--blue-9: oklch(...)`) and a custom property that aliases a step
-// (`--bg-card: var(--white)`, `"--accent": "var(--blue-9)"`, Tailwind's `[--accent:var(--blue-9)]`). Aliasing is how
+// (`--bg-surface: var(--white)`, `"--accent": "var(--blue-9)"`, Tailwind's `[--accent:var(--blue-9)]`). Aliasing is how
 // the layers are built, so a token file or a theme block passes as it is. Comments are skipped.
 // Known gaps: because aliasing passes everywhere, a step can be laundered through a custom property, a component's
 // own (style={{ "--x": "var(--blue-9)" }}, then var(--x)) or a Tailwind theme alias (@theme { --color-blue-9:

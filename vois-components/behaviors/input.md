@@ -57,7 +57,7 @@ A single line field for a value the person types, such as a name, an email or a 
 
 ## Accessibility
 
-- **BHV-INPUT-012** `supply` The field is named by a visible label that stays visible. A placeholder is not a label. Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-default boundary on every input; a visible label does not substitute for contrast. (DS-A11Y-006, DS-A11Y-004)
+- **BHV-INPUT-012** `supply` The field is named by a visible label that stays visible. A placeholder is not a label. Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-interactive boundary on every input; a visible label does not substitute for contrast. (DS-A11Y-006, DS-A11Y-004)
 - **BHV-INPUT-013** `supply` Helper and error text are linked with aria-describedby, and a failed field sets aria-invalid. FieldControl wires both. Without it, pass them yourself. (DS-A11Y-031)
 - **BHV-INPUT-014** `supply` The error is announced when it appears, and says what is wrong in words, not by color alone. FieldError uses role=alert. righter owns the wording. (DS-A11Y-009, DS-A11Y-017)
 

@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.71.0
+version: 1.74.0
 ---
 
 # Vois Tokens Skill
@@ -161,6 +161,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Checked component manifest before building anything new `[DS-COMPONENT-001]`
 - [ ] Built on existing components: used, wrapped or extended, not copied `[DS-COMPONENT-008]`
 - [ ] No color, corner radius or shadow changed on a component where it is used: a variant that exists, or a new one proposed `[DS-COMPONENT-009]`
+- [ ] A checkbox inside a table, menu, filter, list row or card is the compact 18px one `[DS-COMPONENT-010]`
 - [ ] Variants used semantically, not just defaulted `[DS-COMPONENT-006]`
 - [ ] cva used for variant logic `[DS-COMPONENT-002]`
 - [ ] Modals use `inert` on background content `[DS-MODAL-001]`

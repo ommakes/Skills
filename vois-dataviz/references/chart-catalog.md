@@ -98,7 +98,7 @@ Every form, with its job, when to use it, when not to, baseline, limits, color j
 - **Use when:** Exact lookup, many columns, more than about 7 meaningful classes, or the table twin of any chart. Pivot tables let analysts regroup rows, columns and values.
 - **Avoid when:** The reader needs the shape, not the numbers.
 - **Baseline:** n/a
-- **Limits:** Right-align numbers, tabular-nums, sort and search past about 25 rows, sticky header. Inline bars or sparklines are welcome.
+- **Limits:** Right-align numbers, in the mono font at medium weight with tabular-nums, sort and search past about 25 rows, sticky header. Inline bars or sparklines are welcome.
 - **Color job:** none · **Audience:** general · **Fit:** core
 - **Build:** Table or DataTable (see vois-components JOB-DISPLAY-DATA).
 - **Accessibility:** Real table semantics: th scope, caption.

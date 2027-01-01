@@ -10,17 +10,17 @@ How token definitions and global setup are structured depends on the project's s
 
 /* Token definitions: the Vois tokens, in :root and .dark (see [DS-TOKEN-003]) */
 :root {
-  --bg-card: var(--white);
+  --bg-surface: var(--white);
   --radius-input: var(--radii-6);
   --space-padding-small: var(--space-12);
 }
 .dark {
-  --bg-card: var(--warm-gray-11);
+  --bg-surface: var(--warm-gray-11);
 }
 
 /* Names Tailwind makes utilities from */
 @theme inline {
-  --color-card: var(--bg-card);
+  --color-card: var(--bg-surface);
 }
 
 /* Global base */

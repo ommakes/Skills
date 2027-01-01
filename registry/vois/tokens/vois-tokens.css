@@ -21,7 +21,7 @@
   --action-icon-disabled: oklch(0.9128 0 0 / 0);
   --action-icon-focus: var(--white);
   --action-icon-hover: var(--bg-hover);
-  --action-icon-outlined-border: var(--border-default);
+  --action-icon-outlined-border: var(--border-interactive);
   --action-icon-outlined-border-disabled: var(--border-state-disabled);
   --action-icon-outlined-border-pressed: var(--border-transparent);
   --action-icon-outlined-disabled: var(--gray-2);
@@ -100,10 +100,10 @@
   --bg-always-light: var(--white);
   --bg-aux: var(--black);
   --bg-background: var(--warm-gray-2);
-  --bg-card: var(--white);
+  --bg-card: var(--bg-surface);
   --bg-default: var(--white);
   --bg-disabled: var(--gray-3);
-  --bg-foreground: var(--white);
+  --bg-foreground: var(--bg-surface);
   --bg-hover: var(--black-a1);
   --bg-info: var(--blue-3);
   --bg-negative: var(--tomato-2);
@@ -116,6 +116,7 @@
   --bg-recessed: var(--black-a0-5);
   --bg-recessed-strong: var(--black-a2);
   --bg-subtle: var(--warm-gray-1);
+  --bg-surface: var(--white);
   --black: oklch(0.1684 0 0);
   --black-a0: oklch(0 0 0 / 0);
   --black-a0-5: oklch(0 0 0 / 0.016);
@@ -181,8 +182,9 @@
   --blurple-a9: oklch(0.6215 0.2116 283.25 / 0.996);
   --border-accent: var(--blue-10);
   --border-aux: var(--black);
-  --border-default: var(--gray-6);
+  --border-default: var(--border-interactive);
   --border-info: var(--blue-10);
+  --border-interactive: var(--gray-6);
   --border-negative: var(--tomato-9);
   --border-notice: var(--yellow-9);
   --border-on-dark: var(--white);
@@ -192,7 +194,7 @@
   --border-pretty: var(--gray-3);
   --border-state-active: var(--blue-10);
   --border-state-disabled: var(--gray-4);
-  --border-state-filled: var(--border-default);
+  --border-state-filled: var(--border-interactive);
   --border-state-focus: var(--blue-11);
   --border-state-hover: var(--gray-7);
   --border-subtle: var(--black-a4);
@@ -208,7 +210,7 @@
   --chip-pressed: oklch(1 0 0);
   --chip-resting: oklch(1 0 0);
   --control-aux: var(--black);
-  --control-border: var(--border-default);
+  --control-border: var(--border-interactive);
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
@@ -387,7 +389,7 @@
   --icon-subtle: var(--gray-7);
   --icon-transparent: var(--black-a6);
   --input-active: var(--bg-default);
-  --input-border: var(--border-default);
+  --input-border: var(--border-interactive);
   --input-disabled: var(--bg-disabled);
   --input-focus: var(--bg-default);
   --input-hover: var(--bg-default);
@@ -802,11 +804,17 @@
   --switch-off: var(--bg-recessed);
   --switch-on: var(--base-accent-solid);
   --switch-oncolor: var(--icon-on-dark);
-  --switch-outline: var(--border-default);
+  --switch-outline: var(--border-interactive);
   --tab-disabled: var(--gray-1);
   --tab-hover: var(--gray-2);
   --tab-resting: var(--white);
   --tab-selected: var(--gray-12);
+  --table-divider: var(--gray-3);
+  --table-frame: var(--black-a2);
+  --table-header-h: 40px;
+  --table-row-h-comfortable: 56px;
+  --table-row-h-dense: 32px;
+  --table-row-h-regular: 44px;
   --text-accent: var(--blue-11);
   --text-auxiliary: var(--white);
   --text-hint: var(--gray-8);
@@ -949,7 +957,7 @@
 }
 @media (prefers-contrast: more) {
   :root {
-    --border-default: var(--gray-7);
+    --border-interactive: var(--gray-7);
   }
 }
 .dark {
@@ -966,7 +974,7 @@
   --action-icon-disabled: oklch(0.2768 0 0 / 0);
   --action-icon-focus: var(--gray-9);
   --action-icon-hover: var(--bg-hover);
-  --action-icon-outlined-border: var(--border-default);
+  --action-icon-outlined-border: var(--border-interactive);
   --action-icon-outlined-border-disabled: var(--border-state-disabled);
   --action-icon-outlined-border-pressed: var(--border-transparent);
   --action-icon-outlined-disabled: var(--white-a4);
@@ -1033,10 +1041,10 @@
   --bg-always-light: var(--white);
   --bg-aux: var(--white);
   --bg-background: var(--warm-gray-12);
-  --bg-card: var(--warm-gray-11);
+  --bg-card: var(--bg-surface);
   --bg-default: var(--warm-gray-12);
   --bg-disabled: var(--gray-8);
-  --bg-foreground: var(--warm-gray-11);
+  --bg-foreground: var(--bg-surface);
   --bg-hover: var(--white-a2);
   --bg-info: var(--blue-a3);
   --bg-negative: var(--tomato-a4);
@@ -1049,6 +1057,7 @@
   --bg-recessed: var(--white-a1);
   --bg-recessed-strong: var(--white-a4);
   --bg-subtle: var(--warm-gray-11);
+  --bg-surface: var(--warm-gray-11);
   --black-a1: oklch(0 0 0 / 0.039);
   --black-a10: oklch(0 0 0 / 0.8);
   --black-a11: oklch(0 0 0 / 0.898);
@@ -1087,8 +1096,9 @@
   --blurple-a9: oklch(0.7869 0.1018 283.81 / 0.765);
   --border-accent: var(--blue-7);
   --border-aux: var(--white);
-  --border-default: var(--gray-5);
+  --border-default: var(--border-interactive);
   --border-info: var(--blue-7);
+  --border-interactive: var(--gray-5);
   --border-negative: var(--tomato-6);
   --border-notice: var(--yellow-5);
   --border-on-dark: var(--white);
@@ -1098,14 +1108,14 @@
   --border-pretty: var(--white-a2);
   --border-state-active: var(--blue-8);
   --border-state-disabled: var(--gray-9);
-  --border-state-filled: var(--border-default);
+  --border-state-filled: var(--border-interactive);
   --border-state-focus: var(--blue-8);
   --border-state-hover: var(--gray-4);
   --border-subtle: var(--white-a4);
   --border-transparent: var(--white-a1);
   --calendar-text-outside: var(--white-a7);
   --control-aux: var(--white);
-  --control-border: var(--border-default);
+  --control-border: var(--border-interactive);
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
@@ -1182,7 +1192,7 @@
   --icon-subtle: var(--gray-5);
   --icon-transparent: var(--white-a4);
   --input-active: var(--white-a2);
-  --input-border: var(--border-default);
+  --input-border: var(--border-interactive);
   --input-disabled: var(--bg-disabled);
   --input-focus: var(--white-a3);
   --input-hover: var(--white-a2);
@@ -1438,11 +1448,13 @@
   --switch-off: var(--bg-recessed);
   --switch-on: var(--base-accent-solid);
   --switch-oncolor: var(--icon-on-light);
-  --switch-outline: var(--border-default);
+  --switch-outline: var(--border-interactive);
   --tab-disabled: var(--white-a2);
   --tab-hover: var(--white-a2);
   --tab-resting: var(--black);
   --tab-selected: var(--white);
+  --table-divider: var(--white-a3);
+  --table-frame: var(--white-a3);
   --text-accent: var(--blue-6);
   --text-auxiliary: var(--black);
   --text-hint: var(--gray-4);

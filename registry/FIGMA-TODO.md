@@ -1,5 +1,52 @@
 # Figma to-do
 
+## Renamed in Figma (December 31, 2026)
+
+Done in **Vois Core** and in **Personify Design System**, which has its own copies. Both were renamed in place, so every layer stays connected. Neither library is published yet.
+
+- `System/Border/Border-Default` is `System/Border/Border-Interactive` (`--border-interactive`), and `System/Surface/Bg-Card` is `System/Surface/Bg-Surface` (`--bg-surface`). Values are the same.
+- `Deprecated/Border-Default` and `Deprecated/Bg-Card` are new, hidden from publishing, and point at the new names, as `Deprecated/Gray-5-5` does. They keep the old CSS names in the export.
+- `System/Surface/Bg-Foreground` now points at Bg-Surface. No layer uses it in either file. **Left to do:** hide it or delete it. If it is deleted, move `--bg-foreground` to `add` in `figma-pending.json`, so the old name keeps working in code.
+- **Left to do:** the softer lines are in code only. In Figma, bind the unfinished line of Stepper Line (`1181:2240`) to `Border-Subtle`; it is on an old color with no code name. Menu List Divider (`2687:4536`) is filled with `Border-Interactive`, and a divider is not a control, so rebind it to `Border-Pretty`.
+
+## Table and Chart (added December 31, 2026)
+
+What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
+
+- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-surface` for the surface. It has no colors for several series.
+- **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-surface`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
+- **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. Table / Slotted shows them, set by hand on each cell. A Number option on Table / Cell would do it.
+- **A 14px cell.** Data table has 14/20 text. Table / Cell and Table / Column Header have 16/24 only, and Table / Slotted sets the 14 styles by hand.
+- **No chart component** in Figma yet.
+
+## Table frame, sizes and lines: done in Figma (January 1, 2027)
+
+Versions were saved before and after. The six variables are in `source/figma-export.json`, added by hand, not by a full re-export.
+
+- **New variables:** `Component/Table/Frame` and `Component/Table/Divider`, and `Semantic/Table/table-header-h`, `table-row-h-dense`, `table-row-h-regular` and `table-row-h-comfortable` in Size. `Component/Table/Resting` now points at the card surface in both modes, as code does.
+- **Table / Cell** (`9920:2073`) is 32, 44 and 56, and **Table / Column Header** (`9921:2063`) is 40 at every density. Both use `Component/Table/Divider` for lines and the 18px checkbox.
+- **Table / Interactive Row** (`8475:1147`) is 44 and 56. Its lines, and those of Table / State, Table / Stacked Row and DataTable / Phone, are soft.
+- **Table / Slotted** is now a set (`9966:13019`) with Frame On and Off, built from the new cell and header, with an expanded row. Examples beside it show it in a Card and in dark.
+
+## Segmented control and Badge (December 31, 2026)
+
+- **Segments, selected edge.** `Border-Interactive` in Figma, `Border-Subtle` in code, because it read too strong at rest. In light the soft edge is 1.6:1 against the white fill, so the choice shows by fill, shadow and text color together. Rebind it to match, or keep a stronger option beside it.
+- **Solid accent label in dark.** Code uses `Icon/Accent`: `Blue-10` in light, as before, and `Blue-7` in dark, 10:1 under dark text. `Base/Accent Solid` is `Blue-9` in dark, 5.1:1. If the Status Label's accent is bound to `Base/Accent Solid`, rebind it.
+
+## Pagination and Calendar (December 31, 2026)
+
+- **The current page and the selected day in dark.** Code uses `Icon/Accent` under dark text, the pair of the solid accent label: `Blue-10` with white in light, `Blue-7` with dark text in dark (10:1). Figma has white on a mid blue in both: `Action-Icon-Selected` in Pagination Numbers, `Select-Solid-Active` in Date Picker Dates. Rebind the Active and Selected variants.
+
+## Nested checkboxes (December 31, 2026)
+
+A checkbox inside another component is 18 in code (`DS-COMPONENT-010`), the size of `Checkbox / Compact` (`8598:5119`). These still nest the 24 `Checkbox` (`331:2153`). Swap the instance:
+
+- **Tables:** the older Table / Column Check Header (`580:1583`), Table / Cell Checkbox (`584:1478`), Table / Cell Checkbox-Zebra (`584:1477`), Table Header (`3712:3667`), Table Row (`5065:5069`) and Table (`3724:4455`).
+- **Choices:** Checkbox Select (`3931:3975`) and Checkbox Card (`5839:5184`). Radio Select (`3481:3877`) and Radio Card (`5839:5169`) take `Radio / Compact` (`8598:5152`), so the two match.
+- **Menus:** Dropdown Menu (`6609:8499`), Menu List Object (`2812:4779`) and Platforms Menu (`4714:7649`). In code a menu shows a check mark with no box.
+
+Checkbox Group (`3933:4311`) follows Checkbox Select. The other Checkbox Group (`6193:35742`) is a field in a form and keeps 24.
+
 ## Colors synced from Figma (December 30, 2026)
 
 - `--action-link-active`: `Blue-10` in Figma, `Blue-11` in code in light, so the Alert's Action link passes 4.5:1 on the tinted fills.
@@ -318,7 +365,7 @@ The five variables below were changed in the Vois Figma file (variable aliases o
    - **No Figma design:** Collapsible. It has no visual of its own, so there is nothing to build.
    - **The z-index ladder put overlays under the modal. Fixed in 0.8.1.** Figma now has `--z-modal` 1300, `--z-dropdown` 1400 and `--z-overlay` 1500 (export checksum `7e6728b4`, 880 tokens), so a menu, select, hover card or tooltip opened from inside a Dialog shows above it. It was 1000, 1200 and 1300 before.
 9. **Batch 2 findings (2026-11-24).**
-   - **Pagination:** the active page is `--select-solid-active` with `--text-on-dark`. Dark theme: white on `--blue-9` is about 3.5:1 (light is 5.4:1). Pick a darker fill or a different text token.
+   - **Pagination:** the active page is white on a mid blue in dark, about 3.4:1. Code changed on December 31, 2026 (see Pagination and Calendar at the top).
    - **Calendar:** Figma cells are 19 by 24 with 10/12 text, which fails `DS-A11Y-001`. Om chose to size up the code, so the Figma set should be redrawn: 44 by 44 cells with no gap (a 36 square fill inside), 14/20 text, 44 nav buttons with 16 chevrons, and a 332 wide card.
    - **Off the 4px grid:** some batch 2 Figma frames use 2px and 5px gaps. The code uses 4 (a spacing token). Fix the frames or add the tokens.
    - **Toast:** there is no `--z-toast` token. The viewport uses `--z-overlay`.

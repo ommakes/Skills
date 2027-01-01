@@ -12,7 +12,9 @@
 //   negative, outline is outline gray (each unless `color` says otherwise).
 //   color: the 16 Figma hues (aqua ... yellow), or a status: info, positive, warning, negative, neutral,
 //     accent, aux. A status follows the Figma Status Label: soft is --label-<status> with
-//     --text-<status>, outline is a --border-<status> edge, solid is --base-<status>. aux is
+//     --text-<status>, outline is a --border-<status> edge, solid is --base-<status>. Solid accent
+//     is --icon-accent: the accent itself in light, and in dark a lighter step of it under dark text, as every other
+//     solid color is. --base-accent-solid stays a mid blue in dark. aux is
 //     --label-aux, black on light pages and white on dark, for a badge on a strong color.
 //   size: default is the Figma Label, 20 tall with 12/16 medium text; lg is the Figma Status Label,
 //     24 tall with 14/20 semibold text.
@@ -85,7 +87,7 @@ const badgeVariants = cva(
         warning: "[--badge-solid:var(--base-notice)] [--badge-on-solid:var(--label-on-solid-text-on-light)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-light)] [--badge-soft:var(--label-warning)] [--badge-outline:var(--border-notice)] [--badge-text:var(--text-notice)] [--badge-icon:var(--text-notice)]",
         negative: "[--badge-solid:var(--base-negative)] [--badge-on-solid:var(--label-on-solid-text-on-dark)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-dark)] [--badge-soft:var(--label-negative)] [--badge-outline:var(--border-negative)] [--badge-text:var(--text-negative)] [--badge-icon:var(--text-negative)]",
         neutral: "[--badge-solid:var(--label-solid-gray)] [--badge-on-solid:var(--label-on-solid-text-on-dark)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-dark)] [--badge-soft:var(--label-neutral)] [--badge-outline:var(--label-outline-gray)] [--badge-text:var(--text-state-resting)] [--badge-icon:var(--text-state-resting)]",
-        accent: "[--badge-solid:var(--base-accent-solid)] [--badge-on-solid:var(--label-on-solid-text-on-dark)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-dark)] [--badge-soft:var(--label-accent)] [--badge-outline:var(--border-accent)] [--badge-text:var(--text-accent)] [--badge-icon:var(--icon-accent)]",
+        accent: "[--badge-solid:var(--icon-accent)] [--badge-on-solid:var(--label-on-solid-text-on-dark)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-dark)] [--badge-soft:var(--label-accent)] [--badge-outline:var(--border-accent)] [--badge-text:var(--text-accent)] [--badge-icon:var(--icon-accent)]",
         aux: "[--badge-solid:var(--label-aux)] [--badge-on-solid:var(--label-on-solid-text-on-dark)] [--badge-on-solid-icon:var(--label-on-solid-icon-on-dark)] [--badge-soft:var(--label-aux)] [--badge-outline:var(--label-aux)] [--badge-text:var(--label-on-solid-text-on-dark)] [--badge-icon:var(--label-on-solid-icon-on-dark)]",
       },
       size: {

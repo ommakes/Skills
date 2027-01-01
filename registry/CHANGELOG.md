@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **Table and Data table look different:** a table that stands alone sits on a tinted, rounded frame. The header and totals are on the frame, with no strong line under the header, and the rows are one rounded card. `frame={false}` brings the plain table back.
+- **Table in a Card:** the frame goes away by itself, the lines run to the Card's edges, and the first column lines up with the Card's title. Card now sets `--card-inset`, its padding, which the table reads. If you change a Card's padding with a class other than `p-0` or `px-0` and it holds a table, set `[--card-inset:...]` instead.
+- **Rows are shorter:** 32, 44 and 56 in Table (they were 48, 61 and 72) and 44 and 56 in Data table (48 and 64), with a 40 header. Text is the same size. With a touch screen no row is under 48. In a compact Table a checkbox's hit area stops at the edge of its row.
+- New tokens: `--table-frame`, `--table-divider`, `--table-header-h`, `--table-row-h-dense`, `--table-row-h-regular` and `--table-row-h-comfortable`. All six are in Figma.
+- Table and Data table, in dark: the line between rows is a step stronger, because it almost disappeared. Light is the same.
+- Data table: new `expanded`. It adds a chevron to the first column and shows more about a row under it.
+- Table and Data table: a row's color is set in one place, and every cell, pinned ones too, follows it. Nothing looks different.
+- **Two tokens renamed, same colors:** `--border-default` is now `--border-interactive`, and `--bg-card` is now `--bg-surface`, which also takes over from `--bg-foreground`. The old names stay in `vois-tokens.css` as aliases, so installed components and your own CSS keep working. If your app sets `--border-default` or `--bg-card` to its own color, set the new name too, because new components read that one.
+- New components also work beside a `vois-tokens.css` from before the rename: each published file names the old token as a backup, `var(--border-interactive,var(--border-default))`. `scripts/old-names.mjs` writes them in after the build, and the source files don't have them.
+- **Softer lines at rest:** the gray of a control is now only on things you press, type in or drag. Separator with `decorative={false}` and the Stepper's line to a step that isn't done are `--border-subtle`. The Data table's loading bars are a fill, `--bg-recessed-strong`, the same as Chart's. Glass menus and dialogs where the glass can't show, the poll result rows, the survey battery's items and the cut-off line in a ranking are `--border-pretty`. With more contrast turned on, Separator and Stepper keep the stronger line.
+- New: Table (`vois-table`), a simple table from the Figma Table / Cell and Table / Column Header sets: three densities, sortable headers, selected rows, a sticky header, and rows that stack in a narrow space. It has shadcn's part names and takes the place of its `table.tsx`.
+- New: Chart (`vois-chart`), shadcn's Chart over Recharts on Vois tokens. It needs a text alternative, keeps the focus ring, and adds a table view and loading, empty and failed states. It installs `recharts`, a new dependency.
+- **Data table looks different:** its header and cells now follow the Figma Table / Column Header and Table / Cell sets, as Table does. The header is semibold `--text-subtle` on a lighter tint over a 2px line, and 40 tall (it was 41). Columns that can sort always show an icon, and a press anywhere in the header cell sorts. The text stays 14px and the rows 48 or 64. A column that can sort gets 8px on top of its `minWidth`, for the icon and the heavier label.
+- Data table: with a scrollbar that takes up room, the table was wider than its space by that much. It always scrolled sideways a little and showed an edge beside the actions. It fits now.
+- Table, Data table and Chart's table: numbers are in the mono font at medium weight, and semibold in a `TableFooter`. `align="end"` turns it on, and the new `numeric` prop on a cell or column decides it by itself.
+- **Segmented control looks softer:** the chosen item's edge is `--border-subtle`, where it was `--border-default`. `treatment="defined"` brings the old edge back.
+- **Badge, in dark:** the solid accent badge, which is the default, is now a light blue under dark text like every other solid color. It was a mid blue. Light is the same. It follows your theme's `--icon-accent`.
+- **Pagination and Calendar, in dark:** the current page, the selected day and both ends of a range have the same light blue under dark text, 10:1 where it was 3.4:1. Light is the same. Pagination's focus ring now has a 2px gap, so it shows around the current page.
+- **A nested checkbox is 18:** in a table, a grid, a menu or a list of options, a Checkbox with no `size` is now 18, and 24 everywhere else. Data table, ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup use the small checkbox, and the small radio beside it. Hit areas are the same. `size="default"` keeps the 24 box.
+- Data table: the checkboxes sit in the middle of their row. They were 3px high. On a coarse pointer a header with a checkbox is 48 tall, so its hit area no longer covers part of the first row's.
+- New check, `table-chart.test.mjs`: both in a real browser. `check-registry.mjs` lets a component read `--app-header-h`, which the app sets, when it has a fallback.
+
 - 41 component files now start with `"use client"`, because they crashed on a Next.js server page: Card and Button when rendered at all, Switch and Pagination because they attach a handler, Badge only as a disabled link. The other component files work without the line and stay without it.
 - **A changed limit:** a server page can no longer call the helpers those files export, such as `buttonVariants()` and `badgeVariants()`. Render `<Button asChild>` or `<Badge asChild>` around the link instead, or call the helper from a client file.
 - Segmented control: with no `defaultValue`, it chose nothing when a server page rendered it. It now picks the first enabled item there too.
@@ -10,6 +32,8 @@
 - The 68 items that use `cn` no longer install shadcn's `utils`. shadcn changed that file in September 2026, so in an app with an older one the install stopped to ask about overwriting it, and an agent got no component. `lib/utils.ts` now has to be there already, as `npx shadcn init` leaves it. `check-registry.mjs` fails if `utils` comes back.
 - README: the install command starts with `yes n |`, which keeps your own files and installs the rest.
 - New check, `check-client.mjs`: it fails when a component needs `"use client"` and lacks it, or has the line and tells its children apart by type.
+
+- Select: the list now fades and grows from the edge nearest the field, and fades out, as the combobox and menus do. It opened and closed with no motion before. It stays 4px from the field. Under reduced motion, and with `position="item-aligned"`, it only fades.
 
 - Alert: the action is now one soft-filled control, a text or icon button, in place of the blue link, and `AlertAction` takes exactly one element. New `placement` of `top` or `bottom` for a strip flush with a container's edge.
 

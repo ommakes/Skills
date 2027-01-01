@@ -163,10 +163,11 @@ type ChoiceControlProps = {
 function ChoiceControl({ ctx, value, checked, disabled, labelId, descriptionId, className }: ChoiceControlProps) {
   const a11y = { "aria-labelledby": labelId, "aria-describedby": descriptionId }
   if (ctx.kind === "radio") {
-    return <RadioGroupItem data-choice-control="" value={value} disabled={disabled} className={className} {...a11y} />
+    return <RadioGroupItem size="compact" data-choice-control="" value={value} disabled={disabled} className={className} {...a11y} />
   }
   return (
     <Checkbox
+      size="compact"
       data-choice-control=""
       name={ctx.name}
       value={value}
@@ -183,7 +184,7 @@ function ChoiceControl({ ctx, value, checked, disabled, labelId, descriptionId, 
 // Negative styling for enabled controls in an invalid group (Figma Negative rows).
 function negativeControlClass(kind: "radio" | "checkbox") {
   return kind === "radio"
-    ? "shadow-[inset_0_0_0_3px_var(--border-negative)] data-[state=checked]:shadow-[inset_0_0_0_8px_var(--icon-negative)]"
+    ? "shadow-[inset_0_0_0_3px_var(--border-negative)] data-[state=checked]:shadow-[inset_0_0_0_6px_var(--icon-negative)]"
     : "shadow-[inset_0_0_0_2px_var(--border-negative)] bg-[color:var(--bg-negative)]"
 }
 
@@ -217,7 +218,7 @@ const choiceRowVariants = cva(
 // control keeps its disabled look: the control's own disabled: and :not(:disabled) rules win in CSS.
 function auxControlClass(kind: "radio" | "checkbox", checked: boolean) {
   if (kind === "radio") {
-    return checked ? "data-[state=checked]:shadow-[inset_0_0_0_8px_var(--control-oncolor)]" : "group-hover/choice:shadow-[inset_0_0_0_3px_var(--control-oncolor)]"
+    return checked ? "data-[state=checked]:shadow-[inset_0_0_0_6px_var(--control-oncolor)]" : "group-hover/choice:shadow-[inset_0_0_0_3px_var(--control-oncolor)]"
   }
   return checked
     ? "data-[state=checked]:not-disabled:bg-[color:var(--control-oncolor)] text-[color:var(--control-aux)]"

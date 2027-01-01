@@ -1,7 +1,7 @@
 ---
 name: vois-dataviz
 description: Data visualization and dashboard rules for web apps. Use whenever a screen contains a chart, graph, sparkline, KPI tile, heatmap, map, or data-heavy dashboard, whether you are building it, picking a chart type, choosing chart colors, designing filters or date ranges, designing loading and empty states for data, or reviewing and improving an existing dashboard. Walks a chart-selection decision tree, gives do's and don'ts per principle, ships a chart spec, a code detector and a review protocol that agents can run. Optionally records the chart form via vois_record_component_choice if that tool is available.
-version: 1.6.0
+version: 1.7.0
 ---
 
 # Vois Data Visualization Skill
@@ -24,7 +24,7 @@ When someone asks you to build, add or change something people will see, take th
 4. `vois-tokens`: spacing, type, color and motion. Then write the code and save the files.
 5. `righter`, only after the files are saved: read every word in them, and fix it there. Do not load it with the others.
 
-**This skill joins after step 2**, when what you build shows data. It decides what goes inside the chart or tile, so open `references/decision-tree.md` and walk your branch before you pick a form. The short table in this file does not replace it. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
+**This skill joins after step 2**, when what you build shows data. It decides what goes inside the chart or tile, so get the chart guide before you pick a form. From the app's folder, run `node <skills>/vois-dataviz/scripts/check-spec.mjs --tree single time`, with the jobs from "The viewer's job" below in place of `single time`. It prints the questions that lead to a form, and the gates every chart has to pass. Run it alone, as one plain command with the real path written out. If it can't run, open `references/decision-tree.md` instead. Then **open `vois-components`** and carry on from step 3. If you opened this skill first, finish here, then go to the first step above that you have not done.
 
 **A small change** (one control or component, or a fix on a screen that already exists) does not take this route. Look the component up instead of reading whole skills. From the app's folder, run `node <skills>/vois-components/scripts/query.mjs --local . <Component>`, where `<skills>` is the folder these skills are installed in, and build from the packet it prints. Several names can go in one command: `--local . Dialog Button`. Run it alone, as one plain command with the real path written out: no variables, loops, pipes, or other commands on the line. If it can't run, open `vois-components` instead. Open a skill only for what the packet does not answer, such as `righter` when you write more than a label.
 
@@ -35,8 +35,8 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
 ## BUILD: the order of work
 
 1. **Write the spec.** One per visualization, following `data/chart-spec.schema.json`: the question it answers, the audience, the job, the form. If you can't write the question, the chart shouldn't exist `[DV-PURPOSE-001]`.
-2. **Open `references/decision-tree.md` and walk it**, from your job to a result, then through the gates. The table below only tells you which branch to start on. Land on a result node and a form id from `data/chart-catalog.json`.
-3. **Check the spec:** `node scripts/check-spec.mjs spec.json`. Fix every FAIL before you write code. `--tree <job>` lists the forms a job can reach.
+2. **Get the chart guide and walk it:** `node <skills>/vois-dataviz/scripts/check-spec.mjs --tree <job> <job>`, one command with every job on the screen. Answer the questions from your job to a result, then check every gate. Land on a result node and its form id. If the command can't run, walk `references/decision-tree.md`.
+3. **Check the spec:** `node scripts/check-spec.mjs spec.json`. Fix every FAIL before you write code.
 4. **Record the choice.** If a `vois_record_component_choice` tool is available, call it with `job` (the viewer's question), `componentName` (such as `ChartContainer + LineChart`), `alternativesConsidered` (other forms from the tree) and `reasoning` (the tree result id, e.g. `CHART-R-LINE-MULTI`). If nothing in the tree fits and `vois_report_pattern_gap` is available, call it with the closest result as `attemptedFallback`; otherwise say so in your answer. Ask the person before you build a form the tree does not have.
 5. **Get tokens.** Get the chart roles in `references/implementation.md` from the workspace tokens (`vois_get_tokens` if available). Never write a color value, and never invent a missing role: report the gap.
 6. **Build** from one typed config `[DV-SUSTAIN-001]`, following `references/implementation.md`. Build the dashboard from `DASH-*` templates and pieces (`references/dashboard-patterns.md`).
@@ -50,23 +50,24 @@ Follow `references/review-protocol.md`: inventory, infer each job, check the for
 
 ---
 
-## Which branch of the decision tree
+## The viewer's job
 
-Start with the viewer's job, not the chart. This table finds the branch. The questions that pick the form, and what each gate asks, are only in `references/decision-tree.md` (`data/decision-tree.json` for programs).
+Start with the viewer's job, not the chart. This table only names the job to ask the chart guide for. A dashboard usually has several, so name them all in one command: `--tree single time compare`. The form comes from the guide.
 
-| The viewer needs to... | Default form | Branch |
-|---|---|---|
-| Read one number | Stat tile with delta, sparkline if the trend matters. Meter if it's a ratio against a limit | `CHART-Q-SINGLE` |
-| See change over time | Line (continuous), column (12 or fewer discrete periods), area (volume, zero baseline), step (holds between events) | `CHART-Q-TIME` |
-| Compare or rank categories | Sorted horizontal bar. Top 10 plus Other past about 12 | `CHART-Q-COMPARE` |
-| See parts of a whole | Donut for 3 to 6 parts, stacked bar to compare across groups, sorted bar past 6 | `CHART-Q-PART` |
-| See how two measures relate | Scatter, heatmap for two categories | `CHART-Q-RELATE` |
-| See spread or outliers | Histogram for general audiences; box plot only for analysts | `CHART-Q-DIST` |
-| See stages or flows | Funnel as aligned bars with step conversion; Sankey for 15 or fewer nodes | `CHART-Q-FLOW` |
-| See where | Choropleth for rates only; ranked bar for counts | `CHART-Q-GEO` |
-| Look up exact values | Table, with inline sparklines or bars | `CHART-R-TABLE` |
-
-Then run the **gates** on the result: audience, simpler form, series count, scale, table twin, volume.
+| The viewer needs to... | Job |
+|---|---|
+| Read one current number, maybe with a target or a trend | `single` |
+| See how something changes over time | `time` |
+| Compare categories or rank them | `compare` |
+| See how parts add up to a whole | `part` |
+| See whether two or more measures move together | `relate` |
+| See how values are spread out, or find outliers | `distribution` |
+| See how things move through stages or between states | `flow` |
+| See where something is | `geo` |
+| See hierarchy or nesting | `hierarchy` |
+| Plan or track work across a schedule | `schedule` |
+| Look up exact values, or compare many attributes at once | `lookup` |
+| Follow price movement (open, high, low, close) | `ohlc` |
 
 ## Quick reference
 
@@ -85,7 +86,7 @@ Then run the **gates** on the result: audience, simpler form, series count, scal
 | Value is zero because nothing was collected | A 'collecting data' state `[DV-STATE-002]` | A flat zero line `[DV-HONEST-008]` |
 | Trend inside a table row | Axisless muted sparkline `[DV-FORM-008]` | A mini chart with axes and a legend |
 | Date range | Presets first, comparison beside, timezone shown `[DV-FILTER-002]` | A calendar only |
-| Every chart needs reading without sight or color | Text alternative, `accessibilityLayer`, Chart or Table toggle `[DV-A11Y-003]` `[DV-A11Y-004]` | A tooltip as the only readout `[DV-A11Y-006]` |
+| Every chart needs reading without sight or color | Text alternative, `accessibilityLayer`, Chart or Table switch `[DV-A11Y-003]` `[DV-A11Y-004]` | A tooltip as the only readout `[DV-A11Y-006]` |
 
 ## Which dashboard?
 
@@ -123,7 +124,7 @@ Each one has a full do and don't list in `references/principles.md`. The headlin
 | **DV-STATE** Every state | Loading, empty (4 kinds), error, stale | Skeleton in final geometry | Full-page spinner; one generic 'No data' |
 | **DV-LAYOUT** Hierarchy | Filters, hero KPIs, trend, breakdowns, table | One card anatomy | A grid of equal-weight cards |
 | **DV-SUSTAIN** Built for live data | Typed config, ugly cases handled | One config feeds chart, table and export | Hardcoded demo data |
-| **DV-IMPL** Vois stack | Primitives, tokens, accessibility defaults | shadcn Chart with a typed config | Inline colors, fixed pixel widths |
+| **DV-IMPL** Vois stack | Primitives, tokens, accessibility defaults | Chart (`vois-chart`) with a typed config | Inline colors, fixed pixel widths |
 
 ## Non-negotiables
 
@@ -185,10 +186,10 @@ Written by hand:
 | Script | Does |
 |---|---|
 | `scripts/check-spec.mjs <spec.json>` | Checks a chart spec: the 9 `spec` rules plus form-versus-job reachability in the tree |
-| `scripts/check-spec.mjs --tree <job>` | Lists every form a job can reach |
+| `scripts/check-spec.mjs --tree <job> <job>` | The chart guide: the questions, results and gates for one or more jobs. `--json` for data |
 | `scripts/detect.mjs <files>` | Finds the 15 `auto` rules in chart code (13 detectors). Add `// dataviz-allow: <detector>` for a deliberate exception |
 | `scripts/build-reference.mjs [--check]` | Regenerates, or checks, the generated references |
-| `scripts/dataviz.test.mjs` | 58 tests: detectors, spec checker, data integrity |
+| `scripts/dataviz.test.mjs` | 67 tests: detectors, spec checker, chart guide, data integrity |
 
 ---
 
@@ -204,7 +205,7 @@ Written by hand:
 ## Checklist before handoff
 
 - [ ] Spec written for each visualization and `check-spec` has no FAIL
-- [ ] Form reached through the tree (and `vois_record_component_choice` called, if available)
+- [ ] Form reached through the chart guide, with the gates checked (and `vois_record_component_choice` called, if available)
 - [ ] Colors are chart tokens in fixed order, checked per mode
 - [ ] Text alternative, `accessibilityLayer`, table view, keyboard path
 - [ ] Tooltip and crosshair, legend for 2 or more series, drill-down affordance
