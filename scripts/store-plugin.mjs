@@ -129,7 +129,7 @@ export function publish({ root = REPO, log = console.log } = {}) {
   try {
     let parent = null, last = null;
     if (git(root, "ls-remote", "--heads", "origin", `refs/heads/${BRANCH}`).trim()) {
-      git(root, "fetch", "-q", "--depth=1", "origin", `refs/heads/${BRANCH}`);
+      git(root, "fetch", "-q", "origin", `refs/heads/${BRANCH}`);
       parent = git(root, "rev-parse", "FETCH_HEAD").trim();
       last = JSON.parse(git(root, "show", `${parent}:.claude-plugin/plugin.json`)).version;
       // Built with the last version number, so a new number alone is never a release.
