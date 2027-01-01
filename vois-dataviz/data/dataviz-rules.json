@@ -398,7 +398,7 @@
     {
       "id": "DV-CLARITY-009", "category": "DV-CLARITY", "severity": "recommended", "enforcement": "judgment", "verification": "judgment",
       "rule": "One hero figure per view. KPI hierarchy: value, then label, then delta. Large standalone numbers use proportional figures; tabular-nums only where numbers align in a column.",
-      "do": "48px or larger hero in the same sans as the rest; tabular-nums in table cells and axis ticks.",
+      "do": "48px or larger hero in the same sans as the rest; the mono font with tabular-nums in table cells, and tabular-nums on axis ticks.",
       "dont": "A serif display face on the hero, or tabular-nums on a 48px number.",
       "check": "Exactly one hero per view; figure style matches the context.",
       "sources": ["dataviz-skill"], "evidence": ["MOB-12"]

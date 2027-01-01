@@ -9,8 +9,8 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { detectFile } from "./detect.mjs";
-import { checkSpec, formsForJob } from "./check-spec.mjs";
-import { SKILL_ROOT, formIndex, loadData, ruleIndex } from "./lib.mjs";
+import { checkSpec, formsForJob, guide, jobLabels } from "./check-spec.mjs";
+import { SKILL_ROOT, formIndex, loadData, ruleIndex, treeIndex } from "./lib.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, "__fixtures__");
@@ -129,6 +129,74 @@ test("formsForJob walks the tree", () => {
   assert.ok(formsForJob("part").has("FORM-DONUT"));
   assert.ok(!formsForJob("part").has("FORM-LINE"));
   assert.equal(formsForJob("nope"), null);
+});
+
+// ---- the chart guide (--tree) ----
+
+const chartGuide = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, "scripts", "check-spec.mjs"), ...args], { encoding: "utf8" });
+
+test("--tree prints the whole branch of each job: every question, option, result and gate", () => {
+  const { tree, byId } = treeIndex();
+  for (const [job, entry] of Object.entries(tree.jobs)) {
+    const { status, stdout } = chartGuide("--tree", job);
+    assert.equal(status, 0, job);
+    const wanted = new Set();
+    (function walk(id) {
+      if (wanted.has(id)) return;
+      wanted.add(id);
+      for (const o of byId.get(id).options ?? []) { assert.ok(stdout.includes(`${o.label} -> ${o.next}`), `${job}: ${o.label}`); walk(o.next); }
+    })(entry);
+    for (const id of wanted) {
+      const node = byId.get(id);
+      assert.match(stdout, new RegExp(`^ +${id}  `, "m"), `${job}: ${id}`);
+      assert.ok(stdout.includes(node.question ?? node.notes), `${job}: the text of ${id}`);
+      if (node.form) assert.ok(stdout.includes(node.form));
+    }
+    for (const g of tree.gates) assert.ok(stdout.includes(`${g.id}  ${g.check}`), `${job}: ${g.id}`);
+    assert.ok(stdout.length < 9000, `${job}: ${stdout.length} characters is no longer a short answer`);
+  }
+});
+
+test("--tree takes several jobs, in any spelling, and prints a shared node and the gates once", () => {
+  const { status, stdout } = chartGuide("--tree", "Part,hierarchy", "CHART-Q-HIER", "part");
+  assert.equal(status, 0);
+  assert.match(stdout, /^CHART GUIDE {2}part, hierarchy$/m);
+  assert.equal(stdout.match(/CHART-Q-HIER {2}Is the message/g).length, 1, "one full copy");
+  assert.match(stdout, /CHART-Q-HIER {2}\(above\)/);
+  assert.equal(stdout.match(/GATE-SERIES {2}/g).length, 1);
+  const data = JSON.parse(chartGuide("--tree", "part", "time", "--json").stdout);
+  assert.deepEqual(data.jobs.map((j) => j.job), ["part", "time"]);
+  assert.deepEqual(data.jobs[1].forms.sort(), [...formsForJob("time")].sort());
+  assert.equal(data.gates.length, 6);
+});
+
+test("--tree says which forms are for analysts only, because GATE-AUDIENCE asks", () => {
+  assert.match(chartGuide("--tree", "compare").stdout, /FORM-RADAR \([^)]*analysts only/);
+  assert.doesNotMatch(chartGuide("--tree", "time").stdout, /FORM-LINE \(/);
+});
+
+test("--tree with no job, or one it does not know, prints the jobs and fails", () => {
+  for (const args of [["--tree"], ["--tree", ""], ["--tree", "trend"], ["--tree", "time", "trend"], ["--tree", "constructor"], ["--tree", "__proto__"]]) {
+    const { status, stdout, stderr } = chartGuide(...args);
+    assert.equal(status, 1, args.join(" "));
+    assert.equal(stdout, "", "no half answer");
+    for (const [job, label] of jobLabels()) { assert.ok(label, `${job} has a label`); assert.ok(stderr.includes(label)); }
+    assert.doesNotMatch(stderr, /undefined/);
+  }
+  assert.match(chartGuide("--tree", "trend").stderr, /Unknown job: trend\./);
+  assert.deepEqual(guide(["trend"]).jobs, []);
+});
+
+test("SKILL.md names every job the command takes, with its label", () => {
+  const skill = readFileSync(join(SKILL_ROOT, "SKILL.md"), "utf8");
+  const rows = [...skill.slice(skill.indexOf("## The viewer's job"), skill.indexOf("## Quick reference")).matchAll(/^\| (?!The viewer|---).* \| `([a-z]+)` \|$/gm)].map((m) => m[1]);
+  assert.deepEqual(rows, Object.keys(loadData("decision-tree.json").jobs));
+});
+
+test("a hex in an attribute selector is not a chart color, and one that is set still is", () => {
+  const hits = (src) => detectFile("a.tsx", src).filter((f) => f.detector === "hardcoded-chart-color").length;
+  assert.equal(hits(`import { LineChart } from "recharts"; const c = "[&_line[stroke='#ccc']]:stroke-border [&_[fill='#fff']]:fill-card"`), 0);
+  assert.equal(hits(`import { Line } from "recharts"; <Line stroke='#ccc' /> ; const x = [{ color: "#fff" }];`), 2);
 });
 
 // ---- data integrity ----

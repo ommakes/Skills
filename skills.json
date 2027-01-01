@@ -7,7 +7,7 @@
     {
       "name": "vois-patterns",
       "path": "vois-patterns",
-      "version": "1.35.0",
+      "version": "1.36.0",
       "author": "Personify Labs",
       "description": "Structural decision trees for container types, form states, table layouts, page-level patterns, and marketing feature media. Use before vois-tokens. Routes to righter skill for all microcopy (labels, errors, buttons, helpers). Works standalone — telemetry tool calls are optional. Use when building pages, forms, features, workflows. PATH-M provides explicit marketing media treatment selection and evidence-driven media composition.",
       "tags": [
@@ -33,7 +33,7 @@
     {
       "name": "vois-dataviz",
       "path": "vois-dataviz",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "author": "Personify Labs",
       "description": "Data visualization and dashboard rules for web apps, usable for both building and reviewing: a chart-selection decision tree, 14 principles with do's and don'ts, 117 checkable rules, a 48-form chart catalog, six dashboard templates, 57 pieces of Mobbin evidence, a chart spec checker, a code detector, and a review protocol. Read after vois-patterns when a screen contains charts or KPI tiles. Standalone: any MCP telemetry call is optional.",
       "tags": [
