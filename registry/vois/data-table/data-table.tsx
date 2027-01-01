@@ -112,7 +112,7 @@ const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=mid
 const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
 // Pinned cells paint over the row, so they carry the stripe themselves. Hover, open and selected sit on top of it.
 const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
-const BAR = "h-3 animate-pulse rounded-full bg-[color:var(--border-subtle)] motion-reduce:animate-none"
+const BAR = "h-3 animate-pulse rounded-full bg-[color:var(--bg-recessed-strong)] motion-reduce:animate-none"
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
 
 // Pinned cells need a solid base, and the see-through row tints laid over it.
