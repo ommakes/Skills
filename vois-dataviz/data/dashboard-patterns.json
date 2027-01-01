@@ -116,7 +116,7 @@
     {
       "id": "DASH-TABLE-SPARK", "node_type": "component", "name": "Table with sparklines and deltas",
       "when": "A ranked list where each row also has a trend.",
-      "structure": ["Sortable header; numbers right-aligned with tabular-nums", "Value column, delta column (arrow, sign, color), then a sparkline column at the right", "Sparklines axisless and muted; a column menu can hide them", "Row click or arrow opens the detail view; row actions in a menu"],
+      "structure": ["Sortable header; numbers right-aligned, in the mono font at medium weight with tabular-nums", "Value column, delta column (arrow, sign, color), then a sparkline column at the right", "Sparklines axisless and muted; a column menu can hide them", "Row click or arrow opens the detail view; row actions in a menu"],
       "vois_components": ["Table", "DataTable", "Badge", "DropdownMenu"],
       "must_follow": ["DV-FORM-008", "DV-A11Y-001", "DV-CLARITY-009", "DV-INTERACT-006", "DV-INTERACT-004"],
       "anti_patterns": ["Sparklines with their own axes and legends"],

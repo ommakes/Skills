@@ -443,7 +443,7 @@ Text never wears the series color. Values, labels, legends and axis text use tex
 
 One hero figure per view. KPI hierarchy: value, then label, then delta. Large standalone numbers use proportional figures; tabular-nums only where numbers align in a column.
 
-- **Do:** 48px or larger hero in the same sans as the rest; tabular-nums in table cells and axis ticks.
+- **Do:** 48px or larger hero in the same sans as the rest; the mono font with tabular-nums in table cells, and tabular-nums on axis ticks.
 - **Don't:** A serif display face on the hero, or tabular-nums on a 48px number.
 - **Check:** Exactly one hero per view; figure style matches the context.
 - **Sources:** dataviz-skill

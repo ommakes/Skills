@@ -103,7 +103,7 @@
     {
       "id": "BHV-BADGE-008",
       "group": "state",
-      "text": "On a solid fill the text and icon take the on-solid color Figma picks for that hue, light or dark.",
+      "text": "On a solid fill the text and icon take the on-solid color Figma picks for that hue, light or dark. In dark mode every solid fill is a light tone under dark text.",
       "support": "native",
       "evidence": "registry/vois/badge/badge.tsx: each hue sets --badge-on-solid to --label-on-solid-text-on-dark, -on-light or -secondary",
       "rules": []

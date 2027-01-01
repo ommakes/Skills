@@ -212,7 +212,7 @@
 
 **Structure, in order**
 
-1. Sortable header; numbers right-aligned with tabular-nums
+1. Sortable header; numbers right-aligned, in the mono font at medium weight with tabular-nums
 2. Value column, delta column (arrow, sign, color), then a sparkline column at the right
 3. Sparklines axisless and muted; a column menu can hide them
 4. Row click or arrow opens the detail view; row actions in a menu

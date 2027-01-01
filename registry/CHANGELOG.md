@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- New: Table (`vois-table`), a simple table from the Figma Table / Cell and Table / Column Header sets: three densities, sortable headers, selected rows, a sticky header, and rows that stack in a narrow space. It has shadcn's part names and takes the place of its `table.tsx`.
+- New: Chart (`vois-chart`), shadcn's Chart over Recharts on Vois tokens. It needs a text alternative, keeps the focus ring, and adds a table view and loading, empty and failed states. It installs `recharts`, a new dependency.
+- **Data table looks different:** its header and cells now follow the Figma Table / Column Header and Table / Cell sets, as Table does. The header is semibold `--text-subtle` on a lighter tint over a 2px line, and 40 tall (it was 41). Columns that can sort always show an icon, and a press anywhere in the header cell sorts. The text stays 14px and the rows 48 or 64. A column that can sort gets 8px on top of its `minWidth`, for the icon and the heavier label.
+- Data table: with a scrollbar that takes up room, the table was wider than its space by that much. It always scrolled sideways a little and showed an edge beside the actions. It fits now.
+- Table, Data table and Chart's table: numbers are in the mono font at medium weight, and semibold in a `TableFooter`. `align="end"` turns it on, and the new `numeric` prop on a cell or column decides it by itself.
+- **Segmented control looks softer:** the chosen item's edge is `--border-subtle`, where it was `--border-default`. `treatment="defined"` brings the old edge back.
+- **Badge, in dark:** the solid accent badge, which is the default, is now a light blue under dark text like every other solid color. It was a mid blue. Light is the same. It follows your theme's `--icon-accent`.
+- **Pagination and Calendar, in dark:** the current page, the selected day and both ends of a range have the same light blue under dark text, 10:1 where it was 3.4:1. Light is the same. Pagination's focus ring now has a 2px gap, so it shows around the current page.
+- **A nested checkbox is 18:** in a table, a grid, a menu or a list of options, a Checkbox with no `size` is now 18, and 24 everywhere else. Data table, ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup use the small checkbox, and the small radio beside it. Hit areas are the same. `size="default"` keeps the 24 box.
+- Data table: the checkboxes sit in the middle of their row. They were 3px high. On a coarse pointer a header with a checkbox is 48 tall, so its hit area no longer covers part of the first row's.
+- New check, `table-chart.test.mjs`: both in a real browser. `check-registry.mjs` lets a component read `--app-header-h`, which the app sets, when it has a fallback.
+
 - 41 component files now start with `"use client"`, because they crashed on a Next.js server page: Card and Button when rendered at all, Switch and Pagination because they attach a handler, Badge only as a disabled link. The other component files work without the line and stay without it.
 - **A changed limit:** a server page can no longer call the helpers those files export, such as `buttonVariants()` and `badgeVariants()`. Render `<Button asChild>` or `<Badge asChild>` around the link instead, or call the helper from a client file.
 - Segmented control: with no `defaultValue`, it chose nothing when a server page rendered it. It now picks the first enabled item there too.

@@ -14,6 +14,8 @@ A shadcn-style registry of Vois core components, so an agent can install a real 
 - `vois-card-stack`: a pile of cards, such as a wallet, where a press brings a card to the front and the front card opens into its detail header as one element. The `card-stack` page shows it.
 - `vois-spinner`: the loading arc.
 - `vois-input` and `vois-select`: fields at 36 (web), 48 (native) and 32 (compact, inline in tables).
+- `vois-table`: the simple table, from the Figma Table / Cell and Table / Column Header sets, in three densities with sortable headers. Rows stack in a narrow space.
+- `vois-chart`: shadcn's Chart over Recharts, with a text alternative, a table view, and loading, empty and failed states at the same height.
 - `vois-data-table` installs a typed React table with optional quick actions and bulk selection.
 - `vois-checkbox` and `vois-switch`: the Figma Checkbox and the Web and iOS Switch.
 - `vois-radio-group` and `vois-tabs`: the Figma Radio, and the Tab (pill) and Tab Nav (underline) sets.
@@ -342,12 +344,14 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 
 | | Checkbox | Switch |
 |---|---|---|
-| Size | 24 box, 2px inside border | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
+| Size | 24 box, 2px inside border; 18 (`compact`) when it is nested | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
 | Off | `--control-border` border | `--switch-off` track with a 1px `--switch-outline` edge |
 | On | `--control-on`, mark `--icon-on-dark` (also indeterminate) | `--switch-on` track, `--switch-knob` knob |
 | Disabled | `--control-disabled`, mark `--icon-state-disabled` | `--switch-disabled`, knob `--icon-state-disabled` |
 | Focus | 2px `--control-focus` (the same color as `--border-state-focus`), 2px out | 2px `--border-state-focus`, 2px out |
 | Other | `variant="aux"` for a strong background | The knob slides in `--motion-duration-fast` |
+
+**A nested checkbox is 18.** On its own, as a field in a form, a Checkbox is 24. Inside another component it is 18 (`DS-COMPONENT-010`). With no `size` it finds out itself inside a table, a grid, a menu or a list of options, hand-written ones too. ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup set it, and their radios are 18 to match. In a row, card or list item of your own, pass `size="compact"`. `size` always wins.
 
 Both have a hit area of at least `--hit-area-min`, and disabled wins over on. Labels are separate, as in shadcn: pair each one with a `<label>`.
 
@@ -473,7 +477,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 | | `solid` | `soft` | `outline` |
 |---|---|---|---|
 | 16 hues | `--label-solid-<hue>` with Figma's on-solid text | `--label-soft-<hue>`, `--label-text-<hue>` | a 1px `--label-outline-<hue>` edge |
-| statuses | `--base-<status>`, `--label-solid-blue` for info, `--base-accent-solid` for accent | `--label-<status>`, `--text-<status>` | a 1px `--border-<status>` edge |
+| statuses | `--base-<status>`, `--label-solid-blue` for info, `--icon-accent` for accent | `--label-<status>`, `--text-<status>` | a 1px `--border-<status>` edge |
 
 `color` is one of 16 hues, or `info`, `positive`, `warning`, `negative`, `neutral`, `accent` or `aux`. shadcn's names still work: `default` is solid accent, `secondary` is soft gray, `destructive` is soft negative, `outline` is outline gray. `size="default"` is 20 tall (12/16 medium) and `size="lg"` is 24 tall (14/20 semibold). `--shape-pill`. As a link or button (`asChild`) it gets hover, pressed, focus and disabled looks, with a hit area of at least `--hit-area-min`. All 23 solid colors reach 4.5:1 in both modes. The Figma "Good" status is left out: its label token has no code syntax. In Figma, Labels has a swappable leading icon (off by default) and Status Labels a swappable trailing icon.
 
@@ -485,7 +489,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 `vois/segmented-control/segmented-control.tsx` is shadcn's ToggleGroup fixed to one choice (no `type` prop, always `single`), from the Figma Segments set. It exports `SegmentedControl` and `SegmentedControlItem`, the names `vois-components` uses. It no longer exports `ToggleGroup` or `ToggleGroupItem`: those names are `vois-toggle-group`'s.
 
-A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-pretty`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`).
+A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-subtle`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`). `treatment` sets the active edge: `subtle` (the default), `defined` (`--border-default`) or `strong` (`--border-aux`). In light the default edge is 1.6:1 against the white fill, so pass `defined`, 3.7:1, where the choice must stand out by itself. A person who asks for more contrast gets `--border-aux`.
 
 ### `vois-toggle-group`
 
@@ -630,13 +634,13 @@ The card is 360 to 480 wide, `--elevation-surface-raised`, `--shape-rounded`, `-
 
 `vois/pagination/pagination.tsx` is shadcn's Pagination with `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext` and `PaginationEllipsis`. It is plain markup: a `nav` with `aria-label="pagination"` around a list of links. It does not know your page count. You pass `isActive` to the current page, which sets `aria-current="page"`, and `disabled` to Previous on page 1 or Next on the last page. A disabled link gets `aria-disabled`, leaves the tab order and ignores the click. The ellipsis hides its dots from a screen reader and says "More pages" instead.
 
-Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one takes a `--hit-area-min` (44) square to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer, where the gap grows from 12 to 16 so the areas meet and do not overlap. The active page fills with `--select-solid-active` and `--text-on-dark`, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. The active fill is about 3.5:1 in the dark theme (5.4:1 in light). It is what Figma draws, and `FIGMA-TODO.md` lists it.
+Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one takes a `--hit-area-min` (44) square to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer, where the gap grows from 12 to 16 so the areas meet and do not overlap. The active page fills with `--icon-accent` under `--label-on-solid-text-on-dark`, as the solid accent Badge does, hover uses `--action-icon-hover`, and the list wraps on a narrow screen. That is white on the accent in light (4.7:1) and dark text on a lighter step of it in dark (10:1).
 
 ### `vois-calendar`
 
 `vois/calendar/calendar.tsx` wraps `react-day-picker` (exact version 10.0.2, a dependency) and exports `Calendar` and `CalendarDayButton`. It takes the library's props: `mode` (`single`, `multiple` or `range`), `selected`, `onSelect`, `disabled`, `showOutsideDays`. The library owns the keyboard model (arrow keys move by day, Page Up and Down by month) and the state data attributes. The styles read those attributes.
 
-Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use `--select-solid-active`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
+Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use the same pair as the active page: `--icon-accent` under `--label-on-solid-text-on-dark`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
 
 ### `vois-safe-polygon`
 
@@ -771,16 +775,82 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run reduced-motion:test` (in `registry/`) | No for the source half; Playwright with Chromium for the browser half | `DS-ANIMATION-004` in every component. Source: a part that slides, grows or opens by height has a `motion-reduce:` fade for the same state; that fade changes opacity only, comes in on `--motion-duration-fast` and goes out on `--motion-duration-instant` with `forwards`; `motion-reduce:animate-none` only stops a loop; `motion-reduce:transition-none` only sits on a transition that moves something; no `0.01ms`. Browser: each overlay, the drawer, the accordion, the collapsible, the toast and the carousel fade in place with reduced motion emulated, and still move without it |
+| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the Figma heights, soft lines, mono numbers, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
 CI runs all of these on every PR; the first three need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
+
+### `vois-table`
+
+`vois/table/table.tsx` has shadcn's parts (`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`), so it takes the place of `components/ui/table.tsx`. Use it for up to about 100 rows that people read and compare. For bulk selection, row actions, pinned columns or paging, use `vois-data-table`. See [the example](harness/src/stories/table.tsx).
+
+```tsx
+<Table>
+  <TableCaption>Open invoices</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead sort="ascending" onSort={sortByStudio}>Studio</TableHead>
+      <TableHead align="end">Amount</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell rowHeader>Harbor Pilates</TableCell>
+      <TableCell align="end" label="Amount">$2,015.00</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+`density` is `compact` (rows 48, header 40), `balanced` (61 and 54, the default) or `spacious` (72 and 64). In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
+
+Numbers are in the mono font, 16/24 medium with tabular figures, and semibold in a `TableFooter` (`DS-TYPOGRAPHY-003`). `align="end"` turns that on. Pass `numeric` for a number that sits at the start, such as an ID, and `numeric={false}` for right-aligned words. The font is the brand slot `--font-family-mono`, which is the system's own mono until your app sets it. For Geist Mono in Next.js:
+
+```tsx
+import { Geist_Mono } from "next/font/google"
+const mono = Geist_Mono({ subsets: ["latin"] })
+// in the root layout
+<html lang="en" style={{ "--font-family-mono": mono.style.fontFamily } as React.CSSProperties}>
+```
+
+`vois-data-table` has the same header, cells, lines and numbers, with 14/20 text.
+
+### `vois-chart`
+
+`vois/chart/chart.tsx` is shadcn's Chart on Vois tokens. It installs `recharts` and `vois-table`. Pick the chart with `vois-dataviz` first. Then draw it with Recharts' own parts inside a `ChartContainer`. See [the example](harness/src/stories/chart.tsx).
+
+```tsx
+const config = {
+  current: { label: "This week", color: "var(--icon-accent)" },
+  previous: { label: "Last week", color: "var(--icon-subtle)", dashed: true },
+} satisfies ChartConfig
+
+<ChartContainer config={config} label="Class visits by day. Every day is up on last week, and Saturday is highest at 2,140.">
+  <LineChart data={week} accessibilityLayer>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="day" tickLine={false} axisLine={false} />
+    <ChartTooltip />
+    <ChartLegend />
+    <Line dataKey="current" stroke="var(--color-current)" strokeWidth={2} dot={false} animationDuration={300} />
+    <Line dataKey="previous" stroke="var(--color-previous)" strokeWidth={2} strokeDasharray="4 4" dot={false} animationDuration={300} />
+  </LineChart>
+</ChartContainer>
+```
+
+`label` is required, because it is the chart's text alternative. `ChartTable` shows the same data as a table, from the same config. `ChartSkeleton` and `ChartMessage` keep the chart's height while it loads or when there is nothing to draw, and `refetching` dims the old chart while new data loads.
+
+Vois has no chart color tokens yet. `--icon-accent` and `--icon-subtle` cover one series and what it is compared with. For more, set your own `--chart-1` to `--chart-8`: after `shadcn init`, `--chart-1` to `--chart-5` hold shadcn's colors. `FIGMA-TODO.md` lists what is missing.
+
+Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium installed. It builds the harness itself.
 
 ### `vois-data-table`
 
 Install `vois-checkbox`, `vois-hover-card`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
 
 Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
+
+It looks like `vois-table` with 14/20 text: a semibold `--text-subtle` header on a tinted fill, and `--border-pretty` lines. Every column that can sort shows an icon, and a press anywhere in its header cell sorts. A column with `align: "end"` has its values in the mono font at medium weight. Set `numeric` on a column to turn that on for an ID or off for right-aligned words. `vois-table` above says how to set the font.
 
 Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
 

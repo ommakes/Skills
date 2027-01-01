@@ -1,0 +1,212 @@
+{
+  "id": "table",
+  "name": "Table",
+  "purpose": "A simple table for reading and comparing records: real columns, headers that can sort, and rows that stack when the space is narrow.",
+  "notFor": [
+    {
+      "use": "DataTable",
+      "when": "People act on many rows: bulk selection, row actions, pinned columns, paging, or more than about 100 rows."
+    },
+    {
+      "use": "List",
+      "when": "Items have one or two values and nothing to compare across them."
+    },
+    {
+      "use": "Grid of Cards",
+      "when": "People browse items and do not compare attributes."
+    }
+  ],
+  "basis": {
+    "library": "none",
+    "checkedAt": "2026-12-31",
+    "source": "registry/vois/table/table.tsx",
+    "note": "Vois source, shadcn's Table parts styled from the Figma sets Table / Cell (node 9920:2073) and Table / Column Header (9921:2063). Sizes, sorting, stacking and the sticky header are checked in Chromium by registry/scripts/table-chart.test.mjs. Not tested with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "Table",
+      "required": true,
+      "note": "density (compact, balanced, spacious), narrow (stack or keep) and striped."
+    },
+    {
+      "part": "TableHeader, TableBody, TableFooter, TableRow",
+      "required": true,
+      "note": "The sections and rows. TableHeader takes sticky. TableFooter is for totals."
+    },
+    {
+      "part": "TableHead",
+      "required": true,
+      "note": "A column header, with optional sort and onSort, leading and align."
+    },
+    {
+      "part": "TableCell",
+      "required": true,
+      "note": "A value, with optional rowHeader, label, leading, align and numeric."
+    },
+    {
+      "part": "TableCaption",
+      "required": false,
+      "note": "The table's name. Without one, pass aria-label."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-TABLE-001",
+      "group": "interaction",
+      "text": "The table never scrolls sideways. Columns share the width equally unless a TableHead sets its own.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: table-fixed, and no overflow on the wrapper",
+      "rules": [
+        "DS-TABLE-003",
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-002",
+      "group": "interaction",
+      "text": "In a container under 600px each row stacks: the first cell is the title and the other values sit under it.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: the @max-[37.5em]/stack classes",
+      "rules": [
+        "DS-TABLE-008"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-003",
+      "group": "interaction",
+      "text": "A stacked value that does not explain itself, such as a date or an amount, says what it is.",
+      "support": "supply",
+      "note": "Pass label to that TableCell.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TABLE-004",
+      "group": "interaction",
+      "text": "Sorting the rows when a header is pressed.",
+      "support": "supply",
+      "note": "Pass sort and onSort to TableHead and order the rows yourself.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TABLE-005",
+      "group": "interaction",
+      "text": "A sticky header stays below the app header while the page scrolls.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: TableHeader sticky, offset by --app-header-h",
+      "rules": [
+        "DS-TABLE-003",
+        "DS-TABLE-007"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-006",
+      "group": "keyboard",
+      "text": "A sortable header is a button that fills its cell, so Tab reaches it, and Enter and Space sort.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: TableHead renders a button when sort is set",
+      "rules": [
+        "DS-TABLE-015"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-007",
+      "group": "state",
+      "text": "A selected row has a tint and a checked box, never a tint alone.",
+      "support": "supply",
+      "note": "Set data-state=\"selected\" on the TableRow and put a Checkbox in the first cell's leading. It is the 18px one there without a size.",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-008",
+      "group": "state",
+      "text": "An empty table says why, in place of the rows.",
+      "support": "supply",
+      "note": "See the PATH-TABLE-STATE-EMPTY rules.",
+      "rules": []
+    },
+    {
+      "id": "BHV-TABLE-016",
+      "group": "state",
+      "text": "Numbers are in the mono font at medium weight, and semibold in a TableFooter. A cell with align=\"end\" counts as a number.",
+      "support": "native",
+      "note": "Pass numeric for an ID or another number at the start, and numeric={false} for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono.",
+      "evidence": "registry/vois/table/table.tsx: TableCell, numeric",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-009",
+      "group": "accessibility",
+      "text": "It has a name: a caption or an aria-label.",
+      "support": "supply",
+      "note": "Use TableCaption, or aria-label on Table.",
+      "rules": [
+        "DS-A11Y-033"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-010",
+      "group": "accessibility",
+      "text": "Column headers are th with scope col, and the sorted one carries aria-sort.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: TableHead",
+      "rules": [
+        "DS-A11Y-033",
+        "DS-TABLE-015"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-011",
+      "group": "accessibility",
+      "text": "The cell that names the row is a th with scope row.",
+      "support": "supply",
+      "note": "Pass rowHeader to that TableCell.",
+      "rules": [
+        "DS-A11Y-033"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-012",
+      "group": "accessibility",
+      "text": "It is still a table to a screen reader when the rows stack.",
+      "support": "native",
+      "evidence": "registry/vois/table/table.tsx: explicit table roles, because a changed display drops the native ones",
+      "rules": []
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-TABLE-013",
+      "group": "mistake",
+      "text": "Do not wrap it in an overflow container. The sticky header then sticks to that container and leaves the screen with it.",
+      "support": "supply",
+      "rules": [
+        "DS-TABLE-001",
+        "DS-TABLE-003"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-014",
+      "group": "mistake",
+      "text": "Do not left-align a column of numbers.",
+      "support": "supply",
+      "note": "Pass align=\"end\" to its TableHead and its cells.",
+      "rules": [
+        "DS-TABLE-009"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-015",
+      "group": "mistake",
+      "text": "Do not make the whole row the only way to open a record.",
+      "support": "supply",
+      "note": "Put a real link in the first cell.",
+      "rules": [
+        "DS-A11Y-005"
+      ]
+    }
+  ]
+}

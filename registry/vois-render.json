@@ -23,8 +23,28 @@
       ]
     },
     {
+      "id": "chart",
+      "path": "/chart"
+    },
+    {
       "id": "data-table",
       "path": "/data-table"
+    },
+    {
+      "id": "table",
+      "path": "/table",
+      "states": [
+        {
+          "id": "sticky",
+          "path": "/table?state=sticky&theme=light",
+          "expect": "[data-slot=table-header][data-sticky]"
+        },
+        {
+          "id": "sticky-dark",
+          "path": "/table?state=sticky&theme=dark",
+          "expect": "[data-slot=table-header][data-sticky]"
+        }
+      ]
     },
     {
       "id": "alert-dialog",

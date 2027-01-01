@@ -1,7 +1,7 @@
 ---
 name: vois-patterns
 description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one form or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
-version: 1.35.0
+version: 1.36.0
 ---
 
 # Vois Patterns Skill
@@ -67,7 +67,7 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
 
    | The request involves | Also open |
    |---|---|
-   | A dashboard, a chart, or figures people compare | `vois-dataviz`, and `vois-dataviz/references/decision-tree.md` |
+   | A dashboard, a chart, or figures people compare | `vois-dataviz`, and run the chart guide it names before you pick a form |
    | Onboarding: sign-up, setup or a first run | `onboarding-flow`, and `conversion-patterns` |
    | A website landing page or homepage | `references/marketing-pages.md` and `references/marketing-sections.md` now, `references/marketing-feature-media.md` when a block shows the product, then `vois-tokens/references/marketing-type-and-spacing.md` at step 4 and `righter/references/marketing-copy.md` at step 5 |
    | A pricing page | `references/pricing-pages.md`, and `conversion-patterns` |
