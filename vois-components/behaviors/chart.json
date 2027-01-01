@@ -1,0 +1,184 @@
+{
+  "id": "chart",
+  "name": "Chart",
+  "purpose": "The frame around a Recharts chart: its text alternative, colors, tooltip, legend, table view, and loading, empty and failed states.",
+  "notFor": [
+    {
+      "use": "Card",
+      "when": "There is one number to show. Use a stat tile, not a chart."
+    },
+    {
+      "use": "Table",
+      "when": "People look up exact values, or compare many attributes at once."
+    }
+  ],
+  "basis": {
+    "library": "Recharts 3.11.3",
+    "checkedAt": "2026-12-31",
+    "source": "registry/vois/chart/chart.tsx",
+    "note": "Vois source over Recharts, in the shape of shadcn's Chart. Which chart to draw, and its honesty rules, are in vois-dataviz. Checked in Chromium by registry/scripts/table-chart.test.mjs, and with axe in light and dark. Not tested with a screen reader."
+  },
+  "anatomy": [
+    {
+      "part": "ChartContainer",
+      "required": true,
+      "note": "Needs config and label. Takes refetching. Its one child is the Recharts chart."
+    },
+    {
+      "part": "config",
+      "required": true,
+      "note": "One entry per series: label, color, and optional format and dashed."
+    },
+    {
+      "part": "ChartTooltip",
+      "required": true,
+      "note": "Lists every series at the pointer or the focused point."
+    },
+    {
+      "part": "ChartLegend",
+      "required": false,
+      "note": "For two series or more."
+    },
+    {
+      "part": "ChartTable",
+      "required": false,
+      "note": "The same data as a table, from the same config."
+    },
+    {
+      "part": "ChartSkeleton and ChartMessage",
+      "required": false,
+      "note": "The first load, and the empty or failed chart, at the same height."
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "BHV-CHART-001",
+      "group": "interaction",
+      "text": "The tooltip shows every series at that point, with the name, format and dash from the config.",
+      "support": "native",
+      "note": "vois-dataviz DV-INTERACT-001, DV-CONSIST-001.",
+      "evidence": "registry/vois/chart/chart.tsx: ChartTooltipContent",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-002",
+      "group": "interaction",
+      "text": "A way to switch between the chart and its table.",
+      "support": "supply",
+      "note": "Put a SegmentedControl in the card's header and render ChartTable for the second choice. vois-dataviz DV-A11Y-004.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-003",
+      "group": "keyboard",
+      "text": "Tab reaches the plot, and the arrow keys move from point to point with the tooltip.",
+      "support": "native",
+      "note": "vois-dataviz DV-A11Y-005.",
+      "evidence": "recharts 3: accessibilityLayer is on by default",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-004",
+      "group": "focus",
+      "text": "The plot shows a focus ring.",
+      "support": "native",
+      "evidence": "registry/vois/chart/chart.tsx: the recharts-surface focus-visible outline, which shadcn's file removes",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-005",
+      "group": "state",
+      "text": "The first load, an empty result and a failure keep the chart's height, so the page does not move.",
+      "support": "native",
+      "note": "vois-dataviz DV-STATE-001.",
+      "evidence": "registry/vois/chart/chart.tsx: ChartSkeleton and ChartMessage share the frame",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-006",
+      "group": "state",
+      "text": "New data keeps the old chart on screen, dimmed.",
+      "support": "native",
+      "note": "vois-dataviz DV-FILTER-008.",
+      "evidence": "registry/vois/chart/chart.tsx: refetching",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-007",
+      "group": "state",
+      "text": "An empty chart says why, and a failed one offers Retry.",
+      "support": "supply",
+      "note": "Pass the words and a Button to ChartMessage, with role=\"alert\" for a failure. vois-dataviz DV-STATE-002, DV-STATE-003.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-008",
+      "group": "state",
+      "text": "A missing value reads No data, never zero.",
+      "support": "native",
+      "note": "vois-dataviz DV-HONEST-008.",
+      "evidence": "registry/vois/chart/chart.tsx: formatValue",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-009",
+      "group": "state",
+      "text": "The colors for more than one or two series.",
+      "support": "decide",
+      "note": "Vois has no chart color tokens yet. One series can use --icon-accent and what it is compared with --icon-subtle. For more, set chart-1 to chart-8 in the app, and check them against each other and the card (DV-A11Y-002). vois-dataviz DV-COLOR-001.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-010",
+      "group": "accessibility",
+      "text": "The text alternative says what the chart shows.",
+      "support": "supply",
+      "note": "Pass label. Say the finding, not the chart's type. vois-dataviz DV-A11Y-003.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-011",
+      "group": "accessibility",
+      "text": "The focused point is read out as it changes.",
+      "support": "native",
+      "note": "vois-dataviz DV-A11Y-005.",
+      "evidence": "registry/vois/chart/chart.tsx: the tooltip has role=\"status\"",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-012",
+      "group": "accessibility",
+      "text": "Two series differ by more than color.",
+      "support": "supply",
+      "note": "Set dashed in the config and strokeDasharray on the line, or label the lines directly.",
+      "rules": [
+        "DS-A11Y-017"
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "BHV-CHART-013",
+      "group": "mistake",
+      "text": "Do not pick the chart here. Walk the vois-dataviz decision tree first.",
+      "support": "supply",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-014",
+      "group": "mistake",
+      "text": "Do not put a color value in the config. Use a token, so dark mode follows.",
+      "support": "supply",
+      "note": "vois-dataviz DV-COLOR-001.",
+      "rules": []
+    },
+    {
+      "id": "BHV-CHART-015",
+      "group": "mistake",
+      "text": "Do not use the shadcn defaults in --chart-1 to --chart-5. They are not Vois colors.",
+      "support": "supply",
+      "note": "shadcn init writes them. Replace them with your own tokens.",
+      "rules": []
+    }
+  ]
+}

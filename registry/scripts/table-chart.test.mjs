@@ -1,0 +1,221 @@
+// Real-browser tests of the Table and the Chart on their harness pages: the Figma sizes, sorting, the stacked rows, the
+// sticky header, the statuses beside them in dark, and what a chart gives to someone who can't see it or uses a keyboard.
+// Run: node registry/scripts/table-chart.test.mjs
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { skip, start } from "./harness-browser.mjs";
+
+let run;
+const open = async (path, width = 900) => {
+  const page = await run.browser.newPage({ viewport: { width, height: 800 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(`${run.base}/${path}`);
+  await page.locator("table, figure, [data-slot=badge]").first().waitFor();
+  return { page, errors };
+};
+
+describe("Table and Chart in a browser", { skip }, () => {
+  before(async () => { run = await start(); });
+  after(async () => { await run?.stop(); });
+
+  test("Table: rows and headers have the heights of the Figma cell and header", async () => {
+    const { page, errors } = await open("table?theme=light");
+    for (const [density, header, row] of [["compact", 40, 48], ["balanced", 54, 61], ["spacious", 64, 72]]) {
+      const t = page.locator(`table[aria-label="Plans, ${density}"]`);
+      assert.equal((await t.locator("thead th").first().boundingBox()).height, header, `${density} header`);
+      assert.equal((await t.locator("tbody th").first().boundingBox()).height, row, `${density} row`);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test("Table: numbers are in the mono font, totals are semibold, and no line at rest is stronger than --border-pretty", async () => {
+    const { page } = await open("table?theme=light");
+    const t = page.getByRole("table", { name: "Open invoices" });
+    const look = (l) => l.evaluate((el) => { const s = getComputedStyle(el); return [/mono/.test(s.fontFamily), s.fontWeight, s.fontSize, s.fontVariantNumeric]; });
+    assert.deepEqual(await look(t.locator("tbody tr").first().locator("td").last()), [true, "500", "16px", "tabular-nums"]);
+    assert.deepEqual(await look(t.locator("tfoot td").last()), [true, "600", "16px", "tabular-nums"]);
+    assert.equal((await look(t.locator("tbody th").first()))[0], false, "words keep the text font");
+    assert.equal((await look(t.locator("thead th").last()))[0], false, "so does a number column's header");
+    const pretty = await page.evaluate(() => { const i = document.body.appendChild(document.createElement("i")); i.style.color = "var(--border-pretty)"; const c = getComputedStyle(i).color; i.remove(); return c; });
+    for (const cell of ["thead th", "tbody td", "tfoot td"]) assert.equal(await t.locator(cell).last().evaluate((el) => getComputedStyle(el).borderBottomColor), pretty, cell);
+    await page.close();
+  });
+
+  test("Table: a sortable header is a button that fills its cell, and only the sorted column has aria-sort", async () => {
+    const { page } = await open("table?theme=light");
+    const t = page.getByRole("table", { name: "Open invoices" });
+    const heads = t.locator("thead th");
+    assert.deepEqual(await heads.evaluateAll((els) => els.map((el) => el.getAttribute("aria-sort"))), [null, null, null, "descending"]);
+    const box = await heads.first().boundingBox();
+    await page.mouse.click(box.x + box.width - 3, box.y + 3); // the corner of the cell, far from the words
+    assert.deepEqual(await heads.evaluateAll((els) => els.map((el) => el.getAttribute("aria-sort"))), ["ascending", null, null, null]);
+    assert.equal(await t.getByRole("rowheader").first().textContent(), "Harbor Pilates");
+    await page.keyboard.press("Enter");
+    assert.equal(await heads.first().getAttribute("aria-sort"), "descending");
+    assert.notEqual(await t.getByRole("button", { name: "Studio" }).evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+    await page.close();
+  });
+
+  test("Table: in a narrow container the rows stack, nothing scrolls sideways, and it is still a table", async () => {
+    const { page } = await open("table?theme=light", 360);
+    const t = page.getByRole("table", { name: "Open invoices" });
+    const cells = t.locator("tbody tr").first().locator("[data-slot=table-cell]");
+    const [title, due] = [await cells.nth(0).boundingBox(), await cells.nth(1).boundingBox()];
+    assert.ok(due.y >= title.y + title.height && due.x === title.x, "the second value sits under the first");
+    assert.match(await cells.nth(1).evaluate((el) => getComputedStyle(el, "::before").content), /^"Due"/);
+    assert.doesNotMatch(await cells.nth(3).evaluate((el) => getComputedStyle(el, "::before").fontFamily), /mono/, "the name beside a number keeps the text font");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(await t.getByRole("columnheader").count(), 4);
+    assert.equal(await t.getByRole("row").count(), 6);
+    assert.ok((await t.getByRole("button", { name: "Amount" }).boundingBox()).height > 0, "a sortable header can still be pressed");
+    // The density's fixed heights do not apply there, and an empty cell takes no room.
+    for (const density of ["compact", "spacious"]) {
+      await page.locator("table[data-density=balanced]").first().evaluate((el, d) => { el.dataset.density = d; }, density);
+      assert.equal((await cells.nth(1).boundingBox()).height, 32, `${density}, stacked`);
+    }
+    assert.equal(await cells.nth(1).evaluate((el) => { const was = el.innerHTML; el.replaceChildren(); const { height } = el.getBoundingClientRect(); el.innerHTML = was; return height; }), 0);
+    // narrow="keep"
+    const keep = page.locator('table[aria-label="Plans, compact"] tbody tr').first().locator("[data-slot=table-cell]");
+    assert.equal((await keep.nth(0).boundingBox()).y, (await keep.nth(1).boundingBox()).y);
+    await page.close();
+  });
+
+  test("Table: a sticky header stays at the top of the page and covers the rows under it", async () => {
+    const { page } = await open("table?theme=light&state=sticky");
+    const head = page.locator("[data-slot=table-header][data-sticky] th").first();
+    await page.evaluate(() => scrollTo(0, 400));
+    assert.equal((await head.boundingBox()).y, 0);
+    assert.doesNotMatch(await head.evaluate((el) => getComputedStyle(el).backgroundColor), /\/ 0?\.|, 0?\.\d+\)|transparent/);
+    await page.close();
+  });
+
+  // Fill against text, as [name, ratio]. Both are read off the page, whatever color format the browser gives.
+  const ratios = (locator) => locator.evaluateAll((els) => {
+    const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    const light = (color) => { x.fillStyle = color; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return els.map((el) => { const s = getComputedStyle(el); return [el.dataset.color ?? el.textContent, (light(s.backgroundColor) + 0.05) / (light(s.color) + 0.05)]; });
+  });
+
+  test("Badge, Pagination and Calendar: a solid fill in dark is light, under dark text", async () => {
+    const { page } = await open("badge?theme=dark");
+    const badges = await ratios(page.locator("[data-slot=badge][data-variant=solid]"));
+    assert.ok(badges.some(([color]) => color === "accent"));
+    await page.goto(`${run.base}/pagination?theme=dark`);
+    const current = page.locator("[data-slot=pagination-link][data-active]");
+    await current.first().hover();
+    const pages = await ratios(current);
+    assert.equal(pages.length, 2);
+    await page.goto(`${run.base}/calendar?theme=dark`);
+    const days = await ratios(page.locator("[data-selected-single] > span, [data-range-edge] > span"));
+    assert.deepEqual(days.map(([day]) => day), ["7", "4", "14"]);
+    for (const [name, ratio] of [...badges, ...pages, ...days]) assert.ok(ratio >= 7, `${name}: ${ratio.toFixed(2)}`);
+    await page.close();
+  });
+
+  test("Checkbox: 24 on its own and 18 inside another component, with the radio beside it, and no hit area covers another (DS-COMPONENT-010)", async () => {
+    for (const hasTouch of [false, true]) {
+      const context = await run.browser.newContext({ viewport: { width: 900, height: 800 }, hasTouch });
+      const page = await context.newPage();
+      const boxes = async (path, slot) => {
+        await page.goto(`${run.base}/${path}?theme=light`);
+        const found = page.locator(`[data-slot=${slot}]:visible`);
+        await found.first().waitFor();
+        return found.evaluateAll((els) => els.filter((el) => !el.closest(".sr-only")).map((el) => {
+          const box = el.getBoundingClientRect(), hit = getComputedStyle(el, "::after"), row = el.closest("tr, label")?.getBoundingClientRect();
+          return { size: box.width, asked: el.dataset.size, hit: parseFloat(hit.height), middle: box.top + box.height / 2, row: row && row.top + row.height / 2 };
+        }));
+      };
+      for (const [path, slot] of [["data-table", "checkbox"], ["table", "checkbox"], ["choice-list", "checkbox"], ["choice-list", "radio-group-item"], ["choice-card", "checkbox"]]) {
+        const found = await boxes(path, slot);
+        assert.ok(found.length > 1, path);
+        found.forEach((one, i) => {
+          assert.equal(one.size, 18, `${path} ${slot}`);
+          assert.equal(one.hit, hasTouch ? 48 : 44);
+          if (path !== "choice-card") assert.ok(Math.abs(one.middle - one.row) <= 1, `${path}: ${one.middle - one.row} off the middle of its row`);
+          if (i) assert.ok(one.middle - found[i - 1].middle >= one.hit - 0.01, `${path}: ${one.middle - found[i - 1].middle} between two boxes`);
+        });
+      }
+      const alone = await boxes("checkbox", "checkbox");
+      assert.deepEqual([...new Set(alone.map((one) => `${one.asked} ${one.size}`))].sort(), ["auto 24", "compact 18"]);
+      await context.close();
+    }
+  });
+
+
+  test("Chart: it has a text alternative, and the arrow keys read each point out", async () => {
+    const { page, errors } = await open("chart?theme=light");
+    const figure = page.locator("figure").first();
+    assert.match(await figure.locator("figcaption").textContent(), /Saturday is highest at 2,140/);
+    await figure.locator("svg.recharts-surface").first().focus();
+    await page.keyboard.press("ArrowRight");
+    const tip = figure.getByRole("status");
+    await tip.waitFor();
+    const first = await tip.textContent();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(([el, was]) => el.textContent !== was, [await tip.elementHandle(), first]);
+    assert.match(await tip.textContent(), /This week1,\d{3}Last week/);
+    assert.notEqual(await figure.locator("svg.recharts-surface").first().evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test("Chart: lines, legend and tooltip take their colors from the config, and a dashed series has a dashed key", async () => {
+    const { page } = await open("chart?theme=light");
+    const figure = page.locator("figure").first();
+    await figure.locator("[data-slot=chart-legend] li").first().waitFor();
+    assert.deepEqual(await figure.locator("[data-slot=chart-legend] li").allTextContents(), ["This week", "Last week"]);
+    assert.equal(await figure.locator("[data-slot=chart-legend] li").nth(1).locator("path[stroke-dasharray]").count(), 1);
+    const line = await figure.locator(".recharts-line-curve").first().evaluate((el) => getComputedStyle(el).stroke);
+    const key = await figure.locator("[data-slot=chart-legend] li").first().locator("span").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    assert.equal(line, key);
+    await page.close();
+  });
+
+  test("Chart: in dark, no part keeps one of Recharts' own grays", async () => {
+    const { page } = await open("chart?theme=dark");
+    const figure = page.locator("figure").first();
+    await figure.locator(".recharts-text").first().waitFor();
+    await figure.locator("svg.recharts-surface").first().focus();
+    await page.keyboard.press("ArrowRight");
+    await figure.locator(".recharts-tooltip-cursor").waitFor({ state: "attached" }); // a line has no width, so it never counts as visible
+    // What the browser computes for the token is the same string for the same color, so the two can be compared.
+    const { tick, texts, grays } = await figure.evaluate((el) => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.color = "var(--text-secondary)";
+      const tick = getComputedStyle(probe).color;
+      probe.remove();
+      const parts = [...el.querySelectorAll("svg.recharts-surface *")].map((node) => getComputedStyle(node));
+      const gray = (color) => ["rgb(102, 102, 102)", "rgb(128, 128, 128)", "rgb(204, 204, 204)", "rgb(255, 255, 255)"].includes(color);
+      return {
+        tick,
+        texts: [...el.querySelectorAll(".recharts-text")].map((node) => getComputedStyle(node).fill),
+        grays: parts.filter((style) => gray(style.stroke) || gray(style.fill)).length,
+      };
+    });
+    assert.ok(texts.length > 6);
+    assert.deepEqual([...new Set(texts)], [tick]);
+    assert.equal(grays, 0);
+    await page.close();
+  });
+
+  test("Chart: the table view holds the same numbers", async () => {
+    const { page } = await open("chart?theme=light");
+    await page.getByRole("radio", { name: "Table" }).first().click();
+    const t = page.getByRole("table", { name: "Class visits" });
+    assert.deepEqual(await t.getByRole("columnheader").allTextContents(), ["Day", "This week", "Last week"]);
+    assert.deepEqual(await t.locator("tbody tr").nth(5).locator("[data-slot=table-cell]").allTextContents(), ["Sat", "2,140", "1,720"]);
+    await page.close();
+  });
+
+  test("Chart: loading and failed fill the same height as the chart", async () => {
+    const { page } = await open("chart?theme=light");
+    const height = async (sel) => (await page.locator(sel).first().boundingBox()).height;
+    assert.equal(await height("[data-slot=chart-skeleton]"), await height("figure"));
+    assert.equal(await height("[data-slot=chart-message]"), await height("figure"));
+    assert.equal(await page.locator("figure[aria-busy=true]").count(), 1);
+    await page.close();
+  });
+});

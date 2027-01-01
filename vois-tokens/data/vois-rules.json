@@ -65,7 +65,7 @@
       "category": "DS-A11Y",
       "category_label": "Accessibility",
       "source_file": "vois-tokens/references/accessibility.md",
-      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table and its row lines use the decorative --border-pretty, never --border-default. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text and Base elevation; validate selected boundary against the track. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators.",
+      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table and its row lines use the decorative --border-pretty, never --border-default. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text, Base elevation and a --border-subtle edge by default; use --border-default where the choice must be clear by itself in light. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators.",
       "severity": "required",
       "enforcement": "advisory",
       "verification": "rendered"
@@ -727,6 +727,16 @@
       "enforcement": "advisory",
       "verification": "detector",
       "detector": "DS-COMPONENT-009"
+    },
+    {
+      "id": "DS-COMPONENT-010",
+      "category": "DS-COMPONENT",
+      "category_label": "Components",
+      "source_file": "vois-tokens/references/components.md",
+      "rule": "A checkbox nested in another component is the 18px compact size: in a table, a menu, a filter, a list row, a choice list or a card. A checkbox on its own, as a field in a form, is the 24px standard size. A radio is compact (18px) only where the same component can show a radio or a checkbox, so the two match. The hit area stays the same.",
+      "severity": "required",
+      "enforcement": "advisory",
+      "verification": "judgment"
     },
     {
       "id": "DS-MODAL-001",
@@ -2422,7 +2432,7 @@
       "category": "DS-TABLE",
       "category_label": "Data Tables",
       "source_file": "vois-tokens/references/data-tables.md",
-      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers with tabular-nums, and left-align text.",
+      "rule": "Use table-layout: fixed with explicit column widths, truncate long text in the middle so its start and end both show, right-align numbers in the mono font at medium weight with tabular-nums (DS-TYPOGRAPHY-003), and left-align text.",
       "severity": "recommended",
       "enforcement": "advisory",
       "verification": "judgment"

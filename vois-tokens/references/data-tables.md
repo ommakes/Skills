@@ -46,7 +46,7 @@ The wrapper must have a bounded block size. Without one it grows to fit its rows
 }
 ```
 
-The header sticks to the page, offset by any fixed app header. A simple table never scrolls sideways. If its columns stop fitting, stack the rows below the `sm` container width (`PATH-B-NARROW`) or treat the table as complex.
+The registry's `vois-table` is this table: `<TableHeader sticky>` sticks to the page below `--app-header-h`. The header sticks to the page, offset by any fixed app header. A simple table never scrolls sideways. If its columns stop fitting, stack the rows below the `sm` container width (`PATH-B-NARROW`) or treat the table as complex.
 
 ## 4. `overflow: auto clip` does not fix sticky `[DS-TABLE-004]`
 
@@ -96,7 +96,7 @@ th { border-block-end: 1px solid var(--color-border); }
 
 - `table-layout: fixed` with explicit column widths, so columns do not jump as data loads.
 - Truncate long text in the middle (`PATH-TABLE-TRUNCATE`), with the full value available to screen readers and in the drawer. CSS `text-overflow: ellipsis` only cuts the end, so this needs a component such as `MiddleTruncate` in `vois-data-table`.
-- Numbers right-aligned with `font-variant-numeric: tabular-nums`. Text left-aligned. Headers align with their data.
+- Numbers right-aligned, in the mono font (`--font-mono`) at medium weight, with `font-variant-numeric: tabular-nums` `[DS-TYPOGRAPHY-003]`. Totals are semibold. Mono digits are a little wider, so check the column's width. Text left-aligned, in the body font. Headers align with their data.
 
 ## 10. Scrollbar styling `[DS-TABLE-010]`
 
@@ -169,6 +169,8 @@ Header height and the row height for each density are tokens (`data/tokens.json`
 | `--table-row-h-comfortable` | `3.5rem` | Comfortable. |
 
 Check the workspace token set before you use them (`vois_get_token`, or `tokens.json`). If one is missing, propose adding it. Do not hardcode the value.
+
+A checkbox in a cell or a header is the compact one, 18px, with its hit area unchanged. `[DS-COMPONENT-010]`
 
 Two things are **not** tokens, because each page sets them: `--table-offset` (the space above the table, which bounds a complex table's height) and `--app-header-h` (a fixed app header the simple table's header sticks below). Set both in the page layout, and give the component a fallback. The scrollbar thumb color uses an existing neutral token, and the sticky layers are local numbers (`[DS-TABLE-006]`).
 

@@ -2353,6 +2353,20 @@ test("blanking comments is linear, and a // or /* inside a string is not a comme
   assert.equal(has(detectFile("a.css", '.a::after { content: "/* x */"; color: red !important; }'), "DS-TAILWIND-004").length, 1, "a CSS string is not a comment");
 });
 
+test("DS-COLOR-001 skips a hex that an attribute selector looks for, and nothing else", () => {
+  const hex = (src, file = "a.tsx") => has(detectFile(file, src), "DS-COLOR-001").length;
+  assert.equal(hex(`const c = "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent"`), 0, "shadcn's chart.tsx");
+  assert.equal(hex('.a [fill="#808080"], .a [stroke=#ccc], .a [fill^="#fff" i] { fill: var(--x); }', "a.css"), 0, "in CSS, with or without quotes");
+  // From the other side: a color that is set still counts, also right beside a selector.
+  assert.equal(hex(`<i className="[&_[stroke='#ccc']]:stroke-[#bbb]" />`), 1, "the color after the selector");
+  assert.equal(hex('<path stroke="#ccc" />'), 1, "a JSX attribute");
+  assert.equal(hex("<path stroke='#ccc' fill={x[1]} />"), 1);
+  assert.equal(hex('<i className="bg-[#cccccc] [color:#fff] [--x:#fff]" />'), 3, "arbitrary values and properties");
+  assert.equal(hex("const a = [x='#ccc', 'y'];"), 1, "a closing bracket has to follow the value");
+  const long = "[a='#" + "f".repeat(60000);
+  const t = Date.now(); hex(long.repeat(3)); hex("[a=".repeat(40000)); assert.ok(Date.now() - t < 1500, "stays fast");
+});
+
 test("a quote inside a regex literal opens no string, so the comment after it is still a comment", () => {
   const important = (src, file = "a.ts") => has(detectFile(file, src), "DS-TAILWIND-004").length;
   assert.equal(important('s.replace(/["\']/g, ""); // removed !important'), 0, "the public review's input");

@@ -4,6 +4,18 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.72.0] - 2026-12-31
+
+### Changed
+- `DS-COMPONENT-009` knows the registry's new Table and Chart. A `TableHead` or `ChartTooltipContent` restyled where it is used gets the warning.
+- `DS-COLOR-001` skips a hex inside an attribute selector, such as `[stroke='#ccc']`. It looks for a color and sets none. The detector flagged every line of it in shadcn's own `chart.tsx`.
+- `references/data-tables.md` names `vois-table` as the simple table, and `references/hooks.md` lists `LOOKALIKE-015` and `LOOKALIKE-016` as judgment only.
+- `DS-TABLE-009` asks for the mono font at medium weight on numbers in a table, as `DS-TYPOGRAPHY-003` does. It named only `tabular-nums`.
+- New rule `DS-COMPONENT-010`: a checkbox nested in another component is the 18px compact size, and 24px on its own in a form. There is no detector: the Vois Checkbox sizes itself in tables, menus and lists of options, and whether a row you build counts as nested is a judgment.
+- `DS-A11Y-004`: a segmented control's chosen item has a `--border-subtle` edge by default. The text says what that costs in light, and when to use `--border-default`.
+
+---
+
 ## [1.71.0] - 2026-12-31
 
 ### Changed

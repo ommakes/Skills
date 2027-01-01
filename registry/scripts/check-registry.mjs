@@ -338,6 +338,10 @@ export const RUNTIME = new Set([
   "--radix-toast-swipe-move-x",
 ]);
 
+// Custom properties the app sets, not the registry (vois-tokens DS-TABLE-019). A component may read one only with a
+// fallback, because most apps don't set it.
+export const APP_SET = new Set(["--app-header-h"]);
+
 export function tokenRefProblems(text, known) {
   // Definitions count only outside comments, so a comment cannot vouch for a token (reads in comments
   // still count: that keeps the check strict from both sides).
@@ -348,6 +352,8 @@ export function tokenRefProblems(text, known) {
   for (const m of text.matchAll(/\(\s*(--[A-Za-z0-9_-]+)/g)) {
     const name = m[1];
     if (known.has(name) || local.has(name) || seen.has(name) || RUNTIME.has(name)) continue;
+    const fallback = /^\s*,\s*[^\s)]/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 80));
+    if (APP_SET.has(name) && fallback) continue;
     seen.add(name);
     const line = text.slice(0, m.index).split("\n").length;
     out.push(`${line}: reads ${name}, which is not a generated token and is not defined in this file`);

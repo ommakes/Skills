@@ -229,6 +229,8 @@ jobs:
         run: npm run tabs:test
       - name: Data table actions and selection in a real browser
         run: npm run data-table:test
+      - name: Table sizes, sorting and stacked rows, and Chart text, keys and colors in a real browser
+        run: node scripts/table-chart.test.mjs
       - name: InputOTP typing, paste and states in a real browser
         run: npm run input-otp:test
       - name: Drawer focus, keys, drag and reduced motion in a real browser

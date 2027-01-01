@@ -1469,6 +1469,45 @@
       ]
     },
     {
+      "name": "vois-table",
+      "type": "registry:ui",
+      "title": "Vois Table",
+      "description": "shadcn/ui's Table on Vois tokens, from the Figma Table / Cell and Table / Column Header sets: a simple, readable table in three densities, with sortable headers, right-aligned numbers in the mono font, selected rows, a sticky header, and rows that stack on a narrow screen. For bulk actions, pinned columns or paging, use vois-data-table.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json"
+      ],
+      "files": [
+        {
+          "path": "vois/table/table.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vois-chart",
+      "type": "registry:ui",
+      "title": "Vois Chart",
+      "description": "shadcn/ui's Chart (Recharts) on Vois tokens: a frame with a text alternative, a shared tooltip and legend that read one config, the same data as a table, and loading, empty and failed states in the same frame. Adds the recharts package. Vois has no chart color tokens yet, so set chart-1 to chart-8 in your app for more than one series.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "https://registry.voisdesign.com/r/vois-tokens.json",
+        "https://registry.voisdesign.com/r/vois-theme.json",
+        "https://registry.voisdesign.com/r/vois-table.json"
+      ],
+      "files": [
+        {
+          "path": "vois/chart/chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "vois-data-table",
       "type": "registry:ui",
       "title": "Vois Data Table",

@@ -5,7 +5,7 @@
   "notFor": [
     {
       "use": "Table",
-      "when": "There are few rows and no sorting, selection or row actions."
+      "when": "There are under about 100 rows, with no bulk selection, row actions or paging. Table sorts too."
     },
     {
       "use": "List",
@@ -31,7 +31,7 @@
     {
       "part": "columns",
       "required": true,
-      "note": "id, label and cell, with optional compare, minWidth, align, trailing and sortable."
+      "note": "id, label and cell, with optional compare, minWidth, align, numeric, trailing and sortable."
     },
     {
       "part": "MiddleTruncate",
@@ -197,7 +197,7 @@
     {
       "id": "BHV-DATA-TABLE-012",
       "group": "interaction",
-      "text": "A sortable header cycles ascending, descending, none, with one sort at a time.",
+      "text": "A sortable header cycles ascending, descending, none, with one sort at a time. Its icon shows that it sorts, and the whole header cell takes the press.",
       "support": "native",
       "evidence": "data-table.tsx: header button and compare",
       "rules": []
@@ -351,8 +351,10 @@
       "support": "native",
       "evidence": "data-table.tsx: data-selected tints every cell",
       "rules": [
-        "DS-A11Y-017"
-      ]
+        "DS-A11Y-017",
+        "DS-COMPONENT-010"
+      ],
+      "note": "The box is the 18px Checkbox, with a 44 hit area, and 48 on a coarse pointer."
     },
     {
       "id": "BHV-DATA-TABLE-024",
@@ -427,6 +429,17 @@
       "support": "native",
       "evidence": "data-table.tsx: the striped prop",
       "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-054",
+      "group": "state",
+      "text": "Numbers are in the mono font at medium weight, stacked rows included. A column with align \"end\" counts as numbers.",
+      "support": "native",
+      "note": "Set numeric on a column of IDs, and numeric: false for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono.",
+      "evidence": "data-table.tsx: NUMERIC and isNumber",
+      "rules": [
+        "DS-TABLE-009"
+      ]
     },
     {
       "id": "BHV-DATA-TABLE-030",

@@ -9,16 +9,18 @@
 //   Row: 12 between Previous, the numbers and Next, with 8 side padding.
 //   Number (PaginationLink): 32 by 32, --shape-subtle corners, 14/20 semibold.
 //     Resting --text-state-resting. Hover (Soft Hover) --action-icon-hover fill with --text-state-hover.
-//     Active has a filled square with --text-on-dark. Disabled --text-state-disabled.
+//     Active has a filled square with --label-on-solid-text-on-dark. Disabled --text-state-disabled.
 //   Previous and Next: 28 tall, 8 side padding, 8 between a 16 chevron and the label (4 padding around
 //     it), the same text as a number, and the same hover.
 //   Ellipsis: the same 32 by 32 box with "...", not a link.
 //
 // Gaps in Figma, with the choice made here:
 //   - The Active fill is --action-icon-selected (#398aee), which gives white text about 3.4:1, under the
-//     4.5:1 that 14px text needs (DS-A11Y-002). The code uses --select-solid-active, the same blue the
-//     Calendar uses for its selected day. This is listed in FIGMA-TODO.md.
-//   - Figma has no focus state. A 2px --border-state-focus outline is drawn outside the item.
+//     4.5:1 that 14px text needs (DS-A11Y-002). The code uses the pair of the solid accent Badge, as the Calendar does
+//     for its selected day: --icon-accent under --label-on-solid-text-on-dark. In light that is white on the accent, in
+//     dark it is dark text on a lighter step of it. This is listed in FIGMA-TODO.md.
+//   - Figma has no focus state. A 2px --border-state-focus outline is drawn 2px outside the item, so it shows beside the
+//     filled current page too.
 //   - Previous and Next have no disabled look. They take the number's disabled text.
 //
 // Touch: each number, Previous and Next take --hit-area-min (44) to the pointer in both directions, and 48 on a coarse
@@ -82,7 +84,7 @@ const itemClasses = [
   "rounded-[var(--shape-subtle)] text-[color:var(--text-state-resting)]",
   "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
   "hover:bg-[color:var(--action-icon-hover)] hover:text-[color:var(--text-state-hover)]",
-  "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--border-state-focus)]",
+  "focus-visible:outline-2 focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)]",
   // A larger pointer target without a larger item: --hit-area-min in both directions, centered on the item, and
   // --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001). A 32 number with the 12 gap reaches 44 exactly, so its
   // area meets its neighbour's and does not cover it. The gap grows to 16 on a coarse pointer for the same reason.
@@ -113,7 +115,7 @@ function PaginationLink({ className, isActive, disabled, onClick, ...props }: Pa
       className={cn(
         itemClasses,
         "size-[var(--size-32)]",
-        "data-[active=true]:bg-[color:var(--select-solid-active)] data-[active=true]:text-[color:var(--text-on-dark)] data-[active=true]:hover:bg-[color:var(--select-solid-active)] data-[active=true]:hover:text-[color:var(--text-on-dark)]",
+        "data-[active=true]:bg-[color:var(--icon-accent)] data-[active=true]:text-[color:var(--label-on-solid-text-on-dark)] data-[active=true]:hover:bg-[color:var(--icon-accent)] data-[active=true]:hover:text-[color:var(--label-on-solid-text-on-dark)]",
         className,
       )}
       {...props}
