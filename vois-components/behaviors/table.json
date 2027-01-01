@@ -26,7 +26,7 @@
     {
       "part": "Table",
       "required": true,
-      "note": "density (compact, balanced, spacious), narrow (stack or keep) and striped."
+      "note": "density (compact 32, balanced 44, spacious 56), frame, narrow (stack or keep) and striped."
     },
     {
       "part": "TableHeader, TableBody, TableFooter, TableRow",
@@ -138,6 +138,18 @@
       ]
     },
     {
+      "id": "BHV-TABLE-017",
+      "group": "state",
+      "text": "A table that stands alone sits on a tinted frame: the header and totals are on the frame, and the rows are one rounded card. A Card turns the frame off, the lines run to the Card's edges, and the first column lines up with the Card's title.",
+      "support": "native",
+      "note": "Nothing to set. frame={false} gives the plain table anywhere.",
+      "evidence": "registry/vois/table/table.tsx: PLAIN and FRAMED; registry/vois/card/card.tsx: --card-inset",
+      "rules": [
+        "DS-TABLE-007",
+        "DS-TABLE-019"
+      ]
+    },
+    {
       "id": "BHV-TABLE-009",
       "group": "accessibility",
       "text": "It has a name: a caption or an aria-label.",
@@ -206,6 +218,16 @@
       "note": "Put a real link in the first cell.",
       "rules": [
         "DS-A11Y-005"
+      ]
+    },
+    {
+      "id": "BHV-TABLE-018",
+      "group": "mistake",
+      "text": "Do not put a table in a Card that has its own padding class. The table can't tell, and its edges end up in the wrong place.",
+      "support": "supply",
+      "note": "Set [--card-inset:...] on the Card. p-0 and px-0 are understood.",
+      "rules": [
+        "DS-TABLE-019"
       ]
     }
   ]

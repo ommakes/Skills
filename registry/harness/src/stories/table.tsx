@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Row, type Story } from "../frame"
@@ -93,14 +94,36 @@ function Long() {
   )
 }
 
+/** The Card is the frame, so the table drops its own and lines up with the Card's text. */
+function InCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle id="plans-in-card">Plans</CardTitle>
+        <CardDescription>What members pay each month.</CardDescription>
+      </CardHeader>
+      <Table narrow="keep" aria-labelledby="plans-in-card">
+        <TableHeader>
+          <TableRow><TableHead>Plan</TableHead><TableHead align="end">Price</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow><TableCell rowHeader>Studio</TableCell><TableCell align="end">$148.00</TableCell></TableRow>
+          <TableRow><TableCell rowHeader>Starter</TableCell><TableCell align="end">$32.00</TableCell></TableRow>
+        </TableBody>
+      </Table>
+    </Card>
+  )
+}
+
 export const table: Story = {
   title: "Table",
-  items: ["vois-table"],
+  items: ["vois-table", "vois-card"],
   states: { sticky: { expect: "[data-slot=table-header][data-sticky]" } },
   render: ({ state }) => state === "sticky" ? <Long /> : (
     <div className="flex min-w-0 flex-col gap-8">
       <Invoices />
       <Selectable />
+      <InCard />
       {(["compact", "balanced", "spacious"] as const).map((density) => (
         <Row key={density} label={density}>
           <Table density={density} narrow="keep" striped={density === "compact"} aria-label={`Plans, ${density}`}>
@@ -114,6 +137,17 @@ export const table: Story = {
           </Table>
         </Row>
       ))}
+      <Row label="no frame">
+        <Table frame={false} narrow="keep" aria-label="Plans, no frame">
+          <TableHeader>
+            <TableRow><TableHead>Plan</TableHead><TableHead align="end">Members</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow><TableCell rowHeader>Studio</TableCell><TableCell align="end">148</TableCell></TableRow>
+            <TableRow><TableCell rowHeader>Starter</TableCell><TableCell align="end">1,032</TableCell></TableRow>
+          </TableBody>
+        </Table>
+      </Row>
     </div>
   ),
 }

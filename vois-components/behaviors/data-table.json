@@ -18,7 +18,7 @@
   ],
   "basis": {
     "library": "Vois",
-    "checkedAt": "2026-12-12",
+    "checkedAt": "2026-12-31",
     "source": "registry/vois/data-table/data-table.tsx",
     "note": "Vois's own table on a native table element, with the Vois Checkbox and IconButton. Behavior is checked by registry/scripts/data-table.test.mjs in Chromium. Not tested with a screen reader or on a real touch device."
   },
@@ -82,6 +82,16 @@
       "part": "preview",
       "required": false,
       "note": "On a column: returns the hover card for a cell, or null. Needs vois-hover-card."
+    },
+    {
+      "part": "frame",
+      "required": false,
+      "note": "The tinted frame, on by default. A Card turns it off by itself."
+    },
+    {
+      "part": "expanded",
+      "required": false,
+      "note": "Returns more about a row, shown under it, or null. Adds the chevron."
     }
   ],
   "behaviors": [
@@ -275,6 +285,15 @@
       "rules": []
     },
     {
+      "id": "BHV-DATA-TABLE-055",
+      "group": "interaction",
+      "text": "A chevron before the first column's value opens more about a row under it, and carries aria-expanded. Several rows can be open. The arrow keys skip what is open.",
+      "support": "native",
+      "note": "Pass expanded, and return null for a row with nothing more. For the full record use onRowOpen.",
+      "evidence": "data-table.tsx: chevron and the data-row-detail row",
+      "rules": []
+    },
+    {
       "id": "BHV-DATA-TABLE-016",
       "group": "keyboard",
       "text": "Tab reaches the scroll area, and arrow keys then scroll it.",
@@ -442,6 +461,18 @@
       ]
     },
     {
+      "id": "BHV-DATA-TABLE-056",
+      "group": "state",
+      "text": "Rows are 44 or 56, and never under 48 with a touch screen. On its own the table sits on a tinted frame, with the header on the frame and the rows scrolling as one card. In a Card the frame goes away and the table runs to the Card's edges.",
+      "support": "native",
+      "note": "Nothing to set. frame={false} gives the plain table anywhere.",
+      "evidence": "data-table.tsx: HEIGHT, PLAIN and FRAMED",
+      "rules": [
+        "DS-TABLE-007",
+        "DS-TABLE-019"
+      ]
+    },
+    {
       "id": "BHV-DATA-TABLE-030",
       "group": "accessibility",
       "text": "It is a real table with th and scope, and the sorted header carries aria-sort.",
@@ -566,6 +597,14 @@
       "text": "Do not put actions or the only copy of a detail in a cell's hover card.",
       "support": "supply",
       "note": "Keep it read-only.",
+      "rules": []
+    },
+    {
+      "id": "BHV-DATA-TABLE-057",
+      "group": "mistake",
+      "text": "Do not put the whole record in expanded. Show a few extra facts there, and open the record in a drawer.",
+      "support": "supply",
+      "note": "See PATH-TABLE-EXPAND-ROWS.",
       "rules": []
     }
   ]

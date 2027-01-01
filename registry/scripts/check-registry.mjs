@@ -338,9 +338,9 @@ export const RUNTIME = new Set([
   "--radix-toast-swipe-move-x",
 ]);
 
-// Custom properties the app sets, not the registry (vois-tokens DS-TABLE-019). A component may read one only with a
-// fallback, because most apps don't set it.
-export const APP_SET = new Set(["--app-header-h"]);
+// Custom properties set outside the file that reads them: by the app (vois-tokens DS-TABLE-019), or by another item when it
+// is around this one (vois-card sets --card-inset). A component may read one only with a fallback, because it is often unset.
+export const APP_SET = new Set(["--app-header-h", "--card-inset"]);
 
 export function tokenRefProblems(text, known) {
   // Definitions count only outside comments, so a comment cannot vouch for a token (reads in comments

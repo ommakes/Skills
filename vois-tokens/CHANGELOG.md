@@ -4,6 +4,16 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.74.0] - 2027-01-01
+
+### Changed
+- `DS-TABLE-019` says the sizes: a 40 header at every density, rows of 32, 44 and 56, and no row under 48 on a coarse pointer. The registry and Figma have the four size tokens now.
+- `references/data-tables.md` covers the frame around a table that stands alone: `--table-frame`, the solid fill a sticky header needs on it, why not to round it with `overflow: hidden`, and that a Card takes the frame's place.
+- `DS-TABLE-007`: a sticky header paints a solid fill.
+- `DS-A11Y-004` and `references/color.md`: the line between table rows is `--table-divider`, the same as `--border-pretty` in light and a step stronger in dark.
+
+---
+
 ## [1.72.0] - 2026-12-31
 
 ### Changed

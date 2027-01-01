@@ -2642,10 +2642,10 @@
       "registry": "vois-data-table",
       "card": {
         "id": "data-table",
-        "rows": 54,
+        "rows": 57,
         "support": {
-          "native": 37,
-          "supply": 17
+          "native": 39,
+          "supply": 18
         }
       },
       "jobs": [
@@ -2753,6 +2753,12 @@
         },
         {
           "rule": "DS-TABLE-018",
+          "via": [
+            "card"
+          ]
+        },
+        {
+          "rule": "DS-TABLE-019",
           "via": [
             "card"
           ]
@@ -5639,10 +5645,10 @@
       "registry": "vois-table",
       "card": {
         "id": "table",
-        "rows": 16,
+        "rows": 18,
         "support": {
-          "native": 7,
-          "supply": 9
+          "native": 8,
+          "supply": 10
         }
       },
       "jobs": [
@@ -5812,6 +5818,7 @@
         {
           "rule": "DS-TABLE-019",
           "via": [
+            "card",
             "category"
           ]
         }
@@ -6394,7 +6401,7 @@
       "category": "DS-A11Y",
       "severity": "required",
       "verification": "rendered",
-      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table and its row lines use the decorative --border-pretty, never --border-default. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text, Base elevation and a --border-subtle edge by default; use --border-default where the choice must be clear by itself in light. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators."
+      "rule": "Minimum contrast ratio: 4.5:1 for normal text (under 18px regular, under 14px bold); 3:1 for large text (18px+ regular, 14px+ bold) and for visual information needed to identify UI components and their states. Default standalone controls to the shared functional --border-default boundary. Containers and dividers are not controls: a card around a section, a page or panel frame, a table's frame and outer edge use the decorative --border-pretty, never --border-default. The line between table rows is --table-divider: the same as --border-pretty in light, and a step stronger in dark, where --border-pretty almost disappears. Contextual --border-subtle or decorative --border-pretty may be used when essential control and state information is independently sufficient; WCAG does not require every border to meet 3:1. Validate actual composited adjacent colors; do not add ratios or rely on labels alone, hover/focus, or low-contrast shadows as proof. PASS when sufficient cues verified, NEEDS REVIEW when alternative cues are plausible but unverified, FAIL when essential cues are insufficient. More contrast strengthens functional edges; an OS preference alone is not a conforming alternate presentation. Segmented groups: 2–4 equal-width mutually-exclusive options, one initial selection, heights 28/36/48, white knob/dark text, Base elevation and a --border-subtle edge by default; use --border-default where the choice must be clear by itself in light. Disabled controls have an exception, but independent labels and meaningful read-only values remain readable. Keep visible labels, clear state shapes, error text and external focus indicators."
     },
     "DS-A11Y-005": {
       "category": "DS-A11Y",
@@ -7120,7 +7127,7 @@
       "category": "DS-TABLE",
       "severity": "recommended",
       "verification": "judgment",
-      "rule": "Tables with sticky cells use border-collapse: separate with border-spacing: 0. Collapsed borders do not travel with sticky cells."
+      "rule": "Tables with sticky cells use border-collapse: separate with border-spacing: 0. Collapsed borders do not travel with sticky cells. A sticky header paints a solid fill, so a see-through tint lies over an opaque color."
     },
     "DS-TABLE-008": {
       "category": "DS-TABLE",
@@ -7192,7 +7199,7 @@
       "category": "DS-TABLE",
       "severity": "required",
       "verification": "judgment",
-      "rule": "Header height and row height per density come from the table_sizes tokens. Check the workspace token set first. If one is missing, propose adding it, never hardcode. The space above a complex table and a fixed app header's height are set by the page, not tokens, and the component supplies a fallback."
+      "rule": "Header height and row height per density come from the table_sizes tokens: a 40 header, and rows of 32, 44 or 56. On a coarse pointer no row is under --hit-area-coarse. Check the workspace token set first. If one is missing, propose adding it, never hardcode. The space above a complex table and a fixed app header's height are set by the page, not tokens, and the component supplies a fallback."
     },
     "DS-TAILWIND-005": {
       "category": "DS-TAILWIND",

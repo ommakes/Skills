@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Table and Data table look different:** a table that stands alone sits on a tinted, rounded frame. The header and totals are on the frame, with no strong line under the header, and the rows are one rounded card. `frame={false}` brings the plain table back.
+- **Table in a Card:** the frame goes away by itself, the lines run to the Card's edges, and the first column lines up with the Card's title. Card now sets `--card-inset`, its padding, which the table reads. If you change a Card's padding with a class other than `p-0` or `px-0` and it holds a table, set `[--card-inset:...]` instead.
+- **Rows are shorter:** 32, 44 and 56 in Table (they were 48, 61 and 72) and 44 and 56 in Data table (48 and 64), with a 40 header. Text is the same size. With a touch screen no row is under 48. In a compact Table a checkbox's hit area stops at the edge of its row.
+- New tokens: `--table-frame`, `--table-divider`, `--table-header-h`, `--table-row-h-dense`, `--table-row-h-regular` and `--table-row-h-comfortable`. All six are in Figma.
+- Table and Data table, in dark: the line between rows is a step stronger, because it almost disappeared. Light is the same.
+- Data table: new `expanded`. It adds a chevron to the first column and shows more about a row under it.
+- Table and Data table: a row's color is set in one place, and every cell, pinned ones too, follows it. Nothing looks different.
+
 - New: Table (`vois-table`), a simple table from the Figma Table / Cell and Table / Column Header sets: three densities, sortable headers, selected rows, a sticky header, and rows that stack in a narrow space. It has shadcn's part names and takes the place of its `table.tsx`.
 - New: Chart (`vois-chart`), shadcn's Chart over Recharts on Vois tokens. It needs a text alternative, keeps the focus ring, and adds a table view and loading, empty and failed states. It installs `recharts`, a new dependency.
 - **Data table looks different:** its header and cells now follow the Figma Table / Column Header and Table / Cell sets, as Table does. The header is semibold `--text-subtle` on a lighter tint over a 2px line, and 40 tall (it was 41). Columns that can sort always show an icon, and a press anywhere in the header cell sorts. The text stays 14px and the rows 48 or 64. A column that can sort gets 8px on top of its `minWidth`, for the icon and the heavier label.

@@ -16,6 +16,8 @@
 //   Pressed: the edge stays --border-state-hover and the shadow goes, so the card sits flatter.
 //   Focus (CardLink has keyboard focus): a 2px --border-state-focus edge inside, with --shadow-base.
 //   Disabled: a --border-state-disabled edge, no shadow, --text-state-disabled text.
+// A Table or Data table inside lines up with the Card's text and runs its lines to the edges by itself. To change the
+// padding, set [--card-inset:...] and not a p-* class, so that the table still knows it (p-0 is understood).
 // Type: title 16/24 semibold --text-primary; description, content and footer 14/20 regular
 // --text-secondary, the same pairing as the Figma Popover.
 //
@@ -51,7 +53,10 @@ function Card({
         data-slot="card"
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--space-padding-medium)]",
+          "relative flex flex-col gap-[var(--space-padding-medium)] rounded-[var(--shape-rounded)] p-[var(--card-inset)]",
+          // The Card's padding, which a Table inside reads to line its text up with the Card's and run its lines to the
+          // edges. A Card with its padding taken off has none to give.
+          "[--card-inset:var(--space-padding-medium)] [&:is(.p-0,.px-0)]:[--card-inset:0px]",
           "bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
           "shadow-[inset_0_0_0_1px_var(--card-edge),var(--shadow-base)] [--card-edge:var(--border-pretty)]",
           "has-[[data-slot=card-link]]:[--card-edge:var(--border-default)]",
