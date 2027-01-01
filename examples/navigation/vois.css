@@ -56,7 +56,7 @@
  --text-on-light: #0f0f0fff;
  --text-on-dark: #ffffffff;
  --border-transparent: #0000000a;
- --border-default: #858585ff;
+ --border-interactive: #858585ff;
  --border-state-hover: #6f6f6fff;
  --border-state-active: #255eeaff;
  --border-state-disabled: #cbcbcbff;
@@ -95,7 +95,7 @@
  --bg-pressed: #00000014;
  --icon-secondary: #282828ff;
  --icon-subtle: #6f6f6fff;
- --bg-card: #ffffffff;
+ --bg-surface: #ffffffff;
  --bg-disabled: #e2e2e2ff;
  --font-size-huge-3x: 96px;
  --font-size-huge-2x: 52px;
@@ -130,7 +130,6 @@
  --border-overlap: #ffffffff;
  --radius-selectors: 8px;
  --border-state-filled: #7e7e7eff;
- --bg-foreground: #ffffffff;
  --bg-background: #f3f3f3ff;
  --border-pretty: #e2e2e2ff;
  --size-36: 36px;
@@ -164,7 +163,7 @@
  --text-on-light: #0f0f0fff;
  --text-on-dark: #ffffffff;
  --border-transparent: #ffffff0a;
- --border-default: #6f6f6fff;
+ --border-interactive: #6f6f6fff;
  --border-state-hover: #cbcbcbff;
  --border-state-active: #5aa1f1ff;
  --border-state-disabled: #343434ff;
@@ -201,13 +200,12 @@
  --bg-pressed: #ffffff1f;
  --icon-secondary: #e2e2e2ff;
  --icon-subtle: #b1b1b1ff;
- --bg-card: #1f1f1dff;
+ --bg-surface: #1f1f1dff;
  --bg-disabled: #505050ff;
  --text-state-instruction: #b1b1b1ff;
  --bg-overlay-aux: #ffffff14;
  --border-overlap: #181616ff;
  --border-state-filled: #7e7e7eff;
- --bg-foreground: #1f1f1dff;
  --bg-background: #171716ff;
  --border-pretty: #343434ff;
  color-scheme:dark;

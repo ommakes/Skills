@@ -107,7 +107,7 @@ export const command: Story = {
   items: ["vois-command", "vois-dialog"],
   render: ({ state }) => (
     <div className="flex max-w-md flex-col gap-6">
-      <Command className="rounded-[var(--shape-rounded)] border border-[color:var(--border-default)]">
+      <Command className="rounded-[var(--shape-rounded)] border border-[color:var(--border-pretty)]">
         <CommandInput placeholder="Type a command or search" aria-label="Search commands" />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
@@ -182,7 +182,7 @@ export const commandSeparator: Story = {
   title: "Command, with a separator",
   items: ["vois-command"],
   render: () => (
-    <Command className="max-w-md rounded-[var(--shape-rounded)] border border-[color:var(--border-default)]">
+    <Command className="max-w-md rounded-[var(--shape-rounded)] border border-[color:var(--border-pretty)]">
       <CommandInput placeholder="Type a command" aria-label="Search commands" />
       <CommandList>
         <CommandGroup heading="Files"><CommandItem>Open</CommandItem></CommandGroup>

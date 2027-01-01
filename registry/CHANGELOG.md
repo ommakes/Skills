@@ -9,7 +9,9 @@
 - Table and Data table, in dark: the line between rows is a step stronger, because it almost disappeared. Light is the same.
 - Data table: new `expanded`. It adds a chevron to the first column and shows more about a row under it.
 - Table and Data table: a row's color is set in one place, and every cell, pinned ones too, follows it. Nothing looks different.
-
+- **Two tokens renamed, same colors:** `--border-default` is now `--border-interactive`, and `--bg-card` is now `--bg-surface`, which also takes over from `--bg-foreground`. The old names stay in `vois-tokens.css` as aliases, so installed components and your own CSS keep working. If your app sets `--border-default` or `--bg-card` to its own color, set the new name too, because new components read that one.
+- New components also work beside a `vois-tokens.css` from before the rename: each published file names the old token as a backup, `var(--border-interactive,var(--border-default))`. `scripts/old-names.mjs` writes them in after the build, and the source files don't have them.
+- **Softer lines at rest:** the gray of a control is now only on things you press, type in or drag. Separator with `decorative={false}` and the Stepper's line to a step that isn't done are `--border-subtle`. The Data table's loading bars are a fill, `--bg-recessed-strong`, the same as Chart's. Glass menus and dialogs where the glass can't show, the poll result rows, the survey battery's items and the cut-off line in a ranking are `--border-pretty`. With more contrast turned on, Separator and Stepper keep the stronger line.
 - New: Table (`vois-table`), a simple table from the Figma Table / Cell and Table / Column Header sets: three densities, sortable headers, selected rows, a sticky header, and rows that stack in a narrow space. It has shadcn's part names and takes the place of its `table.tsx`.
 - New: Chart (`vois-chart`), shadcn's Chart over Recharts on Vois tokens. It needs a text alternative, keeps the focus ring, and adds a table view and loading, empty and failed states. It installs `recharts`, a new dependency.
 - **Data table looks different:** its header and cells now follow the Figma Table / Column Header and Table / Cell sets, as Table does. The header is semibold `--text-subtle` on a lighter tint over a 2px line, and 40 tall (it was 41). Columns that can sort always show an icon, and a press anywhere in the header cell sorts. The text stays 14px and the rows 48 or 64. A column that can sort gets 8px on top of its `minWidth`, for the icon and the heavier label.
@@ -30,6 +32,8 @@
 - The 68 items that use `cn` no longer install shadcn's `utils`. shadcn changed that file in September 2026, so in an app with an older one the install stopped to ask about overwriting it, and an agent got no component. `lib/utils.ts` now has to be there already, as `npx shadcn init` leaves it. `check-registry.mjs` fails if `utils` comes back.
 - README: the install command starts with `yes n |`, which keeps your own files and installs the rest.
 - New check, `check-client.mjs`: it fails when a component needs `"use client"` and lacks it, or has the line and tells its children apart by type.
+
+- Select: the list now fades and grows from the edge nearest the field, and fades out, as the combobox and menus do. It opened and closed with no motion before. It stays 4px from the field. Under reduced motion, and with `position="item-aligned"`, it only fades.
 
 - Alert: the action is now one soft-filled control, a text or icon button, in place of the blue link, and `AlertAction` takes exactly one element. New `placement` of `top` or `bottom` for a strip flush with a container's edge.
 

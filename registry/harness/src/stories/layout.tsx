@@ -87,7 +87,7 @@ export const resizable: Story = {
   items: ["vois-resizable"],
   render: ({ id }) => (
     <div className="flex flex-col gap-6">
-      <div className="h-64 rounded-[var(--shape-rounded)] border border-[color:var(--border-default)]">
+      <div className="h-64 rounded-[var(--shape-rounded)] border border-[color:var(--border-pretty)]">
         <ResizablePanelGroup orientation="horizontal" id={id("split")}>
           <ResizablePanel id={id("list")} defaultSize="30%" minSize="20%"><Pane>Inbox</Pane></ResizablePanel>
           <ResizableHandle id={id("handle")} withHandle aria-label="Resize inbox" />
@@ -100,7 +100,7 @@ export const resizable: Story = {
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
-      <div className="h-24 rounded-[var(--shape-rounded)] border border-[color:var(--border-default)]">
+      <div className="h-24 rounded-[var(--shape-rounded)] border border-[color:var(--border-pretty)]">
         <ResizablePanelGroup orientation="horizontal" id={id("locked")}>
           <ResizablePanel id={id("a")} defaultSize="50%"><Pane>Fixed</Pane></ResizablePanel>
           <ResizableHandle id={id("locked-handle")} disabled aria-label="Resize fixed split" />

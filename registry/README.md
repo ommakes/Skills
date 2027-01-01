@@ -105,7 +105,7 @@ The defaults use a **generic blue brand**. The Base layer sets the brand (`DS-TO
 
 - Light values go in `:root`, dark values in `.dark`, and only the tokens that differ appear in `.dark` (`DS-TOKEN-003`).
 - Colors are OKLCH (`color.md`). Every color is within 1/255 per channel of the Figma value, and a test checks that.
-- Dimensions are px, and aliases stay `var()`, so the layers survive: `--bg-card: var(--white)`, `--radius-input: var(--radii-6)`.
+- Dimensions are px, and aliases stay `var()`, so the layers survive: `--bg-surface: var(--white)`, `--radius-input: var(--radii-6)`.
 - `--grid-margin` and `--grid-gutter` are generated as one `clamp()` each from their four line tokens (`DS-GRID-004`), the same line as `vois-tokens/scripts/grid-logic.mjs`.
 
 It is built from four files in `source/`:
@@ -116,6 +116,10 @@ It is built from four files in `source/`:
 | `source/brand-default.json` | The seventeen brand slots for the default: primary and accent both blue, white text on a `blue-10` primary fill (white on `blue-9` fails 4.5:1), and generic system font stacks. |
 | `source/figma-pending.json` | Tokens decided but not yet in Figma (see below). Empty today. |
 | `source/more-contrast.json` | Light values for a person whose device asks for more contrast. Figma has no mode for it. They go in an `@media (prefers-contrast: more)` block between `:root` and `.dark`, so dark mode keeps its own values. Today: the two field edges, back at 3:1. |
+
+**Old names.** `--border-default`, `--bg-card` and `--bg-foreground` were renamed on December 31, 2026, to `--border-interactive` and `--bg-surface`. They stay in the file as aliases, in `:root` and in `.dark`, and they are in Figma too, so the next export keeps them. Don't use them in new code. If your app sets one of them to its own color, set the new name as well. Don't add `--border-interactive: var(--border-default)` to an app by hand: with a new token file the two names point at each other, and CSS drops both.
+
+A new component can also land in an app that kept its token file from before the rename, which is what `yes n |` does. So the published files carry the old name as a backup, `var(--border-interactive,var(--border-default))`. `scripts/old-names.mjs` writes it into `public/r/*.json` after the build (`vercel.json` runs it). It is not in the source files.
 
 **Refreshing from Figma.** Run `scripts/figma-export.js` in the Vois Figma file through the Figma MCP's `use_figma` tool. It is read-only and returns `{ checksum, json }`. Save `json` byte for byte as `source/figma-export.json`, then:
 
@@ -155,7 +159,7 @@ The file is empty today. The Button's tokens were made this way on 2026-11-13 an
 
 Light shadows are 4 to 5% black, which cannot be seen on a dark surface (`DS-ELEVATION-005`). Figma now has `Elevation/Dark/Medium`, `Large` and `XLarge` effect styles. The export writes them as `darkShadows`, and the generator puts them in `.dark` as `--shadow-medium`, `--shadow-large` and `--shadow-xlarge`. `--shadow-base` and `--shadow-small` draw nothing in dark (`0 0 0 0` at zero alpha, not `none`, because `none` inside a shadow list drops the whole declaration). A tier with no dark style, or a dark style for Base or Small, fails the build.
 
-Four color tokens carry the fills and the edge: `--elevation-surface-small` (dark `--warm-gray-10`), `--elevation-surface-raised` (dark `--warm-gray-9`), `--elevation-surface-popup` (dark `--warm-gray-8`) and `--elevation-hairline` (transparent in light, `--white-a3` in dark). In light the first three are the same white as `--bg-card`. The Card on hover uses the Small fill. The Dialog uses the Raised fill, and `CommandDialog` lets the Dialog fill show. The Dropdown Menu, the Select list and the Hover Card use the Popup fill, one step lighter than the Dialog, because they open above it (z-index 1400 and 1500 over 1300). Dialog and Alert Dialog use the raised fill and shadow to define their surfaces. The hairline is available for other elevated surfaces.
+Four color tokens carry the fills and the edge: `--elevation-surface-small` (dark `--warm-gray-10`), `--elevation-surface-raised` (dark `--warm-gray-9`), `--elevation-surface-popup` (dark `--warm-gray-8`) and `--elevation-hairline` (transparent in light, `--white-a3` in dark). In light the first three are the same white as `--bg-surface`. The Card on hover uses the Small fill. The Dialog uses the Raised fill, and `CommandDialog` lets the Dialog fill show. The Dropdown Menu, the Select list and the Hover Card use the Popup fill, one step lighter than the Dialog, because they open above it (z-index 1400 and 1500 over 1300). Dialog and Alert Dialog use the raised fill and shadow to define their surfaces. The hairline is available for other elevated surfaces.
 
 ### Docked panels
 
@@ -215,7 +219,7 @@ Motion is for new items only. The components that ship today keep their CSS tran
 | `glass.standard` | A sticky nav or toolbar, menus | `--glass-blur-standard` (16) | `--elevation-surface-popup` |
 | `glass.strong` | A dialog, sheet or command palette, over the scrim | `--glass-blur-strong` (24) | `--elevation-surface-raised` |
 
-- Each string starts from the opaque fallback with the `--border-default` edge, switches to the glass tint and edge and adds blur and saturate inside an `@supports` test for `backdrop-filter` or its `-webkit-` twin, and goes back to the fallback with no blur under `prefers-reduced-transparency: reduce`.
+- Each string starts from the opaque fallback with a plain edge (`--border-interactive` on the subtle tier, for controls, and `--border-pretty` on standard and strong), switches to the glass tint and edge and adds blur and saturate inside an `@supports` test for `backdrop-filter` or its `-webkit-` twin, and goes back to the fallback with no blur under `prefers-reduced-transparency: reduce`.
 - Put it on an element that has a border width (`border`). Do not nest one glass element in another (`DS-GLASS-006`).
 - `DropdownMenuContent` and `DropdownMenuSubContent` take `material="glass"` (standard); a glass submenu always renders in a portal, because a glass menu clips anything fixed inside it. `DialogContent` and `CommandDialog` take `material="glass"` (strong). The Button's `variant="glass"` is the subtle tier, for an icon button over media only; hover and press step up to the standard and strong tints.
 - Those components (and the Button) carry their own copy of the class string, so they install without this item. `check-registry.test.mjs` fails if a copy and `glass.ts` differ.
@@ -315,19 +319,19 @@ Motion is for new items only. The components that ship today keep their CSS tran
 
 **When two states apply**, the first in this list wins: disabled, read-only, error, focus (or an open Select), prefill, hover, filled. So a focused field with an error keeps its red border inside the blue ring, and a disabled field never shows hover. The Select trigger imports the same classes from the Input (`fieldClasses`), so install `vois-input` with `vois-select`.
 
-**Contextual boundaries.** Standalone inputs use the shared `--border-default` functional edge (Gray-6 light, Gray-5 dark). A softer `--border-subtle` edge is an explicit contextual treatment only when independent essential visual cues are verified at rest; a label alone is not proof. More contrast strengthens the light functional edge to Gray-7.
+**Contextual boundaries.** Standalone inputs use the shared `--border-interactive` functional edge (Gray-6 light, Gray-5 dark). A softer `--border-subtle` edge is an explicit contextual treatment only when independent essential visual cues are verified at rest; a label alone is not proof. More contrast strengthens the light functional edge to Gray-7.
 
 **Filled** is read from the placeholder: CSS can only tell that a text field has a value when its placeholder is not showing. So the Input, the Textarea and `InputGroupInput` set a blank placeholder when you give none. A date, time or file input has no placeholder and keeps the soft gray fill. Controls that always have a value (`vois-number-field`, `ColorField`, `vois-swatch-picker`) keep it too, as in Figma.
 
 **The Select list** follows the Figma Dropdown Menu:
-- `--bg-card`, a `--border-pretty` border, `--radius-small-container` and `--shadow-medium`.
+- `--bg-surface`, a `--border-pretty` border, `--radius-small-container` and `--shadow-medium`.
 - Items are 40 tall with 14px text. A long label wraps and the row grows.
 - Hover and keyboard highlight use `--select-hover`, on the selected item too, so focus always shows. The selected item uses `--select-soft-active` with `--text-accent` and a check mark, and keeps the accent text and check mark while highlighted.
 - A disabled trigger dims its chevron to `--icon-state-disabled`.
+- It opens 4 below the field, or 4 above when there is no room, and fades and grows from the edge nearest the field in `--motion-duration-fast`. It fades out in `--motion-duration-instant`. Under reduced motion, and with `position="item-aligned"`, it only fades.
 
 **Not covered here:**
 - The list sits on the `--z-dropdown` layer (1400).
-- Open and close are not animated.
 - The field's label, description and helper text are separate: use your form layout.
 
 ### `vois-specialized-inputs`
@@ -357,7 +361,7 @@ Both have a hit area of at least `--hit-area-min`, and disabled wins over on. La
 
 Space toggles the Switch, and Enter never does. As in a native checkbox, Enter submits the form the Switch is in, the way the browser does it: through the first submit button, nothing if that button is disabled, and with no submit button only when the form has at most one text field.
 
-**Contrast.** Unchecked checkbox and radio, off Switch and standalone input edges alias `--border-default`: Gray-6 (#858585) light and Gray-5 dark. Essential boundary contrast must be at least 3:1 on actual adjacent composited colors; token tests check the standard surfaces. The retired `--gray-5-5` is a compatibility alias only.
+**Contrast.** Unchecked checkbox and radio, off Switch and standalone input edges alias `--border-interactive`: Gray-6 (#858585) light and Gray-5 dark. Essential boundary contrast must be at least 3:1 on actual adjacent composited colors; token tests check the standard surfaces. The retired `--gray-5-5` is a compatibility alias only.
 
 ### `vois-radio-group`
 
@@ -381,7 +385,7 @@ The group spaces items by `--space-v-between-items`. Pair each item with a `<lab
 |---|---|---|
 | From Figma | the Tab set | the Tab Nav set |
 | Height | `size="default"` 28, `size="lg"` 40 | 48, with a 32 tall label box |
-| Resting | `--tab-resting`, `--border-default` border | `--text-subtle` |
+| Resting | `--tab-resting`, `--border-interactive` border | `--text-subtle` |
 | Hover | `--tab-hover`, `--border-state-hover` | `--text-primary`, a 1px `--border-state-hover` edge |
 | Active | `--tab-selected`, `--text-auxiliary` | `--text-primary`, a 2px `--border-accent` edge |
 | Disabled | `--tab-disabled`, `--text-state-disabled` | `--text-state-disabled`, a 1px `--border-state-disabled` edge |
@@ -448,7 +452,7 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 | `md` | `--size-64` | `--size-20` |
 | `lg` | 88 (`--size-48` + `--size-40`) | `--size-24` |
 
-`shape="profile"` is `--shape-circle` with the generic person glyph; `shape="workspace"` is a rounded square (`--radii-12` at `sm`, `--radii-16` above) with a building glyph. Both have a 1px `--border-default` inside edge. Empty shows a green plus (`--base-positive`, 2px `--border-overlap` ring); filled shows a white ellipsis (`--icon-auxiliary`, 1px `--border-default` edge, `--shadow-base`). Hover and press: `--bg-overlay-dark` over the picture. Focus: the Vois focus ring.
+`shape="profile"` is `--shape-circle` with the generic person glyph; `shape="workspace"` is a rounded square (`--radii-12` at `sm`, `--radii-16` above) with a building glyph. Both have a 1px `--border-interactive` inside edge. Empty shows a green plus (`--base-positive`, 2px `--border-overlap` ring); filled shows a white ellipsis (`--icon-auxiliary`, 1px `--border-interactive` edge, `--shadow-base`). Hover and press: `--bg-overlay-dark` over the picture. Focus: the Vois focus ring.
 
 ```tsx
 <AvatarUpload
@@ -489,13 +493,13 @@ Icon-only buttons need an `aria-label`. Inside a `vois-field`, `FieldControl` wo
 
 `vois/segmented-control/segmented-control.tsx` is shadcn's ToggleGroup fixed to one choice (no `type` prop, always `single`), from the Figma Segments set. It exports `SegmentedControl` and `SegmentedControlItem`, the names `vois-components` uses. It no longer exports `ToggleGroup` or `ToggleGroupItem`: those names are `vois-toggle-group`'s.
 
-A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-subtle`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`). `treatment` sets the active edge: `subtle` (the default), `defined` (`--border-default`) or `strong` (`--border-aux`). In light the default edge is 1.6:1 against the white fill, so pass `defined`, 3.7:1, where the choice must stand out by itself. A person who asks for more contrast gets `--border-aux`.
+A 32 tall track (`--segment-inactive`, `--shape-subtle`). The active segment is a 28 tall indicator (`--segment-active`, 1px `--border-subtle`, `--shadow-base`). Inactive labels use `--text-state-resting`, active labels `--text-on-light`. Focus is a 2px `--segment-focus-ring`, on the indicator when active and inside the cell (over `--segment-focus-inactive`) when not. Every item uses the active padding, so the control does not change width when the choice moves. One tab stop, arrow keys move, and the chosen item cannot be cleared. A pointer press slides the chosen fill to the new item on `--motion-duration-fast` (`vois-components` `motion-morphs.md`, Directional transition); a keyboard choice, a value the app sets and reduced motion swap it in place. Use it for 2 to 5 short views or modes (`vois-components` `JOB-SWITCH-VIEWS`). `treatment` sets the active edge: `subtle` (the default), `defined` (`--border-interactive`) or `strong` (`--border-aux`). In light the default edge is 1.6:1 against the white fill, so pass `defined`, 3.7:1, where the choice must stand out by itself. A person who asks for more contrast gets `--border-aux`.
 
 ### `vois-toggle-group`
 
 `vois/toggle-group/toggle-group.tsx` is shadcn's ToggleGroup (Radix) with `ToggleGroup` and `ToggleGroupItem`, from the Figma Toggle Group Button set (`3488:2898`). `type="single"` or `type="multiple"` is up to the caller. For exactly one choice that always stays on, use `vois-segmented-control`.
 
-Joined outline buttons: 12 by 8 padding around a 16 glyph (40 by 32 icon-only), `--shape-subtle` outer corners, and one shared 1px `--border-default` line between items. The fills are `--toggle-group-unselected`, `-hover`, `-selected` and `-disabled`, and the glyph is `--icon-state-resting`, then `--icon-primary` when hovered, focused or on, then `--icon-state-disabled`. Focus is a 2px `--border-state-focus` ring drawn inside the edge, over `--select-resting` (or `--select-pressed` when on). One tab stop, arrow keys move and skip disabled items. An icon-only item needs an `aria-label`. Horizontal only: Figma has no vertical set. Each item is `--hit-area-min` (44) tall to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer. The items touch, so the area does not grow sideways, and an icon-only item stays 40 wide.
+Joined outline buttons: 12 by 8 padding around a 16 glyph (40 by 32 icon-only), `--shape-subtle` outer corners, and one shared 1px `--border-interactive` line between items. The fills are `--toggle-group-unselected`, `-hover`, `-selected` and `-disabled`, and the glyph is `--icon-state-resting`, then `--icon-primary` when hovered, focused or on, then `--icon-state-disabled`. Focus is a 2px `--border-state-focus` ring drawn inside the edge, over `--select-resting` (or `--select-pressed` when on). One tab stop, arrow keys move and skip disabled items. An icon-only item needs an `aria-label`. Horizontal only: Figma has no vertical set. Each item is `--hit-area-min` (44) tall to the pointer, and 48 (`--hit-area-coarse`) on a coarse pointer. The items touch, so the area does not grow sideways, and an icon-only item stays 40 wide.
 
 The four `--toggle-group-*` fills are not in the Figma export yet, so they come from `source/figma-pending.json` (light values are the exact Figma values, dark values are a first pass). `FIGMA-TODO.md` says what to create.
 
@@ -510,7 +514,7 @@ The four `--toggle-group-*` fills are not in the Figma export yet, so they come 
 | upcoming | no fill, a 2px `--control-border` ring, the number |
 | error | a 2px `--icon-negative` ring and an alert mark |
 
-Marks use `--label-on-solid-text-on-dark`, because Figma's white is under 3:1 on dark mode's light green. Connectors are 2px, `--border-state-focus` after a complete step and `--border-default` otherwise. Each state also has hidden text ("Completed", "Needs attention"). `orientation` is horizontal or vertical. Below the `sm` breakpoint the horizontal labels hide (screen readers still read them) and one line reads "Step N of M: Name". A complete step with `onSelect` is a button that goes back to that step. Put the `StepperItem` elements directly inside `Stepper`: a Fragment or wrapper component hides them from the step count. A step has one status, so an error step is not also `current` and carries no `aria-current`.
+Marks use `--label-on-solid-text-on-dark`, because Figma's white is under 3:1 on dark mode's light green. Connectors are 2px, `--border-state-focus` after a complete step and `--border-subtle` otherwise. Each state also has hidden text ("Completed", "Needs attention"). `orientation` is horizontal or vertical. Below the `sm` breakpoint the horizontal labels hide (screen readers still read them) and one line reads "Step N of M: Name". A complete step with `onSelect` is a button that goes back to that step. Put the `StepperItem` elements directly inside `Stepper`: a Fragment or wrapper component hides them from the step count. A step has one status, so an error step is not also `current` and carries no `aria-current`.
 
 ### `vois-choice-list` and `vois-choice-card`
 
@@ -527,13 +531,13 @@ Marks use `--label-on-solid-text-on-dark`, because Figma's white is under 3:1 on
 
 Descriptions are 12/16 `--text-state-resting` (`--text-auxiliary` on aux rows), 4.5:1 or more. Disabled wins over negative, then checked, pressed, hover and resting.
 
-`vois/choice-card/choice-card.tsx` exports `ChoiceCardItem`, a card with a label, a description and a radio or checkbox on the right, from the Figma Radio Card and Checkbox Card sets. It uses the groups from `vois-choice-list`, so install the two together. `--bg-card` with `--shadow-base`, `--radius-selectors`, a 1px `--border-default` edge, 1px `--border-state-hover` and a step up to `--shadow-small` on hover (resting card only; pressed, the edge stays and the shadow goes, as in the Card), 2px `--border-state-active` when checked, and 2px `--border-state-focus` when the control has keyboard focus. Label 16/24 semibold, description 14/20 `--text-state-resting`. Children show under the label row and must not be interactive. In Figma, the Radio Card and Checkbox Card sets have a `Body` slot there, off by default (turn on `Show content` in an instance).
+`vois/choice-card/choice-card.tsx` exports `ChoiceCardItem`, a card with a label, a description and a radio or checkbox on the right, from the Figma Radio Card and Checkbox Card sets. It uses the groups from `vois-choice-list`, so install the two together. `--bg-surface` with `--shadow-base`, `--radius-selectors`, a 1px `--border-interactive` edge, 1px `--border-state-hover` and a step up to `--shadow-small` on hover (resting card only; pressed, the edge stays and the shadow goes, as in the Card), 2px `--border-state-active` when checked, and 2px `--border-state-focus` when the control has keyboard focus. Label 16/24 semibold, description 14/20 `--text-state-resting`. Children show under the label row and must not be interactive. In Figma, the Radio Card and Checkbox Card sets have a `Body` slot there, off by default (turn on `Show content` in an instance).
 
 ### `vois-card`
 
 `vois/card/card.tsx` is shadcn's Card with `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardContent` and `CardFooter`, from the Figma Card set. It adds `disabled` on `Card`, and `CardLink`. A card with a `CardLink` inside is the linked card: it shows the hover and pressed looks by itself. `interactive` is ignored (it used to turn those looks on, and on its own it made a card look clickable with nothing to click). Remove it from your code.
 
-The surface is `--bg-card`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px inner edge (`--border-pretty` for static cards and `--border-default` for linked cards), and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
+The surface is `--bg-surface`, `--shape-rounded` corners, 16 padding and 16 between sections, a 1px inner edge (`--border-pretty` for static cards and `--border-interactive` for linked cards), and `--shadow-base`. The title is 16/24 semibold `--text-primary`. The description, content and footer are 14/20 regular `--text-secondary` (4.5:1 or more).
 
 | State (linked card) | Look |
 |---|---|
@@ -557,7 +561,7 @@ Not in Figma, so chosen here: the gap between items (`--space-v-between-items`, 
 
 ### `vois-hover-card`
 
-`vois/hover-card/hover-card.tsx` is shadcn's HoverCard (Radix) with `HoverCard`, `HoverCardTrigger` and `HoverCardContent`, from the Figma Popover set (the same surface). `--bg-card` with a 1px `--border-pretty` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`. A 20 by 10 tail points at the trigger (`arrow={false}` removes it). Its fill covers the card's edge at the join and only the two slanted sides are stroked, so the join has no line.
+`vois/hover-card/hover-card.tsx` is shadcn's HoverCard (Radix) with `HoverCard`, `HoverCardTrigger` and `HoverCardContent`, from the Figma Popover set (the same surface). `--bg-surface` with a 1px `--border-pretty` edge, `--shape-rounded` corners, `--shadow-small`, 16 padding, 320 wide, `--z-overlay`. A 20 by 10 tail points at the trigger (`arrow={false}` removes it). Its fill covers the card's edge at the join and only the two slanted sides are stroked, so the join has no line.
 
 It opens when the pointer rests on the trigger (700ms) or the trigger gets keyboard focus, and closes after the pointer leaves (300ms), on blur, or on Escape. Radix keeps it 8px inside the viewport and never wider than the space left. The fade uses `--motion-duration-fast` in and `--motion-duration-instant` out. Under reduced motion it does not grow and only fades, on the same tokens. The keyframes ship as a React 19 `<style href precedence>`. In Figma the Popover's `Content` is a slot (code: `HoverCardContent`). Body text is 14/20 `--text-secondary`; put a 16/24 semibold `--text-primary` title first if there is one. Use it for a passive preview of a linked thing (`JOB-CONTEXTUAL-INFO`). Touch devices never see it, so everything in it must also be on the page the trigger leads to. For content the user must read or act on, use a Popover, which opens on click.
 
@@ -571,7 +575,7 @@ A click or Enter or Space on the trigger opens it. Escape, a press outside or fo
 
 `vois/panel/panel.tsx` is the persistent secondary pane that `vois-components` `JOB-SECONDARY-CONTENT` picks (an inspector, a properties pane), from the Figma Panel set. shadcn has no Panel. Parts: `Panel`, `PanelHeader`, `PanelTitle`, `PanelDescription`, `PanelContent`, `PanelFooter`.
 
-- **Panel.** An `<aside>` (a complementary landmark, so give it an `aria-label`), `--bg-card`, full height, with one 1px `--border-pretty` edge on the side that faces the main area. `side="right"` (default) puts the edge on its left and `side="left"` on its right. `width` is `"min"` (`--panel-push-min`, 280), `"default"` (`--panel-push-default`, 320) or `"max"` (`--panel-push-max`, 400), and it does not shrink in a flex row.
+- **Panel.** An `<aside>` (a complementary landmark, so give it an `aria-label`), `--bg-surface`, full height, with one 1px `--border-pretty` edge on the side that faces the main area. `side="right"` (default) puts the edge on its left and `side="left"` on its right. `width` is `"min"` (`--panel-push-min`, 280), `"default"` (`--panel-push-default`, 320) or `"max"` (`--panel-push-max`, 400), and it does not shrink in a flex row.
 - **Header and footer.** 16 padding, with a 1px `--border-pretty` line under the header and above the footer. The footer aligns its actions to the end, spaced by `--space-h-between-actions`.
 - **Type.** `PanelTitle` is an `h2`, 16/24 semibold `--text-primary`. `PanelDescription` and the content are 14/20 regular `--text-secondary`.
 - **Content.** 16 padding, takes the free height and scrolls inside. A scroll area needs a way in for a keyboard: if the content has no focusable item, pass `tabIndex={0}`, and it shows a 2px inset `--border-state-focus` ring.
@@ -585,7 +589,7 @@ In Figma the Panel's `Action` (header), `Content` and `Footer` are slots, and `T
 - **Joined edges.** The first Button keeps its left corners and the last its right corners (`--radius-buttons-and-controls`, 6). Every corner between two is square. Each Button keeps its 1px border and overlaps the one before by 1px, so a shared edge is one line. Figma draws only three positions (Left, Middle, Right); this works for any number.
 - **Focus.** The ring moves inside the Button (2px, `-2px` offset), as in Figma, and the focused Button sits above its neighbors.
 - **Vertical.** `orientation="vertical"` stacks the group and joins the top and bottom edges.
-- **Text and separator.** `ButtonGroupText` is a label segment (`--bg-subtle`, `--border-default` edge, 16/24 medium `--text-secondary`). `ButtonGroupSeparator` is a 1px `--border-default` line.
+- **Text and separator.** `ButtonGroupText` is a label segment (`--bg-subtle`, `--border-interactive` edge, 16/24 medium `--text-secondary`). `ButtonGroupSeparator` is a 1px `--border-interactive` line.
 
 Use it for a few related actions that read as one control. For a choice of one view, use the SegmentedControl.
 
@@ -595,7 +599,7 @@ Use it for a few related actions that read as one control. For a choice of one v
 
 ### `vois-scroll-area`
 
-`vois/scroll-area/scroll-area.tsx` is shadcn's ScrollArea (Radix) with `ScrollArea` and `ScrollBar`, from the new Figma Scrollbar set (Selectors page, `8086:3446`). A 16 wide transparent track and an 8 wide capsule thumb, 4 on each side. The thumb is `--border-default` at rest (3:1 or more on the page and cards) and `--border-state-hover` on hover and while dragging. The viewport shows a 2px inset `--border-state-focus` ring when the keyboard focuses it. Use `type="always"` where the scrollbar is the only sign that there is more.
+`vois/scroll-area/scroll-area.tsx` is shadcn's ScrollArea (Radix) with `ScrollArea` and `ScrollBar`, from the new Figma Scrollbar set (Selectors page, `8086:3446`). A 16 wide transparent track and an 8 wide capsule thumb, 4 on each side. The thumb is `--border-interactive` at rest (3:1 or more on the page and cards) and `--border-state-hover` on hover and while dragging. The viewport shows a 2px inset `--border-state-focus` ring when the keyboard focuses it. Use `type="always"` where the scrollbar is the only sign that there is more.
 
 ### `vois-dropdown-menu`
 
@@ -603,7 +607,7 @@ Use it for a few related actions that read as one control. For a choice of one v
 
 | Part | Look |
 |---|---|
-| Content | `--bg-card`, 1px `--border-pretty`, `--shape-rounded`, `--shadow-medium`, 8 padding, `--z-dropdown`, a motion-token fade |
+| Content | `--bg-surface`, 1px `--border-pretty`, `--shape-rounded`, `--shadow-medium`, 8 padding, `--z-dropdown`, a motion-token fade |
 | Item | 40 tall (`size="sm"` 32), 12 left and 8 right padding, 14/20, `--select-resting` and `--text-state-resting` |
 | Highlighted | `--select-hover` (pointer or arrow keys). Keyboard focus adds a 2px inside `--border-state-focus` ring |
 | Checked (checkbox and radio) | `--select-soft-active`, `--text-accent`, a check or a dot |
@@ -640,7 +644,7 @@ Number links are 32 by 32. Previous and Next are `h-7` with an icon. Each one ta
 
 `vois/calendar/calendar.tsx` wraps `react-day-picker` (exact version 10.0.2, a dependency) and exports `Calendar` and `CalendarDayButton`. It takes the library's props: `mode` (`single`, `multiple` or `range`), `selected`, `onSelect`, `disabled`, `showOutsideDays`. The library owns the keyboard model (arrow keys move by day, Page Up and Down by month) and the state data attributes. The styles read those attributes.
 
-Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use the same pair as the active page: `--icon-accent` under `--label-on-solid-text-on-dark`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-default` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
+Figma draws 19 by 24 cells with 10px text. That fails `DS-A11Y-001`, so this item is sized up. Every date and both nav buttons are `--hit-area-min` (44) square with no gap, so hit areas do not overlap, and 48 (`--hit-area-coarse`) on a coarse pointer. The visible fill is a 36 square, the text is 14/20, and the card is 332 wide. Selected dates use the same pair as the active page: `--icon-accent` under `--label-on-solid-text-on-dark`. A date range has solid endpoints and a continuous `--select-soft-active` band across each week. Today has a 1px `--border-interactive` edge. The month caption opens a native month picker by default. Pass `captionLayout="label"` for a static caption or `captionLayout="dropdown"` for separate month and year pickers.
 
 ### `vois-safe-polygon`
 
@@ -692,7 +696,7 @@ It is display only. Name it with `aria-label` or `aria-labelledby`; nothing warn
 
 ### `vois-separator`
 
-`vois/separator/separator.tsx` is shadcn's Separator (Radix): a 1px line in `--border-pretty` when decorative or `--border-default` when meaningful, with `orientation` `horizontal` (default) or `vertical`. A vertical one takes its row's height, so put it in a flex row with `items-center` and a height, or let it stretch. `decorative` is on by default, so screen readers skip it. Set `decorative={false}` when the line alone shows a division. The vois-patterns marketing rules say no dividers on a marketing page; for air use spacing and for separate surfaces use `vois-card`.
+`vois/separator/separator.tsx` is shadcn's Separator (Radix): a 1px line in `--border-pretty` when decorative or `--border-subtle` when meaningful, with `orientation` `horizontal` (default) or `vertical`. A vertical one takes its row's height, so put it in a flex row with `items-center` and a height, or let it stretch. `decorative` is on by default, so screen readers skip it. Set `decorative={false}` when the line marks a real division, so screen readers hear it. Its line is 1.6:1 on white, so give the two parts a heading or clear space as well: the line must not be the only sign. The vois-patterns marketing rules say no dividers on a marketing page; for air use spacing and for separate surfaces use `vois-card`.
 
 
 ### `vois-drawer`
@@ -711,14 +715,14 @@ The arrow keys move the slides, except when focus is in a text field, select or 
 
 ### `vois-resizable`
 
-`vois/resizable/resizable.tsx` is shadcn's Resizable on `react-resizable-panels` (exact version 4.24.2, a dependency). It exports `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle`. Put `withHandle` on the handle for a grip. A pointer drags the handle and the arrow keys move it, and it has a visible `--border-default` line and a focus ring.
+`vois/resizable/resizable.tsx` is shadcn's Resizable on `react-resizable-panels` (exact version 4.24.2, a dependency). It exports `ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle`. Put `withHandle` on the handle for a grip. A pointer drags the handle and the arrow keys move it, and it has a visible `--border-interactive` line and a focus ring.
 
 This is not `vois-panel-layout`. That item places one side panel by the `DS-PANEL` rules. Use this one when the user needs to change how much room each pane gets.
 ### `vois-command`
 
 `vois/command/command.tsx` is shadcn's Command (cmdk) with `Command`, `CommandDialog`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandShortcut` and `CommandSeparator`, from the Figma Command Menu. Install `vois-dialog` with it.
 
-`Command` is a `--bg-card` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`. The search field's accessible name is cmdk's `label`: `CommandDialog` passes its `title`, or `label` when given. Give a `Command` on its own a `label` too, or the field falls back to its placeholder (`DS-A11Y-030`).
+`Command` is a `--bg-surface` surface with no edge or shadow, so it can sit in a Popover or a Dialog. `CommandDialog` is the Figma menu: a 460 wide Dialog with no padding. The search row is 56 tall with 24 side padding, a 20 icon, 16/24 text and a 1px `--border-pretty` line under it. The list has 12 padding, 320 max height, and group headings in 14/20 semibold `--text-hint`. An item is 40 tall with 16 side padding. cmdk keeps keyboard focus in the input and marks one item selected, so selected is the hover look (`--bg-hover`), pressed is `--bg-pressed`, and the selected item gets a 2px inside `--border-state-focus` ring while the input has keyboard focus (`--bg-hover` alone is about 1.1:1). cmdk sets its own ids on the input, list and items, so select them by `data-slot` or `data-value`. The search field's accessible name is cmdk's `label`: `CommandDialog` passes its `title`, or `label` when given. Give a `Command` on its own a `label` too, or the field falls back to its placeholder (`DS-A11Y-030`).
 
 Up and Down wrap at the ends (`loop` is on by default; pass `loop={false}` to stop), as in the DropdownMenu and the Menubar, and the Combobox built on it wraps too. In a `CommandDialog` the first Escape clears the search when it holds text, and the next one closes the palette. A `Command` on the page clears on Escape too. A `Command` in a Popover closes on the first Escape. A controlled `CommandInput` clears through `onValueChange("")`, so pass both `value` and `onValueChange`.
 
@@ -766,6 +770,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `node registry/scripts/check-registry.mjs` | No | Item types; unique names, paths and install targets (ignoring case); a target on every `registry:file`; regular files with no symlink on the way; no unlisted files; every `.css` file other than the two token files holds only the mapping block, each shadcn variable pointing at the one token `DS-TOKEN-005` names, with `MAPPINGS` equal to that table and every target a generated token; `vois-tokens.css`, `motion-tokens.css` and `shape-tokens.css` equal what the generator writes (and `shape.json` builds); the motion values equal `animation.md`'s starter block; every pending token is listed in `FIGMA-TODO.md`; every custom property a component file reads is a generated token or defined in that file; every file is a type the detector reads, with no findings; `package.json`'s version is the newest CHANGELOG entry |
 | `node registry/scripts/check-registry.test.mjs` | No | The checker's own tests |
 | `node registry/scripts/build-tokens.test.mjs` | No | The generator's tests: OKLCH round trip, brand slots null in the export and filled only by the brand file, alias chains end at a value, the grid lines, the default brand is blue, pending tokens stay pending, motion units and the motion file |
+| `node registry/scripts/old-names.test.mjs` | No | Every use of a renamed token in the published files gets its old name as a backup, and the color is the same with a token file from before the rename and a new one, in light and dark |
 | `npm run syntax` (in `registry/`) | Yes (esbuild) | Parses every `.ts` and `.tsx` file under `vois/` and fails on a syntax error, with the file and line. It does not type-check. `shadcn build` copies a component without compiling it, and the other checks read it with regexes, so this is the check that catches a bracket lost in a merge |
 | `npm run syntax:test` (in `registry/`) | Yes (esbuild) | The syntax check's own tests |
 | `npm run typecheck` (in `registry/`) | Yes (TypeScript, React 19 types) | Compiles every `.ts` and `.tsx` file under `vois/` the way an app does: strict mode, `@/components/ui/*` and `@/lib/*` resolved to the registry files that install there (the harness's alias map), and shadcn's `cn` from `harness/src/lib/utils.ts`. A wrong prop, a missing export or a broken import between items fails here |
@@ -779,7 +784,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
-CI runs all of these on every PR; the first three need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
+CI runs all of these on every PR; the first four need no install, and the install job runs the rest. The rendered accessibility check (`.github/workflows/a11y.yml`, in the private repo only) starts the harness and opens each page in a browser; `harness/README.md` says what it holds in its baseline and what it does not check. `node registry/scripts/build-tokens.mjs --check` is the same up-to-date check as `check-registry`'s, for use on its own. The shadcn version is pinned in `package.json`; bump it here first, with a CHANGELOG line.
 
 ### `vois-table`
 

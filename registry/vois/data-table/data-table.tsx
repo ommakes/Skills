@@ -122,10 +122,10 @@ const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=mid
 // paints both, so the pinned ones stay solid and always match their row.
 const ROW = "group/row [--row-tint:transparent] hover:[--row-tint:var(--bg-hover)] data-[open=true]:[--row-tint:var(--bg-hover)] data-[selected=true]:[--row-tint:var(--bg-info)]"
 const PAINT = "bg-[color:var(--row-fill)] bg-[image:linear-gradient(var(--row-tint),var(--row-tint))]"
-const PLAIN_ROW = "[--row-fill:var(--bg-card)]"
+const PLAIN_ROW = "[--row-fill:var(--bg-surface)]"
 // Mixed from the text color, because --bg-subtle is the same as the card in the dark theme.
-const STRIPED_ROW = "[--row-fill:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
-const BAR = "h-3 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--border-default)_30%,transparent)] motion-reduce:animate-none"
+const STRIPED_ROW = "[--row-fill:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
+const BAR = "h-3 animate-pulse rounded-full bg-[color:var(--bg-recessed-strong)] motion-reduce:animate-none"
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
 
 const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
@@ -133,8 +133,8 @@ const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control
 // vois-table. --card-inset is the Card's padding (vois-card sets it).
 const PLAIN = [
   "relative w-[calc(100%_+_var(--card-inset,0px)_*_2)] mx-[calc(var(--card-inset,0px)_*_-1)] [--table-pad:var(--card-inset,var(--space-12))] [--head-h:var(--table-header-h)]",
-  "[--table-fill:var(--bg-card)] [--table-corner:0px] [--table-round:var(--shape-rounded)] in-data-[slot=card]:[--table-round:0px]",
-  "[--table-head-fill:var(--bg-card)] [--table-head-tint:var(--bg-hover)] [--table-head-line:2px] [--table-end:1px] in-data-[slot=card]:[--table-end:0px]",
+  "[--table-fill:var(--bg-surface)] [--table-corner:0px] [--table-round:var(--shape-rounded)] in-data-[slot=card]:[--table-round:0px]",
+  "[--table-head-fill:var(--bg-surface)] [--table-head-tint:var(--bg-hover)] [--table-head-line:2px] [--table-end:1px] in-data-[slot=card]:[--table-end:0px]",
 ].join(" ")
 // Everywhere but in a Card. The corners are concentric: the frame's less the 4 around the rows (DS-SURFACE-001).
 const FRAMED = [
@@ -143,7 +143,7 @@ const FRAMED = [
   "not-in-data-[slot=card]:[--table-head-fill:var(--bg-background)] not-in-data-[slot=card]:[--table-head-tint:var(--table-frame)] not-in-data-[slot=card]:[--table-head-line:0px] not-in-data-[slot=card]:[--table-end:0px]",
 ].join(" ")
 // The card under the rows, as tall as the scroller less the header, so it also holds the scrollbar and the empty state.
-const PLATE = "pointer-events-none absolute inset-x-[var(--space-4)] top-[calc(var(--space-4)_+_var(--head-h))] bottom-[var(--space-4)] rounded-[var(--table-corner)] bg-[color:var(--bg-card)] shadow-[var(--shadow-base)] in-data-[slot=card]:hidden"
+const PLATE = "pointer-events-none absolute inset-x-[var(--space-4)] top-[calc(var(--space-4)_+_var(--head-h))] bottom-[var(--space-4)] rounded-[var(--table-corner)] bg-[color:var(--bg-surface)] shadow-[var(--shadow-base)] in-data-[slot=card]:hidden"
 // The tint is see-through, so it lies on a solid fill and rows do not show under the header.
 const HEAD_LINE = "sticky top-0 h-[var(--head-h)] border-b-[length:var(--table-head-line)] border-[color:var(--table-divider)]"
 const HEAD = HEAD_LINE + " bg-[color:var(--table-head-fill)] bg-[image:linear-gradient(var(--table-head-tint),var(--table-head-tint))] font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]"
@@ -503,7 +503,7 @@ export function DataTable<T>({
     const buttons = actions?.(row)
     return (
       <div ref={node => { if (node && node.offsetWidth + 8 !== actionsWidth) setActionsWidth(node.offsetWidth + 8) }} data-floating-actions
-        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] px-1 shadow-[var(--shadow-base)]">
+        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)] px-1 shadow-[var(--shadow-base)]">
         {opens && <IconButton size="icon-sm" label={"Open " + rowLabel(row)} icon={OPEN_ICON} onClick={() => open(row)} />}
         {/* Two buttons, then the menu. With Open, the second quick action is only in the menu. */}
         {buttons?.quick.slice(0, opens ? 1 : 2).map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
@@ -518,7 +518,7 @@ export function DataTable<T>({
 
   return (
     <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full font-[family-name:var(--font-family-system)] text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
-      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-card)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
+      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-surface)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
       {stacked ? (
         <div className={PLAIN}>
           <div className="flex flex-wrap items-center gap-3 px-[var(--card-inset,0px)] pb-2">
@@ -539,7 +539,7 @@ export function DataTable<T>({
           {skeleton && <div aria-hidden>{Array.from({ length: SKELETONS }, (_, row) => (
             <div key={row} data-skeleton className={"space-y-2 p-3 " + LINE}><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
           ))}</div>}
-          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--table-round)] bg-[color:var(--bg-card)]">
+          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--table-round)] bg-[color:var(--bg-surface)]">
             {ordered.map((row, index) => {
               const detail = details(row)
               const on = detail !== null && more.has(rowId(row))

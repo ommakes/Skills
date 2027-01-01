@@ -1,11 +1,20 @@
 # Figma to-do
 
+## Renamed in Figma (December 31, 2026)
+
+Done in **Vois Core** and in **Personify Design System**, which has its own copies. Both were renamed in place, so every layer stays connected. Neither library is published yet.
+
+- `System/Border/Border-Default` is `System/Border/Border-Interactive` (`--border-interactive`), and `System/Surface/Bg-Card` is `System/Surface/Bg-Surface` (`--bg-surface`). Values are the same.
+- `Deprecated/Border-Default` and `Deprecated/Bg-Card` are new, hidden from publishing, and point at the new names, as `Deprecated/Gray-5-5` does. They keep the old CSS names in the export.
+- `System/Surface/Bg-Foreground` now points at Bg-Surface. No layer uses it in either file. **Left to do:** hide it or delete it. If it is deleted, move `--bg-foreground` to `add` in `figma-pending.json`, so the old name keeps working in code.
+- **Left to do:** the softer lines are in code only. In Figma, bind the unfinished line of Stepper Line (`1181:2240`) to `Border-Subtle`; it is on an old color with no code name. Menu List Divider (`2687:4536`) is filled with `Border-Interactive`, and a divider is not a control, so rebind it to `Border-Pretty`.
+
 ## Table and Chart (added December 31, 2026)
 
 What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
 
-- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-card` for the surface. It has no colors for several series.
-- **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-card`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
+- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-surface` for the surface. It has no colors for several series.
+- **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-surface`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
 - **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. Table / Slotted shows them, set by hand on each cell. A Number option on Table / Cell would do it.
 - **A 14px cell.** Data table has 14/20 text. Table / Cell and Table / Column Header have 16/24 only, and Table / Slotted sets the 14 styles by hand.
 - **No chart component** in Figma yet.
@@ -21,7 +30,7 @@ Versions were saved before and after. The six variables are in `source/figma-exp
 
 ## Segmented control and Badge (December 31, 2026)
 
-- **Segments, selected edge.** `Border-Default` in Figma, `Border-Subtle` in code, because it read too strong at rest. In light the soft edge is 1.6:1 against the white fill, so the choice shows by fill, shadow and text color together. Rebind it to match, or keep a stronger option beside it.
+- **Segments, selected edge.** `Border-Interactive` in Figma, `Border-Subtle` in code, because it read too strong at rest. In light the soft edge is 1.6:1 against the white fill, so the choice shows by fill, shadow and text color together. Rebind it to match, or keep a stronger option beside it.
 - **Solid accent label in dark.** Code uses `Icon/Accent`: `Blue-10` in light, as before, and `Blue-7` in dark, 10:1 under dark text. `Base/Accent Solid` is `Blue-9` in dark, 5.1:1. If the Status Label's accent is bound to `Base/Accent Solid`, rebind it.
 
 ## Pagination and Calendar (December 31, 2026)

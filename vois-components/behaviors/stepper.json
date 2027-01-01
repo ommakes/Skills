@@ -116,7 +116,7 @@
       "group": "state",
       "text": "The line after a complete step is filled.",
       "support": "native",
-      "evidence": "registry/vois/stepper/stepper.tsx: the connector is --border-state-focus after a complete step and --border-default otherwise",
+      "evidence": "registry/vois/stepper/stepper.tsx: the connector is --border-state-focus after a complete step and --border-subtle otherwise",
       "rules": []
     },
     {

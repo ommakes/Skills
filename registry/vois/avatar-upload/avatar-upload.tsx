@@ -8,10 +8,10 @@
 //   size: sm 48 (the Figma set), md 64, lg 88 (the Upload Profile light-mode sheet). Every size is at least
 //     --hit-area-min, so the picture itself is the touch target.
 //   Resting, empty: the generic person glyph (profile) or a building glyph (workspace) on a quiet fill with a 1px
-//     --border-default inside edge, and a green "+" in the bottom-right corner (--base-positive, 2px transparent mask clearance).
+//     --border-interactive inside edge, and a green "+" in the bottom-right corner (--base-positive, 2px transparent mask clearance).
 //   Hover and press: --bg-overlay-dark over the picture (Figma's Hover and Change states).
 //   Focus: the Vois focus ring, 2px --border-state-focus with a 2px gap (Figma's Focus state).
-//   Filled: the picture with a white "..." edit mark in the corner (--icon-auxiliary, 1px --border-default).
+//   Filled: the picture with a white "..." edit mark in the corner (--icon-auxiliary, 1px --border-interactive).
 //   The "..." opens the Figma Profile Edit Dropdown: "Upload picture" and "Remove current picture" (destructive).
 // Added for Om's request, not in the Figma set yet (see registry/FIGMA-TODO.md):
 //   status: positive | warning | critical puts a status mark in the bottom-right corner instead of the action mark,
@@ -375,7 +375,7 @@ function AvatarUpload({
         style={pictureMask ? { maskImage: pictureMask, maskComposite: "intersect" } : undefined}
         className={cn(
           "size-[var(--avatar-upload-size)] rounded-[var(--avatar-upload-radius)]",
-          "shadow-[inset_0_0_0_1px_var(--border-default)]",
+          "shadow-[inset_0_0_0_1px_var(--border-interactive)]",
           shape === "workspace" && "bg-[color:var(--bg-overlay-aux)]"
         )}
       >
@@ -410,7 +410,7 @@ function AvatarUpload({
         <span
           data-slot="avatar-upload-mark"
           data-mark="edit"
-          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default)]")}
+          className={cn(markBase, cornerBottom[shape], "bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-interactive)]")}
         >
           <EllipsisGlyph />
         </span>
@@ -455,7 +455,7 @@ function AvatarUpload({
             className={cn(
               markBase,
               cornerTop[shape],
-              "pointer-events-auto z-[2] cursor-pointer bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-default)]",
+              "pointer-events-auto z-[2] cursor-pointer bg-[color:var(--icon-auxiliary)] text-[color:var(--icon-secondary)] shadow-[inset_0_0_0_1px_var(--border-interactive)]",
               "hover:text-[color:var(--text-negative)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
               // The mark is small; its hit area is --hit-area-min, and --hit-area-coarse on a coarse pointer, centred on it.
               "after:absolute after:top-1/2 after:left-1/2 after:size-[var(--hit-area-min)] after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",

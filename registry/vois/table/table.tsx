@@ -5,7 +5,7 @@
 // From the Figma sets Table / Cell (Vois Core Design System, node 9920:2073) and Table / Column Header (9921:2063):
 //   density: compact (row 32), balanced (44, the default) or spacious (56), set once on Table, with a 40 header in all
 //     three (DS-TABLE-019). With a touch screen no row is under 48. Compact is for a mouse, for people who scan a lot.
-//   TableCell: 16/24 regular in --text-primary on --bg-card, 12 at the sides and 8 above and below (2 in compact).
+//   TableCell: 16/24 regular in --text-primary on --bg-surface, 12 at the sides and 8 above and below (2 in compact).
 //   TableHead: 16/24 semibold in --text-subtle.
 //   frame: on by default. The header and the totals sit on a tinted, rounded frame (--table-frame) and the rows are one
 //     card inside it, 4 in, so the header needs no line. Inside a Card the frame goes away by itself: the header is a
@@ -39,8 +39,8 @@ import { cn } from "@/lib/utils"
 // another table never takes the outer one's look. --card-inset is the Card's padding (vois-card sets it).
 const PLAIN = [
   "w-[calc(100%_+_var(--card-inset,0px)_*_2)] mx-[calc(var(--card-inset,0px)_*_-1)] [--table-pad:var(--card-inset,var(--space-12))]",
-  "[--table-section:var(--bg-card)] [--table-corner:0px] [--table-shadow:0_0_0_0_transparent] [--table-caption:0_var(--card-inset,0px)_var(--space-8)]",
-  "[--table-head-fill:var(--bg-card)] [--table-head-tint:var(--bg-hover)] [--table-head-line:2px] [--table-body-end:1px] [--table-end:1px] in-data-[slot=card]:[--table-end:0px]",
+  "[--table-section:var(--bg-surface)] [--table-corner:0px] [--table-shadow:0_0_0_0_transparent] [--table-caption:0_var(--card-inset,0px)_var(--space-8)]",
+  "[--table-head-fill:var(--bg-surface)] [--table-head-tint:var(--bg-hover)] [--table-head-line:2px] [--table-body-end:1px] [--table-end:1px] in-data-[slot=card]:[--table-end:0px]",
   "[--table-clip-first:none] [--table-clip-last:none] [--table-clip-only:none]",
 ].join(" ")
 // Everywhere but in a Card. The corners are concentric: the frame's less the 4 around the rows (DS-SURFACE-001). Rows are
@@ -146,9 +146,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       className={cn(
         // A row's color is set once: --row-fill is its base and --row-tint the see-through state laid over it. To shade a
         // row yourself, give it a background class. The hover and selected tints still show on it.
-        "bg-[color:var(--row-fill)] bg-[image:linear-gradient(var(--row-tint),var(--row-tint))] [--row-fill:var(--table-section)] [--row-tint:transparent] in-[tbody]:[--row-fill:var(--bg-card)]",
+        "bg-[color:var(--row-fill)] bg-[image:linear-gradient(var(--row-tint),var(--row-tint))] [--row-fill:var(--table-section)] [--row-tint:transparent] in-[tbody]:[--row-fill:var(--bg-surface)]",
         // Mixed from the text color, because --bg-subtle is the same as the card in the dark theme. As in vois-data-table.
-        "in-[tbody]:group-data-[striped]/table:even:[--row-fill:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]",
+        "in-[tbody]:group-data-[striped]/table:even:[--row-fill:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]",
         "in-[tbody]:hover:[--row-tint:var(--bg-hover)] in-[tbody]:data-[state=selected]:[--row-tint:var(--bg-info)]",
         // The line under the row. The last one goes where the frame or a Card draws the edge.
         "[--row-line:1px] [tbody:not(:last-child)>&:last-child]:[--row-line:var(--table-body-end)] [:is(tbody,tfoot):last-child>&:last-child]:[--row-line:var(--table-end)]",

@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - The `Table` and `DataTable` cards cover the frame, the table inside a Card, and the new row heights. The `DataTable` card adds `expanded`, for more about a row under it, and says to keep the full record in a drawer.
 
+## [1.93.0] - 2026-12-31
+
+### Changed
+- Separator and Stepper cards: a meaningful separator, and the line to a step that isn't done, are `--border-subtle`. They were the strong gray of a control. The Separator card says to pair the line with a heading or space.
+- The cards and references use the new token names, `--border-interactive` (was `--border-default`) and `--bg-surface` (was `--bg-card`).
+
 ---
 
 ## [1.92.0] - 2026-12-31

@@ -105,14 +105,14 @@ export const scrollArea: Story = {
   items: ["vois-scroll-area"],
   render: () => (
     <div className="flex flex-wrap gap-6">
-      <ScrollArea type="always" className="h-40 w-64 rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-default)]">
+      <ScrollArea type="always" className="h-40 w-64 rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-pretty)]">
         <ul className="p-3">
           {Array.from({ length: 24 }, (_, i) => (
             <li key={i} className="py-1">Row number {i + 1}</li>
           ))}
         </ul>
       </ScrollArea>
-      <ScrollArea type="always" className="w-64 whitespace-nowrap rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-default)]">
+      <ScrollArea type="always" className="w-64 whitespace-nowrap rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-pretty)]">
         <p className="p-3">A line of text that is wider than the area it sits in, so the horizontal bar shows.</p>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>

@@ -39,7 +39,7 @@ const radioGroupItemVariants = cva(
     variants: {
       size: { default: "size-[22px] [--radio-selected-width:8px]", compact: "size-[18px] [--radio-selected-width:6px]" },
       variant: {
-        default: "shadow-[inset_0_0_0_3px_var(--border-default)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-on)] data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_3px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_3px_var(--border-state-active)] data-[state=checked]:not-disabled:hover:bg-[color:var(--bg-hover)] data-[state=checked]:not-disabled:active:bg-[color:var(--bg-pressed)]",
+        default: "shadow-[inset_0_0_0_3px_var(--border-interactive)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-on)] data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_3px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_3px_var(--border-state-active)] data-[state=checked]:not-disabled:hover:bg-[color:var(--bg-hover)] data-[state=checked]:not-disabled:active:bg-[color:var(--bg-pressed)]",
         aux: "shadow-[inset_0_0_0_3px_var(--control-aux)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-aux)]",
       },
     },

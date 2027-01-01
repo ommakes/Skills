@@ -48,7 +48,7 @@ const T5 = "DS-TOKEN-005";
 export const MAPPINGS = {
   background: { token: "--bg-background", rule: T5 },
   foreground: { token: "--text-primary", rule: T5 },
-  card: { token: "--bg-card", rule: T5 },
+  card: { token: "--bg-surface", rule: T5 },
   "card-foreground": { token: "--text-primary", rule: T5 },
   popover: { token: "--elevation-surface-popup", rule: T5 },
   "popover-foreground": { token: "--text-primary", rule: T5 },

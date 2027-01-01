@@ -41,7 +41,7 @@
       "text": "A line that adds no information can be marked decorative. It gets no role and no orientation for assistive technology and is skipped.",
       "support": "native",
       "evidence": "@radix-ui/react-separator dist/index.mjs: decorative sets role none and drops aria-orientation; registry/vois/separator/separator.tsx: decorative defaults to true",
-      "note": "Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line alone shows the division.",
+      "note": "Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line marks a real division.",
       "rules": []
     },
     {
@@ -81,8 +81,8 @@
       "group": "state",
       "text": "The line is drawn with a token color and a 1px thickness.",
       "support": "differs",
-      "evidence": "registry/vois/separator/separator.tsx: h-px or w-px by orientation, --border-pretty when decorative and --border-default when not",
-      "note": "Radix has no styles. vois-separator draws the line.",
+      "evidence": "registry/vois/separator/separator.tsx: h-px or w-px by orientation, --border-pretty when decorative and --border-subtle when not",
+      "note": "Radix has no styles. vois-separator draws the line. --border-subtle is 1.6:1 on white, under the 3:1 a line needs when it is the only sign of a division, so give the groups a heading or clear space as well. With more contrast turned on, the meaningful line takes the stronger --border-interactive.",
       "rules": []
     }
   ],
@@ -90,7 +90,7 @@
     {
       "id": "BHV-SEPARATOR-008",
       "group": "mistake",
-      "text": "Do not mark a separator decorative unless the surrounding content already conveys the division.",
+      "text": "Do not mark a separator decorative unless the surrounding content already conveys the division, and do not let a line be the only sign of one.",
       "support": "supply",
       "rules": []
     },
