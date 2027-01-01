@@ -40,7 +40,7 @@ For a new screen, form, dialog or flow, the skills run in this order: `design-as
 - **Installing components.** When your project lacks a component, `vois-components` can ask Claude to run `npx shadcn@4.23.0 add` with an address on `registry.voisdesign.com`. That downloads the component's source, and the npm packages it needs, into your project. Claude Code asks you before it runs a command, unless you have allowed it. You can say no: the skills still work.
 - **Other tools you have connected.** `onboarding-flow` uses your Mobbin connector for examples if you have one. If you have connected a Vois MCP server, some skills also record which pattern, component or rule was picked and why. Without those tools, both steps are skipped.
 - **No data collection.** The plugin has no server and no account, and it stores nothing about you.
-- **No hooks.** Nothing runs by itself. `vois-tokens` also has a check that can run after each edit. It is off, and is set up only if you ask for it, in your own project.
+- **No hooks.** Nothing runs by itself.
 
 ## Troubleshooting
 

@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { BRANCH, build, bundledSkills, check, nextVersion, publish } from "./store-plugin.mjs";
+import { BRANCH, build, bundledSkills, check, edit, nextVersion, publish } from "./store-plugin.mjs";
 
 const MANIFEST = { name: "vois", version: "1.0.0", description: "d", author: { name: "a" }, homepage: "https://x.test", repository: "https://x.test", supportUrl: "https://x.test", license: "MIT" };
 const git = (cwd, ...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@x.test", ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -19,9 +19,11 @@ function repo() {
   put(root, "one/SKILL.md", "---\nname: one\nlicense: MIT\n---\n"); put(root, "one/scripts/a.mjs", "1\n"); put(root, "one/scripts/a.test.mjs", "1\n"); put(root, "one/CHANGELOG.md", "x\n");
   put(root, "two/SKILL.md", "---\nname: two\n---\n"); put(root, "LICENSE", "MIT\n");
   put(root, "store/README.md", "hello\n"); put(root, "store/plugin.json", JSON.stringify(MANIFEST));
+  changesTo(root, [], []);
   commit(root, "first");
   return { root, remote };
 }
+const changesTo = (root, files, changes) => put(root, "store/changes.json", JSON.stringify({ leaveOut: { files }, changes }));
 const commit = (root, message) => { git(root, "add", "-A"); git(root, "commit", "-qm", message); };
 const released = (remote) => git(remote, "ls-tree", "-r", "--name-only", BRANCH).split("\n");
 const quiet = (root) => publish({ root, log: () => {} });
@@ -65,6 +67,30 @@ test("what the directory refuses or holds is a problem", () => {
   assert.match(broken(edit((m) => { m.hooks = {}; })), /hooks is refused/);
   assert.match(broken(edit((m) => { delete m.supportUrl; })), /supportUrl is missing/);
   assert.match(broken(edit((m) => { m.version = "1.0"; })), /like 1\.2\.3/);
+});
+
+test("a change replaces one piece of text, or the lines between two headings, and stops when the text moved", () => {
+  const text = "# a\none two\n## b\nx\n## c\ny\n";
+  assert.equal(edit(text, { file: "f", find: "one ", replace: "" }), "# a\ntwo\n## b\nx\n## c\ny\n");
+  assert.equal(edit(text, { file: "f", find: "two", replace: "$&$1" }), "# a\none $&$1\n## b\nx\n## c\ny\n", "the new text is used as written");
+  assert.equal(edit(text, { file: "f", from: "## b", to: "## c", replace: "new\n" }), "# a\none two\nnew\n## c\ny\n");
+  for (const bad of [{ find: "gone", replace: "" }, { find: "", replace: "" }, { find: "#", replace: "" }, { from: "## gone", to: "## c", replace: "" }, { from: "## b", to: "# c", replace: "" }]) assert.throws(() => edit(text, { file: "f", ...bad }), /exactly once/, JSON.stringify(bad));
+  assert.throws(() => edit(text, { file: "f", from: "## c", to: "## b", replace: "" }), /comes before/);
+  assert.throws(() => edit(text, { file: "f", find: "one" }), /no replace/);
+});
+
+test("a file is left out of the package only, and nothing in the package may still name it", () => {
+  const { root } = repo(), out = (n) => join(root, `../out${n}`), file = "one/scripts/setup.mjs";
+  put(root, file, "1\n"); put(root, "one/guide.md", "Run `scripts/setup.mjs`. See my-setup.mjs.\n"); commit(root, "a script");
+  changesTo(root, [file], []);
+  assert.throws(() => build(out(1), { root }), /setup\.mjs is left out, but these still name it: one\/guide\.md/);
+  changesTo(root, [file], [{ file: "one/guide.md", find: "Run `scripts/setup.mjs`. ", replace: "" }]);
+  build(out(2), { root });
+  assert.ok(!existsSync(join(out(2), "skills", file)) && existsSync(join(root, file)));
+  assert.equal(readFileSync(join(out(2), "skills/one/guide.md"), "utf8"), "See my-setup.mjs.\n");
+  assert.match(readFileSync(join(root, "one/guide.md"), "utf8"), /^Run/, "the skill keeps its own text");
+  changesTo(root, ["one/scripts/moved.mjs"], []);
+  assert.throws(() => build(out(3), { root }), /moved\.mjs is not a file in the bundle/);
 });
 
 test("the icon goes where the directory looks, and a wrong one is a problem", () => {

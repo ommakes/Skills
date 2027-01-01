@@ -10,7 +10,8 @@
 // nobody edits it: .github/workflows/store-plugin.yml replaces it from main. The directory follows that branch.
 //
 // What goes in: the skills that the `vois` entry in .claude-plugin/marketplace.json lists, LICENSE, and store/ (plugin.json,
-// README.md, and icon.png when there is one). The hooks in that entry stay out: the directory refuses a plugin with hooks
+// README.md, and icon.png when there is one). store/changes.json names the skill files the store version leaves out, and the
+// text it changes in its own copy because of that. The skills themselves stay as they are. The hooks in that entry stay out: the directory refuses a plugin with hooks
 // unless it has verified the organization.
 //
 // The limits are from claude.com/docs/plugins/pre-submission-checklist, read on 1 Jan 2027.
@@ -44,15 +45,38 @@ export function bundledSkills(root = REPO) {
   return skills;
 }
 
+/** One change from store/changes.json, made to the text of a packaged file. Text that is missing or there twice is an error. */
+export function edit(text, { file, find, from, to, replace }) {
+  const once = (part) => {
+    const at = part ? text.indexOf(part) : -1;
+    if (at < 0 || text.indexOf(part, at + 1) >= 0) throw new Error(`store/changes.json: ${file} needs this exactly once: ${JSON.stringify(part)}`);
+    return at;
+  };
+  if (typeof replace !== "string") throw new Error(`store/changes.json: a change to ${file} has no replace`);
+  if (find !== undefined) { const at = once(find); return text.slice(0, at) + replace + text.slice(at + find.length); }
+  const start = once(`\n${from}\n`) + 1, end = once(`\n${to}\n`) + 1;
+  if (end <= start) throw new Error(`store/changes.json: in ${file}, ${JSON.stringify(to)} comes before ${JSON.stringify(from)}`);
+  return text.slice(0, start) + replace + text.slice(end);
+}
+
 /** Writes the plugin into `out`, which must be new or empty. `version` replaces the one in store/plugin.json. */
 export function build(out, { root = REPO, version } = {}) {
   if (existsSync(out) && readdirSync(out).length) throw new Error(`${out} is not empty`);
+  const { leaveOut, changes } = json(join(root, "store/changes.json")), shipped = new Set();
   const put = (from, to) => { mkdirSync(dirname(join(out, to)), { recursive: true }); cpSync(join(root, from), join(out, to), { verbatimSymlinks: true }); };
   for (const skill of bundledSkills(root)) {
     // Tracked files only, so a local node_modules or build output never ships.
     const files = git(root, "ls-files", "-z", "--", skill).split("\0").filter((f) => f && !LEAVE_OUT.test(f));
     if (!files.includes(`${skill}/SKILL.md`)) throw new Error(`${skill}: no tracked SKILL.md`);
-    for (const f of files) put(f, `skills/${f}`);
+    for (const f of files) { shipped.add(f); if (!leaveOut.files.includes(f)) put(f, `skills/${f}`); }
+  }
+  // A name that is no longer there means the file moved, and would ship from its new place.
+  for (const f of [...leaveOut.files, ...changes.map((c) => c.file)]) if (!shipped.has(f)) throw new Error(`store/changes.json: ${f} is not a file in the bundle`);
+  for (const c of changes) { const path = join(out, "skills", c.file); writeFileSync(path, edit(readFileSync(path, "utf8"), c)); }
+  for (const f of leaveOut.files) {
+    const name = f.split("/").pop(), word = new RegExp(`(?<![\\w-])${name.replace(/\./g, "\\.")}(?!\\w)`);
+    const left = walk(join(out, "skills")).filter((p) => word.test(readFileSync(join(out, "skills", p), "latin1")));
+    if (left.length) throw new Error(`${name} is left out, but these still name it: ${left.join(", ")}. Add a change to store/changes.json`);
   }
   put("LICENSE", "LICENSE");
   put("store/README.md", "README.md");
