@@ -9,7 +9,7 @@ description: >
   dates and range pickers, prefilled values (show the source, let the user fix it), type-ahead pickers,
   and sensitive data. Works standalone, with no MCP server.
 attribution: Personify Labs
-license: CC-BY 4.0
+license: MIT
 ---
 
 # Vois Fields

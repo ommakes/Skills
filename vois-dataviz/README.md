@@ -66,4 +66,4 @@ vois-dataviz/
 ---
 
 **Maintained by:** Personify Labs
-**License:** CC-BY 4.0. See root `LICENSE`.
+**License:** MIT. See root `LICENSE`.

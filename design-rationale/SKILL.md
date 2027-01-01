@@ -12,7 +12,7 @@ description: >
   "what's the rationale for", or any request that involves justifying a design choice
   with evidence beyond personal preference.
 attribution: Personify Labs
-license: CC-BY 4.0
+license: MIT
 ---
 
 # Design Rationale
