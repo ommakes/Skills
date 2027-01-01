@@ -53,7 +53,7 @@ value: animations stay under the 300/500ms caps and honor `prefers-reduced-motio
 even at MOTION 10; contrast, touch targets, and spacing-on-the-4/8-scale hold
 even at DENSITY 10. Dials choose *within* the allowed range; they never widen it.
 If no dials were passed, use 5 for VARIANCE and DENSITY. For MOTION go by the
-product: 7 for a consumer app, 4 for a marketplace, 3 for B2B software, 2 for an
+product: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an
 internal tool or an API platform, and 4 if you can't tell which it is.
 
 ---

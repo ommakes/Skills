@@ -129,7 +129,7 @@ Use the tier to decide how far to go. Every tier follows `DS-MOTION-007` (the fu
 | T2 moment | Weekly or less | A selection stack dropping into a bin, a shimmer on a hidden balance, a ripple on a QR code | The entrance may use the slow token. A loop is allowed only as an ambient sign of a mode, such as a hidden balance, never as decoration |
 | T3 occasion | Rare and important | Confetti on finishing a backup, a long first-run sequence | May run longer than the slow token. Plays once. Can be skipped |
 
-The MOTION dial (1 to 10) caps all of this. `VOIS.md` or `vois-router` sets it when the project has one. Otherwise go by the product: 7 for a consumer app, 4 for a marketplace, 3 for B2B software, 2 for an internal tool or an API platform. If you can't tell which it is, use 4. At 1 to 3 only crossfades and instant swaps are allowed, so T2 and T3 do not play.
+The MOTION dial (1 to 10) caps all of this. `VOIS.md` or `vois-router` sets it when the project has one. Otherwise go by the product: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an internal tool or an API platform. If you can't tell which it is, use 4. At 1 to 3 only crossfades and instant swaps are allowed, so T2 and T3 do not play.
 
 ## Accessibility (required for every morph)
 

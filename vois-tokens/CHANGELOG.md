@@ -11,7 +11,7 @@ All notable changes to the Vois Tokens skill are documented here.
 - The button press examples also skip a press from the keyboard (`DS-ANIMATION-003`), as the registry's Button does.
 - The dropdown example uses `--motion-ease-emphasized`. It used `--ease-out-quint`, which the starter token file does not define. The curve is the same.
 - The StyleX examples put their conditions on the property, the form StyleX documents.
-- The MOTION dial follows the kind of product when nothing sets it: 7 for a consumer app, 4 for a marketplace, 3 for B2B software, 2 for an internal tool or an API platform. It stays 4 when the kind isn't known. These are the levels `vois-router` uses. It was 4 for every product.
+- The MOTION dial follows the kind of product when nothing sets it: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an internal tool or an API platform. It stays 4 when the kind isn't known. These are the levels `vois-router` uses. It was 4 for every product.
 - `references/animation.md` and `references/page-transitions.md` start with a contents list, and say a repeated rule once. No rule id or token value changed.
 
 ### Moved
