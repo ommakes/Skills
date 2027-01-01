@@ -1,3 +1,12 @@
+## [1.38.0] - 2027-01-01
+
+### Changed
+- `references/motion.md` starts with a contents list. The decision test now holds everything the "Use when" column repeated, and one paragraph replaces the "Reduced motion" column: every type crossfades in place, and it names the three that add to that.
+- The MOTION level follows the kind of product when nothing sets it: 7 for a consumer app, 4 for a marketplace, 3 for B2B software, 2 for an internal tool or an API platform. It stays 4 when the kind isn't known.
+- Two anti-patterns that repeated earlier rules are gone: motion for its own sake (the opening and the remove-the-motion test say it) and delight that gates the task (`DS-MOTION-007`, under Delight tiers).
+
+---
+
 ## [1.37.0] - 2027-01-01
 
 ### Changed

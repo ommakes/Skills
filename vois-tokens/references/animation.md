@@ -1,5 +1,20 @@
 # Animation `[DS-ANIMATION]`
 
+The timing, easing and reduced-motion rules for anything that moves. Every code block here that moves something also handles reduced motion: keep that part when you copy one.
+
+## Contents
+
+- Timing Rules: the limits, and keyboard moves (`DS-ANIMATION-001` to `003`)
+- Motion Tokens: names, starter file for CSS and TypeScript, Tailwind v4 (`DS-MOTION-001`)
+- Slow Duration, Morph Timing (`DS-MOTION-002`, `003`), Page Transitions
+- Tray Container, Context Treatment, Springs, Delight (`DS-MOTION-004` to `007`)
+- Error Shake (`DS-ANIMATION-010`)
+- Reduced Motion: the full rule, with code (`DS-ANIMATION-004`)
+- Easing Rules
+- Scale and Origin, Touch and Hover, Tooltips (`DS-ANIMATION-005` to `007`)
+- Button Press (`DS-ANIMATION-008`), Using Motion
+- GPU Compositing Hints (`DS-ANIMATION-009`)
+
 ## Timing Rules
 
 - **UI animations:** under `300ms` as a default. `[DS-ANIMATION-001]`
@@ -10,17 +25,17 @@
 
 Timing and easing come from motion tokens. Component code never holds a literal duration, `cubic-bezier(...)` curve, or numeric easing array. `[DS-MOTION-001]`
 
-- **Token names:** `--motion-duration-instant`, `--motion-duration-fast`, `--motion-duration-base`, `--motion-duration-slow`, `--motion-duration-spin`, `--motion-ease-standard`, `--motion-ease-emphasized`, `--motion-distance-short`. Values live in your project's token file. If the project has none, start from the file below. The registry's `vois-tokens` item ships these exact values as `motion-tokens.css`, and its check fails if the two differ.
+- **Token names:** `--motion-duration-instant`, `--motion-duration-fast`, `--motion-duration-base`, `--motion-duration-slow`, `--motion-duration-spin`, `--motion-ease-standard`, `--motion-ease-emphasized`, `--motion-distance-short`. Values live in your project's token file. If the project has none, start from the file below. The registry's `vois-tokens` item ships these exact values as `motion-tokens.css`.
 - **CSS:** `transition-duration: var(--motion-duration-fast);`
 - **Tailwind:** `duration-[var(--motion-duration-fast)]`
 - **StyleX:** `transitionDuration: "var(--motion-duration-fast)"`
-- **Motion (JS):** import durations and easings from `motion-tokens.ts`. The registry's `vois-motion-tokens` item ships it as `lib/motion-tokens.ts`, written from the same values as `motion-tokens.css`.
+- **Motion (JS):** import durations and easings from `motion-tokens.ts`, below.
 - **The token file is the only place literal values may be defined.** A file named `motion-tokens.css`, `.scss`, `.ts`, or `.js` (or `_motion-tokens.scss`) may define `--motion-*` values and duration or easing objects. Usage in that file, such as a `transition` declaration, is still checked, and a file with a `transition={{...}}` JSX prop is treated as a component. `tokens.css` or `my-motion-tokens.ts` are checked like any other file.
 - **Named keywords are allowed.** `ease-out` and `linear` follow the Easing Rules table below. The detector checks numbers and `cubic-bezier(...)` only.
 
 ### Starter token file
 
-Starting points, to tune side by side in your own product. Token files are the one place literal values may be defined, so copy this to `motion-tokens.css`.
+Starting points, to tune side by side in your own product. Copy this to `motion-tokens.css`.
 
 ```css
 :root {
@@ -37,7 +52,7 @@ Starting points, to tune side by side in your own product. Token files are the o
 }
 ```
 
-The TypeScript side of the same tokens, for Motion. Keep the values identical to the CSS file. This is a token file, so the literal numbers may live here (`[DS-MOTION-001]`). The registry's `vois-motion-tokens` item ships this file, generated from the same values as its `motion-tokens.css`, so the two cannot drift; the generated file also exports the `MotionBezier` type.
+The TypeScript side of the same tokens, for Motion. Keep the values identical to the CSS file. The registry's `vois-motion-tokens` item ships this file as `lib/motion-tokens.ts`, generated from the same values, and also exports the `MotionBezier` type.
 
 ```ts
 // motion-tokens.ts (seconds, to match Motion's API)
@@ -69,7 +84,7 @@ The slow duration token is for large elements only: drawers, sheets, and modals 
 
 ## Morph Timing `[DS-MOTION-003]`
 
-A morph runs inside one duration token. The old content leaves while the new content arrives, and the parts that stay move to their new places during the same token. Never run "out" for one token and then "in" for another. Two tokens in sequence double the time: `--motion-duration-base` out plus base in is 500ms, which breaks `[DS-ANIMATION-001]`. Frame measurements of a shipped iOS wallet put a button label morph at roughly 100 to 170ms in total.
+A morph runs inside one duration token. The old content leaves while the new content arrives, and the parts that stay move to their new places during the same token. Never run "out" for one token and then "in" for another. Two tokens in sequence double the time: `--motion-duration-base` out plus base in is 500ms, which breaks `[DS-ANIMATION-001]`.
 
 ## Page Transitions
 
@@ -122,14 +137,12 @@ The shake is never the only signal. The message stays until the value is fixed, 
 
 The easing applies to each leg between keyframes. To replay, remove `data-shake`, force a reflow, and add it again. Remove it on `animationend`. Do not remount the input, which loses focus and the caret.
 
-Inspired by the error state shake on transitions.dev by Jakub Antalik. This is our own implementation.
-
 ## Reduced Motion `[DS-ANIMATION-004]`
 
-Always respect `prefers-reduced-motion`. People turn it on for real reasons: vestibular disorders, migraine, motion sickness. What hurts is things travelling across the screen, not things changing. So the rule is to remove movement and keep the change visible. Under `prefers-reduced-motion: reduce`:
+Always respect `prefers-reduced-motion`. What makes people ill is things travelling across the screen, not things changing. So remove the movement and keep the change visible. Under `prefers-reduced-motion: reduce`:
 
 - **Nothing moves.** No slide, travel, scale, rotation, parallax, zoom, blur ramp or layout animation.
-- **Nothing cuts.** A change that would have moved crossfades in place instead: opacity only, over `--motion-duration-fast` with `--motion-ease-standard`. A hard cut makes the eye hunt for what changed and can feel like a jump. The fast token is the one already set aside for small crossfades: short enough that nobody waits, long enough to see. An exit that already fades out on `--motion-duration-instant` keeps that token: drop its movement and leave its timing.
+- **Nothing cuts.** A change that would have moved crossfades in place instead: opacity only, over `--motion-duration-fast` with `--motion-ease-standard`. A hard cut makes the eye hunt for what changed. An exit that already fades out on `--motion-duration-instant` keeps that token: drop its movement and leave its timing.
 - **Changes that do not move keep their timing.** Opacity and color (text, fill, border, background) run on their usual token, which already stays under the `[DS-ANIMATION-001]` limit. A `box-shadow` is not a color change (a ring can grow, a shadow can spread), so a transition that lists it keeps only its color properties: `transition-[background-color,box-shadow] motion-reduce:transition-[background-color]`.
 - **Input-driven changes stay instant.** Anything that follows a finger (a drag, a scrub), a keyboard move `[DS-ANIMATION-003]`, a value that updates faster than the fade can finish, or a small part that marks a control's new state right where the person pressed it (a switch thumb, a disclosure chevron). A fade there only trails the input; the control's color still eases.
 - **Loops stop** `[DS-MOTION-007]`. A loading indicator stays on screen with its label: a spinner's arc stops turning and an indeterminate bar shows a still fill. A determinate bar still shows each new value, with its fill set to the value and no transition.
@@ -163,7 +176,7 @@ Tailwind: put the movement and its timing behind `motion-safe:`, and leave the f
 In Motion, call the hook, drop the travel and shorten the fade:
 
 ```tsx
-import { useReducedMotion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 import { motionDistance, motionDuration, motionEase } from "./motion-tokens"
 
 const shouldReduce = useReducedMotion()
@@ -177,7 +190,7 @@ const shouldReduce = useReducedMotion()
 
 `<MotionConfig reducedMotion="user">` also works: Motion then skips transform and layout animations under it and keeps opacity and color, which is this rule. The fade keeps the component's own duration, so use the hook where it should be the fast token. `DS-ANIMATION-004` accepts the hook or the config in the same file.
 
-**Do not use a global kill switch** that sets every `animation-duration` and `transition-duration` to `0.01ms` under `reduce`. Vois used to recommend one. It turns every fade into a cut, the crossfade above included, and it only reaches CSS, so a Motion animation still travels unless its own code checks. Replace it with the pattern above. The detector counts the old block as handling and does not flag it, so a reviewer has to.
+**Do not use a global kill switch** that sets every `animation-duration` and `transition-duration` to `0.01ms` under `reduce`. It turns every fade into a cut, the crossfade above included, and it only reaches CSS, so a Motion animation still travels unless its own code checks. Replace it with the pattern above. The detector counts such a block as handling and does not flag it, so a reviewer has to.
 
 ## Easing Rules
 
@@ -185,10 +198,10 @@ const shouldReduce = useReducedMotion()
 |--------|-------------|
 | `ease-out` | Button clicks, taps, component interactions |
 | `ease-in-out` | Elements that change state while staying on screen (progress bars, toggles) |
-| `linear` | Constant-speed loops only — marquees, spinners, hold-to-delete |
-| `ease` | Subtle ambient animations — toasts, notifications |
+| `linear` | Constant-speed loops only: marquees, spinners, hold-to-delete |
+| `ease` | Subtle ambient animations: toasts, notifications |
 
-Custom easing curves (Benjamin De Cock, used in Linear). Define these once in your motion token file, and have components reference them by name:
+More curves, for a project that needs one the starter file lacks. Define it once in your motion token file, and have components reference it by name. The first two are the starter file's `--motion-ease-standard` and `--motion-ease-emphasized`, so use those names where the project has them.
 
 ```css
 :root {
@@ -209,28 +222,38 @@ Custom easing curves (Benjamin De Cock, used in Linear). Define these once in yo
 ```css
 .dropdown {
   transform-origin: top center;
-  animation: expand var(--motion-duration-fast) var(--ease-out-quint);
+  animation: dropdown-fade var(--motion-duration-fast) var(--motion-ease-standard);
 }
+/* It grows only when the person has not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown { animation: dropdown-grow var(--motion-duration-fast) var(--motion-ease-emphasized); }
+}
+@keyframes dropdown-fade { from { opacity: 0; } }
+@keyframes dropdown-grow { from { opacity: 0; scale: 0.95; } }
 ```
 
 ## Touch and Hover
 
 Guard hover effects so they don't stick on touch devices. `[DS-ANIMATION-007]`
 
-Tailwind v4's `hover:` modifier does this automatically — it only fires on devices that support hover, no manual guard needed. If writing raw CSS, or a StyleX `:hover` pseudo-key (which has no built-in hover-capability gate), wrap it explicitly:
+Tailwind v4's `hover:` modifier does this automatically: it only fires on devices that support hover, no manual guard needed. In raw CSS, or with a StyleX `:hover` key (which has no built-in gate), write the guard yourself. A hover that moves or scales also needs the reduced-motion condition `[DS-ANIMATION-004]`. One that only changes color does not.
 
 ```css
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card:hover { transform: scale(1.02); }
 }
 ```
 
 ```ts
-// StyleX — same guard, expressed as a pseudo-key nested inside a media condition
+// StyleX: the same guard, as conditions on the property
 const styles = stylex.create({
   card: {
-    "@media (hover: hover) and (pointer: fine)": {
-      ":hover": { transform: "scale(1.02)" },
+    transform: {
+      default: null,
+      "@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)": {
+        default: null,
+        ":hover": "scale(1.02)",
+      },
     },
   },
 });
@@ -243,19 +266,17 @@ const styles = stylex.create({
 
 ## Button Press `[DS-ANIMATION-008]`
 
-Use `scale(0.96)` on press. Never go below `0.95` — anything smaller reads as exaggerated rather than tactile.
+Use `scale(0.96)` on press. Never go below `0.95`: anything smaller reads as exaggerated rather than tactile. Scale for a pointer press only. Under reduced motion `[DS-ANIMATION-004]`, and for a press from the keyboard `[DS-ANIMATION-003]`, the pressed color alone shows the press.
 
 ```css
-button:active {
-  scale: 0.96;
-  transition-property: scale;
-  transition-duration: var(--motion-duration-fast);
-  transition-timing-function: ease-out;
+button { transition: scale var(--motion-duration-fast) ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:focus-visible) { scale: 0.96; }
 }
 ```
 
 ```tsx
-<button className="transition-transform duration-[var(--motion-duration-fast)] ease-out active:scale-[0.96]">
+<button className="transition-transform duration-[var(--motion-duration-fast)] ease-out motion-safe:[&:active:not(:focus-visible)]:scale-[0.96]">
   Click me
 </button>
 ```
@@ -267,7 +288,13 @@ const styles = stylex.create({
     transitionProperty: "scale",
     transitionDuration: "var(--motion-duration-fast)",
     transitionTimingFunction: "ease-out",
-    ":active": { scale: 0.96 },
+    scale: {
+      default: null,
+      "@media (prefers-reduced-motion: no-preference)": {
+        default: null,
+        ":active:not(:focus-visible)": 0.96,
+      },
+    },
   },
 });
 ```
@@ -276,33 +303,26 @@ Not every button needs this. Add a `static` prop to disable it on buttons where 
 
 ## Using Motion
 
-```tsx
-import { motion } from "motion/react"
+Start from the Motion example under Reduced Motion. For something that grows instead of travelling, keep the hook and both durations, and swap `y` for scale:
 
-<motion.div
-  initial={{ opacity: 0, scale: 0.95 }}
+```tsx
+  initial={{ opacity: 0, scale: shouldReduce ? 1 : 0.95 }}
   animate={{ opacity: 1, scale: 1 }}
-  transition={{ duration: motionDuration.base, ease: motionEase.standard }}
->
-  {children}
-</motion.div>
 ```
 
 `motionDuration`, `motionEase` and `motionSpring` come from `motion-tokens.ts`. No bounce, ever (`bounce` is `0`). Prefer the cubic-bezier tokens. Reach for `motionSpring.standard` when the motion can be interrupted or follows a gesture, because a spring keeps its velocity when it is retargeted `[DS-MOTION-006]`.
 
 ## GPU Compositing Hints `[DS-ANIMATION-009]`
 
-`will-change` pre-promotes an element to its own GPU layer. Without it, the browser only promotes on first animation, which can cause a one-frame stutter (most visible in Safari).
-
-Only worth it for properties the GPU can actually composite: `transform`, `opacity`, `filter`, `clip-path`. It does nothing for `width`, `height`, `top`, `left`, `background`, `border`, `color` — those aren't GPU-compositable regardless.
+`will-change` gives an element its own GPU layer before it first animates, which avoids a one-frame stutter (most visible in Safari). It only helps properties the GPU can composite: `transform`, `opacity`, `filter`, `clip-path`. It does nothing for `width`, `height`, `top`, `left`, `background`, `border` or `color`, which the GPU can't composite.
 
 ```css
 /* Good */
 .animated-card { will-change: transform, opacity; }
 
-/* Bad — never */
+/* Bad: never */
 .animated-card { will-change: all; }
 .animated-card { will-change: background-color, padding; } /* doesn't help */
 ```
 
-Add it only when you actually notice first-frame stutter, not preemptively on every animated element — each layer costs memory.
+Add it only when you actually notice first-frame stutter, not preemptively on every animated element: each layer costs memory.

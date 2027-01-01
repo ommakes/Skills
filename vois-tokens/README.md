@@ -1,6 +1,6 @@
 # Vois Tokens Skill
 
-**Version 1.77.0** · For use with Claude Code, Claude.ai, and any Claude-powered agentic coding tool. Works standalone — no MCP server or orchestrator required.
+**Version 1.78.0** · For use with Claude Code, Claude.ai, and any Claude-powered agentic coding tool. Works standalone — no MCP server or orchestrator required.
 
 Where it fits: this skill covers the Identity layer in the [Composition Blueprint](https://osuthar.com/work/vois/blueprint), which breaks a web page into five layers.
 
@@ -218,6 +218,13 @@ If your stack differs, some sections may not apply directly.
 | **vois-components** | Read before this skill. Selects the specific components this skill implements with tokens and spacing. |
 | **vois-patterns** | Read before vois-components. Determines the container type and structural path. |
 | **righter** | Invoked inline during implementation — not after. All UI copy (labels, errors, helper text, empty states) is written by righter as components are built. |
+
+---
+
+## Credits
+
+- The error shake in `references/animation.md` is inspired by the error state shake on transitions.dev by Jakub Antalik. The code is our own.
+- The easing curves in `references/animation.md` are Benjamin De Cock's, as used in Linear.
 
 ---
 

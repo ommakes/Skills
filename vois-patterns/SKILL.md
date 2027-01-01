@@ -1,7 +1,7 @@
 ---
 name: vois-patterns
 description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one form or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
-version: 1.37.0
+version: 1.38.0
 ---
 
 # Vois Patterns Skill

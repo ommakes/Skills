@@ -1,13 +1,27 @@
 # Motion Morph Specs
 
-Specs for the core motion patterns: label and text morph, shared element transfer, number ticker and typed input, icon morph, directional transition, grow-from-trigger, reorder and regroup, status button. Pick the pattern with `vois-patterns/references/motion.md` first. This file says how to build it.
+How to build the core motion patterns. Pick the pattern with `vois-patterns/references/motion.md` first.
 
-Two more files hold the rest, so each loads only when its pattern is chosen: `motion-tray.md` (a tray and how it opens, expands and closes) and `motion-context.md` (what surrounds a travelling element, chart range change, collapse to indicator, small state changes).
+## Contents
 
-These specs are complete enough to build from. `motion-logic.md` has the small pieces that are easy to get wrong (token reading, label alignment, digit keys, typed input, fit to width, series morphing, input source, icon and direction plans, grow origin, tray plan) as plain TypeScript to copy. Every timing and easing value comes from a motion token, read at runtime. Starter values are in `vois-tokens/references/animation.md`. A missing token means no motion, never an invented number.
+Read Shared rules, just below, with whichever section you need.
 
-All the specs share these rules:
+1. Label and text morph
+2. Shared element transfer
+3. Number ticker and typed input: live data, typed input, scrub
+4. Icon morph
+5. Directional transition: tabs, segments, steppers
+6. Grow-from-trigger: one short panel
+7. Reorder and regroup: sort, group, filter, drag
+8. Status button: idle, working, done
 
+Two more files hold the rest: `motion-tray.md` (a tray and how it opens, expands and closes) and `motion-context.md` (what surrounds a travelling element, chart range change, collapse to indicator, small state changes).
+
+## Shared rules
+
+These specs are complete enough to build from. `motion-logic.md` has the small pieces that are easy to get wrong as plain TypeScript to copy. Every timing and easing value comes from a motion token, read at runtime. Starter values are in `vois-tokens/references/animation.md`. A missing token means no motion, never an invented number.
+
+- Easing is `--motion-ease-standard`, unless a section says otherwise.
 - Transform and opacity first. Do not animate width, height, top, or left. The exceptions are named in the spec that needs them: `filter` blur for the content a travelling element leaves behind (`motion-context.md`), `clip-path` for a tray's height, a segmented control’s rounded active-layer reveal, and one last-resort height fallback (`motion-tray.md`).
 - A morph runs inside one duration token. Old and new overlap. Never run out for one token and then in for another `[DS-MOTION-003]`.
 - Reduced motion never cuts. Nothing travels, scales or rotates, and the change crossfades in place, opacity only, over `--motion-duration-fast` with `--motion-ease-standard` (`DS-ANIMATION-004`). Color changes keep their timing. Only a change that follows a finger or a key, or updates faster than the fade, swaps at once. `motion-logic.md` gives the fade duration as `readFadeMs`.
@@ -23,7 +37,7 @@ Use when a label changes and keeps some of its text: Save to Saved, Review order
 1. Split the old and new text into grapheme clusters, not UTF-16 code units. Use `Intl.Segmenter` so emoji and combining marks stay whole.
 2. Align the two with `alignLabels` in `motion-logic.md`. It finds the longest common subsequence of graphemes. Each grapheme is `stay` (in both), `leave` (old only) or `enter` (new only). Shared letters can sit anywhere in the word. A shared prefix and suffix are the simple case of the same alignment.
 3. Crossfade the whole text instead of morphing when `alignLabels` says `morphs: false`. It says so when fewer than half of the shorter text's graphemes stay, when no two stays are adjacent in both texts, or when either text is longer than 48 graphemes. Splitting letters in those cases reads as noise (`Continue` to `Pay $42`, `Cancel` to `Confirm`).
-4. Otherwise run one move. Stay graphemes travel to their new positions with transform. They are not frozen, because the text re-centres or an icon takes space, so they have to move. Leave graphemes fade out and rise by `--motion-distance-short`. Enter graphemes fade in from the same distance below. All of it runs together inside `--motion-duration-base`.
+4. Otherwise run one move. Stay graphemes travel to their new positions with transform. Leave graphemes fade out and rise by `--motion-distance-short`. Enter graphemes fade in from the same distance below. All of it runs together inside `--motion-duration-base`.
 5. Leaving graphemes may finish fading slightly after the move ends, through the opacity curve and never a second duration. On a shipped iOS wallet the move takes about 170ms and the last leaving letters trail by about 100ms.
 6. An icon that appears or disappears with the label scales from 0.9 and fades over the same token. It takes its space with the text, so the stay graphemes slide to make room. Never from scale 0 `[DS-ANIMATION-005]`.
 7. A label with a number (`Add 1 Wallet`, `Add 2 Wallets`) splits into words and number. The words go through `alignLabels`. The number goes through the digit keys from section 3, so only the digit that changed rolls.
@@ -38,7 +52,6 @@ Use when a label changes and keeps some of its text: Save to Saved, Review order
 **Tokens**
 
 - The whole morph: `--motion-duration-base`.
-- Easing: `--motion-ease-standard`.
 - Distance: `--motion-distance-short`. Nothing else.
 
 **Web note.** Stay graphemes need one element each, keyed by their index in the new text. Motion's `layout` does the travel. Without a library, measure each before and after and animate the difference (FLIP). The registry's `vois-text-morph` is this section built with Motion (card `behaviors/text-morph.json`); items 7 and 8 are not in it yet.
@@ -60,9 +73,9 @@ Use when the same element exists in two states: an avatar moving from a list row
 **Tokens**
 
 - Duration: `--motion-duration-slow` (large elements only, see `DS-MOTION-002`).
-- Easing: `--motion-ease-standard`, read as a cubic-bezier and handed to the library.
+- The easing token is read as a cubic-bezier and handed to the library.
 
-**Reduced motion:** crossfade in place over `--motion-duration-fast`, no travel.
+**Reduced motion:** crossfade in place, no travel.
 
 The registry's `vois-shared-element` builds this section (`SharedElement`, `SharedElementContent`, `SharedElementGroup`; card `behaviors/shared-element.json`). Give both copies the same `id` and a `radius` token so the corners follow.
 
@@ -82,7 +95,7 @@ Use when a value updates from live data: a usage meter, a running count, a balan
 - Rate limit: if updates arrive faster than about two per second, skip the roll and show the final value. A roll that never finishes is worse than none.
 - Announce the final value once, in a polite live region, after updates settle. Do not announce each digit.
 
-**Tokens:** roll duration `--motion-duration-fast`, easing `--motion-ease-standard`.
+**Tokens:** roll duration `--motion-duration-fast`.
 
 The registry's `vois-number-roll` builds this case (card `behaviors/number-roll.json`).
 
@@ -121,7 +134,7 @@ Use when one icon's job changes in place: menu to close, play to pause, chevron 
 - A crossfade swaps the two icons in place with opacity, scale and a small blur. The exact values are in `vois-tokens/references/surfaces.md` (`DS-SURFACE-014`). Use that for every pair that is not declared here.
 - Do not morph between unrelated shapes. A crossfade is the honest choice.
 
-**Tokens:** duration `--motion-duration-fast`, easing `--motion-ease-standard`.
+**Tokens:** duration `--motion-duration-fast`.
 
 The registry's `vois-icon-morph` builds this section with Motion (card `behaviors/icon-morph.json`).
 
@@ -135,14 +148,13 @@ Use when the user moves between peers: tabs, segments, steppers.
 
 - Direction comes from the index change. A move to a later peer enters from the inline end (the right in a left-to-right language). A move to an earlier peer enters from the inline start. Right-to-left languages flip both, as `DS-MOTION-009` does for pages.
 - The slide distance is `--motion-distance-short`, a small fraction of the container, never the full width.
-- A move made with a keyboard does not slide. It swaps instantly. `DS-ANIMATION-003` forbids animating keyboard-triggered changes, and repeated arrow-key moves feel slow when animated.
-- Pointer moves slide. The caller must say which input caused the change.
+- Pointer moves slide. A move made with a keyboard swaps instantly `[DS-ANIMATION-003]`, with or without reduced motion. The caller must say which input caused the change.
 - Segmented control exception: keep the inactive labels fixed and reveal an equally aligned active-colored copy and selected fill through a rounded `clip-path`; the edge and shadow follow the same geometry. Never tween foreground color separately, and keep font weight and metrics identical in both states. Use an inert, aria-hidden visual copy only; the actual radio items remain the sole interactive controls. Keyboard, app-set values, reduced motion and forced colors swap in place.
 - Speed follows how often the move happens. A tab bar or segmented control uses `--motion-duration-fast`, or `--motion-duration-instant` for a very busy one (a shipped wallet's tab switch is about 100 to 150ms). A stepper, used once in a flow, uses `--motion-duration-base`.
 
-**Tokens:** duration by frequency as above, easing `--motion-ease-standard`, distance `--motion-distance-short`.
+**Tokens:** duration by frequency and distance as above.
 
-**Reduced motion:** crossfade over `--motion-duration-fast`, opacity only, no slide. A keyboard move still swaps at once.
+**Reduced motion:** crossfade, no slide.
 
 ## 6. Grow-from-trigger
 
@@ -153,12 +165,12 @@ Use for a short, transient panel tied to what the user just did: a confirmation,
 - The panel's transform origin is the trigger's position relative to the panel, so it appears to grow out of the control that opened it.
 - Start the panel at a scale of 0.9 or more. Never start from scale 0 (`DS-ANIMATION-005`). Animate to scale 1 with opacity.
 - Stacked panels must differ visibly in height so progress reads. This is a content rule for the caller, not a motion rule.
-- The panel needs a clear way out: a close control, and Escape to close. The caller owns this, but the spec requires it.
+- The panel needs a clear way out: a close control, and Escape to close. The caller supplies it.
 - Long content, content with its own URL, or a stay of more than a moment belongs on a full screen, not a grown panel.
 
-**Tokens:** duration `--motion-duration-base`, easing `--motion-ease-standard`.
+**Tokens:** duration `--motion-duration-base`.
 
-**Reduced motion:** fade in place over `--motion-duration-fast`, with no scale. The transform origin does not apply.
+**Reduced motion:** fade in place with no scale. The transform origin does not apply.
 
 ## 7. Reorder and regroup
 
@@ -172,9 +184,9 @@ Use when the user sorts, groups, filters, or drags a list and needs to see where
 - **No stagger.** A stagger adds a delay to every item. Items that land at slightly different times because they travel different distances are fine. That is distance, not delay.
 - Layout changes that are not caused by the user (live data arriving) do not animate, unless the list is the one the user is looking at and the change is small.
 
-**Tokens:** duration `--motion-duration-base`, easing `--motion-ease-standard`.
+**Tokens:** duration `--motion-duration-base`.
 
-**Reduced motion:** nothing travels. Crossfade the list from the old order to the new one: items that leave fade out, new group headers fade in, and the list settles in its new order under the fade. A multi-select drag still follows the pointer, and the drop settles at once. The action bar fades in and out without a slide.
+**Reduced motion:** crossfade the list from the old order to the new one: items that leave fade out, new group headers fade in, and the list settles in its new order under the fade. A multi-select drag still follows the pointer, and the drop settles at once. The action bar fades in and out without a slide.
 
 The registry's `vois-card-stack` builds one case of this section, a stack of cards where a press brings a card to the front, opens the front card into its detail header with `vois-shared-element`, and folds a removed card away in place (`CardStack`, `CardStackHeader`; card `behaviors/card-stack.json`). Lists, groups and multi-select drag are not built yet.
 
@@ -203,12 +215,12 @@ Use when a button shows the result of its own action: idle, working, done. A sav
 
 **Tokens**
 
-- Crossfade, fill blend and the check's scale: `--motion-duration-base`, easing `--motion-ease-standard`.
+- Crossfade, fill blend and the check's scale: `--motion-duration-base`.
 - Success color: the project's success color token, never a literal.
 - The hold is not a motion token. Name it as a constant in the component.
 
-**Reduced motion:** the states crossfade over `--motion-duration-fast` and the fill blends as usual, because neither moves. The check fades in with no scale. The done state still holds for the same time, because it carries information.
+**Reduced motion:** the states crossfade and the fill blends as usual, because neither moves. The check fades in with no scale. The done state still holds for the same time, because it carries information.
 
 ## Still not specced
 
-Nothing else in the motion decision test lacks a spec. Delight (easter eggs, loops, confetti) has tiers and rules in `vois-patterns/references/motion.md` and `[DS-MOTION-007]`, and no build spec, because each one is a one-off. New morph types need a spec before code.
+Delight (easter eggs, loops, confetti) has tiers and rules in `vois-patterns/references/motion.md` and `[DS-MOTION-007]`, and no build spec, because each one is a one-off. New morph types need a spec before code.

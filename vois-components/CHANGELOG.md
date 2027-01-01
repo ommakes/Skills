@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.97.1] - 2027-01-01
+
+### Changed
+- `references/motion-morphs.md` and `references/motion-logic.md` start with a contents list. The easing token and the reduced-motion crossfade, the same in every section, are in Shared rules once. Section numbers and every code block are the same.
+- `references/motion-tray.md` leaves the layout timings of the resize test to `prds/tray-benchmark/`.
+
+---
+
 ## [1.97.0] - 2027-01-01
 
 ### Changed

@@ -4,7 +4,7 @@ A tray is a transient bottom surface that walks the user through steps, one job 
 
 ## 1. Tray
 
-Use for a transient surface that shows one step at a time from the bottom of the screen: a confirmation, then a warning, then a final confirm. A tray is a Drawer used as a sequence of steps (`JOB-OVERLAY-INTERACTION`). It keeps the screen behind it visible, which is its reason to exist. Long content, content with its own URL, or a task the user will stay in belongs on a full screen. The tray can hand over to one (Tray lifecycle, below).
+Use for a transient surface that shows one step at a time from the bottom of the screen: a confirmation, then a warning, then a final confirm. A tray is a Drawer used as a sequence of steps (`JOB-OVERLAY-INTERACTION`). It keeps the screen behind it visible, which is its reason to exist. When to use a full screen instead, and how a tray hands over to one, is in Tray lifecycle, item 4.
 
 **Behavior**
 
@@ -25,11 +25,9 @@ Use for a transient surface that shows one step at a time from the bottom of the
 | 1 | `clip-path`. Hold the larger of the two heights and animate the top edge with an `inset()` | Default | 4 layouts per swap, the same class as an instant resize. Missed frames matched the instant baseline within noise. It clips `box-shadow`, so draw the shadow outside the clipped element: the registry's `vois-tray` puts an unfilled plate under the sheet that follows the top edge |
 | 2 | Transform. Lay out at the final height, take the outgoing step out of flow, and animate a `scaleY` from `from / to` with the content counter-scaled | The project already uses Motion layout | 5 layouts per swap. Rounded corners distort unless the library corrects them. The longest single frames in the heavy case (33ms at 6x throttle, 83ms at 12x) |
 | 3 | Instant resize with a crossfade | Reduced motion (the content crossfades over `--motion-duration-fast`), or no approach holds frame rate on the target device | 3 layouts per swap. Always acceptable |
-| 4 | Animate `height` | Content that cannot be measured before the swap | About 19 layouts per swap against 3 to 5. That is 1.6 to 2.2 times the layout time on a light tray and 1.2 to 1.4 times on a heavy one, where the content swap dominates. Its missed frames were within noise of the others, so on a light tray it may be fine. It stays last because it does the most layout work and the test cannot see a phone |
+| 4 | Animate `height` | Content that cannot be measured before the swap | About 19 layouts per swap against 3 to 5. Its missed frames were within noise of the others, so on a light tray it may be fine. It stays last because it does the most layout work and the test cannot see a phone |
 
-The test did not separate the approaches on missed frames. The order above comes from layout work, single-frame spikes and visual fidelity.
-
-Verify the chosen approach on a real iPhone and a mid-range Android before shipping. WebKit and Firefox were not benchmarked.
+The order comes from layout work, single-frame spikes and visual fidelity, because the test did not separate the approaches on missed frames. Verify the chosen approach on a real iPhone and a mid-range Android before shipping. WebKit and Firefox were not benchmarked.
 
 The registry's `vois-tray` builds this section on `vois-drawer` with the clip-path approach (card `behaviors/tray.json`). It also builds three parts of the lifecycle below: the grow from the button that opens it (`origin`), the expand to a full screen (`full` on a `TrayStep`) and button relocation (`relocate`).
 
