@@ -1,3 +1,11 @@
+## [1.37.0] - 2027-01-01
+
+### Changed
+- `references/motion.md` is opened on every new screen, form, dialog or flow. It used to wait for a request that changes something in place, and builds skipped it.
+- The table of extra skills has a row for surveys, with both guides, and says that an ordinary form is not one. The pricing and upgrade rows name `data/conversion-rules.json`, not only the skill.
+
+---
+
 ## [1.36.0] - 2026-12-31
 
 ### Changed
