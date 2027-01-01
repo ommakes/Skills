@@ -156,11 +156,11 @@ try {
       await bar.getByText("25 selected").waitFor()
       await all.click()
     }
-    assert.equal(await rows.first().evaluate(el => el.offsetHeight), 48)
+    assert.equal(await rows.first().evaluate(el => el.offsetHeight), touch ? 48 : 44)
     if (!narrow) {
-      // The header is the Figma column header's, and 48 on touch so the checkbox in it has room. The number cells are mono, and nothing scrolls sideways when it all fits.
+      // The header is 40 with no line on the frame, and 48 on touch so the checkbox in it has room. The number cells are mono, and nothing scrolls sideways when it all fits.
       const head = page.locator("thead th").nth(1)
-      assert.deepEqual(await head.evaluate(el => [el.offsetHeight, getComputedStyle(el).fontWeight, getComputedStyle(el).borderBottomWidth]), [touch ? 48 : 40, "600", "2px"])
+      assert.deepEqual(await head.evaluate(el => [el.offsetHeight, getComputedStyle(el).fontWeight, getComputedStyle(el).borderBottomWidth]), [touch ? 48 : 40, "600", "0px"])
       assert.equal(await page.locator("thead [data-sort-icon=none]").count(), 3)
       const mono = index => rows.nth(1).locator("td").nth(index).evaluate(el => [/mono/.test(getComputedStyle(el).fontFamily), getComputedStyle(el).fontWeight])
       assert.deepEqual(await mono(5), [true, "500"], "Visits")
@@ -173,7 +173,7 @@ try {
       }
     }
     await page.getByText("Relaxed rows").click()
-    assert.equal(await rows.first().evaluate(el => el.offsetHeight), 64)
+    assert.equal(await rows.first().evaluate(el => el.offsetHeight), 56)
     // Ascending, descending, none.
     const sort = page.getByRole("button", { name: "Renewal" })
     await sort.click()
@@ -323,17 +323,22 @@ try {
     const rows = page.locator("tbody tr")
     const card = page.locator("[data-slot=hover-card-content]")
     const none = () => page.waitForFunction(() => !document.querySelector("[data-slot=hover-card-content]"))
-    const paint = (row, cell) => rows.nth(row).evaluate((el, n) => [getComputedStyle(el).backgroundColor, getComputedStyle(el.children[n]).backgroundColor], cell)
+    // A cell's base color and the see-through state laid over it. The row sets both once, so all its cells match.
+    const paint = (row, cell) => rows.nth(row).evaluate((el, n) => { const s = getComputedStyle(el.children[n]); return [s.backgroundColor, s.backgroundImage] }, cell)
+    const matches = async (row, why) => { const all = await rows.nth(row).evaluate(el => [...el.children].map(td => { const s = getComputedStyle(td); return s.backgroundColor + s.backgroundImage })); assert.equal(new Set(all).size, 1, why) }
     await page.mouse.move(0, 0)
-    for (const cell of [0, 1, 7]) assert.notEqual((await paint(0, cell))[1], (await paint(1, cell))[1], `pinned cell ${cell} is striped`)
+    await matches(0, "a plain row is one color, pinned cells too")
+    await matches(1, "so is a shaded one")
     const [odd, even] = [await paint(0, 3), await paint(1, 3)]
     assert.notEqual(odd[0], even[0], "every other row is shaded")
     await rows.nth(1).hover()
-    assert.notEqual((await paint(1, 3))[0], even[0], "hover shows on a shaded row")
+    assert.notEqual((await paint(1, 3))[1], even[1], "hover shows on a shaded row")
+    await matches(1, "and so is a hovered one")
     await page.mouse.move(0, 0)
     await rows.nth(1).getByRole("checkbox").click()
     await page.mouse.move(0, 0)
-    assert.notEqual((await paint(1, 3))[0], even[0], "selected shows on a shaded row")
+    assert.notEqual((await paint(1, 3))[1], even[1], "selected shows on a shaded row")
+    await matches(1, "and a selected one")
     await rows.nth(1).getByRole("checkbox").click()
     await page.getByRole("button", { name: "Stripes" }).click()
     assert.deepEqual(await paint(1, 3), await paint(0, 3))
@@ -380,6 +385,58 @@ try {
     await gone(page)
     await page.waitForTimeout(1200)
     assert.equal(await card.count(), 0, "no card pops up as focus returns")
+    await page.close()
+  }
+
+  // The frame: the header sits on it, the rows are a card inside it, and the header stays as the rows scroll.
+  {
+    const page = await open(1000)
+    const box = page.locator("[data-slot=data-table-frame]")
+    const look = () => box.evaluate(el => { const s = getComputedStyle(el); return [s.paddingTop, s.borderTopLeftRadius, s.backgroundImage !== "none"] })
+    assert.deepEqual(await look(), ["4px", "12px", true])
+    const top = () => page.locator("thead th").nth(1).evaluate(el => el.getBoundingClientRect().top - el.closest("[role=region]").getBoundingClientRect().top)
+    await page.locator("[role=region][aria-label=Members]").evaluate(el => { el.scrollTop = 200 })
+    assert.equal(await top(), 0, "the header stays")
+    assert.doesNotMatch(await page.locator("thead th").nth(1).evaluate(el => getComputedStyle(el).backgroundColor), /\/ 0?\.|, 0?\.\d+\)|transparent/, "and rows do not show through it")
+    // In a Card the Card is the frame: the table runs to its edges.
+    await page.getByRole("button", { name: "In a card" }).click()
+    const card = await page.locator("[data-slot=card]").boundingBox()
+    const inside = await box.boundingBox()
+    assert.deepEqual([(await look())[0], (await look())[2], inside.x, inside.width], ["0px", false, card.x, card.width])
+    await page.close()
+  }
+
+  // More about a row, under it [PATH-TABLE-EXPAND-ROWS].
+  {
+    const page = await open(1000)
+    await page.getByRole("button", { name: "Row details" }).click()
+    const rows = page.locator("[data-row]")
+    const chevron = row => rows.nth(row).getByRole("button", { name: /^Details for/ })
+    const panel = page.locator("tr[data-row-detail]")
+    assert.equal(await chevron(0).getAttribute("aria-expanded"), "false")
+    assert.equal(await chevron(2).count(), 0, "a row with nothing more has no chevron")
+    const left = locator => locator.evaluate(el => el.getBoundingClientRect().left)
+    assert.equal(await left(rows.nth(0).locator("[data-row-open]")), await left(rows.nth(2).locator("[data-row-open]")), "and its name stays in line")
+    await chevron(0).click()
+    assert.equal(await dialog(page).count(), 0, "the chevron does not open the record")
+    assert.equal(await chevron(0).getAttribute("aria-expanded"), "true")
+    assert.equal(await panel.count(), 1)
+    assert.equal(await panel.getAttribute("id"), await chevron(0).getAttribute("aria-controls"))
+    assert.equal(await left(panel.locator("p")), await left(rows.nth(0).locator("[data-row-open]")), "the panel starts under the first column's value")
+    assert.equal(await panel.evaluate(el => getComputedStyle(el.firstElementChild).backgroundColor), await rows.nth(0).locator("td").nth(3).evaluate(el => getComputedStyle(el).backgroundColor))
+    // The arrow keys go from row to row, past the panel, and the stripes do not shift.
+    await rows.nth(0).focus()
+    await page.keyboard.press("ArrowDown")
+    assert.equal(await focused(page), await rows.nth(1).getAttribute("data-row-id"))
+    const color = row => rows.nth(row).locator("td").nth(3).evaluate(el => getComputedStyle(el).backgroundColor)
+    assert.equal(await color(0), await color(2))
+    assert.notEqual(await color(0), await color(1))
+    // Two rows can be open at once, and the keyboard closes one.
+    await chevron(1).click()
+    assert.equal(await panel.count(), 2)
+    await chevron(0).focus()
+    await page.keyboard.press("Enter")
+    assert.equal(await panel.count(), 1)
     await page.close()
   }
 
