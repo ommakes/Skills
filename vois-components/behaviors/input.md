@@ -52,7 +52,7 @@ A single line field for a value the person types, such as a name, an email or a 
 - **BHV-INPUT-008** `supply` Once an error shows, the value is checked on each keystroke. The error stays until the value is fixed and has no timed revert. A server rejection cannot be checked locally. Do not call the server per keystroke; clear that error when the value changes and check again on submit. (DS-ANIMATION-010)
 - **BHV-INPUT-009** `supply` A rejected submit shakes the first invalid field once. Blur and typing never shake it. With vois-field, bump errorMotionEvent on that Field only. It handles replay, reduced motion, disabled and read-only. Inside an InputGroup the whole group moves. (DS-ANIMATION-010, DS-ANIMATION-003, DS-ANIMATION-004)
 - **BHV-INPUT-010** `native` Disabled blocks focus, changes and submission. Read-only keeps focus and submits the value but blocks changes, and shows it as plain text. The browser gives the behavior and vois-input draws both looks.
-- **BHV-INPUT-011** `native` A value filled in for the user is marked as prefilled and stays editable. Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.
+- **BHV-INPUT-011** `native` A value filled in for the user is marked as prefilled and stays editable. Pass prefill. An error look wins over the prefill look, and focus wins over both. vois-fields owns the prefill rules.
 - **BHV-INPUT-018** `native` An empty field uses the recessed fill; in use it has the active edge and a stronger fill; filled fields retain the functional resting edge. A text field with no placeholder gets a blank one, because CSS reads a value from the placeholder not showing. A date, time or file input stays soft gray.
 
 ## Accessibility

@@ -208,6 +208,10 @@ export const choiceList: Story = {
         <ChoiceListItem value="a" label="Option A" />
         <ChoiceListItem value="b" label="Option B" />
       </ChoiceRadioGroup>
+      <ChoiceCheckboxGroup aria-label="Invalid example, choose several" invalid defaultValue={["c"]}>
+        <ChoiceListItem value="c" label="Option C" />
+        <ChoiceListItem value="d" label="Option D" />
+      </ChoiceCheckboxGroup>
       <ChoiceRadioGroup aria-label="Auxiliary style" variant="aux" defaultValue="x">
         <ChoiceListItem value="x" label="Auxiliary X" />
         <ChoiceListItem value="y" label="Auxiliary Y" />

@@ -53,7 +53,7 @@ A number you type, step with buttons or drag. VectorField puts two to four toget
 ## State
 
 - **BHV-NUMBER-FIELD-007** `native` At a bound, the button that can go no further is disabled.
-- **BHV-NUMBER-FIELD-008** `native` aria-invalid shows the error colors on the box. Put the reason in a FieldError and point aria-describedby at it. (DS-A11Y-009)
+- **BHV-NUMBER-FIELD-008** `native` aria-invalid shows the error colors on the box, except while the input has focus. Then it shows the focus look only. Put the reason in a FieldError and point aria-describedby at it. (DS-A11Y-009)
 
 ## Accessibility
 

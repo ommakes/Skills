@@ -8,6 +8,7 @@
 // Figma Aux set (--border-aux, --control-aux, --icon-auxiliary), for a checkbox on a strong color.
 // Error (aria-invalid): an empty box's own border turns --border-negative. A checked or indeterminate one gets a 2px
 // --border-negative ring 2px outside the box, because red on the blue fill hardly shows. The aux set keeps it inside.
+// Error or focus, never both: with keyboard focus the red goes away, and comes back when focus leaves.
 // The hit area is at least --hit-area-min, and --hit-area-coarse (48) on a coarse pointer, without changing the
 // visible size (DS-A11Y-001).
 //
@@ -33,7 +34,7 @@ const checkboxVariants = cva(
     "transition-[background-color,box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-[background-color]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
     "data-[state=checked]:shadow-none data-[state=indeterminate]:shadow-none",
-    "data-[state=unchecked]:aria-invalid:not-disabled:shadow-[inset_0_0_0_2px_var(--border-negative)]",
+    "data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:shadow-[inset_0_0_0_2px_var(--border-negative)]",
     "disabled:cursor-not-allowed disabled:shadow-none disabled:bg-[color:var(--control-disabled)] disabled:text-[color:var(--icon-state-disabled)]",
   ],
   {
@@ -49,14 +50,13 @@ const checkboxVariants = cva(
           "data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_2px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_2px_var(--border-state-active)]",
           "data-[state=checked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=indeterminate]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=checked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)] data-[state=indeterminate]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)]",
           "data-[state=checked]:not-disabled:bg-[color:var(--control-on)] data-[state=indeterminate]:not-disabled:bg-[color:var(--control-on)]",
-          // The error ring. Keyboard focus moves one step further out, so both rings show.
-          "not-data-[state=unchecked]:aria-invalid:not-disabled:before:pointer-events-none not-data-[state=unchecked]:aria-invalid:not-disabled:before:absolute not-data-[state=unchecked]:aria-invalid:not-disabled:before:inset-[calc(-1*(var(--focus-ring-offset)+var(--focus-ring-width)))] not-data-[state=unchecked]:aria-invalid:not-disabled:before:rounded-[var(--radii-8)] not-data-[state=unchecked]:aria-invalid:not-disabled:before:border-[length:var(--focus-ring-width)] not-data-[state=unchecked]:aria-invalid:not-disabled:before:border-[color:var(--border-negative)] not-data-[state=unchecked]:aria-invalid:not-disabled:before:content-['']",
-          "not-data-[state=unchecked]:aria-invalid:not-disabled:focus-visible:outline-offset-[calc(2*var(--focus-ring-offset)+var(--focus-ring-width))]",
+          // The error ring. It gives way to the focus ring, which takes the same place.
+          "not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:pointer-events-none not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:absolute not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:inset-[calc(-1*(var(--focus-ring-offset)+var(--focus-ring-width)))] not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:rounded-[var(--radii-8)] not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:border-[length:var(--focus-ring-width)] not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:border-[color:var(--border-negative)] not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:before:content-['']",
         ],
         aux: [
           "shadow-[inset_0_0_0_2px_var(--border-aux)] text-[color:var(--icon-auxiliary)]",
           "data-[state=checked]:not-disabled:bg-[color:var(--control-aux)] data-[state=indeterminate]:not-disabled:bg-[color:var(--control-aux)]",
-          "not-data-[state=unchecked]:aria-invalid:not-disabled:shadow-[inset_0_0_0_2px_var(--border-negative)]",
+          "not-data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:shadow-[inset_0_0_0_2px_var(--border-negative)]",
         ],
       },
     },

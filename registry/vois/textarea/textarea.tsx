@@ -1,7 +1,7 @@
 // Vois Textarea. Replaces shadcn/ui's components/ui/textarea.tsx with the same API, plus `size`.
 //
 // The box and its states are the Vois Input's (fieldClasses), so the two fields can't drift. Which
-// state wins when two apply is the Input's order: disabled, then read-only, then error, then focus, then
+// state wins when two apply is the Input's order: disabled, then read-only, then focus, then error, then
 // prefill, then hover, then filled. Text is 16/24 like the Input and the Figma Text Box (Inputs page, 4739:3554),
 // with --radius-input. Sizes: default uses the Input's 12px inline padding and 8px block padding, so
 // its text lines up with the Inputs in the same form; native uses the Figma Text Box padding, 16 on

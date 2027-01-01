@@ -144,12 +144,13 @@
     {
       "id": "BHV-INPUT-OTP-012",
       "group": "focus",
-      "text": "The active slot shows the focus ring as an external ring that keeps its offset in the error state.",
+      "text": "The active slot shows the focus ring as an external ring. While the code has focus no slot is red, and the error look comes back when focus leaves.",
       "support": "differs",
-      "evidence": "registry/vois/input-otp/input-otp.tsx: the active slot takes the shared focus ring tokens in every state, error and read-only included",
-      "note": "The library gives isActive only. vois-input-otp draws the ring from the focus tokens on the active slot and keeps it on in the error and read-only states (input-otp.tsx).",
+      "evidence": "registry/vois/input-otp/input-otp.tsx: the active slot takes the shared focus ring tokens, read-only included, and a slot is invalid only while no slot is active",
+      "note": "The library gives isActive only. vois-input-otp draws the ring from the focus tokens on the active slot, keeps it on in the read-only state and takes the error look off every slot while the field has focus (input-otp.tsx).",
       "rules": [
-        "DS-A11Y-002"
+        "DS-A11Y-002",
+        "DS-A11Y-018"
       ]
     },
     {
@@ -191,7 +192,7 @@
     {
       "id": "BHV-INPUT-OTP-025",
       "group": "state",
-      "text": "A code the server rejects shakes the slots once. The error stays until a digit changes.",
+      "text": "A code the server rejects shakes the slots once. The message stays until a digit changes.",
       "support": "supply",
       "note": "The library has no shake. Apply it to the element around the groups and follow DS-ANIMATION-010 for focus, replay and reduced motion.",
       "rules": [

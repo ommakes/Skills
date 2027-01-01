@@ -84,30 +84,38 @@ export const radioGroup: Story = {
   title: "Radio group",
   items: ["vois-radio-group", "vois-field"],
   render: ({ id }) => (
-    <RadioGroup defaultValue="monthly" aria-label="Billing period" className="max-w-md">
-      <Field orientation="horizontal" controlId={id("monthly")}>
-        <FieldControl><RadioGroupItem value="monthly" /></FieldControl>
-        <FieldContent><FieldLabel>Monthly</FieldLabel></FieldContent>
-      </Field>
-      <Field orientation="horizontal" controlId={id("yearly")}>
-        <FieldControl><RadioGroupItem value="yearly" /></FieldControl>
-        <FieldContent>
-          <FieldLabel>Yearly</FieldLabel>
-          <FieldDescription>Two months free.</FieldDescription>
-        </FieldContent>
-      </Field>
-      <Field orientation="horizontal" controlId={id("compact")}>
-        <FieldControl><RadioGroupItem size="compact" value="compact" /></FieldControl>
-        <FieldContent><FieldLabel>Compact option</FieldLabel></FieldContent>
-      </Field>
-      <Field orientation="horizontal" controlId={id("invalid")}>
-        <FieldControl><RadioGroupItem aria-invalid="true" value="invalid" /></FieldControl>
-        <FieldContent><FieldLabel>Invalid option</FieldLabel></FieldContent>
-      </Field>
-      <Field orientation="horizontal" controlId={id("never")}>
-        <FieldControl><RadioGroupItem value="never" disabled /></FieldControl>
-        <FieldContent><FieldLabel>Never (disabled)</FieldLabel></FieldContent>
-      </Field>
-    </RadioGroup>
+    <div className="flex max-w-md flex-col gap-6">
+      <RadioGroup defaultValue="monthly" aria-label="Billing period">
+        <Field orientation="horizontal" controlId={id("monthly")}>
+          <FieldControl><RadioGroupItem value="monthly" /></FieldControl>
+          <FieldContent><FieldLabel>Monthly</FieldLabel></FieldContent>
+        </Field>
+        <Field orientation="horizontal" controlId={id("yearly")}>
+          <FieldControl><RadioGroupItem value="yearly" /></FieldControl>
+          <FieldContent>
+            <FieldLabel>Yearly</FieldLabel>
+            <FieldDescription>Two months free.</FieldDescription>
+          </FieldContent>
+        </Field>
+        <Field orientation="horizontal" controlId={id("compact")}>
+          <FieldControl><RadioGroupItem size="compact" value="compact" /></FieldControl>
+          <FieldContent><FieldLabel>Compact option</FieldLabel></FieldContent>
+        </Field>
+        <Field orientation="horizontal" controlId={id("invalid")}>
+          <FieldControl><RadioGroupItem aria-invalid="true" value="invalid" /></FieldControl>
+          <FieldContent><FieldLabel>Invalid option</FieldLabel></FieldContent>
+        </Field>
+        <Field orientation="horizontal" controlId={id("never")}>
+          <FieldControl><RadioGroupItem value="never" disabled /></FieldControl>
+          <FieldContent><FieldLabel>Never (disabled)</FieldLabel></FieldContent>
+        </Field>
+      </RadioGroup>
+      <RadioGroup defaultValue="wrong" aria-label="Invalid, selected">
+        <RadioGroupItem aria-invalid="true" value="wrong" aria-label="Invalid radio" />
+      </RadioGroup>
+      <RadioGroup defaultValue="wrong" aria-label="Invalid, selected, compact">
+        <RadioGroupItem aria-invalid="true" size="compact" value="wrong" aria-label="Invalid compact radio" />
+      </RadioGroup>
+    </div>
   ),
 }

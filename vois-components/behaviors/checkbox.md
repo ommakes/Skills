@@ -48,7 +48,7 @@ Turn one option on or off, or pick several options from a set.
 - **BHV-CHECKBOX-007** `supply` A read-only checkbox stays focusable and is submitted, but clicks and Space do not change it. Radix has no read-only mode. Control checked, ignore onCheckedChange and set aria-readonly.
 - **BHV-CHECKBOX-008** `native` A checked checkbox submits its value under its name. Unchecked and mixed submit nothing. The default value is on.
 - **BHV-CHECKBOX-009** `native` A required checkbox blocks submit until it is checked, and a form reset returns it to its starting state.
-- **BHV-CHECKBOX-010** `supply` An invalid checkbox is marked invalid, and its error says so in words. FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash; supply visible error text. (DS-A11Y-031, DS-A11Y-017)
+- **BHV-CHECKBOX-010** `supply` An invalid checkbox is marked invalid, and its error says so in words. FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash, and shows only the focus ring while it has keyboard focus; supply visible error text. (DS-A11Y-031, DS-A11Y-017)
 
 ## Accessibility
 

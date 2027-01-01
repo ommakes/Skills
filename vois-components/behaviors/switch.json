@@ -120,7 +120,7 @@
       "group": "state",
       "text": "In an invalid field, the switch is marked invalid and its error shows under it in words.",
       "support": "supply",
-      "note": "FieldControl sets aria-invalid. The track uses border-negative while retaining thumb position; supply error text.",
+      "note": "FieldControl sets aria-invalid. The track uses border-negative while retaining thumb position, and shows only the focus ring while it has keyboard focus; supply error text.",
       "rules": [
         "DS-A11Y-031",
         "DS-A11Y-017"

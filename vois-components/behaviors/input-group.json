@@ -118,7 +118,7 @@
     {
       "id": "BHV-INPUT-GROUP-008",
       "group": "state",
-      "text": "Error, disabled and prefill on the input show on the whole box, in the Input's order: disabled, then error, then focus, then prefill, then hover.",
+      "text": "Error, disabled and prefill on the input show on the whole box, in the Input's order: disabled, then focus, then error, then prefill, then hover. Error and focus never show together: the red comes back when focus leaves.",
       "support": "native",
       "evidence": "registry/vois/input-group/input-group.tsx: the box mirrors aria-invalid, :disabled and data-prefill on the input with :has() rules",
       "rules": []
@@ -126,7 +126,7 @@
     {
       "id": "BHV-INPUT-GROUP-009",
       "group": "state",
-      "text": "Icons in the box follow its state: primary on hover and focus, negative on error, faded when disabled.",
+      "text": "Icons in the box follow its state: primary on hover and focus, negative on error while the input has no focus, faded when disabled.",
       "support": "native",
       "evidence": "registry/vois/input-group/input-group.tsx: addon colors follow the same :has() conditions as the box",
       "rules": []

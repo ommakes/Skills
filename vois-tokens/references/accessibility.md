@@ -76,7 +76,7 @@ A focus indicator is an external ring, not a change to the control's border. Use
 - **The border stays 1px.** Do not change it to a 2px border on focus, because that moves the content. A text field's edge takes the active color (`--border-state-active`) while it is in use. The ring is still the focus indicator.
 - **No `border-radius` on focus.** A browser draws an outline at the control's radius plus the offset, so a 6px field gets an 8px inner ring edge without any extra CSS. Setting a radius on `:focus-visible` changes the control's own corners.
 - **Inside a clipped container** (a menu item, a list row, a scroll area viewport) use `outline-offset: -2px`, so the ring is not cut off. Same color token.
-- **Errors keep the ring.** A focused invalid field shows its red edge and the blue ring.
+- **Error or focus, never both.** While an invalid control has focus, or its list is open, it looks like any other control in use: the ring and the active edge, with no red edge, fill or value text. The red comes back when focus leaves, if the value is still wrong. This goes for every field, the checkbox, the radio and the switch. The message and `aria-invalid` stay the whole time, so the error is never lost.
 - **Pills and circles** keep their shape: the ring follows it.
 
 ## Contrast
@@ -96,7 +96,7 @@ A focus indicator is an external ring, not a change to the control's border. Use
 - `--border-pretty` is decorative, not a functional boundary. Hover and focus cannot fix a resting-state failure.
 - `prefers-contrast: more` strengthens the light default boundary; dark retains its own accessible default.
 - Disabled controls are exempt from the contrast minimum, but independent labels and meaningful read-only values are not. Keep read-only values selectable and at normal text contrast.
-- `--bg-recessed` aliases Black A0-5 / White A1; light focus is white, dark focus White A3. Use stronger hover and active/focus borders, and retain the negative border plus the external focus ring for invalid focused controls. Test actual composited colors on every supported surface.
+- `--bg-recessed` aliases Black A0-5 / White A1; light focus is white, dark focus White A3. Use stronger hover and active/focus borders, and show an invalid control that has focus with the focus ring only, never with its negative border as well (`DS-A11Y-018`). Test actual composited colors on every supported surface.
 
 ## Semantic HTML
 

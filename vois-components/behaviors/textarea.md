@@ -49,7 +49,7 @@ Take free text over more than one line, such as notes, a description or feedback
 
 - **BHV-TEXTAREA-011** `native` A disabled textarea keeps its value, cannot be edited, is skipped by Tab and is left out of the submitted values.
 - **BHV-TEXTAREA-012** `native` A read-only textarea shows its value as plain text, with no box.
-- **BHV-TEXTAREA-013** `native` A field marked invalid shows the error look. (DS-A11Y-031)
+- **BHV-TEXTAREA-013** `native` A field marked invalid shows the error look, except while it has focus. Then it shows the focus look only. (DS-A11Y-031)
 - **BHV-TEXTAREA-014** `native` A value filled in for the user shows the prefill look.
 
 ## Accessibility

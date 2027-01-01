@@ -113,9 +113,9 @@
     {
       "id": "BHV-NUMBER-FIELD-008",
       "group": "state",
-      "text": "aria-invalid shows the error colors on the box.",
+      "text": "aria-invalid shows the error colors on the box, except while the input has focus. Then it shows the focus look only.",
       "support": "native",
-      "evidence": "registry/vois/number-field/number-field.tsx: has-[input[aria-invalid=true]] on the root",
+      "evidence": "registry/vois/number-field/number-field.tsx: has-[input[aria-invalid=true]:not(:focus-visible)] on the root",
       "note": "Put the reason in a FieldError and point aria-describedby at it.",
       "rules": [
         "DS-A11Y-009"

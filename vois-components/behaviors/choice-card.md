@@ -43,7 +43,7 @@ Pick one or several options shown as tiles, each with a label, a description and
 
 - **BHV-CHOICE-CARD-005** `native` Hover raises the card a step and darkens its edge. A press takes the shadow away. (DS-ELEVATION-003)
 - **BHV-CHOICE-CARD-006** `native` A checked card has a 2px active edge.
-- **BHV-CHOICE-CARD-007** `native` An invalid group gives every enabled card a negative edge, 2px when checked.
+- **BHV-CHOICE-CARD-007** `native` An invalid group gives every enabled card a negative edge, 2px when checked. The focus edge replaces it on the card whose control has keyboard focus.
 - **BHV-CHOICE-CARD-008** `native` A disabled card keeps its edge and fades its text.
 - **BHV-CHOICE-CARD-009** `native` The order that wins is disabled, then focus, then negative, then checked, then hover, then resting.
 
