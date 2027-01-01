@@ -152,9 +152,9 @@
     {
       "id": "BHV-CHOICE-LIST-013",
       "group": "state",
-      "text": "An invalid group shows every enabled row in the negative look, and that wins over checked.",
+      "text": "An invalid group shows every enabled row in the negative look, and that wins over checked. The row whose control has keyboard focus shows its normal look.",
       "support": "native",
-      "evidence": "registry/vois/choice-list/choice-list.tsx: the state order is disabled, then invalid, then checked, then resting",
+      "evidence": "registry/vois/choice-list/choice-list.tsx: the state order is disabled, then invalid, then checked, then resting, and the negative classes skip a row with :has([data-choice-control]:focus-visible)",
       "rules": []
     },
     {

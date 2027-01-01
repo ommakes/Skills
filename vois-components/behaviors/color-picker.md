@@ -34,7 +34,7 @@ Choose any color, for something a person makes: a brand color in a theme editor,
 
 - **BHV-COLOR-PICKER-001** `native` The plane, the sliders, the hex and the swatches all change the one color and stay in step.
 - **BHV-COLOR-PICKER-002** `native` Going through gray or black keeps the hue, so the sliders do not jump to red.
-- **BHV-COLOR-PICKER-003** `native` The hex takes 3, 4, 6 or 8 digits, with or without the #. Other text shows the error state, changes nothing and goes when you leave the field.
+- **BHV-COLOR-PICKER-003** `native` The hex takes 3, 4, 6 or 8 digits, with or without the #. Other text marks the box invalid, changes nothing and goes when you leave the field. The box has focus while you type, so it shows no red.
 - **BHV-COLOR-PICKER-004** `native` onValueChange runs on each step. onValueCommit runs once, at the end of a drag, after a key or when a typed value is applied, which is the moment to save or filter.
 - **BHV-COLOR-PICKER-005** `native` ColorField opens the picker in a popover. Escape or a press outside closes it and focus goes back to the field.
 

@@ -137,6 +137,13 @@ test("each state has its own look, and the error look follows aria-invalid", { s
   assert.deepEqual(await looks("empty"), Array(6).fill("resting"));
   assert.deepEqual(await looks("filling"), ["filled", "filled", "resting", "resting", "resting", "resting"]);
   assert.deepEqual(await looks("error"), Array(6).fill("invalid"));
+  await input("error").focus();
+  await page.waitForTimeout(100);
+  const inUse = await looks("error");
+  assert.ok(!inUse.includes("invalid") && inUse.includes("active"), "error or focus, never both: " + inUse);
+  await input("error").blur();
+  await page.waitForTimeout(100);
+  assert.deepEqual(await looks("error"), Array(6).fill("invalid"), "the error look is back when focus leaves");
   assert.deepEqual(await looks("readonly"), Array(6).fill("readOnly"));
   assert.deepEqual(await looks("disabled"), Array(6).fill("disabled"));
   assert.equal(await input("error").getAttribute("aria-invalid"), "true");

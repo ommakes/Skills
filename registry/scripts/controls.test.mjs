@@ -526,7 +526,7 @@ test("text fields: soft gray when empty, white with the active edge in use, whit
   }
 });
 
-test("text fields: error, disabled and read-only beat filled, and focus beats prefill", { skip }, async () => {
+test("text fields: error, disabled and read-only beat filled, and focus beats prefill and error", { skip }, async () => {
   const { page } = await open("input");
   const at = (label) => page.getByLabel(label);
   await look(page, at("Email"), "--input-negative", "--border-negative", "error");
@@ -535,8 +535,8 @@ test("text fields: error, disabled and read-only beat filled, and focus beats pr
   await look(page, at("Company (filled in for you)"), "--input-prefill", "--border-info", "prefill");
   await at("Company (filled in for you)").focus();
   await look(page, at("Company (filled in for you)"), ...IN_USE, "prefill in use");
-  await at("Email").focus();
-  await look(page, at("Email"), "--input-negative", "--border-negative", "a focused error keeps its red edge");
+  await at("Reference (read-only)").evaluate((el) => el.setAttribute("aria-invalid", "true"));
+  await look(page, at("Reference (read-only)"), "transparent", "transparent", "read-only beats error");
   // A field with no placeholder of its own still knows it is empty.
   await page.goto(`${ctx.base}/inspector?theme=light`);
   const width = page.locator("[data-slot=input]").first();
@@ -544,6 +544,83 @@ test("text fields: error, disabled and read-only beat filled, and focus beats pr
   await width.blur();
   await away(page);
   await look(page, width, ...EMPTY, "no placeholder, empty");
+  await page.close();
+});
+
+test("fields: error or focus, never both, and the red comes back when focus leaves", { skip }, async () => {
+  const ERROR = ["--input-negative", "--border-negative"];
+  const isRed = (el, token) => {
+    const probe = document.createElement("i");
+    probe.style.color = `var(${token})`;
+    document.body.append(probe);
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    return getComputedStyle(el).color === red;
+  };
+  for (const theme of ["light", "dark"]) {
+    for (const [name, box, control] of [
+      ["input", "[data-slot=input]", "[data-slot=input]"],
+      ["textarea", "[data-slot=textarea]", "[data-slot=textarea]"],
+      ["input-group", "[data-slot=input-group]", "[data-slot=input-group-control]"],
+      ["number-field", "[data-slot=number-field]", "input[role=spinbutton]"],
+      ["select", "[data-slot=select-trigger]", "[data-slot=select-trigger]"],
+      ["combobox", "[data-slot=combobox-trigger]", "[data-slot=combobox-trigger]"],
+    ]) {
+      const { page, errors } = await open(name, { theme });
+      const say = (what) => `${theme}, ${name}: ${what}`;
+      if (name === "input-group") await page.locator(control).first().evaluate((el) => { el.setAttribute("aria-invalid", "true"); });
+      const input = page.locator(`${control}[aria-invalid=true]`).first();
+      const target = box === control ? input : page.locator(box).filter({ has: page.locator(`${control}[aria-invalid=true]`) }).first();
+      await away(page);
+      await look(page, target, ...ERROR, say("error at rest"));
+      await page.keyboard.press("Tab"); // so that focus() counts as keyboard focus
+      await input.focus();
+      await look(page, target, ...IN_USE, say("focus only"));
+      assert.equal(await target.evaluate((el) => getComputedStyle(el).outlineStyle), "solid", say("the focus ring"));
+      assert.equal(await input.evaluate(isRed, "--text-negative"), false, say("no red text"));
+      assert.equal(await input.getAttribute("aria-invalid"), "true", say("still invalid for a screen reader"));
+      if (name === "input-group") assert.equal(await target.locator("[data-slot=input-group-addon]").first().evaluate(isRed, "--icon-negative"), false, say("no red icon"));
+      if (name === "select" || name === "combobox") {
+        await input.press("Enter");
+        await page.waitForFunction((el) => el.dataset.state === "open", await input.elementHandle());
+        await look(page, target, ...IN_USE, say("open"));
+        await page.keyboard.press("Escape");
+        await page.waitForFunction((el) => el.dataset.state === "closed" && document.activeElement === el, await input.elementHandle());
+      }
+      await input.blur();
+      await away(page);
+      await look(page, target, ...ERROR, say("the error is back"));
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  }
+});
+
+test("choice rows and cards: the row in use has no red, the others keep theirs", { skip }, async () => {
+  const { page } = await open("choice-list");
+  const row = (name) => page.locator("[data-slot=choice-list-item]").filter({ hasText: name });
+  const red = (name) => row(name).evaluate((el) => {
+    const probe = document.createElement("i");
+    probe.style.cssText = "background:var(--select-negative);color:var(--text-negative)";
+    document.body.append(probe);
+    const want = getComputedStyle(probe), s = getComputedStyle(el);
+    const out = [s.backgroundColor === want.backgroundColor, s.color === want.color];
+    probe.remove();
+    return out;
+  });
+  await away(page);
+  await page.keyboard.press("Tab");
+  for (const [name, role, other] of [["Option A", "radio", "Option B"], ["Option C", "checkbox", "Option D"]]) {
+    assert.deepEqual(await red(name), [true, true], `${name}: red at rest`);
+    const control = page.getByRole(role, { name, exact: true });
+    await control.focus();
+    await page.waitForTimeout(250);
+    assert.deepEqual(await red(name), [false, false], `${name}: no red in use`);
+    assert.deepEqual(await red(other), [true, true], `${other}: still red`);
+    await control.blur();
+    await page.waitForTimeout(250);
+    assert.deepEqual(await red(name), [true, true], `${name}: red again`);
+  }
   await page.close();
 });
 
@@ -603,6 +680,57 @@ test("selection controls expose compact sizes and stable accessible state; Switc
   const radio = m.renderToStaticMarkup(m.createElement(m.RadioGroup, { "aria-label": "Plan" }, m.createElement(m.RadioGroupItem, { value: "a", size: "compact", "aria-label": "A" })));
   assert.match(radio, /data-size="compact"/);
   assert.match(radio, /size-\[18px\]/);
+});
+
+test("error edge: outside a filled checkbox, radio or switch, its own edge on an empty one, and never with the focus ring", { skip }, async () => {
+  const read = (el) => {
+    const s = getComputedStyle(el), b = getComputedStyle(el, "::before");
+    const probe = document.createElement("div");
+    probe.style.color = "var(--border-negative)";
+    el.parentElement.append(probe);
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    return { ring: b.content === "none" ? null : [b.top, b.right, b.bottom, b.left, b.borderTopWidth, b.borderTopColor === red], inside: s.boxShadow.includes(red), offset: s.outlineOffset, outline: s.outlineStyle };
+  };
+  for (const theme of ["light", "dark"]) {
+    for (const [story, role, filled, empty] of [
+      ["checkbox", "checkbox", ["Invalid checkbox", "Invalid mixed checkbox", "Invalid compact checkbox"], "Invalid empty checkbox"],
+      ["switch", "switch", ["Invalid switch", "Invalid compact switch", "Invalid native switch"], "Invalid off switch"],
+      ["radio-group", "radio", ["Invalid radio", "Invalid compact radio"], "Invalid option"],
+      ["choice-list", "checkbox", ["Option C"], "Option D"],
+    ]) {
+      const { page } = await open(story, { theme });
+      await away(page);
+      for (const name of filled) {
+        const control = page.getByRole(role, { name, exact: true });
+        await page.waitForTimeout(250);
+        const rest = await control.evaluate(read);
+        assert.deepEqual(rest.ring, ["-4px", "-4px", "-4px", "-4px", "2px", true], `${theme}, ${name}: a 2px ring, 2px outside`);
+        assert.equal(rest.inside, false, `${theme}, ${name}: no red on the fill`);
+        await page.keyboard.press("Tab"); // so that focus() counts as keyboard focus
+        await control.focus();
+        const focused = await control.evaluate(read);
+        assert.deepEqual([focused.outline, focused.offset], ["solid", "2px"], `${theme}, ${name}: the focus ring is in its usual place`);
+        assert.deepEqual([focused.ring, focused.inside], [null, false], `${theme}, ${name}: no red with the focus ring`);
+        await control.blur();
+        await page.waitForTimeout(250);
+        assert.deepEqual((await control.evaluate(read)).ring, rest.ring, `${theme}, ${name}: the error ring is back`);
+      }
+      const control = page.getByRole(role, { name: empty, exact: true });
+      await page.waitForTimeout(250);
+      const rest = await control.evaluate(read);
+      assert.deepEqual([rest.ring, rest.inside], [null, true], `${theme}, ${empty}: its own edge is red`);
+      await page.keyboard.press("Tab");
+      await control.focus();
+      await page.waitForTimeout(250);
+      const focused = await control.evaluate(read);
+      assert.deepEqual([focused.outline, focused.offset, focused.ring, focused.inside], ["solid", "2px", null, false], `${theme}, ${empty}: focus only, no red edge`);
+      await control.blur();
+      await page.waitForTimeout(250);
+      assert.equal((await control.evaluate(read)).inside, true, `${theme}, ${empty}: its edge is red again`);
+      await page.close();
+    }
+  }
 });
 
 test("switches: approved dimensions, marked state and keyboard toggle", { skip }, async () => {

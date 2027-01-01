@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.96.0] - 2027-01-01
+
+### Changed
+- **Error or focus, never both** (`DS-A11Y-018` in `vois-tokens`). The cards for InputGroup, InputOTP, Input, Textarea, NumberField, Select, Checkbox, RadioGroup, Switch, ChoiceList, ChoiceCard and ColorPicker say that a control in error shows the focus look while it has focus, and that the error look comes back when focus leaves. InputGroup's order is now disabled, focus, error, prefill, hover.
+
+---
+
 ## [1.95.0] - 2027-01-01
 
 ### Changed

@@ -4,6 +4,22 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.77.0] - 2027-01-01
+
+### Changed
+- **Error or focus, never both** (`DS-A11Y-018`, `references/accessibility.md`, `data/vois-rules.json`). The rule said that a focused field in error keeps its red edge inside the blue ring. Now a control in error that has focus, or whose list is open, shows the normal focus look with no red, and the red comes back when focus leaves. The message and `aria-invalid` stay the whole time. It goes for every field, the checkbox, the radio and the switch.
+- `DS-ANIMATION-010`, `references/animation.md` and the checklist in `SKILL.md`: the field that shakes has focus, so it shows the focus look. What stays until the value is fixed is the message, not the red border.
+- `references/components.md`: where the error edge of a checkbox, a radio and a switch goes. Empty, its own edge turns red. Checked, selected or on, a ring outside it. The on track is `--switch-on`, which is the lighter accent in dark.
+
+---
+
+## [1.76.0] - 2027-01-01
+
+### Changed
+- `references/color.md` and `references/figma-variables.md`: a checked control is `--control-on` and a switch that is on is `--switch-on`. Both are the accent in light and the lighter `--icon-accent` in dark. The mid blue read too strong on a dark page.
+
+---
+
 ## [1.75.0] - 2027-01-01
 
 ### Changed

@@ -66,7 +66,7 @@ const toggleGroupItemClasses = [
   "data-[state=on]:not-disabled:z-[1] data-[state=on]:not-disabled:border-[color:var(--border-state-active)] data-[state=on]:not-disabled:bg-[color:var(--toggle-group-selected)] data-[state=on]:not-disabled:text-[color:var(--icon-primary)]",
   // Focus: a 2px ring drawn inside the edge, so the item does not grow. It rises over the neighbour's edge.
   "focus-visible:z-10 focus-visible:bg-[color:var(--select-resting)] focus-visible:text-[color:var(--icon-primary)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
-  "focus-visible:data-[state=on]:bg-[color:var(--toggle-group-selected)] active:not-disabled:bg-[color:var(--bg-pressed)] aria-invalid:not-disabled:border-[color:var(--border-negative)]",
+  "focus-visible:data-[state=on]:bg-[color:var(--toggle-group-selected)] active:not-disabled:bg-[color:var(--bg-pressed)] aria-invalid:not-[:disabled,:focus-visible]:border-[color:var(--border-negative)]",
   "disabled:cursor-not-allowed disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--toggle-group-disabled)] disabled:text-[color:var(--icon-state-disabled)]",
 ]
 

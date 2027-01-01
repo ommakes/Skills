@@ -53,7 +53,7 @@ Pick one or several options from full-width rows, where each option needs a line
 
 - **BHV-CHOICE-LIST-011** `native` A checked row has a soft fill and a 2px accent edge.
 - **BHV-CHOICE-LIST-012** `native` Neighboring checked rows in a checkbox group join into one block.
-- **BHV-CHOICE-LIST-013** `native` An invalid group shows every enabled row in the negative look, and that wins over checked.
+- **BHV-CHOICE-LIST-013** `native` An invalid group shows every enabled row in the negative look, and that wins over checked. The row whose control has keyboard focus shows its normal look.
 - **BHV-CHOICE-LIST-014** `native` variant="aux" uses the auxiliary fill on hover and when checked.
 
 ## Accessibility

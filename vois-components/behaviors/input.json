@@ -155,7 +155,7 @@
       "text": "A value filled in for the user is marked as prefilled and stays editable.",
       "support": "native",
       "evidence": "registry/vois/input/input.tsx: the prefill prop sets data-prefill and the info edge and fill; an error look wins",
-      "note": "Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.",
+      "note": "Pass prefill. An error look wins over the prefill look, and focus wins over both. vois-fields owns the prefill rules.",
       "rules": []
     },
     {

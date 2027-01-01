@@ -1,5 +1,20 @@
 # Figma to-do
 
+## Error edge outside a switch or a radio that is on (done in Figma, January 1, 2027)
+
+`Web Switch` and `Web Switch / Compact`, `State=Error, Selection=Selected`: the 1px `Border-Negative` stroke inside the track is now a 2px ring, 2px outside it, as `Checkbox` already had. Off is the same. The variants kept their size. Versions of Vois Core were saved before and after, and the library is not published yet.
+
+- **Radio:** the ring of `Radio` `8600:5312` and `Radio / Compact` `8600:5378` (`State=Error, Selection=Selected`) was square. It is round now, with the same radius variable as their Focus variants.
+- **Error or focus, never both:** no variant in Vois Core shows a red edge with the focus ring, so the field sets needed no change. Only the code did.
+- The iOS and Android switches have no error variant.
+
+## Lighter selected fill in dark (done in Figma, January 1, 2027)
+
+`Component/Control/Control-On` and `Component/Switch/Switch-On` point at `System/Icon/Icon-Accent` in Dark (`Blue-7`, was `Base/Accent Solid`, `Blue-9`). Light is the same. Checkbox, Radio, Slider, Range Slider and the web, iOS and Android switches follow them, compact ones too. Versions of Vois Core were saved before and after, and the library is not published yet.
+
+- **Not changed:** `Select-Solid-Active` and the Survey Option keycap still use `Base/Accent Solid`.
+- **Personify Design System** has its own copies of these variables and was not changed.
+
 ## Renamed in Figma (December 31, 2026)
 
 Done in **Vois Core** and in **Personify Design System**, which has its own copies. Both were renamed in place, so every layer stays connected. Neither library is published yet.

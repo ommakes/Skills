@@ -10,7 +10,8 @@
 //   also error (aria-invalid), disabled, read-only (no box) and prefill (data-prefill="true")
 // The resting and filled edges alias --border-interactive (3:1 on supported surfaces). A visible label is
 // required but does not replace the boundary. boundary="subtle" opts into a reviewed contextual alternative.
-// More contrast strengthens the light boundary; error keeps its edge even while focused.
+// More contrast strengthens the light boundary.
+// Error or focus, never both: a field in use looks like any other field in use. The red comes back when focus leaves.
 // The Select trigger, the Textarea and the InputGroup box take the box from here through fieldClasses.
 // Colors carry a `color:` type hint so tailwind-merge in cn() merges caller overrides.
 import * as React from "react"
@@ -20,11 +21,12 @@ import { cn } from "@/lib/utils"
 
 // The field box and its states. vois-select imports these for its trigger, so the two fields can't drift.
 //
-// Which state wins when two apply: disabled, then read-only, then error, then focus, then prefill, then
-// hover, then filled. Tailwind v4 writes variants in a fixed order (hover, focus-visible, disabled, aria-*, data-*,
+// Which state wins when two apply: disabled, then read-only, then focus (or an open trigger), then error, then
+// prefill, then hover, then filled. Tailwind v4 writes variants in a fixed order (hover, focus-visible, disabled, aria-*, data-*,
 // then arbitrary variants), and at equal specificity the later rule wins. That order puts disabled over
-// focus and hover, and error over focus and hover. Error (aria-*) and prefill (data-*) come after
-// disabled, so they are guarded with not-disabled, and prefill with not-aria-invalid and not-focus-visible as well.
+// focus and hover, and error over hover. Error (aria-*) and prefill (data-*) come after disabled and focus, so
+// error skips a disabled, focused or open field, and prefill skips an invalid one as well. Error's three guards sit
+// in one :not(), which counts as one class, so the read-only rules still win over it.
 const fieldClasses = [
   "w-full min-w-0 rounded-[var(--radius-input)] border border-[color:var(--field-edge,var(--input-border))] bg-[color:var(--input-resting)]",
   "data-[boundary=subtle]:[--field-edge:var(--border-subtle)] contrast-more:data-[boundary=subtle]:[--field-edge:var(--input-border)]",
@@ -36,7 +38,7 @@ const fieldClasses = [
   // corners without a radius of its own. Never set border-radius on focus.
   "focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)] focus-visible:border-[color:var(--border-state-active)] focus-visible:bg-[color:var(--input-focus)]",
   "data-[prefill=true]:not-aria-invalid:not-disabled:not-focus-visible:border-[color:var(--border-info)] data-[prefill=true]:not-aria-invalid:not-disabled:not-focus-visible:bg-[color:var(--input-prefill)]",
-  "aria-invalid:not-disabled:border-[color:var(--border-negative)] aria-invalid:not-disabled:bg-[color:var(--input-negative)] aria-invalid:not-disabled:text-[color:var(--text-negative)]",
+  "aria-invalid:not-[:disabled,:focus-visible,[data-state=open]]:border-[color:var(--border-negative)] aria-invalid:not-[:disabled,:focus-visible,[data-state=open]]:bg-[color:var(--input-negative)] aria-invalid:not-[:disabled,:focus-visible,[data-state=open]]:text-[color:var(--text-negative)]",
   "disabled:cursor-not-allowed disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--input-disabled)] disabled:text-[color:var(--text-state-disabled)]",
 ]
 
