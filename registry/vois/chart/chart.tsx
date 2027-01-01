@@ -201,7 +201,8 @@ function ChartTooltipContent({
 
 /** Needed for two series or more. One series is named by the title (DV-CLARITY-004). */
 function ChartLegend({ content, ...props }: Omit<React.ComponentProps<typeof RechartsPrimitive.Legend>, "ref">) {
-  return <RechartsPrimitive.Legend content={content ?? <ChartLegendContent />} {...props} />
+  // Recharts sorts the names by letter. null keeps the order the series are drawn in, which is the order of their colors.
+  return <RechartsPrimitive.Legend itemSorter={null} content={content ?? <ChartLegendContent />} {...props} />
 }
 
 function ChartLegendContent({ payload, className }: { payload?: readonly Item[]; className?: string }) {
