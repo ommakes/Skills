@@ -7,6 +7,11 @@
 // --select-* states, and the selected item in --select-soft-active with --text-accent.
 // The list sits on the --z-dropdown layer, with the --shadow-medium tier that goes with it
 // (vois-tokens elevation.md).
+//
+// Below or above the field, the list fades and grows from the edge nearest the field in --motion-duration-fast, and fades
+// out in --motion-duration-instant, like the Popover and the DropdownMenu (vois-tokens DS-ANIMATION-006). Under reduced
+// motion it only fades, in place. With position="item-aligned" it only fades for everyone: the list covers the field, so
+// there is no edge to grow from, and Radix lines it up by measuring it, which a scale would throw off.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Select as SelectPrimitive } from "radix-ui"
@@ -78,6 +83,9 @@ function SelectTrigger({
   )
 }
 
+const selectKeyframes =
+  "@keyframes vois-select-in{from{opacity:0;transform:scale(0.96)}}@keyframes vois-select-out{to{opacity:0;transform:scale(0.96)}}@keyframes vois-select-fade-in{from{opacity:0}}@keyframes vois-select-fade-out{to{opacity:0}}"
+
 function SelectContent({ className, children, position = "popper", ...props }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
     <SelectPrimitive.Portal>
@@ -88,10 +96,26 @@ function SelectContent({ className, children, position = "popper", ...props }: R
           "relative z-[var(--z-dropdown)] max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-[8rem] overflow-x-hidden overflow-y-auto",
           "rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--elevation-surface-popup)] text-[color:var(--text-primary)] shadow-[var(--shadow-medium)]",
           position === "popper" && "w-full min-w-(--radix-select-trigger-width) data-[side=bottom]:translate-y-[var(--space-4)] data-[side=top]:-translate-y-[var(--space-4)]",
+          position === "popper"
+            ? [
+                // The 4px gap above is the translate property, so the keyframes' transform doesn't touch it.
+                "origin-(--radix-select-content-transform-origin)",
+                "motion-safe:data-[state=open]:animate-[vois-select-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+                "motion-safe:data-[state=closed]:animate-[vois-select-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
+                "motion-reduce:data-[state=open]:animate-[vois-select-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+                "motion-reduce:data-[state=closed]:animate-[vois-select-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
+              ]
+            : [
+                "data-[state=open]:animate-[vois-select-fade-in_var(--motion-duration-fast)_var(--motion-ease-standard)]",
+                "data-[state=closed]:animate-[vois-select-fade-out_var(--motion-duration-instant)_var(--motion-ease-standard)_forwards]",
+              ],
           className
         )}
         {...props}
       >
+        <style href="vois-select-keyframes" precedence="default">
+          {selectKeyframes}
+        </style>
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport className="p-[var(--space-padding-x-small)]">{children}</SelectPrimitive.Viewport>
         <SelectScrollDownButton />

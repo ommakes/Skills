@@ -26,6 +26,8 @@
 - README: the install command starts with `yes n |`, which keeps your own files and installs the rest.
 - New check, `check-client.mjs`: it fails when a component needs `"use client"` and lacks it, or has the line and tells its children apart by type.
 
+- Select: the list now fades and grows from the edge nearest the field, and fades out, as the combobox and menus do. It opened and closed with no motion before. It stays 4px from the field. Under reduced motion, and with `position="item-aligned"`, it only fades.
+
 - Alert: the action is now one soft-filled control, a text or icon button, in place of the blue link, and `AlertAction` takes exactly one element. New `placement` of `top` or `bottom` for a strip flush with a container's edge.
 
 - Colors: synced from the Figma variables. The base palette changed, so most colors shift. A few status text, icon and solid-negative tokens point at a different step, as in Figma. The focus ring is `--blue-11` in light to keep 4.5:1.
