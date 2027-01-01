@@ -396,7 +396,7 @@ This section decides *whether and what* moves. `vois-components` (Motion) says h
 
 **How much.** Delight shrinks as frequency grows. Daily detail: under 300ms, nothing that annoys on the tenth use. Weekly moment: the entrance may use slow. Rare occasion, such as a finished setup: may run longer, plays once, can be skipped. Polish has to be even, so use the lightest move that fits, not none. No delight holds up the task, and none appears in an error (`DS-MOTION-007`).
 
-**The MOTION dial** (1 to 10) caps this. It's 4 unless the brief or product sets it. At 1 to 3 only crossfades and instant swaps are allowed.
+**The MOTION dial** (1 to 10) caps this. Use the level the brief or the workspace sets. Otherwise go by the product: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an internal tool or an API platform. If you can't tell which it is, use 4. At 1 to 3 only crossfades and instant swaps are allowed, so the weekly and rare moments above don't play.
 
 **Always.**
 - **Reduced motion:** what would have moved crossfades in place over 150ms. It never cuts, and never loses information. A tray changes height at once and crossfades its content. Only what follows a finger or a key swaps at once.
