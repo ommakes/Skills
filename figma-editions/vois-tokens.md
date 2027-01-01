@@ -12,7 +12,7 @@ You are building UI for a design system that uses **shadcn/ui**, **Tailwind v4 o
 
 ## Taste dials
 
-If the workspace defines **VARIANCE** (layout asymmetry), **MOTION** (animation richness) and **DENSITY** (information per screen) as 1 to 10 dials, use them to tune default choices. DENSITY makes spacing tighter or looser. MOTION sets how much animation to add; at 1 to 3 nothing travels, and every change is a crossfade or an instant swap. VARIANCE sets layout symmetry and gates `DS-SLOP-001`. **Dials never override hard rules**: animation caps, reduced motion, contrast, touch targets and the spacing scale hold at any value. With no dials, assume 5 / 4 / 5.
+If the workspace defines **VARIANCE** (layout asymmetry), **MOTION** (animation richness) and **DENSITY** (information per screen) as 1 to 10 dials, use them to tune default choices. DENSITY makes spacing tighter or looser. MOTION sets how much animation to add; at 1 to 3 nothing travels, and every change is a crossfade or an instant swap. VARIANCE sets layout symmetry and gates `DS-SLOP-001`. **Dials never override hard rules**: animation caps, reduced motion, contrast, touch targets and the spacing scale hold at any value. With no dials, use 5 for VARIANCE and DENSITY. For MOTION go by the product: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an internal tool or an API platform, and 4 if you can't tell which it is.
 
 ## Before You Write Anything
 
