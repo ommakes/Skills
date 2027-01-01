@@ -171,6 +171,12 @@ export function shadowCss(layers) {
 
 // ---- Build ---------------------------------------------------------------------------
 
+// The chart series colors share their names with shadcn: `shadcn init` writes --chart-1 to --chart-5 of its own in :root and
+// .dark, below the import of this file, so a plain :root here would lose. Elsewhere vois-theme.css settles such a clash by
+// pointing shadcn's variable at a Vois token, but these are the same variable. So the eight go in their own blocks, with the
+// selectors vois-theme.css uses, which outrank shadcn's.
+export const isSeriesColor = (name) => /^--chart-[1-8]$/.test(name);
+
 // Tokens decided but not yet in Figma. `add` holds new tokens, `change` holds { from, to } for a token
 // the export already has. Every entry must still be pending: an added token that Figma now exports, or a
 // change Figma now matches, fails, so the file empties as Figma catches up. `from` must equal the export
@@ -262,6 +268,7 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
 
   const light = [];
   const dark = [];
+  const series = { light: [], dark: [] };
   const motion = [];
   const motionValues = new Map();
   for (const k of [...names].sort()) {
@@ -278,10 +285,11 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
       continue;
     }
     if (lc.startsWith("var(") && isMotion(lc.slice(4, -1))) throw new Error(`${k}: aliases a motion token; motion tokens live in motion-tokens.css`);
-    light.push(`  ${k}: ${lc};`);
+    const own = isSeriesColor(k);
+    (own ? series.light : light).push(`  ${k}: ${lc};`);
     // A var() resolves where it is declared, so an alias declared only in :root keeps its light result
     // inside a .dark section. Every alias is declared again in .dark so it resolves there.
-    if (dc !== lc || dc.startsWith("var(")) dark.push(`  ${k}: ${dc};`);
+    if (dc !== lc || dc.startsWith("var(")) (own ? series.dark : dark).push(`  ${k}: ${dc};`);
   }
   // An alias chain must end at a value. A chain longer than the number of tokens has to repeat, so it loops.
   for (const k of names) {
@@ -370,6 +378,13 @@ export function buildFiles(exportJson, brandJson, { brandLabel = "registry/sourc
     ".dark {",
     ...dark,
     "}",
+    ...(series.light.length ? [
+      "/* The chart series colors. shadcn sets --chart-1 to --chart-5 too, and these selectors outrank its :root and .dark. */",
+      ":root:root {",
+      ...series.light,
+      "}",
+      ...(series.dark.length ? [".dark.dark {", ...series.dark, "}"] : []),
+    ] : []),
     "",
   ].join("\n");
   const motionCss = [

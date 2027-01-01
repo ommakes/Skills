@@ -174,6 +174,21 @@ describe("Table and Chart in a browser", { skip }, () => {
     await page.close();
   });
 
+  test("Chart: the series colors are Vois's, in light and dark, even where shadcn init has written its own", async () => {
+    for (const theme of ["light", "dark"]) {
+      const { page } = await open(`chart?theme=${theme}`);
+      // What shadcn init leaves at the end of an app's stylesheet.
+      await page.addStyleTag({ content: ":root { --chart-1: rgb(1, 2, 3); --chart-5: rgb(1, 2, 3); } .dark { --chart-1: rgb(4, 5, 6); --chart-5: rgb(4, 5, 6); }" });
+      const figure = page.locator("figure").filter({ hasText: "Visits by class type" });
+      await figure.locator("[data-slot=chart-legend] li").nth(4).waitFor();
+      const keys = await figure.locator("[data-slot=chart-legend] li").evaluateAll((items) => items.map((li) => getComputedStyle(li.querySelector("span")).backgroundColor));
+      const want = await figure.evaluate((el, steps) => steps.map((step) => { const i = el.appendChild(document.createElement("i")); i.style.color = `var(--${step})`; const c = getComputedStyle(i).color; i.remove(); return c; }),
+        theme === "light" ? ["blue-10", "orange-9", "cyan-10", "violet-12", "rose-8"] : ["blue-8", "orange-8", "cyan-8", "violet-9", "rose-7"]);
+      assert.deepEqual(keys, want, theme);
+      await page.close();
+    }
+  });
+
   test("Chart: in dark, no part keeps one of Recharts' own grays", async () => {
     const { page } = await open("chart?theme=dark");
     const figure = page.locator("figure").first();

@@ -2212,7 +2212,7 @@
       "lookalikes": [
         "LOOKALIKE-016"
       ],
-      "note": "The frame around a Recharts chart, with its table view and its loading, empty and failed states. Pick the form in vois-dataviz first. Vois has no chart color tokens yet, so more than one or two series need colors from the app."
+      "note": "The frame around a Recharts chart, with its table view and its loading, empty and failed states. Pick the form in vois-dataviz first. Series colors are the tokens --chart-1 to --chart-8, in that order."
     },
     {
       "id": "Checkbox",

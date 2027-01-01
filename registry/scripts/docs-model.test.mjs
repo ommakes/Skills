@@ -19,3 +19,7 @@ test("missing references and cycles fail the docs model",()=>{
  assert.equal(docsModel([{name:"a.css",css:":root { --a: var(--missing); }"}]).problems.length,1);
 });
 test("foundation routes are unique and start at token architecture",()=>{ assert.equal(new Set(foundations.map(p=>p.id)).size,7); assert.equal(foundations[0].id,"tokens"); });
+test("a chart color is a component token, though its name ends in a number like a palette step",()=>{
+ assert.equal(colorLayer("--chart-1","oklch(.6 .2 250)"),"Component"); assert.equal(colorLayer("--chart-seq-100","oklch(.6 .2 250)"),"Component");
+ assert.equal(colorLayer("--blue-1","oklch(.6 .2 250)"),"Global");
+});

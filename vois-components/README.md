@@ -110,7 +110,7 @@ The packet reads `data/retrieval-index.json`, which `scripts/retrieval.mjs --wri
 
 ## Version
 
-**v1.93.0** — Works standalone; MCP telemetry calls (`vois_record_component_choice`, `vois_report_pattern_gap`) are optional.
+**v1.95.0** — Works standalone; MCP telemetry calls (`vois_record_component_choice`, `vois_report_pattern_gap`) are optional.
 
 ## Questions?
 

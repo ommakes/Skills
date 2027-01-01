@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.75.0] - 2027-01-01
+
+### Changed
+- `references/figma-variables.md` says that `chart-1` to `chart-5` are Vois tokens under shadcn's own names, set in the registry's `vois-tokens.css` so that they win over shadcn's values.
+
+---
+
 ## [1.73.0] - 2026-12-31
 
 ### Changed

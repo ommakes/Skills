@@ -10,8 +10,8 @@ const compact = (value: number) => new Intl.NumberFormat("en-US", { notation: "c
 const whole = (value: number) => value.toLocaleString("en-US")
 
 const visits = {
-  current: { label: "This week", color: "var(--icon-accent)", format: whole },
-  previous: { label: "Last week", color: "var(--icon-subtle)", format: whole, dashed: true },
+  current: { label: "This week", color: "var(--chart-1)", format: whole },
+  previous: { label: "Last week", color: "var(--chart-muted)", format: whole, dashed: true },
 } satisfies ChartConfig
 
 const WEEK = [
@@ -59,12 +59,28 @@ function Visits({ id }: { id: (name: string) => string }) {
   )
 }
 
-const plans = { members: { label: "Members", color: "var(--icon-accent)", format: whole } } satisfies ChartConfig
+const plans = { members: { label: "Members", color: "var(--chart-1)", format: whole } } satisfies ChartConfig
 const PLANS = [
   { plan: "Unlimited", members: 412 },
   { plan: "Ten classes", members: 286 },
   { plan: "Drop-in", members: 164 },
   { plan: "Family", members: 73 },
+]
+
+const classes = {
+  yoga: { label: "Yoga", color: "var(--chart-1)", format: whole },
+  strength: { label: "Strength", color: "var(--chart-2)", format: whole },
+  cycling: { label: "Cycling", color: "var(--chart-3)", format: whole },
+  boxing: { label: "Boxing", color: "var(--chart-4)", format: whole },
+  dance: { label: "Dance", color: "var(--chart-5)", format: whole },
+} satisfies ChartConfig
+const MONTHS = [
+  { month: "Jul", yoga: 820, strength: 610, cycling: 540, boxing: 310, dance: 190 },
+  { month: "Aug", yoga: 790, strength: 660, cycling: 520, boxing: 340, dance: 210 },
+  { month: "Sep", yoga: 910, strength: 720, cycling: 480, boxing: 390, dance: 240 },
+  { month: "Oct", yoga: 960, strength: 780, cycling: 450, boxing: 430, dance: 260 },
+  { month: "Nov", yoga: 940, strength: 840, cycling: 430, boxing: 470, dance: 250 },
+  { month: "Dec", yoga: 870, strength: 800, cycling: 390, boxing: 440, dance: 230 },
 ]
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
@@ -82,6 +98,20 @@ export const chart: Story = {
   render: ({ id }) => (
     <div className="flex min-w-0 flex-col gap-4">
       <Visits id={id} />
+      <Panel title="Visits by class type">
+        <ChartContainer config={classes} label="Visits by class type, July to December. Strength grew the most, from 610 to 800, while Cycling fell from 540 to 390.">
+          <BarChart data={MONTHS} accessibilityLayer margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} />
+            <YAxis width={40} tickLine={false} axisLine={false} tickFormatter={compact} />
+            <ChartTooltip />
+            <ChartLegend />
+            {Object.keys(classes).map((key) => (
+              <Bar key={key} dataKey={key} stackId="visits" fill={`var(--color-${key})`} stroke="var(--chart-surface)" strokeWidth={2} maxBarSize={40} animationDuration={300} />
+            ))}
+          </BarChart>
+        </ChartContainer>
+      </Panel>
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title="Members by plan">
           <ChartContainer config={plans} label="Members by plan. Unlimited leads with 412, then Ten classes with 286.">

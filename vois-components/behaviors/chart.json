@@ -123,9 +123,9 @@
     {
       "id": "BHV-CHART-009",
       "group": "state",
-      "text": "The colors for more than one or two series.",
+      "text": "Which series gets which color, and keeping it there.",
       "support": "decide",
-      "note": "Vois has no chart color tokens yet. One series can use --icon-accent and what it is compared with --icon-subtle. For more, set chart-1 to chart-8 in the app, and check them against each other and the card (DV-A11Y-002). vois-dataviz DV-COLOR-001.",
+      "note": "Use --chart-1 to --chart-8 in order, one per series, and --chart-muted for what a series is compared with. Past eight, group the rest as Other. From the fifth series on, label the marks too, because not every pair stays apart for color-blind readers. vois-dataviz DV-COLOR-001, DV-COLOR-003, DV-COLOR-004.",
       "rules": []
     },
     {
@@ -175,9 +175,9 @@
     {
       "id": "BHV-CHART-015",
       "group": "mistake",
-      "text": "Do not use the shadcn defaults in --chart-1 to --chart-5. They are not Vois colors.",
+      "text": "Do not use --chart-1 to --chart-5 from an app whose vois-tokens.css has no chart colors. There they are shadcn's.",
       "support": "supply",
-      "note": "shadcn init writes them. Replace them with your own tokens.",
+      "note": "shadcn init writes the same five names. A vois-tokens.css from January 1, 2027 or later sets the Vois colors over them.",
       "rules": []
     }
   ]

@@ -88,4 +88,4 @@ When a project uses shadcn/ui, point each shadcn variable at the Vois token belo
 
 shadcn derives its radius steps from `radius` (`sm` is 4px less, `md` 2px less, `lg` equal, `xl` 4px more). With `--radii-8` they land on the Vois roles: `rounded-md` is 6 (`--radius-buttons-and-controls`, `--radius-input`), `rounded-lg` is 8 (`--radius-selectors`), `rounded-xl` is 12 (`--radius-small-container`).
 
-`chart-1` to `chart-5` come from `vois-dataviz`, and `sidebar-*` has no Vois token yet. Components with their own tokens read them directly instead of shadcn's shared variables: Switch reads `--switch-*`, Checkbox and Radio read `--control-*`, Input reads `--input-*` and Select reads `--select-*`.
+`chart-1` to `chart-5` need no mapping: they are Vois tokens under the same names, and the registry's `vois-tokens.css` sets them so that they win over shadcn's. `vois-dataviz` says how to use them. `sidebar-*` has no Vois token yet. Components with their own tokens read them directly instead of shadcn's shared variables: Switch reads `--switch-*`, Checkbox and Radio read `--control-*`, Input reads `--input-*` and Select reads `--select-*`.
