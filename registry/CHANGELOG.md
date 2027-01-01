@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Table and Data table look different:** a table that stands alone sits on a tinted, rounded frame. The header and totals are on the frame, with no strong line under the header, and the rows are one rounded card. `frame={false}` brings the plain table back.
+- **Table in a Card:** the frame goes away by itself, the lines run to the Card's edges, and the first column lines up with the Card's title. Card now sets `--card-inset`, its padding, which the table reads. If you change a Card's padding with a class other than `p-0` or `px-0` and it holds a table, set `[--card-inset:...]` instead.
+- **Rows are shorter:** 32, 44 and 56 in Table (they were 48, 61 and 72) and 44 and 56 in Data table (48 and 64), with a 40 header. Text is the same size. With a touch screen no row is under 48. In a compact Table a checkbox's hit area stops at the edge of its row.
+- New tokens: `--table-frame`, `--table-divider`, `--table-header-h`, `--table-row-h-dense`, `--table-row-h-regular` and `--table-row-h-comfortable`. All six are in Figma.
+- Table and Data table, in dark: the line between rows is a step stronger, because it almost disappeared. Light is the same.
+- Data table: new `expanded`. It adds a chevron to the first column and shows more about a row under it.
+- Table and Data table: a row's color is set in one place, and every cell, pinned ones too, follows it. Nothing looks different.
 - **Two tokens renamed, same colors:** `--border-default` is now `--border-interactive`, and `--bg-card` is now `--bg-surface`, which also takes over from `--bg-foreground`. The old names stay in `vois-tokens.css` as aliases, so installed components and your own CSS keep working. If your app sets `--border-default` or `--bg-card` to its own color, set the new name too, because new components read that one.
 - New components also work beside a `vois-tokens.css` from before the rename: each published file names the old token as a backup, `var(--border-interactive,var(--border-default))`. `scripts/old-names.mjs` writes them in after the build, and the source files don't have them.
 - **Softer lines at rest:** the gray of a control is now only on things you press, type in or drag. Separator with `decorative={false}` and the Stepper's line to a step that isn't done are `--border-subtle`. The Data table's loading bars are a fill, `--bg-recessed-strong`, the same as Chart's. Glass menus and dialogs where the glass can't show, the poll result rows, the survey battery's items and the cut-off line in a ranking are `--border-pretty`. With more contrast turned on, Separator and Stepper keep the stronger line.

@@ -10,7 +10,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - List: Items have one or two values and nothing to compare across them.
 - Grid of Cards: People browse items and do not compare attributes.
 
-**Basis:** Vois, checked 2026-12-12. Vois's own table on a native table element, with the Vois Checkbox and IconButton. Behavior is checked by registry/scripts/data-table.test.mjs in Chromium. Not tested with a screen reader or on a real touch device.
+**Basis:** Vois, checked 2026-12-31. Vois's own table on a native table element, with the Vois Checkbox and IconButton. Behavior is checked by registry/scripts/data-table.test.mjs in Chromium. Not tested with a screen reader or on a real touch device.
 
 **Support tags**
 
@@ -36,6 +36,8 @@ A table for working through many records: scroll, sort, select and act on rows w
 | loading and error | no | Skeleton rows, an Updating badge, and a message with Retry. |
 | striped | no | Shades every other row. |
 | preview | no | On a column: returns the hover card for a cell, or null. Needs vois-hover-card. |
+| frame | no | The tinted frame, on by default. A Card turns it off by itself. |
+| expanded | no | Returns more about a row, shown under it, or null. Adds the chevron. |
 
 ## Interaction
 
@@ -60,6 +62,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-044** `supply` Keeping sort, filters, page and the open row in the URL. Pass them in from your router. See PATH-TABLE-URL-STATE.
 - **BHV-DATA-TABLE-045** `supply` The record itself: a side panel, or a full page for a large record, with a back control on a phone. The table only asks you to open it. See PATH-B-ROW-OPEN and PATH-TABLE-NARROW-OPEN.
 - **BHV-DATA-TABLE-051** `native` A column can show a hover card on chosen cells, on pointer rest or keyboard focus. Clicking the cell still opens the row.
+- **BHV-DATA-TABLE-055** `native` A chevron before the first column's value opens more about a row under it, and carries aria-expanded. Several rows can be open. The arrow keys skip what is open. Pass expanded, and return null for a row with nothing more. For the full record use onRowOpen.
 
 ## Keyboard
 
@@ -88,6 +91,7 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-048** `supply` A failed row action marks its row and offers Retry, and a failed edit rolls back. See PATH-TABLE-ERROR-ROW-ACTION.
 - **BHV-DATA-TABLE-050** `native` Striped rows shade every other row, and hover, open and selected still show.
 - **BHV-DATA-TABLE-054** `native` Numbers are in the mono font at medium weight, stacked rows included. A column with align "end" counts as numbers. Set numeric on a column of IDs, and numeric: false for right-aligned words. The font is the theme's --font-family-mono: set it to your mono font, such as Geist Mono. (DS-TABLE-009)
+- **BHV-DATA-TABLE-056** `native` Rows are 44 or 56, and never under 48 with a touch screen. On its own the table sits on a tinted frame, with the header on the frame and the rows scrolling as one card. In a Card the frame goes away and the table runs to the Card's edges. Nothing to set. frame={false} gives the plain table anywhere. (DS-TABLE-007, DS-TABLE-019)
 
 ## Accessibility
 
@@ -108,3 +112,4 @@ A table for working through many records: scroll, sort, select and act on rows w
 - **BHV-DATA-TABLE-040** `supply` Do not use it for a short read-only list. Use Table. (DS-TABLE-003)
 - **BHV-DATA-TABLE-049** `supply` Do not put a button, link or block element in the first column's cell when rows open. The table already wraps it in one. Use spans, and mark decoration such as avatars aria-hidden.
 - **BHV-DATA-TABLE-053** `supply` Do not put actions or the only copy of a detail in a cell's hover card. Keep it read-only.
+- **BHV-DATA-TABLE-057** `supply` Do not put the whole record in expanded. Show a few extra facts there, and open the record in a drawer. See PATH-TABLE-EXPAND-ROWS.

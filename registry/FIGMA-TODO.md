@@ -11,17 +11,22 @@ Done in **Vois Core** and in **Personify Design System**, which has its own copi
 
 ## Table and Chart (added December 31, 2026)
 
-Nothing was changed in Figma. What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
+What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
 
 - **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-surface` for the surface. It has no colors for several series.
 - **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-surface`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
-- **Table sizes.** `DS-TABLE-019` in vois-tokens names `--table-header-h` and three `--table-row-h-*` tokens (40 for the header; 32, 44 and 56 for rows). Figma has no such variables, and its Table / Cell set is 48, 60 and 72. Decide which is right.
-- **Row line.** Divider Bottom is bound to `Border-Subtle` and Divider Right to `Border-Interactive`. `DS-A11Y-004` says row lines are `Border-Pretty`, never `Border-Interactive`. Code follows the rule and has no column line.
-- **Header line.** Table / Column Header draws its 2px line in `Border-Subtle`. Code uses `Border-Pretty`, because the line read too strong at rest (December 31, 2026). Rebind it to match.
-- **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. A Number option on Table / Cell would show it.
-- **A 14px cell.** Data table keeps 14/20 text in rows of 48 and 64. Table / Cell and Table / Column Header have 16/24 only.
-- **The assembled table** (Table / Slotted, `8476:1011`) still uses the older Table Header and Interactive Row, not the new cell and header.
+- **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. Table / Slotted shows them, set by hand on each cell. A Number option on Table / Cell would do it.
+- **A 14px cell.** Data table has 14/20 text. Table / Cell and Table / Column Header have 16/24 only, and Table / Slotted sets the 14 styles by hand.
 - **No chart component** in Figma yet.
+
+## Table frame, sizes and lines: done in Figma (January 1, 2027)
+
+Versions were saved before and after. The six variables are in `source/figma-export.json`, added by hand, not by a full re-export.
+
+- **New variables:** `Component/Table/Frame` and `Component/Table/Divider`, and `Semantic/Table/table-header-h`, `table-row-h-dense`, `table-row-h-regular` and `table-row-h-comfortable` in Size. `Component/Table/Resting` now points at the card surface in both modes, as code does.
+- **Table / Cell** (`9920:2073`) is 32, 44 and 56, and **Table / Column Header** (`9921:2063`) is 40 at every density. Both use `Component/Table/Divider` for lines and the 18px checkbox.
+- **Table / Interactive Row** (`8475:1147`) is 44 and 56. Its lines, and those of Table / State, Table / Stacked Row and DataTable / Phone, are soft.
+- **Table / Slotted** is now a set (`9966:13019`) with Frame On and Off, built from the new cell and header, with an expanded row. Examples beside it show it in a Card and in dark.
 
 ## Segmented control and Badge (December 31, 2026)
 
@@ -36,7 +41,7 @@ Nothing was changed in Figma. What `vois-table`, `vois-data-table` and `vois-cha
 
 A checkbox inside another component is 18 in code (`DS-COMPONENT-010`), the size of `Checkbox / Compact` (`8598:5119`). These still nest the 24 `Checkbox` (`331:2153`). Swap the instance:
 
-- **Tables:** Table / Cell (`9920:2073`), Table / Column Header (`9921:2063`), Table / Interactive Row (`8475:1147`), Table / Stacked Row (`8495:1440`), Table / Slotted (`8476:1011`), and the older Table / Column Check Header (`580:1583`), Table / Cell Checkbox (`584:1478`), Table / Cell Checkbox-Zebra (`584:1477`), Table Header (`3712:3667`), Table Row (`5065:5069`) and Table (`3724:4455`).
+- **Tables:** the older Table / Column Check Header (`580:1583`), Table / Cell Checkbox (`584:1478`), Table / Cell Checkbox-Zebra (`584:1477`), Table Header (`3712:3667`), Table Row (`5065:5069`) and Table (`3724:4455`).
 - **Choices:** Checkbox Select (`3931:3975`) and Checkbox Card (`5839:5184`). Radio Select (`3481:3877`) and Radio Card (`5839:5169`) take `Radio / Compact` (`8598:5152`), so the two match.
 - **Menus:** Dropdown Menu (`6609:8499`), Menu List Object (`2812:4779`) and Platforms Menu (`4714:7649`). In code a menu shows a check mark with no box.
 

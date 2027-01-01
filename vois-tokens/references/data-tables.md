@@ -81,6 +81,17 @@ table { border-collapse: separate; border-spacing: 0; }
 th { border-block-end: 1px solid var(--color-border); }
 ```
 
+A sticky header needs a solid fill, or the rows show through it. Where its color is a see-through tint, such as a header on a tinted frame, lay the tint over an opaque color and give the frame the same paint, so the stuck header and the frame match:
+
+```css
+.table-frame,
+.table-frame thead th {
+  background: linear-gradient(var(--table-frame), var(--table-frame)), var(--bg-background);
+}
+```
+
+Do not put `overflow: hidden` on the frame to round its rows. It becomes the scroll owner (`[DS-TABLE-001]`) and the header stops sticking. Clip the first and last rows instead (`clip-path: inset(0 round ...)`). Verified in Chromium, in light and dark: on this frame the header sticks to the page, and to the wrapper of a table that scrolls by itself.
+
 ## 8. Responsive layout from the container `[DS-TABLE-008]`
 
 ```css
@@ -159,16 +170,20 @@ macOS overlay scrollbars are invisible until you scroll. Give sideways-scrolling
 
 ## 19. Table dimensions come from tokens `[DS-TABLE-019]`
 
-Header height and the row height for each density are tokens (`data/tokens.json`, group `table_sizes`), in `rem`:
+Header height and the row height for each density are tokens (`data/tokens.json`, group `table_sizes`; `Semantic/Table` in the Figma Size variables). The header is the same at every density. Their values, in `rem` (the registry's token file writes them in px):
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `--table-header-h` | `2.5rem` | Header row height. Also the `scroll-padding-block-start` and the sticky offset. |
-| `--table-row-h-dense` | `2rem` | Dense. Pointer devices only. |
+| `--table-row-h-dense` | `2rem` | Dense. For a mouse only. A control's hit area is clipped to its cell, so it does not cover the next row's. |
 | `--table-row-h-regular` | `2.75rem` | Regular. Matches `--hit-area-min`, so rows are tappable. |
 | `--table-row-h-comfortable` | `3.5rem` | Comfortable. |
 
 Check the workspace token set before you use them (`vois_get_token`, or `tokens.json`). If one is missing, propose adding it. Do not hardcode the value.
+
+On a coarse pointer no row is shorter than `--hit-area-coarse` (48), at any density. Write it as a media query on the row height, as `vois-table` and `vois-data-table` do.
+
+Two table colors are tokens too. `--table-divider` is the line between rows. `--table-frame` is the tint of the frame around a table that stands alone. Inside a Card there is no frame: the Card is the frame, so the table's lines run to its edges and the first and last cells take the Card's padding.
 
 A checkbox in a cell or a header is the compact one, 18px, with its hit area unchanged. `[DS-COMPONENT-010]`
 

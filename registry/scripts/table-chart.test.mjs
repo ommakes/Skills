@@ -1,5 +1,5 @@
-// Real-browser tests of the Table and the Chart on their harness pages: the Figma sizes, sorting, the stacked rows, the
-// sticky header, the statuses beside them in dark, and what a chart gives to someone who can't see it or uses a keyboard.
+// Real-browser tests of the Table and the Chart on their harness pages: the row sizes, the frame, a table in a Card,
+// sorting, the stacked rows, the sticky header, the statuses beside them in dark, and what a chart gives to someone who can't see it or uses a keyboard.
 // Run: node registry/scripts/table-chart.test.mjs
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,18 +20,73 @@ describe("Table and Chart in a browser", { skip }, () => {
   before(async () => { run = await start(); });
   after(async () => { await run?.stop(); });
 
-  test("Table: rows and headers have the heights of the Figma cell and header", async () => {
-    const { page, errors } = await open("table?theme=light");
-    for (const [density, header, row] of [["compact", 40, 48], ["balanced", 54, 61], ["spacious", 64, 72]]) {
-      const t = page.locator(`table[aria-label="Plans, ${density}"]`);
-      assert.equal((await t.locator("thead th").first().boundingBox()).height, header, `${density} header`);
-      assert.equal((await t.locator("tbody th").first().boundingBox()).height, row, `${density} row`);
+  test("Table: the header is 40 and rows are 32, 44 and 56 (DS-TABLE-019), and with a touch screen none is under 48", async () => {
+    for (const hasTouch of [false, true]) {
+      const context = await run.browser.newContext({ viewport: { width: 900, height: 800 }, hasTouch });
+      const page = await context.newPage();
+      await page.goto(`${run.base}/table?theme=light`);
+      for (const [density, mouse, touch] of [["compact", 32, 48], ["balanced", 44, 48], ["spacious", 56, 56]]) {
+        const t = page.locator(`table[aria-label="Plans, ${density}"]`);
+        await t.waitFor();
+        assert.equal((await t.locator("thead th").first().boundingBox()).height, 40, `${density} header`);
+        for (const row of [0, 1]) assert.equal((await t.locator("tbody th").nth(row).boundingBox()).height, hasTouch ? touch : mouse, `${density} row ${row}`);
+      }
+      await context.close();
     }
-    assert.deepEqual(errors, []);
+  });
+
+  // The box around a table, and what one of its parts looks like.
+  const boxOf = (t) => t.locator("xpath=..").evaluate((el) => { const s = getComputedStyle(el); return { pad: s.paddingTop, round: s.borderTopLeftRadius, tint: s.backgroundImage !== "none", left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right }; });
+
+  test("Table: the frame is solid, holds the rows as a rounded card, and takes the header's line away", async () => {
+    for (const theme of ["light", "dark"]) {
+      const { page, errors } = await open(`table?theme=${theme}`);
+      const t = page.getByRole("table", { name: "Open invoices" });
+      const box = await boxOf(t);
+      assert.deepEqual([box.pad, box.round, box.tint], ["4px", "12px", true], theme);
+      const head = await t.locator("thead th").first().evaluate((el) => { const s = getComputedStyle(el), f = getComputedStyle(el.closest("[data-slot=table-container]")); return [s.borderBottomWidth, s.backgroundColor === f.backgroundColor, s.backgroundImage === f.backgroundImage]; });
+      assert.deepEqual(head, ["0px", true, true], "the header paints what the frame paints");
+      const rows = t.locator("tbody tr");
+      assert.match(await rows.first().evaluate((el) => getComputedStyle(el).clipPath), /8px 8px 0/);
+      assert.match(await rows.last().evaluate((el) => getComputedStyle(el).clipPath), /0(px)? 0(px)? 8px/);
+      assert.equal(await rows.last().locator("td").first().evaluate((el) => getComputedStyle(el).borderBottomWidth), "0px");
+      const plain = page.getByRole("table", { name: "Plans, no frame" });
+      assert.deepEqual([(await boxOf(plain)).pad, (await boxOf(plain)).tint], ["0px", false]);
+      assert.equal(await plain.locator("thead th").first().evaluate((el) => getComputedStyle(el).borderBottomWidth), "2px");
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  test("Table: in a Card there is no frame, lines run to the Card's edges, and the text lines up with the Card's title", async () => {
+    const { page } = await open("table?theme=light");
+    const t = page.getByRole("table", { name: "Plans", exact: true });
+    const card = page.locator("[data-slot=card]").filter({ has: t });
+    const [box, edge] = [await boxOf(t), await card.boundingBox()];
+    assert.deepEqual([box.pad, box.tint, box.left, box.right], ["0px", false, edge.x, edge.x + edge.width]);
+    const textLeft = (l) => l.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().left; });
+    const title = await textLeft(card.locator("[data-slot=card-title]"));
+    assert.equal(title, edge.x + 16);
+    for (const cell of ["thead th", "tbody th"]) assert.equal(await textLeft(t.locator(cell).first()), title, cell);
+    // A Card with its padding taken off has none to give.
+    await card.evaluate((el) => el.classList.add("p-0"));
+    assert.equal((await boxOf(t)).left, edge.x);
     await page.close();
   });
 
-  test("Table: numbers are in the mono font, totals are semibold, and no line at rest is stronger than --border-pretty", async () => {
+  test("Table: the line between rows is a step stronger than --border-pretty in dark, and the same in light", async () => {
+    for (const [theme, same] of [["light", true], ["dark", false]]) {
+      const { page } = await open(`table?theme=${theme}`);
+      const [line, pretty] = await page.getByRole("table", { name: "Open invoices" }).locator("tbody td").first().evaluate((el) => {
+        const i = document.body.appendChild(document.createElement("i")); i.style.color = "var(--border-pretty)"; const c = getComputedStyle(i).color; i.remove();
+        return [getComputedStyle(el).borderBottomColor, c];
+      });
+      assert.equal(line === pretty, same, theme);
+      await page.close();
+    }
+  });
+
+  test("Table: numbers are in the mono font, and totals are semibold", async () => {
     const { page } = await open("table?theme=light");
     const t = page.getByRole("table", { name: "Open invoices" });
     const look = (l) => l.evaluate((el) => { const s = getComputedStyle(el); return [/mono/.test(s.fontFamily), s.fontWeight, s.fontSize, s.fontVariantNumeric]; });
@@ -39,8 +94,6 @@ describe("Table and Chart in a browser", { skip }, () => {
     assert.deepEqual(await look(t.locator("tfoot td").last()), [true, "600", "16px", "tabular-nums"]);
     assert.equal((await look(t.locator("tbody th").first()))[0], false, "words keep the text font");
     assert.equal((await look(t.locator("thead th").last()))[0], false, "so does a number column's header");
-    const pretty = await page.evaluate(() => { const i = document.body.appendChild(document.createElement("i")); i.style.color = "var(--border-pretty)"; const c = getComputedStyle(i).color; i.remove(); return c; });
-    for (const cell of ["thead th", "tbody td", "tfoot td"]) assert.equal(await t.locator(cell).last().evaluate((el) => getComputedStyle(el).borderBottomColor), pretty, cell);
     await page.close();
   });
 
@@ -71,11 +124,9 @@ describe("Table and Chart in a browser", { skip }, () => {
     assert.equal(await t.getByRole("columnheader").count(), 4);
     assert.equal(await t.getByRole("row").count(), 6);
     assert.ok((await t.getByRole("button", { name: "Amount" }).boundingBox()).height > 0, "a sortable header can still be pressed");
-    // The density's fixed heights do not apply there, and an empty cell takes no room.
-    for (const density of ["compact", "spacious"]) {
-      await page.locator("table[data-density=balanced]").first().evaluate((el, d) => { el.dataset.density = d; }, density);
-      assert.equal((await cells.nth(1).boundingBox()).height, 32, `${density}, stacked`);
-    }
+    // The density's row height does not apply there, and an empty cell takes no room.
+    await t.evaluate((el) => el.style.setProperty("--row-h", "72px"));
+    assert.equal((await cells.nth(1).boundingBox()).height, 32, "stacked");
     assert.equal(await cells.nth(1).evaluate((el) => { const was = el.innerHTML; el.replaceChildren(); const { height } = el.getBoundingClientRect(); el.innerHTML = was; return height; }), 0);
     // narrow="keep"
     const keep = page.locator('table[aria-label="Plans, compact"] tbody tr').first().locator("[data-slot=table-cell]");
@@ -88,6 +139,7 @@ describe("Table and Chart in a browser", { skip }, () => {
     const head = page.locator("[data-slot=table-header][data-sticky] th").first();
     await page.evaluate(() => scrollTo(0, 400));
     assert.equal((await head.boundingBox()).y, 0);
+    assert.equal(await page.evaluate(() => document.elementFromPoint(innerWidth / 4, 20).closest("th") !== null), true, "the header is on top of the rows");
     assert.doesNotMatch(await head.evaluate((el) => getComputedStyle(el).backgroundColor), /\/ 0?\.|, 0?\.\d+\)|transparent/);
     await page.close();
   });
@@ -125,7 +177,10 @@ describe("Table and Chart in a browser", { skip }, () => {
         await found.first().waitFor();
         return found.evaluateAll((els) => els.filter((el) => !el.closest(".sr-only")).map((el) => {
           const box = el.getBoundingClientRect(), hit = getComputedStyle(el, "::after"), row = el.closest("tr, label")?.getBoundingClientRect();
-          return { size: box.width, asked: el.dataset.size, hit: parseFloat(hit.height), middle: box.top + box.height / 2, row: row && row.top + row.height / 2 };
+          // In a table a cell clips the hit area to its row, so a press just inside the row's edge is never another row's.
+          const inTable = el.closest("tr"), x = box.left + box.width / 2;
+          const strays = inTable ? [row.top + 1, row.bottom - 2].filter((y) => { const at = y > 0 && y < innerHeight && document.elementFromPoint(x, y)?.closest("[data-slot=checkbox]"); return at && at !== el; }).length : 0;
+          return { size: box.width, asked: el.dataset.size, hit: parseFloat(hit.height), middle: box.top + box.height / 2, row: row && row.top + row.height / 2, inTable: !!inTable, strays };
         }));
       };
       for (const [path, slot] of [["data-table", "checkbox"], ["table", "checkbox"], ["choice-list", "checkbox"], ["choice-list", "radio-group-item"], ["choice-card", "checkbox"]]) {
@@ -135,7 +190,8 @@ describe("Table and Chart in a browser", { skip }, () => {
           assert.equal(one.size, 18, `${path} ${slot}`);
           assert.equal(one.hit, hasTouch ? 48 : 44);
           if (path !== "choice-card") assert.ok(Math.abs(one.middle - one.row) <= 1, `${path}: ${one.middle - one.row} off the middle of its row`);
-          if (i) assert.ok(one.middle - found[i - 1].middle >= one.hit - 0.01, `${path}: ${one.middle - found[i - 1].middle} between two boxes`);
+          assert.equal(one.strays, 0, `${path}: a press in row ${i} reaches another row's box`);
+          if (i && !one.inTable) assert.ok(one.middle - found[i - 1].middle >= one.hit - 0.01, `${path}: ${one.middle - found[i - 1].middle} between two boxes`);
         });
       }
       const alone = await boxes("checkbox", "checkbox");

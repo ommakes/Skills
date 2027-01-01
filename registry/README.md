@@ -780,7 +780,7 @@ An earlier draft mapped shadcn's `@theme inline` keys instead. That only works i
 | `npm run typecheck:test` and `npm run icon-button:test` (in `registry/`) | Yes | The type check's own tests: misuse must not compile (an `IconButton` without a `label`, a Button size that does not exist, an import of an item the registry does not ship). And `IconButton` rendered on the server: the label is the name and cannot be replaced by an `aria-label` or `aria-labelledby`, an open tooltip never becomes its description (checked with a stand-in tooltip that injects `aria-describedby` as Radix does), the defaults, the tooltip kept closed while disabled with the element tree unchanged, and a missing or empty label reported without throwing |
 | `npm run behavior-cards:test` (in `registry/`) | Yes (esbuild, and Playwright with Chromium for the browser half) | The `native` card rows that four items do themselves: a Button is type `button` unless asked, and announces loading after about a second outside its name; Enter on a Switch submits its form by the browser's implicit submission rules and never toggles it; a Tooltip waits on hover, opens at once on focus, and follows an outer `TooltipProvider`; `CommandDialog` names its search field. Without Playwright the browser half is skipped |
 | `npm run reduced-motion:test` (in `registry/`) | No for the source half; Playwright with Chromium for the browser half | `DS-ANIMATION-004` in every component. Source: a part that slides, grows or opens by height has a `motion-reduce:` fade for the same state; that fade changes opacity only, comes in on `--motion-duration-fast` and goes out on `--motion-duration-instant` with `forwards`; `motion-reduce:animate-none` only stops a loop; `motion-reduce:transition-none` only sits on a transition that moves something; no `0.01ms`. Browser: each overlay, the drawer, the accordion, the collapsible, the toast and the carousel fade in place with reduced motion emulated, and still move without it |
-| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the Figma heights, soft lines, mono numbers, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
+| `node registry/scripts/table-chart.test.mjs` | Playwright with Chromium | Table: the row heights, the frame, a table in a Card, the dark line, mono numbers, sorting from anywhere in the header cell, stacked rows, the sticky header. Chart: the text alternative, arrow keys, the focus ring, colors from the config, none of Recharts' own grays in dark, the table view, and one height for loading, failed and drawn. Skipped without Playwright |
 | `npm run harness:check` and `npm run harness:test` (in `registry/`) | Yes (esbuild) | Every `registry:ui` item is on a page of the accessibility harness (`harness/README.md`), `vois-render.json` is what the stories give, and `a11y-baseline.json` names pages and states that exist. The second is the check's own tests |
 | `npm run build` (in `registry/`) | Yes | `shadcn build` validates every item against the registry schema |
 
@@ -808,7 +808,7 @@ CI runs all of these on every PR; the first four need no install, and the instal
 </Table>
 ```
 
-`density` is `compact` (rows 48, header 40), `balanced` (61 and 54, the default) or `spacious` (72 and 64). In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
+`density` is `compact` (rows of 32), `balanced` (44, the default) or `spacious` (56), with a 40 header in all three. With a touch screen no row is under 48. In a container under 600px each row stacks, with the first cell as its title; `label` names a value there, and `narrow="keep"` keeps two or three short columns. `<TableHeader sticky>` sticks to the page, so put no `overflow` around the table. You sort the rows and name the table. The full list is in `vois-components/behaviors/table.md`.
 
 Numbers are in the mono font, 16/24 medium with tabular figures, and semibold in a `TableFooter` (`DS-TYPOGRAPHY-003`). `align="end"` turns that on. Pass `numeric` for a number that sits at the start, such as an ID, and `numeric={false}` for right-aligned words. The font is the brand slot `--font-family-mono`, which is the system's own mono until your app sets it. For Geist Mono in Next.js:
 
@@ -819,7 +819,11 @@ const mono = Geist_Mono({ subsets: ["latin"] })
 <html lang="en" style={{ "--font-family-mono": mono.style.fontFamily } as React.CSSProperties}>
 ```
 
-`vois-data-table` has the same header, cells, lines and numbers, with 14/20 text.
+A table that stands alone sits on a tinted, rounded frame: the header and totals are on the frame, and the rows are one card inside it. Inside a `Card` the frame goes away by itself. The Card is the frame there, so the lines run to its edges and the first column lines up with its title. `frame={false}` gives the plain table anywhere. To change a Card's padding, set `[--card-inset:...]` on it and not a `p-*` class, so the table still knows it (`p-0` is understood).
+
+To shade a row yourself, give `TableRow` a background class. The hover and selected tints still show on it.
+
+`vois-data-table` has the same frame, header, cells, lines and numbers, with 14/20 text.
 
 ### `vois-chart`
 
@@ -853,9 +857,9 @@ Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium
 
 Install `vois-checkbox`, `vois-hover-card`, `vois-icon-button`, `vois-button`, `vois-spinner` and `vois-tooltip` alongside the theme and tokens. Import `DataTable` and `DataColumn<T>` from `@/components/ui/data-table`. See [the members example](harness/src/stories/data-table.tsx) for search, filtering, avatars, badges, a dropdown and export.
 
-Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (48px) or `relaxed` (64px). Content may increase row height.
+Supply the visible page in `rows`, a unique stable `rowId`, an accessible `rowLabel`, a table `label` and typed `columns`. Each column provides an id, label, cell renderer and optional comparator. Choose `compact` (44px, and 48 with a touch screen) or `relaxed` (56px). Content may increase row height.
 
-It looks like `vois-table` with 14/20 text: a semibold `--text-subtle` header on a tinted fill, and `--border-pretty` lines. Every column that can sort shows an icon, and a press anywhere in its header cell sorts. A column with `align: "end"` has its values in the mono font at medium weight. Set `numeric` on a column to turn that on for an ID or off for right-aligned words. `vois-table` above says how to set the font.
+It looks like `vois-table` with 14/20 text: the same frame, which a `Card` turns off, a semibold `--text-subtle` header, and `--table-divider` lines. Every column that can sort shows an icon, and a press anywhere in its header cell sorts. A column with `align: "end"` has its values in the mono font at medium weight. Set `numeric` on a column to turn that on for an ID or off for right-aligned words. `vois-table` above says how to set the font.
 
 Omit `actions` for read-only rows. Otherwise return two `quick` IconButton configurations and a `more` trigger. They are always shown at the right edge. Under 480px only `more` shows, so repeat both quick actions in its menu. Omit `bulkActions` to remove the checkbox column. The bulk renderer receives selected visible rows in display order. Shift-click selects a range. Filtering drops hidden selections.
 
@@ -868,6 +872,12 @@ For paging, pass `pagination={{ page, pageSize, total, onPageChange }}` with the
 `loading` shows skeleton rows when `rows` is empty and keeps the rows otherwise. `error={{ message, onRetry }}` replaces the rows and keeps the header.
 
 With 4 or fewer columns and under 600px the rows stack into a list: the first column is the title, the others sit under it, and `trailing` puts a value at the end. Selection becomes a mode there. With more columns the table scrolls sideways.
+
+`expanded` opens more about a row under it. Return the content, or `null` for a row that has nothing more. The first column gets a chevron, and more than one row can be open. Use it for a few extra facts. For the full record use `onRowOpen` with a drawer. A row can have both.
+
+```tsx
+<DataTable expanded={(member) => member.note ? <p>{member.note}</p> : null} ... />
+```
 
 `striped` shades every other row. Use it on wide, dense tables where the eye loses its line. Hover, open and selected rows still stand out.
 
