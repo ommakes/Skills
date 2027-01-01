@@ -23,7 +23,11 @@ Run this in Claude Code to get the Vois skills and Righter as one plugin:
 
 Then run `/reload-plugins` or restart Claude Code. This needs Claude Code 2.1.275 or later. The plugin holds `design-ask`, `vois-patterns`, `vois-dataviz`, `vois-components`, `vois-fields`, `vois-tokens` and `righter`, plus the skills they work with: `conversion-patterns`, `onboarding-flow`, `metrics-tagging` and `design-rationale`.
 
-At the start of each session the plugin also gives Claude a few short lines that say which skill to start with. A hook does this by printing [`start/vois-route.md`](./start/vois-route.md). It prints that one file and the full lookup command for your machine, and does nothing else. The single-skill plugins below don't have it.
+At the start of each session the plugin also gives Claude a few short lines that say which skill to start with. A hook does this by printing [`start/vois-route.md`](./start/vois-route.md). It prints that one file and the full lookup command for your machine, and does nothing else.
+
+**The end check.** When Claude is about to finish, a second hook compares the interface code it just wrote with those lines. If steps were skipped, it lists them and Claude goes back, once. A new screen, form or dialog is checked against the whole route. A small change needs only the lookup, plus `righter` when it writes more than a label. `righter` counts only after the code was written. Backend work, questions, copy fixes and style tweaks pass without a word. When a step doesn't apply, Claude says why and finishes. The check is [`start/end-check.mjs`](./start/end-check.mjs): it needs Node, reads only the session's own transcript, and sends nothing anywhere. To turn it off, set `VOIS_END_CHECK=off`.
+
+The single-skill plugins below have neither.
 
 Every skill in this repo is also a plugin with the skill's own name. To install only Righter:
 

@@ -132,6 +132,9 @@ jobs:
           node scripts/check-manifest.test.mjs
           node scripts/check-manifest.mjs
 
+      - name: End check for the vois plugin (tests)
+        run: node start/end-check.test.mjs
+
       - name: Every skill CLI runs through a symlinked install and from a path with a space
         run: node scripts/entry-points.test.mjs
 
