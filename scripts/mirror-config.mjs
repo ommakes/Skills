@@ -84,8 +84,8 @@ export const LEGACY_PLAYBOOK = {
     "private": "aeb6b362cfc240d303a08c537723c1beee846c33"
   },
   "registry/package.json": {
-    "public": "b1115dbaafefe2224152a30cf5f2bed96b7fb4af",
-    "private": "abc996b344a9d03cca20037b3319cc933afe73cc"
+    "public": "df9c476bbd1ae014856b97d8172c30c77bede9bb",
+    "private": "f2086d1463637470b9cc8b6e70430ec7f4836c57"
   },
   "registry/scripts/build-site.mjs": {
     "public": "f7b5b9bdb3d88be3b848cc2763991ae55f90e8c2",

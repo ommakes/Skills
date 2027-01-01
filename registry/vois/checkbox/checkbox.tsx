@@ -9,6 +9,10 @@
 // The hit area is at least --hit-area-min, and --hit-area-coarse (48) on a coarse pointer, without changing the
 // visible size (DS-A11Y-001).
 //
+// Size: 24 on its own, as a field in a form. 18 (Figma's Checkbox / Compact) inside another component
+// (DS-COMPONENT-010). With no `size` it finds out itself inside a table, a grid, a menu or a list of options. A row,
+// card or list item of your own passes size="compact". ChoiceList, ChoiceCard and ChoiceGroup already do. `size` always wins.
+//
 // Which state wins: disabled, then checked or indeterminate, then resting. data-* variants are written
 // after disabled, so the checked fill is guarded with not-disabled.
 import * as React from "react"
@@ -31,7 +35,11 @@ const checkboxVariants = cva(
   ],
   {
     variants: {
-      size: { default: "size-[var(--size-24)]", compact: "size-[18px]" },
+      size: {
+        auto: "size-[var(--size-24)] in-[table,[role=table],[role=grid],[role=treegrid],[role=menu],[role=listbox]]:size-[18px]",
+        default: "size-[var(--size-24)]",
+        compact: "size-[18px]",
+      },
       variant: {
         default: [
           "shadow-[inset_0_0_0_2px_var(--border-default)] text-[color:var(--control-oncolor)]",
@@ -45,14 +53,14 @@ const checkboxVariants = cva(
         ],
       },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: { variant: "default", size: "auto" },
   }
 )
 
 function Checkbox({
   className,
   variant = "default",
-  size = "default",
+  size = "auto",
   ...props
 }: React.ComponentProps<typeof CheckboxPrimitive.Root> & VariantProps<typeof checkboxVariants>) {
   return (

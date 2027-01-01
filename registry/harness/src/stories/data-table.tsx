@@ -113,7 +113,7 @@ function Members() {
             <p className="[font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]">{m.plan}</p>
             <p>{m.plan === "Pro monthly" ? "Billed each month." : "Billed once a year."} Renews Dec {m.renewal}, 2026.</p>
           </> },
-          { id: "email", label: "Email", cell: m => m.email, minWidth: 140 },
+          { id: "email", label: "Email", cell: m => m.email, minWidth: 120 },
           { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: compare.visits, minWidth: 80 },
           { id: "renewal", label: "Renewal", compare: compare.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },
         ] satisfies DataColumn<Member>[]).filter(column => !few || ["member", "status", "plan", "visits"].includes(column.id))

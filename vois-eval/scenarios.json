@@ -742,7 +742,7 @@
       "tree_path": [1],
       "user_prompt": "Show how signups changed over the last 12 months so the team can see whether the trend is up or down.",
       "condition": "Shape over time, comparison, parts of a whole, relationship, distribution, or flow",
-      "expected_outcome": "Hand off to vois-dataviz: walk its decision tree to pick the form, then build with the workspace chart primitives (typically shadcn Chart over Recharts: ChartContainer, ChartTooltip, ChartLegend; check the workspace manifest for the exact names)",
+      "expected_outcome": "Hand off to vois-dataviz: walk its decision tree to pick the form, then build it with Chart (the registry's vois-chart if the project has none: ChartContainer, ChartTooltip and ChartLegend over Recharts, with ChartTable for the table view)",
       "forbidden_outcomes": [
         "A Table with no chart (gives exact values but hides the shape)"
       ],
