@@ -16,6 +16,7 @@
 // Exit codes: 0 found, 2 ambiguous (candidates listed), 3 not found (nearest names listed), 1 bad usage or a broken index.
 // With --local, 2 also means the project has two or more equally good components for the name: ask which, do not pick. A component
 // the index knows but the project lacks is still 0: the packet is the answer, and `local.source` says to install the registry item.
+// A component lookup starts with a short motion check, and names the survey or conversion guide when what was asked for needs it.
 // It never falls back to reading the whole skill. What it cannot provide, it says.
 //
 // It reads the index, the job file and the behavior cards, all inside vois-components, so an installed skill works alone.
@@ -342,6 +343,36 @@ function textOther(p) {
   return JSON.stringify(p, null, 2);
 }
 
+// ---------------- guides: what to open next to a packet
+
+/** Every change gets this check, even one button. A short form of vois-patterns/references/motion.md, which has the rules: change them there first. */
+const MOTION_GUIDE = "vois-patterns/references/motion.md";
+const MOTION_CHECK = [
+  "MOTION CHECK  (every change gets one; the rules are in vois-patterns/references/motion.md)",
+  "  Ask: what changes on screen here? Something opens, closes, moves, saves, loads, reorders, or gets a new label, icon or number.",
+  "  Nothing changes, or only what the component already does by itself: you are done. Add no motion that does no job.",
+  "  Something changes: open vois-patterns/references/motion.md before you write it, and run its decision test.",
+  "  A new screen, form, dialog or flow: open it either way.",
+];
+/** Guides that only some requests need. `words` are whole words of a name somebody looked up, so an ordinary form or dialog prints none of them. */
+const GUIDES = [
+  { id: "survey", words: ["survey", "questionnaire", "quiz", "poll", "likert"], files: ["vois-patterns/references/questionnaires.md", "vois-tokens/references/questionnaire-ui.md"],
+    why: "People answer questions that someone else wrote." },
+  { id: "conversion", words: ["paywall", "upgrade", "upsell", "pricing", "checkout", "trial", "referral"], files: ["conversion-patterns/SKILL.md", "conversion-patterns/data/conversion-rules.json"],
+    why: "This asks people to pay, upgrade, start a trial or bring a friend." },
+];
+/** What the vois-questionnaire registry item exports besides PollResults. The index has no entry of their own for them. */
+const SURVEY_PARTS = ["question", "choicegroup", "likertscale", "likertbattery", "taptorank"];
+const SURVEY_JOBS = ["JOB-ANSWER-CHOICE-QUESTION", "JOB-ANSWER-SCALE-OR-RANK", "JOB-SHOW-POLL-RESULTS"];
+
+/** The guides one result needs, in GUIDES order. A RadioGroup or a Slider can answer a survey, but it is no sign of one, so a component's own jobs don't count. */
+function guidesFor(result, name = "") {
+  const words = String(name).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/);
+  const survey = result.registry === "vois-questionnaire" || SURVEY_PARTS.includes(norm(name)) || /(^|[\\/])questionnaire[\\/]/.test(result.local?.selected?.file ?? "") || (result.kind === "jobs" && result.jobs.some((j) => SURVEY_JOBS.includes(j.id)));
+  return GUIDES.filter((g) => (g.id === "survey" && survey) || g.words.some((w) => words.includes(w))).map(({ id, why, files }) => ({ id, why, files }));
+}
+const textGuide = (g) => `GUIDE  ${g.id}: ${g.why} Open ${g.files.join(" and ")} before you build.`;
+
 /** What the project at `dir` already has for `name`, as one object: the match, where it is from, and what to do next. */
 export function localLookup(all, name, r, dir, { noTs = false } = {}) {
   const inv = buildInventory(dir, noTs ? { typescript: null } : {});
@@ -378,7 +409,16 @@ function textLocal(l) {
   return L.join("\n");
 }
 
+/** The answer, with the guides to open printed once, however many names were asked for. They go on top, because agents often cut a long answer with `head`. */
 export function main(argv, all = loadAll()) {
+  const { guides = [], motion = false, ...r } = answer(argv, all);
+  if (r.code === 1 || argv.includes("--json")) return r; // --json has them in each packet
+  const unique = guides.filter((g, i) => guides.findIndex((x) => x.id === g.id) === i);
+  const top = [...unique.map(textGuide), ...(motion ? MOTION_CHECK : [])];
+  return top.length ? { code: r.code, out: `${top.join("\n")}\n\n${r.out}` } : r;
+}
+
+function answer(argv, all) {
   const has = (f) => argv.includes(f);
   const USAGE = "usage: query.mjs <component> [<component> ...] | --jobs | --job <JOB-ID> [--job ...] | --id <id> | --patterns | --group <name> | --fields | --audit  [--local <project dir> [--no-ts]] [--full] [--json]";
   const KNOWN = new Set(["--job", "--id", "--group", "--jobs", "--patterns", "--fields", "--audit", "--full", "--json", "--local", "--no-ts"]);
@@ -418,15 +458,19 @@ export function main(argv, all = loadAll()) {
     const parts = r.state === "no_match" && (!local || local.state === "not_found") ? splitNames(all.index, positional) : null;
     if (parts) {
       const rest = argv.filter((a, i) => a.startsWith("--") || flagArgs.has(argv[i - 1]));
-      const each = parts.map((p) => main([p, ...rest], all));
+      const each = parts.map((p) => answer([p, ...rest], all));
       const json = has("--json") && each.every((e) => e.code !== 1);
-      return { code: Math.max(...each.map((e) => e.code)), out: json ? JSON.stringify(each.map((e) => JSON.parse(e.out)), null, 2) : each.map((e) => e.out).join("\n\n") };
+      return { code: Math.max(...each.map((e) => e.code)), out: json ? JSON.stringify(each.map((e) => JSON.parse(e.out)), null, 2) : each.map((e) => e.out).join("\n\n"), guides: each.flatMap((e) => e.guides ?? []), motion: true };
     }
     if (r.state === "match") { result = componentPacket(all, r.ids[0], { full }); if (local) result.local = local; }
     else if (local && local.state !== "not_found") result = { kind: "component", state: local.state, query: name, candidates: [], near: r.near, local, productOnly: true };
     else result = { kind: "component", state: r.state, query: name, candidates: r.ids, near: r.near, ...(local ? { local } : {}) };
   } else return { code: 1, out: USAGE };
 
+  const guides = positional.length ? guidesFor(result, positional.join(" ")) : result.kind === "jobs" ? guidesFor(result) : [];
+  const motion = positional.length > 0;
+  if (motion) result.motion = MOTION_GUIDE;
+  if (guides.length) result.guides = guides;
   let code = result.state === "match" ? 0 : result.state === "ambiguous" ? 2 : 3;
   if (result.local && result.local.state === "ambiguous") code = 2;
   if (has("--json")) return { code, out: JSON.stringify(result, null, 2) };
@@ -440,7 +484,7 @@ export function main(argv, all = loadAll()) {
   else if (result.kind === "component") out = `${result.local ? `${textLocal(result.local)}\n` : ""}"${result.query}" is not a component in the index.${result.near.length ? ` Nearest: ${result.near.join(", ")}.` : ""} To choose by need instead, run --jobs. If nothing fits, say the skills have no rule for it, and ask the person before you build a new component.`;
   else if (result.kind === "jobs") out = textJobs(result);
   else out = textOther(result);
-  return { code, out };
+  return { code, out, guides, motion };
 }
 
 // realpath on both sides: a symlinked skill install gives argv[1] the link path but import.meta.url the real one.

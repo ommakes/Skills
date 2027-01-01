@@ -36,6 +36,17 @@
               }
             ]
           }
+        ],
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/start/end-check.mjs\" 2>/dev/null || true",
+                "timeout": 20
+              }
+            ]
+          }
         ]
       }
     },

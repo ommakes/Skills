@@ -1,7 +1,7 @@
 ---
 name: vois-components
 description: Component selection rubrics organized by job-to-be-done. For a small change to an interface (one control or component, or a fix on a screen that already exists), run its lookup, scripts/query.mjs, instead of reading whole skills. For anything larger, use after vois-patterns determines structure, before vois-tokens applies tokens, and before writing any UI markup, to find and install an existing component. Optionally records each choice via the vois_record_component_choice MCP tool if one is available. Use when deciding between similar components — Dialog vs Drawer, Toast vs Banner, Select vs Combobox, a chart vs a table, etc.
-version: 1.96.0
+version: 1.97.0
 ---
 
 # Vois Component Selection Skill
@@ -265,7 +265,7 @@ When the prompt describes how something looks ("a red × in the corner", "a pill
 
 ## Job Index
 
-`data/components-rules.json` holds the decision tree (condition, recommended component, nested thresholds and edge cases) and every "why not X" rationale for all 25 jobs. Do not read it whole. Query it: `node vois-components/scripts/query.mjs --jobs` lists the jobs with a one-line summary, `--job` with a job id prints one job's tree, and a component name prints where each job puts it. It is the only source for this content. Each job's `source_file` points here.
+`data/components-rules.json` holds the decision tree (condition, recommended component, nested thresholds and edge cases) and every "why not X" rationale for all 25 jobs. Do not read it whole. Query it (a component lookup starts with a short motion check, and names the survey or conversion guides when a name you look up needs them): `node vois-components/scripts/query.mjs --jobs` lists the jobs with a one-line summary, `--job` with a job id prints one job's tree, and a component name prints where each job puts it. It is the only source for this content. Each job's `source_file` points here.
 
 The job ids, which `scripts/check-rule-sync.mjs` checks against each job's `source_file`: `JOB-CONTEXTUAL-INFO`, `JOB-TRIGGER-ACTION`, `JOB-EXPOSE-ACTIONS`, `JOB-LABEL-CONTENT`, `JOB-REPRESENT-USER`, `JOB-DISPLAY-DATA`, `JOB-CONFIRM-DESTRUCTIVE`, `JOB-TRANSIENT-FEEDBACK`, `JOB-LOADING-STATE`, `JOB-EMPTY-CONTENT`, `JOB-MULTISTEP-GUIDE`, `JOB-DATA-ENTRY`, `JOB-SWITCH-VIEWS`, `JOB-NAVIGATION-POSITION`, `JOB-OVERLAY-INTERACTION`, `JOB-CONTAIN-CONTENT`, `JOB-SECONDARY-CONTENT`, `JOB-CHOOSE-FROM-LIST`, `JOB-ACCEPT-TEXT`, `JOB-BINARY-PREFERENCE`, `JOB-VISUALIZE-DATA`, `JOB-ANSWER-CHOICE-QUESTION`, `JOB-ANSWER-SCALE-OR-RANK`, `JOB-SHOW-POLL-RESULTS`, `JOB-TUNE-VALUE`.
 

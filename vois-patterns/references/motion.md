@@ -2,7 +2,7 @@
 
 > Opened this file on its own? Read `vois-patterns/SKILL.md` first. It has the build route: this file covers structure only, and `vois-components` comes next.
 
-Read this when a design has any of these:
+Every new screen, form, dialog or flow opens this file. A small change gets a short check from the lookup (`vois-components/scripts/query.mjs`), which sends you here when something changes on screen. Look for any of these:
 
 - A button, label, or icon changes meaning after the user acts
 - An element appears on two consecutive screens or states

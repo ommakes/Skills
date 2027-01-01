@@ -2,7 +2,7 @@
 // Each guard has a test that tries to get past it. See CLAUDE.md "Guards need a test from the other side".
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..");
 const fresh = () => structuredClone(load(ROOT).sources);
 const problemsOf = (s) => build(s).problems;
+/** The text under the guides: the packet on its own. */
+const packetOf = (out) => out.replace(/^(?:GUIDE |MOTION CHECK )[\s\S]*?\n\n/, "");
 const has = (list, re) => list.some((p) => re.test(p));
 const names = (s) => s.names.names;
 const entry = (s, id) => names(s).find((c) => c.id === id);
@@ -310,7 +312,7 @@ test("query: several names in one command give one packet each, and two-word nam
   const two = main(["Card", "Button"], all);
   assert.equal(two.code, 0);
   assert.match(two.out, /component: Card\b[\s\S]*component: Button\b/);
-  assert.equal(two.out, `${main(["Card"], all).out}\n\n${main(["Button"], all).out}`);
+  assert.equal(packetOf(two.out), `${packetOf(main(["Card"], all).out)}\n\n${packetOf(main(["Button"], all).out)}`);
   const mixed = main(["Alert", "Dialog", "Button"], all);
   assert.match(mixed.out, /component: AlertDialog\b[\s\S]*component: Button\b/);
   assert.equal(main(["Alert", "Dialog"], all).out, main(["AlertDialog"], all).out);
@@ -320,7 +322,7 @@ test("query: several names in one command give one packet each, and two-word nam
   assert.equal(miss.code, 3);
   assert.match(miss.out, /component: Card\b[\s\S]*"CursorOverlay" is not a component/);
   // none of the words is a component: one answer for the whole phrase, as before
-  assert.match(main(["flux", "capacitor"], all).out, /^"flux capacitor" is not a component/);
+  assert.match(packetOf(main(["flux", "capacitor"], all).out), /^"flux capacitor" is not a component/);
   // a mode flag still can't be mixed with names
   assert.equal(main(["Card", "Button", "--jobs"], all).code, 1);
 });
@@ -337,11 +339,41 @@ test("query: a packet says what it lacks", () => {
   assert.ok(p.missing.includes("no registry item"));
 });
 
+test("query: every component lookup starts with one motion check, whatever it finds", () => {
+  const all = loadAll();
+  for (const args of [["Button"], ["Card", "Button"], ["Card", "CursorOverlay"], ["CursorOverlay"], ["Dialog", "--full"]]) {
+    const { out } = main(args, all);
+    assert.equal(out.match(/^MOTION CHECK /gm)?.length, 1, args.join(" "));
+    assert.ok(out.startsWith("MOTION CHECK "), args.join(" "));
+  }
+  assert.match(main(["Button"], all).out, /A new screen, form, dialog or flow: open it either way\./);
+  for (const args of [["--jobs"], ["--job", "JOB-DATA-ENTRY"], ["--id", "DS-MODAL-004"], ["--patterns"], ["--fields"], ["--audit"]]) assert.doesNotMatch(main(args, all).out, /MOTION CHECK|^GUIDE /m, args.join(" "));
+  assert.doesNotMatch(main(["Button", "--jobs"], all).out, /MOTION CHECK/, "a usage error is only the error");
+  assert.equal(JSON.parse(main(["Button", "--json"], all).out).motion, "vois-patterns/references/motion.md");
+});
+
+test("query: the survey and conversion guides show only when what was asked for needs them", () => {
+  const all = loadAll();
+  const guides = (...args) => [...main(args, all).out.matchAll(/^GUIDE {2}(\w+):/gm)].map((m) => m[1]);
+  for (const name of ["Questionnaire", "PollResults", "vois-questionnaire", "CancelSurvey", "likert-scale", "Question", "ChoiceGroup", "TapToRank"]) assert.deepEqual(guides(name), ["survey"], name);
+  for (const name of ["UpgradeDialog", "Paywall", "pricing-table", "CheckoutForm", "TrialBanner"]) assert.deepEqual(guides(name), ["conversion"], name);
+  assert.deepEqual(guides("Questionnaire", "UpgradeDialog", "PollResults"), ["survey", "conversion"], "each guide once");
+  for (const id of ["JOB-ANSWER-CHOICE-QUESTION", "JOB-ANSWER-SCALE-OR-RANK", "JOB-SHOW-POLL-RESULTS"]) assert.deepEqual(guides("--job", id), ["survey"], id);
+  // an ordinary form uses the same controls, and these names only hold the words inside longer ones
+  for (const name of ["RadioGroup", "Checkbox", "Slider", "Textarea", "Form", "Field", "Select", "Dialog", "IndustrialCard", "PollingIndicator"]) assert.deepEqual(guides(name), [], name);
+  assert.deepEqual(guides("--job", "JOB-CHOOSE-FROM-LIST"), []);
+  assert.deepEqual(JSON.parse(main(["Questionnaire", "--json"], all).out).guides.map((g) => g.id), ["survey"]);
+  assert.equal(JSON.parse(main(["RadioGroup", "--json"], all).out).guides, undefined);
+  // the files it names exist, in this repo
+  for (const line of main(["Questionnaire", "UpgradeDialog"], all).out.split("\n").filter((l) => /^(GUIDE|MOTION)/.test(l))) for (const [file] of line.matchAll(/[\w-]+\/[\w./-]+\.(?:md|json)/g)) assert.ok(existsSync(join(ROOT, file)), file);
+});
+
 test("every component packet stays small", () => {
   const all = loadAll(join(ROOT, "vois-components"));
   for (const c of all.index.components) {
-    const lines = main([c.id], all).out.split("\n").length;
+    const { out } = main([c.id], all), lines = packetOf(out).split("\n").length;
     assert.ok(lines <= 40, `${c.id}: ${lines} lines`);
+    assert.ok(out.split("\n").length - lines <= 7, `${c.id}: the guides above the packet stay within 7 lines`);
   }
 });
 
@@ -475,7 +507,7 @@ test("query: --jobs ends with every lookalike row in one line each, and takes on
 test("LOOKALIKE-013 (palette class for status) is in the Table, Checkbox and List packets as well as Badge and Alert, and each stays within 40 lines", () => {
   const all = loadAll();
   for (const name of ["Table", "Checkbox", "List", "Badge", "Alert"]) {
-    const out = main([name], all).out;
+    const out = packetOf(main([name], all).out);
     assert.match(out, /LOOKALIKE-013/, `${name} packet carries the status-color lookalike`);
     assert.ok(out.trimEnd().split("\n").length <= 40, `${name} packet is within 40 lines`);
   }

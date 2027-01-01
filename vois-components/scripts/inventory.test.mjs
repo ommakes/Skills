@@ -516,7 +516,7 @@ test("query --local: a component the project has leads the packet, and exit is 0
   const dir = project({ ...BASE, "src/components/ui/button.tsx": "export function Button() {}" });
   const r = q("Button", "--local", dir, "--no-ts");
   assert.equal(r.code, 0);
-  assert.match(r.out, /^LOCAL /);
+  assert.match(r.out, /^MOTION CHECK [^]*?\n\nLOCAL /);
   assert.match(r.out, /source     local/);
   assert.match(r.out, /use        import \{ Button \} from "@\/components\/ui\/button"/);
   assert.match(r.out, /VOIS PACKET {2}component: Button/);
@@ -597,7 +597,7 @@ test("query --local: bad usage fails", () => {
 test("query without --local is unchanged", () => {
   const r = q("Button");
   assert.equal(r.code, 0);
-  assert.match(r.out, /^VOIS PACKET {2}component: Button/);
+  assert.match(r.out, /^MOTION CHECK [^]*?\n\nVOIS PACKET {2}component: Button/);
 });
 
 test("the mask keeps the length of the source, so an index into one is an index into the other", () => {

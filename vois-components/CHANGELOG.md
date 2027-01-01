@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.97.0] - 2027-01-01
+
+### Changed
+- A component lookup (`query.mjs <Component>`) starts with a short motion check, taken from `vois-patterns/references/motion.md`. It says when to open that file, so a one-button change gets a motion check without reading it whole.
+- The lookup names the survey guides (`questionnaires.md`, `questionnaire-ui.md`) for a survey component or job, and the conversion guide and rules for a name such as `UpgradeDialog`. An ordinary form or dialog prints neither. `--json` has both as `guides`, and `motion`.
+
+---
+
 ## [1.96.0] - 2027-01-01
 
 ### Changed
