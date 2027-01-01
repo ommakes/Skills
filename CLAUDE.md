@@ -23,6 +23,8 @@ node scripts/check-manifest.test.mjs
 node scripts/check-manifest.mjs
 node scripts/entry-points.test.mjs
 node scripts/port-from-private.test.mjs
+node scripts/store-plugin.test.mjs
+node scripts/store-plugin.mjs
 bash scripts/validate-skills.sh
 node vois-tokens/scripts/detect.test.mjs
 node vois-tokens/scripts/check.test.mjs
@@ -93,4 +95,5 @@ Mutation tests ("what if I remove this guard") run in a copy or a `git worktree`
 - Other skills in this repo (`design-ask`, `design-rationale`, `conversion-patterns`, `metrics-tagging`, and the rest) keep the public repo as their source.
 - Branch from `main`, open a draft PR against `main`, and do not stack PR bases. Do not merge your own PRs.
 - Bump the skill version and write a CHANGELOG entry for any change to a skill's behavior, and update `skills.json` and the README version line together. A Figma edition's frontmatter `version` is the source version it was built from, so it changes only when `figma-editions/` is rebuilt for that skill. If it is not rebuilt in the same pass, mark it as behind in `figma-editions/README.md` instead of bumping the number. An edition at its source version must name every source rule id (`scripts/check-editions.mjs`); an id left out on purpose goes in `figma-editions/omit.json` with a reason.
+- Claude's plugin directory follows the `vois-plugin` branch, which holds a built copy of the `vois` bundle without its hooks. Never edit that branch. `scripts/store-plugin.mjs` builds it from the skill folders and `store/`. `.github/workflows/store-plugin.yml` publishes it when a change to `store/` merges, or when someone runs it by hand to release the newest skills. It raises the patch number itself; for a bigger step, set `version` in `store/plugin.json`. Its name, `vois`, never changes.
 - Tunable limits live in `vois-teams/data/ranges.json`; the hook's `TUNABLES` in `vois-tokens/scripts/team-overrides.mjs` must match it (a test checks).
