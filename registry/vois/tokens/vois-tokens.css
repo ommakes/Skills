@@ -1157,7 +1157,7 @@
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
-  --control-on: var(--base-accent-solid);
+  --control-on: var(--icon-accent);
   --control-oncolor: var(--icon-on-light);
   --cyan-a1: oklch(0.8685 0.1474 195.86 / 0.027);
   --cyan-a10: oklch(0.8685 0.1474 195.86 / 0.847);

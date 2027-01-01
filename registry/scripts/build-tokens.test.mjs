@@ -399,8 +399,25 @@ test("semantic roles: recessed, subtle, pretty and state aliases", () => {
 test("selected marks use the contrasting foreground for the default brand", () => {
   const { value, parse, ratio } = edgeColors;
   for (const mode of [0, 1]) {
-    for (const name of ["--control-oncolor", "--switch-oncolor"]) {
-      assert.ok(ratio(parse(value(name, mode)).c, parse(value("--base-accent-solid", mode)).c) >= 4.5, name);
+    for (const [name, fill] of [["--control-oncolor", "--control-on"], ["--switch-oncolor", "--switch-on"]]) {
+      assert.ok(ratio(parse(value(name, mode)).c, parse(value(fill, mode)).c) >= 4.5, name);
+    }
+  }
+});
+
+// The mid blue of --base-accent-solid read too strong as a checked box on a dark page.
+test("selected controls: the accent in light, and the lighter accent of the solid badge in dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
+  assert.deepEqual(realExport.tokens["--control-on"], ["=--base-accent-solid", "=--icon-accent"]);
+  const lightness = (token) => hexToOklch(value(token, 1)).L;
+  assert.ok(lightness("--control-on") - lightness("--base-accent-solid") >= 0.1, "clearly lighter than the mid blue");
+  for (const mode of [0, 1]) {
+    const fill = parse(value("--control-on", mode)).c;
+    for (const surface of ["--bg-background", "--bg-surface", "--elevation-surface-popup"]) {
+      const page = parse(value(surface, mode)).c;
+      assert.ok(ratio(fill, page) >= 3, `fill on ${surface}`);
+      assert.ok(ratio(fill, over(parse(value("--bg-info", mode)), page)) >= 3, `fill on a selected row over ${surface}`);
     }
   }
 });

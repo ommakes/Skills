@@ -58,7 +58,7 @@ In the current Figma file, the primary action states and the accent System token
 - Colors: `--base-brand`, `--base-accent-solid`, `--base-accent-soft`, `--action-primary-resting`, `--action-primary-hover`, `--action-primary-focus`, `--action-primary-pressed`, `--action-primary-disabled`, `--action-primary-text` (text and icons on a primary button, which depends on the brand: black on a light brand, white on a dark one), `--bg-accent`, `--text-accent`, `--icon-accent`, `--border-accent`.
 - Fonts: `--font-family-brand`, `--font-family-system`, `--font-family-written`, `--font-family-mono`. The role tokens `--font-heading`, `--font-body` and `--font-mono` alias them, so they follow.
 
-Checked controls, switches and solid selected options alias `--base-accent-solid`, so they follow the brand on their own. The generic default makes the primary and the accent both blue, and uses generic system font stacks. A product's own brand (its colors, palette choices and fonts) stays in that product, not in this skill.
+Switches and solid selected options alias `--base-accent-solid`. Checked controls (`--control-on`: checkbox, radio, slider, progress) alias it in light and `--icon-accent` in dark, a lighter step under a dark mark. All of them follow the brand on their own. The generic default makes the primary and the accent both blue, and uses generic system font stacks. A product's own brand (its colors, palette choices and fonts) stays in that product, not in this skill.
 
 ## shadcn/ui variables `[DS-TOKEN-005]`
 
