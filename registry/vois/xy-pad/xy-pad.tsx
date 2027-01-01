@@ -6,7 +6,7 @@
 //
 //   Surface: --radius-selectors corners, --bg-hover fill. `grid` draws a dot (--icon-transparent) at each tenth and a
 //     stronger one in the middle, or two axis lines (--border-pretty) when the sides have words. It is a guide for the eye only.
-//   Point: 20 (--size-20) circle in --icon-primary with a 2px ring in --bg-card, so it reads on any fill under it.
+//   Point: 20 (--size-20) circle in --icon-primary with a 2px ring in --bg-surface, so it reads on any fill under it.
 //   Hover: a 6px --bg-hover halo. Dragging: --bg-pressed. Focus: the 2px focus ring round the point.
 //   Edge labels: 12/16 --text-subtle, one in the middle of each side, for a pad whose axes are words and not numbers.
 //   Disabled: --input-disabled fill, --icon-state-disabled point.
@@ -164,11 +164,11 @@ function XYPad({
         aria-hidden="true"
         data-slot="xy-pad-point"
         className={cn(
-          "pointer-events-none absolute size-[var(--size-20)] rounded-[var(--shape-circle)] bg-[color:var(--icon-primary)] [box-shadow:0_0_0_2px_var(--bg-card)]",
+          "pointer-events-none absolute size-[var(--size-20)] rounded-[var(--shape-circle)] bg-[color:var(--icon-primary)] [box-shadow:0_0_0_2px_var(--bg-surface)]",
           "transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
-          "group-hover/pad:not-group-data-[disabled]/pad:[box-shadow:0_0_0_2px_var(--bg-card),0_0_0_8px_var(--bg-hover)]",
-          "group-data-[dragging]/pad:[box-shadow:0_0_0_2px_var(--bg-card),0_0_0_8px_var(--bg-pressed)]",
-          "group-data-[disabled]/pad:[background:linear-gradient(var(--icon-state-disabled),var(--icon-state-disabled)),var(--bg-card)]",
+          "group-hover/pad:not-group-data-[disabled]/pad:[box-shadow:0_0_0_2px_var(--bg-surface),0_0_0_8px_var(--bg-hover)]",
+          "group-data-[dragging]/pad:[box-shadow:0_0_0_2px_var(--bg-surface),0_0_0_8px_var(--bg-pressed)]",
+          "group-data-[disabled]/pad:[background:linear-gradient(var(--icon-state-disabled),var(--icon-state-disabled)),var(--bg-surface)]",
           thumbClassName
         )}
         style={{ ...thumbStyle, ...place }}

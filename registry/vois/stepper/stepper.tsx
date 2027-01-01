@@ -15,7 +15,8 @@
 //             --icon-state-disabled with a white number, which is under 3:1, so the spec's neutral ring is used.
 //   error:    no fill, a 2px --icon-negative ring and an alert mark in --icon-negative.
 // Connectors follow the Figma Stepper Line set: 2px, --border-state-focus after a complete step, otherwise
-// --border-default (Figma's Border-Opaque has no Web code syntax).
+// --border-subtle (Figma's Border-Opaque has no Web code syntax): the line is not a control, and the softer gray
+// keeps an unfinished line easy to tell from a finished one.
 // Labels are 16/24: current --text-primary medium, complete and error --text-primary, upcoming
 // --text-subtle. The optional description is one line, --text-subtle 14/20, shown on the current step only.
 //
@@ -125,7 +126,7 @@ const labelVariants = cva("text-[length:var(--font-size-small)] leading-[var(--l
 
 const connectorClasses = [
   "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
-  "bg-[color:var(--border-default)] data-[filled=true]:bg-[color:var(--border-state-focus)]",
+  "bg-[color:var(--border-subtle)] contrast-more:bg-[color:var(--border-interactive)] data-[filled=true]:bg-[color:var(--border-state-focus)]",
 ]
 
 const hiddenStatus: Record<StepStatus, string | null> = {

@@ -71,7 +71,7 @@ function AvatarGroup({
       {overflow > 0 && (
         <li data-slot="avatar-group-overflow" className="relative shrink-0" style={itemStyle(visible.length, false)}>
           <Avatar size={size} aria-hidden="true" className="shadow-none">
-            <AvatarFallback className="bg-[color:var(--text-primary)] text-[color:var(--bg-card)] tabular-nums text-center">{overflow > 99 ? "99+" : `+${overflow}`}</AvatarFallback>
+            <AvatarFallback className="bg-[color:var(--text-primary)] text-[color:var(--bg-surface)] tabular-nums text-center">{overflow > 99 ? "99+" : `+${overflow}`}</AvatarFallback>
           </Avatar>
           <span className="sr-only">{overflowLabel(overflow)}</span>
         </li>

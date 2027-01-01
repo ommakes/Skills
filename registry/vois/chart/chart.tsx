@@ -97,7 +97,7 @@ function ChartContainer({
           "[&_[stroke='#ccc']]:stroke-[color:var(--border-pretty)] [&_.recharts-cartesian-axis_line[stroke='#666']]:stroke-[color:var(--border-subtle)]",
           "[&_.recharts-tooltip-cursor[stroke='#ccc']]:stroke-[color:var(--border-subtle)] [&_.recharts-tooltip-cursor[fill='#ccc']]:fill-[color:var(--bg-hover)]",
           // The ring of a marker and the gap between slices are the color the plot sits on (DV-CLARITY-006).
-          "[&_[stroke='#fff']]:stroke-[color:var(--bg-card)]",
+          "[&_[stroke='#fff']]:stroke-[color:var(--bg-surface)]",
           "[&_.recharts-surface]:rounded-[var(--shape-subtle)] [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-[color:var(--control-focus)]",
           "motion-safe:transition-opacity motion-safe:duration-[var(--motion-duration-fast)]",
           refetching && "opacity-60",

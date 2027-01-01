@@ -24,7 +24,7 @@
   /* vois-tokens DS-TOKEN-005. destructive reads negative (DS-COLOR-009); radius 8 puts shadcn's md/lg/xl on 6/8/12. */
   --background: var(--bg-background);
   --foreground: var(--text-primary);
-  --card: var(--bg-card);
+  --card: var(--bg-surface);
   --card-foreground: var(--text-primary);
   --popover: var(--elevation-surface-popup);
   --popover-foreground: var(--text-primary);

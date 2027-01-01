@@ -1,6 +1,6 @@
 # Token layers and names `[DS-TOKEN]`
 
-The Vois tokens are Figma variables. Figma is the reference for their names, their layers and their values. Each variable's CSS name is its **Web code syntax** in Figma, so Dev Mode shows the same name you write in code: `System/Surface/Bg-Card` is `var(--bg-card)`.
+The Vois tokens are Figma variables. Figma is the reference for their names, their layers and their values. Each variable's CSS name is its **Web code syntax** in Figma, so Dev Mode shows the same name you write in code: `System/Surface/Bg-Surface` is `var(--bg-surface)`.
 
 ## Layers `[DS-TOKEN-001]`
 
@@ -8,10 +8,10 @@ The Vois tokens are Figma variables. Figma is the reference for their names, the
 |---|---|---|
 | Global | Raw palettes: 12 steps per hue, 12 alpha steps per hue | `--gray-1` to `--gray-12`, `--blue-9`, `--black-a4`, `--white`, `--black` |
 | Base | The few roles everything else points at | `--base-brand`, `--base-accent-solid`, `--base-negative`, `--base-notice` |
-| System | Surfaces, text, icons and borders by purpose and state | `--bg-card`, `--text-secondary`, `--icon-subtle`, `--border-state-focus` |
+| System | Surfaces, text, icons and borders by purpose and state | `--bg-surface`, `--text-secondary`, `--icon-subtle`, `--border-state-focus` |
 | Component | One component's states | `--input-resting`, `--select-focus`, `--switch-on`, `--action-primary-hover` |
 
-Use the most specific layer that fits. A component reads its Component tokens if it has them, then System tokens. Component code never names a Global palette step directly. Palettes are reached through the layers that alias them. The detector flags a palette step used as a value (`var(--blue-9)`, `bg-(--blue-9)`) and leaves a token that aliases one alone (`--bg-card: var(--white)`); see `references/hooks.md`.
+Use the most specific layer that fits. A component reads its Component tokens if it has them, then System tokens. Component code never names a Global palette step directly. Palettes are reached through the layers that alias them. The detector flags a palette step used as a value (`var(--blue-9)`, `bg-(--blue-9)`) and leaves a token that aliases one alone (`--bg-surface: var(--white)`); see `references/hooks.md`.
 
 ## Names `[DS-TOKEN-002]`
 
@@ -44,9 +44,9 @@ The item ships three files: `vois-tokens.css`, `motion-tokens.css`, because the 
 Define the tokens in `:root` (light values) and `.dark` (dark values), **not in `@theme`**. Tailwind v4 reads `--text-*` in `@theme` as font sizes, so `--text-primary` there would create a font-size utility. Expose the names Tailwind or a component library needs through `@theme inline` aliases (see `[DS-TAILWIND-001]`).
 
 ```css
-:root { --bg-card: var(--white); --text-primary: var(--gray-12); }
-.dark { --bg-card: var(--warm-gray-11); --text-primary: var(--white); }
-@theme inline { --color-card: var(--bg-card); }
+:root { --bg-surface: var(--white); --text-primary: var(--gray-12); }
+.dark { --bg-surface: var(--warm-gray-11); --text-primary: var(--white); }
+@theme inline { --color-card: var(--bg-surface); }
 ```
 
 ## Brand slots `[DS-TOKEN-004]`
@@ -68,7 +68,7 @@ When a project uses shadcn/ui, point each shadcn variable at the Vois token belo
 |---|---|
 | `background` | `--bg-background` |
 | `foreground` | `--text-primary` |
-| `card` | `--bg-card` |
+| `card` | `--bg-surface` |
 | `card-foreground` | `--text-primary` |
 | `popover` | `--elevation-surface-popup` |
 | `popover-foreground` | `--text-primary` |

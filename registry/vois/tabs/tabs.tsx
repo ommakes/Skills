@@ -3,7 +3,7 @@
 //
 // Choose the style on TabsList. Pill and underline come from the Figma Selectors page:
 //   pill (default), the Figma Tab set: --shape-pill capsules (vois-tokens DS-SHAPE-002). Resting --tab-resting with a
-//     --border-default border, hover --tab-hover with --border-state-hover, active --tab-selected with
+//     --border-interactive border, hover --tab-hover with --border-state-hover, active --tab-selected with
 //     --text-auxiliary text, disabled --tab-disabled with --text-state-disabled. size "default" is 28
 //     tall (1px border, 14/20), size "lg" is 40 tall (2px border, 16/24).
 //   underline, the Figma Tab Nav set: 48 tall, with a 32 tall label box inside. Text is --text-subtle
@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils"
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
   return <TabsPrimitive.Root data-slot="tabs" className={cn(
     "flex flex-col gap-[var(--space-v-between-text)]",
-    "has-[>[data-variant=attached]]:gap-0 has-[>[data-variant=attached]]:[--attached-tab-fill:var(--bg-card)] has-[>[data-variant=attached]]:[--attached-tab-edge:var(--border-pretty)]",
+    "has-[>[data-variant=attached]]:gap-0 has-[>[data-variant=attached]]:[--attached-tab-fill:var(--bg-surface)] has-[>[data-variant=attached]]:[--attached-tab-edge:var(--border-pretty)]",
     className,
   )} {...props} />
 }
@@ -73,7 +73,7 @@ const tabsTriggerClasses = [
   "disabled:cursor-not-allowed",
   // pill
   "group-data-[variant=pill]/tabs-list:h-[var(--size-28)] group-data-[variant=pill]/tabs-list:gap-[var(--space-4)] group-data-[variant=pill]/tabs-list:rounded-[var(--shape-pill)] group-data-[variant=pill]/tabs-list:border group-data-[variant=pill]/tabs-list:px-[var(--space-padding-small)]",
-  "group-data-[variant=pill]/tabs-list:border-[color:var(--border-default)] group-data-[variant=pill]/tabs-list:bg-[color:var(--tab-resting)] group-data-[variant=pill]/tabs-list:text-[color:var(--text-primary)]",
+  "group-data-[variant=pill]/tabs-list:border-[color:var(--border-interactive)] group-data-[variant=pill]/tabs-list:bg-[color:var(--tab-resting)] group-data-[variant=pill]/tabs-list:text-[color:var(--text-primary)]",
   "group-data-[variant=pill]/tabs-list:hover:border-[color:var(--border-state-hover)] group-data-[variant=pill]/tabs-list:hover:bg-[color:var(--tab-hover)]",
   "group-data-[variant=pill]/tabs-list:data-[state=active]:not-disabled:border-transparent group-data-[variant=pill]/tabs-list:data-[state=active]:not-disabled:bg-[color:var(--tab-selected)] group-data-[variant=pill]/tabs-list:data-[state=active]:not-disabled:text-[color:var(--text-auxiliary)]",
   "group-data-[variant=pill]/tabs-list:disabled:border-transparent group-data-[variant=pill]/tabs-list:disabled:bg-[color:var(--tab-disabled)] group-data-[variant=pill]/tabs-list:disabled:text-[color:var(--text-state-disabled)]",

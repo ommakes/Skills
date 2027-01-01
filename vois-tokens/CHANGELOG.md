@@ -4,6 +4,17 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.73.0] - 2026-12-31
+
+### Changed
+- Two color tokens have clearer names. `--border-default` is now `--border-interactive`: it is the edge of something people press, type in or drag, and its old name made it look like the border to reach for first. `--bg-card` is now `--bg-surface`, which also takes the place of `--bg-foreground` (the two had the same value). The colors are the same. Every rule, reference page and example uses the new names.
+- The old names still work, as aliases in the registry's `vois-tokens.css`. Write the new ones in new code.
+- `DS-A11Y-004`: a divider never takes `--border-interactive`. One that marks a real division is `--border-subtle`, with a heading or clear space beside it.
+- `DS-SPLIT-001`: the resizable line keeps the stronger edge because people drag it. The page no longer calls it the same as any other border between two regions.
+- `DS-TOKEN-005`: shadcn's `card` points at `--bg-surface`.
+
+---
+
 ## [1.72.0] - 2026-12-31
 
 ### Changed

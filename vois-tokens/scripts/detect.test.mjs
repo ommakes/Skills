@@ -1379,7 +1379,7 @@ test("DS-ELEVATION-007 flags a blurred shadow in every syntax it reads", () => {
 test("DS-ELEVATION-007 stays quiet on tokens, rings, keywords and things it cannot read", () => {
   for (const code of [
     '<div className="shadow-[var(--shadow-medium)]" />',
-    '<div className="shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]" />',
+    '<div className="shadow-[inset_0_0_0_1px_var(--border-interactive),var(--shadow-base)]" />',
     '<div className="shadow-[0_0_0_2px_var(--border-state-focus)]" />', // zero blur is a ring
     '<div className="shadow-[0_0_0_0_transparent]" />',
     '<div className="shadow-[0_1px_0_0_red]" />', // a hard edge: blur 0, spread 0
@@ -1415,7 +1415,7 @@ test("DS-ELEVATION-007 stays quiet on tokens, rings, keywords and things it cann
   ]) assert.equal(elevHits("DS-ELEVATION-007", code).length, 0, code);
   for (const css of [
     ".a { box-shadow: none; }",
-    ".a { box-shadow: 0 0 0 1px var(--border-default); }",
+    ".a { box-shadow: 0 0 0 1px var(--border-interactive); }",
     ".a { box-shadow: inset 0 0 0 2px red, var(--shadow-small); }",
     ".a { --shadow-custom: 0 4px 12px red; }", // a custom property definition is not a use
     ".a { --box-shadow: 0 4px 12px red; }", // a custom property definition
@@ -1846,7 +1846,7 @@ test("DS-TOKEN-001 flags a palette step used as a value, in every form a compone
 
 test("DS-TOKEN-001 leaves aliases, definitions, comments and longer names alone", () => {
   for (const [code, file] of [
-    [":root { --bg-card: var(--white); }", "a.css"], // a token aliasing the palette
+    [":root { --bg-surface: var(--white); }", "a.css"], // a token aliasing the palette
     [":root { --blue-9: oklch(0.6 0.2 250); }", "a.css"], // the palette defining itself
     [".a { --x: var(--a, var(--blue-9)); }", "a.css"], // a fallback inside an alias
     ['className="[--accent:var(--blue-9)] bg-(--accent)"', "a.tsx"], // Tailwind arbitrary property
@@ -2998,7 +2998,7 @@ test("DS-SPLIT-005 flags a hand-built drag handle and a focusable separator that
 test("DS-SPLIT-005 passes a complete hand-built divider, a static separator and a resize cursor with no drag", () => {
   const text = [
     'export const A = () => <div role="separator" tabIndex={0} aria-valuenow={30} aria-valuemin={10} aria-valuemax={60} onKeyDown={keys} aria-label="Resize list" className="cursor-col-resize" onPointerDown={start} />;',
-    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-default)]" />;',
+    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-interactive)]" />;',
     'export const C = () => <div className="cursor-col-resize">Columns</div>;',
     'export const D = () => <div className="cursor-col-resize" onPointerDown={start} {...separatorProps} />;',
   ].join("\n");

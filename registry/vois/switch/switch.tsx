@@ -6,7 +6,7 @@
 // From the Figma Web Switch and iOS Switch sets (Selectors page):
 //   default (web): a 40 x 24 track and an 18 knob; compact: 32 x 20 and 14, both with 3px inset.
 //   native: the iOS Switch, a 52 x 32 track and a 28 knob, 2px in.
-// The track is --switch-off with a 1px --border-default inside edge, or --switch-on when on, with a
+// The track is --switch-off with a 1px --border-interactive inside edge, or --switch-on when on, with a
 // faint --border-transparent edge. The filled knob is --icon-state-resting off and --switch-oncolor on, with a small shadow. Disabled: track
 // --switch-disabled, knob --icon-state-disabled, no shadow. Focus is a 2px --border-state-focus ring
 // 2px outside the track, as in Figma. The knob slides in --motion-duration-fast. Under
@@ -42,9 +42,9 @@ const switchVariants = cva(
     "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--border-state-focus)]",
     "data-[state=checked]:not-disabled:bg-[color:var(--switch-on)]",
-    // Off and enabled: a 1px --border-default inside edge, so the track's boundary meets 3:1 on the page
+    // Off and enabled: a 1px --border-interactive inside edge, so the track's boundary meets 3:1 on the page
     // (WCAG 1.4.11). The off fill alone is about 1.1:1 on white.
-    "data-[state=unchecked]:not-disabled:shadow-[inset_0_0_0_1px_var(--border-default)]",
+    "data-[state=unchecked]:not-disabled:shadow-[inset_0_0_0_1px_var(--border-interactive)]",
     "data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_1px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_1px_var(--border-state-active)]",
     "data-[state=checked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=checked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)]",
     "aria-invalid:not-disabled:shadow-[inset_0_0_0_1px_var(--border-negative)]",
