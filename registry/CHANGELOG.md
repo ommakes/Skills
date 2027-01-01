@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Checkbox and Switch with an error:** when one is checked or on, the red edge is now a 2px ring outside it, with a 2px gap. It was inside, on the blue fill, where it hardly showed. With keyboard focus, the focus ring moves out to 6px so that both show. An empty box and a switch that is off look the same as before.
 - **Checkbox and Switch, in dark:** the on fill is a much lighter blue under the same black mark or knob. Radio, Slider, Range slider and Progress have it too, because they read `--control-on` as the checkbox does. In dark, `--control-on` and `--switch-on` now point at `--icon-accent`, the color the solid badge and the current page already have, where they were `--base-accent-solid`. Light is the same. If your app sets `--base-accent-solid` to its own brand color, check `--icon-accent` in dark too.
 - **New: chart colors.** 27 tokens, in light and dark, each pointing at a color Vois already has: eight series colors (`--chart-1` to `--chart-8`), seven steps for how much of one thing (`--chart-seq-*`), two directions from a middle (`--chart-div-*`), four statuses (`--chart-status-*`), a quiet gray (`--chart-muted`), and the grid, axis, label and surface. All of them are in Figma.
 - The series colors win over the `--chart-1` to `--chart-5` that `shadcn init` writes. If your app sets its own, set them on `:root:root` and `.dark.dark` instead. With a `vois-tokens.css` from before January 1, 2027, the five names still hold shadcn's colors.

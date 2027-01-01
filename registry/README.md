@@ -353,6 +353,8 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 | On | `--control-on`, mark `--control-oncolor` (also indeterminate) | `--switch-on` track, `--switch-oncolor` knob |
 | Disabled | `--control-disabled`, mark `--icon-state-disabled` | `--switch-disabled`, knob `--icon-state-disabled` |
 | Focus | 2px `--control-focus` (the same color as `--border-state-focus`), 2px out | 2px `--border-state-focus`, 2px out |
+| Error, empty or off | its own 2px border in `--border-negative` | its own 1px edge in `--border-negative` |
+| Error, checked or on | a 2px `--border-negative` ring, 2px out. Focus then sits 6px out, so both show | the same |
 | Other | `variant="aux"` for a strong background | The knob slides in `--motion-duration-fast` |
 
 **A nested checkbox is 18.** On its own, as a field in a form, a Checkbox is 24. Inside another component it is 18 (`DS-COMPONENT-010`). With no `size` it finds out itself inside a table, a grid, a menu or a list of options, hand-written ones too. ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup set it, and their radios are 18 to match. In a row, card or list item of your own, pass `size="compact"`. `size` always wins.

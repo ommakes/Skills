@@ -1,5 +1,12 @@
 # Figma to-do
 
+## Error edge outside a switch that is on (done in Figma, January 1, 2027)
+
+`Web Switch` and `Web Switch / Compact`, `State=Error, Selection=Selected`: the 1px `Border-Negative` stroke inside the track is now a 2px ring, 2px outside it, as `Checkbox` already had. Off is the same. The variants kept their size. Versions of Vois Core were saved before and after, and the library is not published yet.
+
+- **Open, radio:** in code, a selected radio with an error still has its red ring inside the blue. In Figma its ring is outside, but it is a square (`Radio` `8600:5312`, `Radio / Compact` `8600:5378`: the frame has no corner radius).
+- The iOS and Android switches have no error variant.
+
 ## Lighter selected fill in dark (done in Figma, January 1, 2027)
 
 `Component/Control/Control-On` and `Component/Switch/Switch-On` point at `System/Icon/Icon-Accent` in Dark (`Blue-7`, was `Base/Accent Solid`, `Blue-9`). Light is the same. Checkbox, Radio, Slider, Range Slider and the web, iOS and Android switches follow them, compact ones too. Versions of Vois Core were saved before and after, and the library is not published yet.

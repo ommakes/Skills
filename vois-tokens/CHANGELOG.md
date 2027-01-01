@@ -4,6 +4,13 @@ All notable changes to the Vois Tokens skill are documented here.
 
 ---
 
+## [1.77.0] - 2027-01-01
+
+### Changed
+- `references/components.md`: where the error edge of a checkbox and a switch goes. Empty, its own edge turns red. Checked or on, a ring outside it, with the focus ring outside that. The on track is `--switch-on`, which is the lighter accent in dark.
+
+---
+
 ## [1.76.0] - 2027-01-01
 
 ### Changed

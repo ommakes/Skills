@@ -9,7 +9,8 @@
 // The track is --switch-off with a 1px --border-interactive inside edge, or --switch-on when on, with a
 // faint --border-transparent edge. The filled knob is --icon-state-resting off and --switch-oncolor on, with a small shadow. Disabled: track
 // --switch-disabled, knob --icon-state-disabled, no shadow. Focus is a 2px --border-state-focus ring
-// 2px outside the track, as in Figma. The knob slides in --motion-duration-fast. Under
+// 2px outside the track, as in Figma. Error (aria-invalid): off, the track's own edge turns --border-negative. On, a 2px
+// --border-negative ring sits 2px outside the track, because red on the blue fill hardly shows. The knob slides in --motion-duration-fast. Under
 // reduced motion it moves at once (a toggle follows the press) and the track color still fades. The hit area
 // is at least --hit-area-min, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
 //
@@ -47,7 +48,10 @@ const switchVariants = cva(
     "data-[state=unchecked]:not-disabled:shadow-[inset_0_0_0_1px_var(--border-interactive)]",
     "data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_1px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_1px_var(--border-state-active)]",
     "data-[state=checked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=checked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)]",
-    "aria-invalid:not-disabled:shadow-[inset_0_0_0_1px_var(--border-negative)]",
+    "data-[state=unchecked]:aria-invalid:not-disabled:shadow-[inset_0_0_0_1px_var(--border-negative)]",
+    // On, with an error: the ring is outside the track. Keyboard focus moves one step further out, so both rings show.
+    "data-[state=checked]:aria-invalid:not-disabled:before:pointer-events-none data-[state=checked]:aria-invalid:not-disabled:before:absolute data-[state=checked]:aria-invalid:not-disabled:before:inset-[calc(-1*(var(--focus-ring-offset)+var(--focus-ring-width)))] data-[state=checked]:aria-invalid:not-disabled:before:rounded-full data-[state=checked]:aria-invalid:not-disabled:before:border-[length:var(--focus-ring-width)] data-[state=checked]:aria-invalid:not-disabled:before:border-[color:var(--border-negative)] data-[state=checked]:aria-invalid:not-disabled:before:content-['']",
+    "data-[state=checked]:aria-invalid:not-disabled:focus-visible:outline-offset-[calc(2*var(--focus-ring-offset)+var(--focus-ring-width))]",
     "disabled:cursor-not-allowed disabled:bg-[color:var(--switch-disabled)] disabled:shadow-[inset_0_0_0_1px_var(--border-state-disabled)]",
   ],
   {

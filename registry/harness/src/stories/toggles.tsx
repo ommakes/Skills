@@ -35,6 +35,9 @@ export const checkbox: Story = {
       <Row label="Compact and error">
         <Checkbox size="compact" aria-label="Compact checkbox" />
         <Checkbox aria-invalid="true" defaultChecked aria-label="Invalid checkbox" />
+        <Checkbox aria-invalid="true" checked="indeterminate" aria-label="Invalid mixed checkbox" />
+        <Checkbox aria-invalid="true" size="compact" defaultChecked aria-label="Invalid compact checkbox" />
+        <Checkbox aria-invalid="true" aria-label="Invalid empty checkbox" />
       </Row>
     </div>
   ),
@@ -69,6 +72,9 @@ export const switchStory: Story = {
         <Switch showIO aria-label="Show markings" />
         <Switch showIO defaultChecked aria-label="Marked on" />
         <Switch aria-invalid="true" defaultChecked aria-label="Invalid switch" />
+        <Switch aria-invalid="true" size="compact" defaultChecked aria-label="Invalid compact switch" />
+        <Switch aria-invalid="true" size="native" defaultChecked aria-label="Invalid native switch" />
+        <Switch aria-invalid="true" aria-label="Invalid off switch" />
       </Row>
     </div>
   ),

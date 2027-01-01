@@ -605,6 +605,48 @@ test("selection controls expose compact sizes and stable accessible state; Switc
   assert.match(radio, /size-\[18px\]/);
 });
 
+test("error edge: outside a filled checkbox or switch, its own edge on an empty one, and apart from the focus ring", { skip }, async () => {
+  const read = (el) => {
+    const s = getComputedStyle(el), b = getComputedStyle(el, "::before");
+    const probe = document.createElement("div");
+    probe.style.color = "var(--border-negative)";
+    el.parentElement.append(probe);
+    const red = getComputedStyle(probe).color;
+    probe.remove();
+    return { ring: b.content === "none" ? null : [b.top, b.right, b.bottom, b.left, b.borderTopWidth, b.borderTopColor === red], inside: s.boxShadow.includes(red), offset: s.outlineOffset, outline: s.outlineStyle };
+  };
+  for (const theme of ["light", "dark"]) {
+    for (const [story, role, filled, empty] of [
+      ["checkbox", "checkbox", ["Invalid checkbox", "Invalid mixed checkbox", "Invalid compact checkbox"], "Invalid empty checkbox"],
+      ["switch", "switch", ["Invalid switch", "Invalid compact switch", "Invalid native switch"], "Invalid off switch"],
+    ]) {
+      const { page } = await open(story, { theme });
+      await away(page);
+      for (const name of filled) {
+        const control = page.getByRole(role, { name, exact: true });
+        await page.waitForTimeout(250);
+        const rest = await control.evaluate(read);
+        assert.deepEqual(rest.ring, ["-4px", "-4px", "-4px", "-4px", "2px", true], `${theme}, ${name}: a 2px ring, 2px outside`);
+        assert.equal(rest.inside, false, `${theme}, ${name}: no red on the fill`);
+        await page.keyboard.press("Tab"); // so that focus() counts as keyboard focus
+        await control.focus();
+        const focused = await control.evaluate(read);
+        assert.deepEqual([focused.outline, focused.offset], ["solid", "6px"], `${theme}, ${name}: the focus ring is outside the error ring`);
+        assert.deepEqual(focused.ring, rest.ring, `${theme}, ${name}: the error ring stays`);
+        await control.blur();
+      }
+      const control = page.getByRole(role, { name: empty, exact: true });
+      await page.waitForTimeout(250);
+      const rest = await control.evaluate(read);
+      assert.deepEqual([rest.ring, rest.inside], [null, true], `${theme}, ${empty}: its own edge is red`);
+      await page.keyboard.press("Tab");
+      await control.focus();
+      assert.equal((await control.evaluate(read)).offset, "2px", `${theme}, ${empty}: focus stays 2px out`);
+      await page.close();
+    }
+  }
+});
+
 test("switches: approved dimensions, marked state and keyboard toggle", { skip }, async () => {
   for (const theme of ["light", "dark"]) {
     const { page } = await open("switch", { theme });
