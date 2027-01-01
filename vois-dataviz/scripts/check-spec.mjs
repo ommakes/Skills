@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Standalone CLI:
 //   node check-spec.mjs <spec.json>        check one chart spec (or an array of specs)
-//   node check-spec.mjs --tree <job>       list every form reachable for a job
-// Prints JSON. Exit code is 0 unless --strict is passed and a 'required' rule fails.
+//   node check-spec.mjs --tree <job> ...   the chart guide: the decision tree's branch for each job, its results and the
+//                                          gates, as text (--json for data)
+// A spec check prints JSON. Exit code is 0 unless --strict is passed and a 'required' rule fails, or --tree gets no job
+// or one it doesn't know.
 //
 // A spec is the contract an agent fills in before writing chart code. See
 // data/chart-spec.schema.json. This covers the rules with enforcement 'spec'
@@ -10,7 +12,7 @@
 
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { formIndex, loadData, resultsFrom, ruleIndex } from "./lib.mjs";
+import { formIndex, loadData, resultsFrom, ruleIndex, treeIndex } from "./lib.mjs";
 
 const BAR_FORMS = new Set(["FORM-BAR-V", "FORM-BAR-H", "FORM-BAR-GROUPED", "FORM-BAR-STACKED", "FORM-BAR-STACKED-PCT", "FORM-BAR-DIVERGING"]);
 const PART_FORMS = new Set(["FORM-PIE", "FORM-DONUT"]);
@@ -116,21 +118,93 @@ export function checkSpec(spec) {
   return { viz: spec.id || "unnamed", ok: !findings.some((f) => f.verdict === "FAIL"), findings };
 }
 
+/** What each job means, in the words of the tree's first question, so a job can be picked from the list. */
+export function jobLabels() {
+  const { tree, byId } = treeIndex();
+  const root = byId.get(tree.start);
+  return Object.entries(tree.jobs).map(([job, entry]) => [job, root.options.find((o) => o.next === entry)?.label ?? ""]);
+}
+
+/** The branch from a job's entry node, each node once, questions in the order they are asked. */
+function branch(entry) {
+  const { byId } = treeIndex();
+  const seen = new Set();
+  const questions = [];
+  const results = [];
+  const visit = (id) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const node = byId.get(id);
+    if (node.type === "result") return void results.push(node);
+    questions.push(node);
+    for (const option of node.options) visit(option.next);
+  };
+  visit(entry);
+  return { questions, results };
+}
+
+/** The chart guide for one or more jobs. A job is its name (time) or its node in the tree (CHART-Q-TIME). */
+export function guide(names) {
+  const { tree } = treeIndex();
+  const jobs = [];
+  const unknown = [];
+  for (const name of names) {
+    const wanted = name.trim();
+    const found = Object.entries(tree.jobs).find(([job, entry]) => job === wanted.toLowerCase() || entry === wanted.toUpperCase());
+    if (!found) unknown.push(name);
+    else if (!jobs.some((j) => j.job === found[0])) jobs.push({ job: found[0], ...branch(found[1]), forms: [...formsForJob(found[0])] });
+  }
+  return { jobs, unknown, gates: tree.gates };
+}
+
+function guideText({ jobs, gates }) {
+  const forms = formIndex();
+  const labels = new Map(jobLabels());
+  // GATE-AUDIENCE asks for these two, so they stand beside the form.
+  const limits = (id) => {
+    const { audience, fit } = forms.get(id);
+    const notes = [audience === "analyst" && "analysts only", fit === "rare" && "rare"].filter(Boolean);
+    return notes.length ? `${id} (${notes.join(", ")})` : id;
+  };
+  const out = [`CHART GUIDE  ${jobs.map((j) => j.job).join(", ")}`, "For each chart, answer its job's questions from the top until you reach a CHART-R result. That result is the form. Then check every gate."];
+  const shown = new Set();
+  for (const { job, questions, results } of jobs) {
+    out.push("", `${job}: ${labels.get(job)}`);
+    for (const q of questions) {
+      if (shown.has(q.id)) { out.push(`  ${q.id}  (above)`); continue; }
+      shown.add(q.id);
+      out.push(`  ${q.id}  ${q.question}`, ...q.options.map((o) => `    ${o.label} -> ${o.next}`));
+    }
+    out.push(questions.length ? "  results" : "  result (no questions: this job has only one)");
+    for (const r of results) {
+      if (shown.has(r.id)) { out.push(`    ${r.id}  (above)`); continue; }
+      shown.add(r.id);
+      const or = r.alternatives?.length ? `, or ${r.alternatives.map(limits).join(", ")}` : "";
+      out.push(`    ${r.id}  ${limits(r.form)}${or}`, `      ${r.notes} Color: ${r.color_job}. Rules: ${r.rules.join(", ")}`, `      Build: ${forms.get(r.form).recharts}`);
+    }
+  }
+  out.push("", "gates, for every chart", ...gates.map((g) => `  ${g.id}  ${g.check} Rules: ${g.rules.join(", ")}`));
+  out.push("", "next  Name the CHART-R result you reached for each chart, then go on with BUILD step 3 in vois-dataviz/SKILL.md. The text of a rule is in vois-dataviz/data/dataviz-rules.json.");
+  return out.join("\n");
+}
+
 function main(argv) {
   const args = argv.slice(2);
   const strict = args.includes("--strict");
   const rest = args.filter((a) => a !== "--strict");
-  if (rest[0] === "--tree") {
-    const forms = formsForJob(rest[1]);
-    if (!forms) {
-      console.error(`Unknown job '${rest[1]}'.`);
+  if (rest.includes("--tree")) {
+    const names = rest.filter((a) => a !== "--tree" && a !== "--json").flatMap((a) => a.split(",")).filter((a) => a.trim());
+    const result = guide(names);
+    if (!names.length || result.unknown.length) {
+      const problem = names.length ? `Unknown job: ${result.unknown.join(", ")}.` : "Name the viewer's job, or several.";
+      console.error([problem, "Usage: check-spec.mjs --tree <job> [<job> ...]", ...jobLabels().map(([job, label]) => `  ${job.padEnd(13)} ${label}`)].join("\n"));
       process.exit(1);
     }
-    console.log(JSON.stringify({ job: rest[1], forms: [...forms] }, null, 2));
+    console.log(rest.includes("--json") ? JSON.stringify({ jobs: result.jobs, gates: result.gates }, null, 2) : guideText(result));
     return;
   }
   if (!rest[0]) {
-    console.error("Usage: check-spec.mjs [--strict] <spec.json> | --tree <job>");
+    console.error("Usage: check-spec.mjs [--strict] <spec.json> | --tree <job> [<job> ...]");
     process.exit(1);
   }
   const parsed = JSON.parse(readFileSync(rest[0], "utf8"));

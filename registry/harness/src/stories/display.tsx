@@ -141,7 +141,7 @@ export const alert: Story = {
         <AlertTitle>Autopay is off</AlertTitle>
         <AlertAction><button type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></AlertAction>
       </Alert>
-      <div className="flex flex-col gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] p-[var(--space-padding-medium)] shadow-[var(--shadow-base)]">
+      <div className="flex flex-col gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)] p-[var(--space-padding-medium)] shadow-[var(--shadow-base)]">
         <Alert variant="negative" placement="top"><AlertTitle>Past due</AlertTitle></Alert>
         <p>Top and bottom strips sit flush with the container.</p>
         <Alert variant="positive" placement="bottom">
@@ -264,7 +264,7 @@ const SLIDES = ["Front", "Rear", "Left side", "Right side", "Interior"]
 function Slide({ label, index, total, tall }: { label: string; index: number; total: number; tall?: boolean }) {
   return (
     <CarouselItem aria-label={`${index + 1} of ${total}`}>
-      <div className={`flex ${tall ? "h-full" : "h-40"} items-center justify-center rounded-[var(--shape-rounded)] border border-[color:var(--border-default)] bg-[color:var(--bg-card)] text-[length:var(--font-size-medium)] text-[color:var(--text-primary)]`}>
+      <div className={`flex ${tall ? "h-full" : "h-40"} items-center justify-center rounded-[var(--shape-rounded)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] text-[length:var(--font-size-medium)] text-[color:var(--text-primary)]`}>
         {label}
       </div>
     </CarouselItem>

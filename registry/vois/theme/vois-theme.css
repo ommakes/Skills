@@ -17,14 +17,15 @@
 
   It maps every shadcn variable in vois-tokens DS-TOKEN-005. The token values
   come from the Vois MCP, or from the vois-tokens item when the MCP isn't used.
-  Charts (chart-*) and the sidebar (sidebar-*) are not mapped yet.
+  Charts need no mapping: the vois-tokens item sets chart-1 to chart-5 itself,
+  under the same names. The sidebar (sidebar-*) is not mapped yet.
 */
 :root:root,
 .dark.dark {
   /* vois-tokens DS-TOKEN-005. destructive reads negative (DS-COLOR-009); radius 8 puts shadcn's md/lg/xl on 6/8/12. */
   --background: var(--bg-background);
   --foreground: var(--text-primary);
-  --card: var(--bg-card);
+  --card: var(--bg-surface);
   --card-foreground: var(--text-primary);
   --popover: var(--elevation-surface-popup);
   --popover-foreground: var(--text-primary);

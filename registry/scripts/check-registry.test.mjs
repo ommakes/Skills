@@ -124,7 +124,7 @@ test("css: each variable must point at exactly the token its rule names", () => 
   assert.equal(SHADCN_VARS.size, 32);
   assert.match(css(block("--ring: var(--base-negative);")).join(), /must be exactly var\(--border-state-focus\) \(DS-TOKEN-005\)/);
   assert.match(css(block("--destructive: var(--base-positive);")).join(), /must be exactly var\(--base-negative\) \(DS-TOKEN-005\)/);
-  for (const value of ["oklch(0.58 0.22 27)", "#ff0000", "var(--base-negative, red)", "var( --base-negative )", "calc(var(--base-negative))", "var(--base-negative) var(--border-default)", "var(--Base-Negative)", ""]) {
+  for (const value of ["oklch(0.58 0.22 27)", "#ff0000", "var(--base-negative, red)", "var( --base-negative )", "calc(var(--base-negative))", "var(--base-negative) var(--border-interactive)", "var(--Base-Negative)", ""]) {
     assert.ok(css(block(`--destructive: ${value};`)).length, value);
   }
 });
@@ -369,7 +369,7 @@ test("tableProblems: MAPPINGS and the table must agree both ways", () => {
   assert.deepEqual(tableProblems({ ring: "--border-state-focus" }, m), []);
   assert.match(tableProblems({ ring: "--other" }, m).join(), /MAPPINGS\.ring: --border-state-focus, but the DS-TOKEN-005 table says --other/);
   assert.match(tableProblems({}, m).join(), /MAPPINGS\.ring: not in the DS-TOKEN-005 table/);
-  assert.match(tableProblems({ ring: "--border-state-focus", card: "--bg-card" }, m).join(), /DS-TOKEN-005 maps card, but MAPPINGS does not/);
+  assert.match(tableProblems({ ring: "--border-state-focus", card: "--bg-surface" }, m).join(), /DS-TOKEN-005 maps card, but MAPPINGS does not/);
 });
 
 test("definedTokens reads declarations, not uses", () => {
@@ -382,7 +382,7 @@ test("whole registry: a theme that drops a mapping fails", () => {
 });
 
 test("whole registry: a stale token file fails", () => {
-  const out = withCopy((r) => { const p = join(r, TOKENS_FILE); writeFileSync(p, readFileSync(p, "utf8").replace("--bg-card: var(--white);", "--bg-card: var(--black);")); });
+  const out = withCopy((r) => { const p = join(r, TOKENS_FILE); writeFileSync(p, readFileSync(p, "utf8").replace("--bg-surface: var(--white);", "--bg-surface: var(--black);")); });
   assert.match(out.join("\n"), /vois\/tokens\/vois-tokens\.css: not what build-tokens\.mjs writes/);
 });
 
@@ -434,6 +434,14 @@ test("token reads: names compare exactly, never by prefix or case", () => {
   assert.equal(refs('h-[var(--Size-36)]').length, 1, "case");
   assert.equal(refs('h-[var(--size-3)]').length, 1, "a prefix of a real token");
   assert.equal(refs('h-[var(--size-360)]').length, 1, "a real token as a prefix");
+});
+
+test("token reads: a property the app sets passes only with a fallback", () => {
+  assert.deepEqual(refs("top-[var(--app-header-h,0px)]"), []);
+  assert.deepEqual(refs("top-[var( --app-header-h , 0px )]"), []);
+  for (const t of ["top-[var(--app-header-h)]", "top-(--app-header-h)", "top-[var(--app-header-h,)]", "top-[var(--app-header,0px)]", "top-[var(--app-header-h,0px)] mt-[var(--app-header-h)]"]) {
+    assert.equal(refs(t).length, 1, t);
+  }
 });
 
 test("token reads: a fallback does not excuse a missing token", () => {
@@ -564,10 +572,10 @@ test("token reads: Radix runtime properties pass by exact prefix, lookalikes fai
 
 test("shadcn popover maps to the popup fill, so a stock popover, menu or select list matches the Vois menus", () => {
   assert.equal(MAPPINGS.popover.token, "--elevation-surface-popup");
-  assert.equal(MAPPINGS.card.token, "--bg-card", "the card keeps the card fill");
+  assert.equal(MAPPINGS.card.token, "--bg-surface", "the card keeps the card fill");
   const theme = readFileSync(join(repo, "registry", "vois", "theme", "vois-theme.css"), "utf8");
   assert.match(theme, /--popover:\s*var\(--elevation-surface-popup\);/);
-  assert.doesNotMatch(theme, /--popover:\s*var\(--bg-card\)/);
+  assert.doesNotMatch(theme, /--popover:\s*var\(--bg-surface\)/);
   // The token the theme points at is generated, in light and in dark.
   const tokens = readFileSync(join(repo, "registry", TOKENS_FILE), "utf8");
   assert.equal((tokens.match(/--elevation-surface-popup:/g) || []).length, 2, "defined once in :root and once in .dark");
@@ -595,8 +603,10 @@ test("glass: every component copy of a tier equals lib/glass.ts, and none import
     assert.equal(m[1], tiers[tier], `${file}: ${name} differs from glass.${tier} in lib/glass.ts`);
     assert.doesNotMatch(src, /from\s+["']@\/lib\/glass["']/, `${file} must not import lib/glass: the item would need vois-glass installed`);
   }
-  for (const t of Object.values(tiers)) {
-    assert.match(t, /^border-\[color:var\(--border-default\)\] bg-\[color:var\(--elevation-surface-/, "the fallback starts opaque, with a visible edge");
+  for (const [tier, t] of Object.entries(tiers)) {
+    // Subtle is for controls. Standard and strong are menu and dialog surfaces, so they take the quiet edge.
+    assert.ok(t.startsWith(`border-[color:var(--border-${tier === "subtle" ? "interactive" : "pretty"})] `), `glass.${tier} starts with its edge`);
+    assert.match(t, /^border-\[color:var\(--border-(?:interactive|pretty)\)\] bg-\[color:var\(--elevation-surface-/, "the fallback starts opaque, with a visible edge");
     assert.match(t, /\[@media\(prefers-reduced-transparency:reduce\)\]:backdrop-filter-none/, "no blur under reduced transparency");
   }
 });
@@ -699,7 +709,7 @@ test("dependencies: an import nothing installs fails, and a commented one does n
 
 test("dependencies: a lib file that reads a token in a Tailwind class needs the tokens and theme", () => {
   const lib = (deps) => [{ name: "a", type: "registry:lib", files: [{ path: "vois/a.ts", target: "lib/a.ts" }], registryDependencies: deps }];
-  for (const line of ['export const c = "bg-(--bg-card)"', 'export const c = "rounded-(length:--radius)"', 'export const c = "var( --bg-card )"']) {
+  for (const line of ['export const c = "bg-(--bg-surface)"', 'export const c = "rounded-(length:--radius)"', 'export const c = "var( --bg-surface )"']) {
     const dir = depDir({ "vois/a.ts": line + "\n" });
     try {
       assert.equal(dependencyProblems(dir, lib(undefined)).length, 1, line);

@@ -54,7 +54,7 @@ Choose one option from a few, with every option in view and one tab stop for the
 - **BHV-RADIO-GROUP-011** `native` The checked value is submitted under the group's name, and a required group blocks submit until there is a choice.
 - **BHV-RADIO-GROUP-012** `differs` A form reset returns the group to its starting value. After a reset the visible choice stays as it was. Control the value and reset it in the form's onReset.
 - **BHV-RADIO-GROUP-014** `native` Checking an option grows its ring smoothly, or at once under reduced motion. (DS-ANIMATION-004)
-- **BHV-RADIO-GROUP-021** `supply` An invalid option keeps its selected indication and receives an error boundary; provide readable error text. Pass aria-invalid on the affected item; keep the group error associated. (DS-A11Y-004, DS-A11Y-017)
+- **BHV-RADIO-GROUP-021** `supply` An invalid option keeps its selected indication and receives an error boundary, except while it has keyboard focus; provide readable error text. Pass aria-invalid on the affected item; keep the group error associated. Unselected, its own ring turns red. Selected, a 2px ring sits outside it. (DS-A11Y-004, DS-A11Y-017)
 
 ## Accessibility
 

@@ -8,7 +8,7 @@
 //
 // From the Figma Dropdown Menu (Selectors page, 6609:8499) and Menu Item (2812:5192) sets, the same list as the
 // Vois Select:
-//   Surface: --elevation-surface-popup (the same white as --bg-card in light, the lightest step in dark, so a menu over a Dialog shows against it), a 1px --border-pretty edge, --shape-rounded corners, --shadow-medium, 8 padding, on
+//   Surface: --elevation-surface-popup (the same white as --bg-surface in light, the lightest step in dark, so a menu over a Dialog shows against it), a 1px --border-pretty edge, --shape-rounded corners, --shadow-medium, 8 padding, on
 //     --z-dropdown. It fades and grows from the trigger in --motion-duration-fast, and fades out in
 //     --motion-duration-instant; under reduced motion it only fades, in place, on the same tokens.
 //   Item: 40 tall (size="sm" is 32), 12 padding on the left and 8 on the right, 8 between parts, --shape-subtle
@@ -93,7 +93,7 @@ const surface = [
 // from the vois-glass item (lib/glass.ts), copied here so the menu installs without it; check-registry.test.mjs keeps
 // the two equal.
 type Material = "solid" | "glass"
-const GLASS_STANDARD = "border-[color:var(--border-default)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_1px_0_var(--glass-highlight-standard),var(--glass-shadow-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:border-[color:var(--glass-stroke-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:bg-[color:var(--glass-tint-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-blur-[var(--glass-blur-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-saturate-[1.6] [@media(prefers-reduced-transparency:reduce)]:border-[color:var(--border-default)] [@media(prefers-reduced-transparency:reduce)]:bg-[color:var(--elevation-surface-popup)] [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+const GLASS_STANDARD = "border-[color:var(--border-pretty)] bg-[color:var(--elevation-surface-popup)] shadow-[inset_0_1px_0_var(--glass-highlight-standard),var(--glass-shadow-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:border-[color:var(--glass-stroke-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:bg-[color:var(--glass-tint-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-blur-[var(--glass-blur-standard)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-saturate-[1.6] [@media(prefers-reduced-transparency:reduce)]:border-[color:var(--border-pretty)] [@media(prefers-reduced-transparency:reduce)]:bg-[color:var(--elevation-surface-popup)] [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
 const fill = (material: Material) =>
   material === "glass"
     ? GLASS_STANDARD

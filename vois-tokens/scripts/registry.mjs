@@ -190,7 +190,10 @@ export const RULES = [
     fixHint: "Use a color token (e.g. var(--color-*) or the Tailwind token class) instead of a literal hex value.",
     check({ content, lines }) {
       const findings = [];
-      for (const raw of scanRegex(content, lines, /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, "Hardcoded hex color — use a color token.")) {
+      // An attribute selector such as [stroke='#ccc'] looks for a color, it doesn't set one. shadcn's chart.tsx finds
+      // Recharts' own grays that way, to put a token over them. Blanked at the same length, so lines still match.
+      const code = content.replace(/(\[[\w-]+[~|^$*]?=(\\?["']?))(#[0-9a-fA-F]{3,8})(?=\2(?: ?[is])?\])/g, (all, before, quote, hex) => before + " ".repeat(hex.length));
+      for (const raw of scanRegex(code, lines, /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, "Hardcoded hex color — use a color token.")) {
         // Skip token *definitions* themselves (custom property declarations: --color-x: #fff;)
         if (/^\s*--[\w-]+\s*:/.test(lines[raw.line - 1] || "")) continue;
         findings.push(raw);
@@ -764,7 +767,7 @@ export const RULES = [
     title: "Raw shadow with blur instead of a tier token",
     severity: "quality",
     extensions: ALL_EXT,
-    fixHint: "Use a tier token, var(--shadow-base) to var(--shadow-xlarge). A zero-blur ring such as 0 0 0 1px var(--border-default) is fine.",
+    fixHint: "Use a tier token, var(--shadow-base) to var(--shadow-xlarge). A zero-blur ring such as 0 0 0 1px var(--border-interactive) is fine.",
     check: rawShadow,
   },
   {

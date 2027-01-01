@@ -6,7 +6,7 @@
 // not proof the rule is met. Known gaps are listed in references/hooks.md and pinned by tests in detect.test.mjs.
 //
 // What counts as a raw shadow (007): a layer whose blur is above 0. A zero-blur layer is an edge or a ring
-// (`0 0 0 1px var(--border-default)`, `inset 0 0 0 2px red`), not elevation, so it is allowed. A layer with no third
+// (`0 0 0 1px var(--border-interactive)`, `inset 0 0 0 2px red`), not elevation, so it is allowed. A layer with no third
 // length ("none", a lone var(...), x and y only) or whose blur is a var(...) or calc(...) is not read.
 
 import { finding, isCssFile, uncomment } from "./check-utils.mjs";

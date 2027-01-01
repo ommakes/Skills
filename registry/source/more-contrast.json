@@ -2,6 +2,6 @@
   "format": 1,
   "about": "Stronger light functional boundaries when prefers-contrast: more. Dark retains its own accessible default.",
   "light": {
-    "--border-default": "=--gray-7"
+    "--border-interactive": "=--gray-7"
   }
 }

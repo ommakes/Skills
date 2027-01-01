@@ -104,7 +104,9 @@ const DETECTORS = [
     id: "hardcoded-chart-color", ruleId: "DV-COLOR-001",
     run({ content }) {
       const hits = [];
-      const re = /\b(stroke|fill|color|stopColor|backgroundColor)\s*[=:]\s*\{?\s*["'`](#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\))["'`]/g;
+      // Not [stroke='#ccc']: an attribute selector looks for a color. shadcn's and Vois's chart.tsx put tokens over
+      // Recharts' own grays that way.
+      const re = /(?<!\[)\b(stroke|fill|color|stopColor|backgroundColor)\s*[=:]\s*\{?\s*["'`](#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\))["'`]/g;
       for (const m of content.matchAll(re)) {
         hits.push({ index: m.index, message: `Literal color ${m[2]} in chart code. Use a chart token such as var(--chart-1) from the chart config.` });
       }

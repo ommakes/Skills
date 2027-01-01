@@ -15,9 +15,10 @@
 // - disabled: the inner input is disabled.
 // - prefill: InputGroupInput takes `prefill`, as the Input does.
 // - filled: the inner input has a value, so its placeholder is not showing (InputGroupInput always sets one).
-// Which state wins, as in the Input: disabled, then error, then focus, then prefill, then hover, then filled. Prefill
-// and error exclude the states above them with :not(:has()), and error's rule outranks focus on
-// specificity, so the result never depends on how Tailwind sorts the rules. All of them beat hover.
+// Which state wins, as in the Input: disabled, then focus, then error, then prefill, then hover, then filled. Prefill
+// and error exclude the states above them with :not(:has()), so the result never depends on how Tailwind sorts
+// the rules. All of them beat hover. So error and focus never show together: while the input has focus the red goes
+// away, and it comes back when focus leaves.
 //
 // Heights follow the Input (vois-tokens DS-COMPONENT-007): default 36 (--size-field-web), native 48
 // (--size-field-native), compact 32 (--size-field-compact, only inline in a table or a dense row).
@@ -68,13 +69,12 @@ const inputGroupVariants = cva(
     "relative flex items-center gap-[var(--space-8)]",
     // Filled: a white box, as in the Input. It skips a disabled or focused input, so those rules never compete with it.
     "[&:has([data-slot=input-group-control][placeholder]:not(:placeholder-shown,:disabled,:focus-visible))]:bg-[color:var(--input-active)]",
-    // Focus: the 1px edge takes the active color and a ring (an outline) sits 2px outside it. A focused invalid field
-    // keeps its red edge and shows the ring as well.
+    // Focus: the 1px edge takes the active color and a ring (an outline) sits 2px outside it, also on an invalid field.
     "[&:has([data-slot=input-group-control]:focus-visible)]:outline-[length:var(--focus-ring-width)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-offset-[var(--focus-ring-offset)] [&:has([data-slot=input-group-control]:focus-visible)]:outline-[color:var(--border-state-focus)] [&:has([data-slot=input-group-control]:focus-visible)]:border-[color:var(--border-state-active)] [&:has([data-slot=input-group-control]:focus-visible)]:bg-[color:var(--input-focus)]",
     // Prefill: loses to disabled, error and focus.
     "[&:has([data-slot=input-group-control][data-prefill=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true],[data-slot=input-group-control]:focus-visible))]:border-[color:var(--border-info)] [&:has([data-slot=input-group-control][data-prefill=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true],[data-slot=input-group-control]:focus-visible))]:bg-[color:var(--input-prefill)]",
-    // Error: loses only to disabled. Focused with an error keeps the red border, with a red inner ring.
-    "[&:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled))]:border-[color:var(--border-negative)] [&:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled))]:bg-[color:var(--input-negative)]",
+    // Error: loses to disabled and focus.
+    "[&:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control]:focus-visible))]:border-[color:var(--border-negative)] [&:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control]:focus-visible))]:bg-[color:var(--input-negative)]",
     // Disabled wins over everything.
     "[&:has([data-slot=input-group-control]:disabled)]:cursor-not-allowed [&:has([data-slot=input-group-control]:disabled)]:border-[color:var(--border-state-disabled)] [&:has([data-slot=input-group-control]:disabled)]:bg-[color:var(--input-disabled)]",
     // A segment at an edge (Inline Input Button, URL prefix) sits flush with the border: no padding there.
@@ -113,8 +113,8 @@ const inputGroupAddonVariants = cva(
     "flex shrink-0 items-center gap-[var(--space-8)] self-stretch select-none",
     "text-[color:var(--icon-state-resting)] [&>svg]:pointer-events-none [&>svg:not([class*='size-'])]:size-[var(--size-20)]",
     // Icon color per state, mirrored from the inner input like the box. Mutually exclusive, so order is moot.
-    "[[data-slot=input-group]:is(:hover,:has([data-slot=input-group-control]:focus-visible),:has([data-slot=input-group-control][data-prefill=true])):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true]))_&]:text-[color:var(--icon-primary)]",
-    "[[data-slot=input-group]:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled))_&]:text-[color:var(--icon-negative)]",
+    "[[data-slot=input-group]:is(:hover,:has([data-slot=input-group-control]:focus-visible),:has([data-slot=input-group-control][data-prefill=true])):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control][aria-invalid=true]:not(:focus-visible)))_&]:text-[color:var(--icon-primary)]",
+    "[[data-slot=input-group]:has([data-slot=input-group-control][aria-invalid=true]):not(:has([data-slot=input-group-control]:disabled,[data-slot=input-group-control]:focus-visible))_&]:text-[color:var(--icon-negative)]",
     "[[data-slot=input-group]:has([data-slot=input-group-control]:disabled)_&]:text-[color:var(--icon-state-disabled)]",
   ],
   {
@@ -226,7 +226,7 @@ function InputGroupInput({ className, prefill = false, type, placeholder, ...pro
         "text-[color:var(--text-primary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] placeholder:text-[color:var(--text-state-instruction)]",
         // The browser's own clear button on type="search" would sit beside the Figma clear button.
         "[&::-webkit-search-cancel-button]:appearance-none",
-        "aria-invalid:not-disabled:text-[color:var(--text-negative)] disabled:cursor-not-allowed disabled:text-[color:var(--text-state-disabled)]",
+        "aria-invalid:not-[:disabled,:focus-visible]:text-[color:var(--text-negative)] disabled:cursor-not-allowed disabled:text-[color:var(--text-state-disabled)]",
         className
       )}
       {...props}

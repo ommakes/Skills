@@ -70,7 +70,7 @@
     {
       "id": "BHV-COLOR-PICKER-003",
       "group": "interaction",
-      "text": "The hex takes 3, 4, 6 or 8 digits, with or without the #. Other text shows the error state, changes nothing and goes when you leave the field.",
+      "text": "The hex takes 3, 4, 6 or 8 digits, with or without the #. Other text marks the box invalid, changes nothing and goes when you leave the field. The box has focus while you type, so it shows no red.",
       "support": "native",
       "evidence": "registry/vois/color-picker/color-picker.tsx: parseHex and the draft state",
       "rules": []

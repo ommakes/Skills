@@ -3,6 +3,7 @@ import { DataTable, MiddleTruncate, type DataColumn, type DataSort } from "@/com
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerBody } from "@/components/ui/drawer"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu"
@@ -42,6 +43,8 @@ function Members() {
   const [state, simulate] = React.useState("")
   const [few, trim] = React.useState(false)
   const [striped, stripe] = React.useState(true)
+  const [detailed, detail] = React.useState(false)
+  const [boxed, box] = React.useState(false)
   const [open, show] = React.useState<Member | null>(null)
   const [query, search] = React.useState("")
   const [status, filter] = React.useState("")
@@ -60,6 +63,7 @@ function Members() {
   const clear = () => { filter(""); turn(1) }
   const applied = status ? [{ id: "status", label: "Status: " + status, onRemove: clear }] : []
   const rows = state === "loading" || state === "error" ? [] : matches.slice((page - 1) * pageSize, page * pageSize)
+  const inCard = (table: React.ReactNode) => boxed ? <Card><CardHeader><CardTitle>Members</CardTitle></CardHeader>{table}</Card> : table
   return (
     <div className="min-w-0 w-full">
       <div className="mb-4 flex flex-wrap items-center gap-4">
@@ -80,12 +84,14 @@ function Members() {
         <button type="button" aria-pressed={relaxed} onClick={() => expand(!relaxed)}>Relaxed rows</button>
         <button type="button" aria-pressed={few} onClick={() => trim(!few)}>Four columns</button>
         <button type="button" aria-pressed={striped} onClick={() => stripe(!striped)}>Stripes</button>
+        <button type="button" aria-pressed={detailed} onClick={() => detail(!detailed)}>Row details</button>
+        <button type="button" aria-pressed={boxed} onClick={() => box(!boxed)}>In a card</button>
         <select aria-label="Demo state" value={state} onChange={e => simulate(e.target.value)}>
           <option value="">Ready</option><option value="loading">Loading</option><option value="updating">Updating</option><option value="error">Load error</option>
         </select>
       </div>
       <div className="mb-4 sm:hidden empty:hidden">{applied.length > 0 && <FilterChips applied={applied} onClear={clear} />}</div>
-      <DataTable label="Members" density={relaxed ? "relaxed" : "compact"} striped={striped}
+      {inCard(<DataTable label="Members" density={relaxed ? "relaxed" : "compact"} striped={striped}
         rows={rows}
         allRows={members}
         sort={sort} onSortChange={next => { setSort(next); turn(1) }}
@@ -93,6 +99,8 @@ function Members() {
         error={state === "error" ? { message: "The members did not load. The server did not answer.", onRetry: () => simulate("") } : undefined}
         pagination={{ page, pageSize, total: state === "loading" ? 0 : matches.length, onPageChange: turn, onPageSizeChange: size => { resize(size); turn(1) } }}
         onRowOpen={show} openId={open?.email}
+        // A few facts, not the record: the drawer has that. A starter plan has nothing more to say.
+        expanded={detailed ? m => m.plan === "Starter" ? null : <p>{m.visits} visits this year. Renews Dec {m.renewal}, 2026.</p> : undefined}
         empty="No members match. Clear the search or the status filter."
         rowId={m => m.email} rowLabel={m => m.name}
         columns={([
@@ -113,7 +121,7 @@ function Members() {
             <p className="[font-weight:var(--font-weight-semi-bold)] text-[color:var(--text-primary)]">{m.plan}</p>
             <p>{m.plan === "Pro monthly" ? "Billed each month." : "Billed once a year."} Renews Dec {m.renewal}, 2026.</p>
           </> },
-          { id: "email", label: "Email", cell: m => m.email, minWidth: 140 },
+          { id: "email", label: "Email", cell: m => m.email, minWidth: 120 },
           { id: "visits", label: "Visits", align: "end", cell: m => String(m.visits), compare: compare.visits, minWidth: 80 },
           { id: "renewal", label: "Renewal", compare: compare.renewal, cell: m => "Dec " + m.renewal + ", 2026", minWidth: 120 },
         ] satisfies DataColumn<Member>[]).filter(column => !few || ["member", "status", "plan", "visits"].includes(column.id))
@@ -139,7 +147,7 @@ function Members() {
           <button type="button" onClick={() => copy(list.map(m => m.email).join(", "))}>Copy emails</button>
           <a download="members.json" href={"data:application/json," + encodeURIComponent(JSON.stringify(list))}>Export</a>
         </>}
-      />
+      />)}
       <p role="status">{message}</p>
       {/* The record shows every value in full, for anyone who cannot hover a cut one [PATH-B-ROW-OPEN]. */}
       <Drawer direction="right" open={!!open} onOpenChange={next => { if (!next) show(null) }}>
@@ -155,4 +163,4 @@ function Members() {
   )
 }
 
-export const dataTable: Story = { title: "Data table", items: ["vois-data-table", "vois-filters", "vois-radio-group"], render: () => <Members /> }
+export const dataTable: Story = { title: "Data table", items: ["vois-data-table", "vois-card", "vois-filters", "vois-radio-group"], render: () => <Members /> }

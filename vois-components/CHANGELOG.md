@@ -6,6 +6,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.96.0] - 2027-01-01
+
+### Changed
+- **Error or focus, never both** (`DS-A11Y-018` in `vois-tokens`). The cards for InputGroup, InputOTP, Input, Textarea, NumberField, Select, Checkbox, RadioGroup, Switch, ChoiceList, ChoiceCard and ColorPicker say that a control in error shows the focus look while it has focus, and that the error look comes back when focus leaves. InputGroup's order is now disabled, focus, error, prefill, hover.
+
+---
+
+## [1.95.0] - 2027-01-01
+
+### Changed
+- The `Chart` card and its lookup entry use the new chart colors, `--chart-1` to `--chart-8` and `--chart-muted`. They said Vois had none.
+
+---
+
+## [1.94.0] - 2027-01-01
+
+### Changed
+- The `Table` and `DataTable` cards cover the frame, the table inside a Card, and the new row heights. The `DataTable` card adds `expanded`, for more about a row under it, and says to keep the full record in a drawer.
+
+## [1.93.0] - 2026-12-31
+
+### Changed
+- Separator and Stepper cards: a meaningful separator, and the line to a step that isn't done, are `--border-subtle`. They were the strong gray of a control. The Separator card says to pair the line with a heading or space.
+- The cards and references use the new token names, `--border-interactive` (was `--border-default`) and `--bg-surface` (was `--bg-card`).
+
+---
+
+## [1.92.0] - 2026-12-31
+
+### Added
+- `Table` and `Chart` have registry items (`vois-table`, `vois-chart`) and behavior cards. The lookup finds both, and `JOB-DISPLAY-DATA` and `JOB-VISUALIZE-DATA` name them. Before, both had only a shadcn source, so an agent built its own.
+- `LOOKALIKE-015` (a hand-built table) and `LOOKALIKE-016` (a hand-drawn or bare Recharts chart).
+
+### Changed
+- The `DataTable` card says when to use `Table` instead by row count, bulk actions, row actions and paging. It no longer says `Table` can't sort.
+- The `Table` and `DataTable` cards say that numbers are in the mono font, what turns it on, and where the font comes from. The `Segmented control` card has the new soft edge, its contrast, and when to ask for the stronger one.
+- The `Checkbox` card says when the box is 18px and when it is 24px (`DS-COMPONENT-010`), and the lookup returns that rule for a checkbox. The `Table` and `DataTable` cards say the same for theirs.
+
+---
+
 ## [1.91.0] - 2026-12-31
 
 ### Changed

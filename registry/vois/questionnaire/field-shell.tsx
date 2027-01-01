@@ -14,7 +14,7 @@ interface FieldShellProps extends React.FieldsetHTMLAttributes<HTMLFieldSetEleme
 
 // One answer row: 56px tall, the whole row is the target. The selected row takes the active border and hover fill.
 export const rowSurface =
-  "rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)] text-[length:var(--font-size-small)] text-[color:var(--text-primary)]";
+  "rounded-[var(--radius-small-container)] border border-[color:var(--border-interactive)] bg-[color:var(--bg-default)] text-[length:var(--font-size-small)] text-[color:var(--text-primary)]";
 export const rowClasses = [
   "flex min-h-14 cursor-pointer items-center gap-[var(--space-12)] px-[var(--space-16)] py-[var(--space-12)] transition-colors hover:bg-[color:var(--bg-hover)]",
   rowSurface,

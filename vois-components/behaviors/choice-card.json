@@ -101,7 +101,7 @@
     {
       "id": "BHV-CHOICE-CARD-007",
       "group": "state",
-      "text": "An invalid group gives every enabled card a negative edge, 2px when checked.",
+      "text": "An invalid group gives every enabled card a negative edge, 2px when checked. The focus edge replaces it on the card whose control has keyboard focus.",
       "support": "native",
       "evidence": "registry/vois/choice-card/choice-card.tsx: state invalid uses --border-negative, and a checked invalid card adds the 2px edge",
       "rules": []

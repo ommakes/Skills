@@ -11,7 +11,9 @@
 //   Hover: --select-hover, label --text-state-hover. Pressed: --select-pressed, label --text-state-hover.
 //   Active (checked): --select-soft-active with a 2px --border-accent inside edge, label --text-state-hover.
 //   Negative (`invalid` on the group): --select-negative, label --text-negative, and the unchecked
-//     control's edge turns --border-negative (the checkbox also fills with --bg-negative).
+//     control's edge turns --border-negative (the checkbox also fills with --bg-negative). Error or focus,
+//     never both: the row whose control has keyboard focus looks like a normal default row, with the
+//     control's focus ring. It turns red again when focus leaves.
 //   Disabled: no fill, label and description --text-state-disabled, the control's own disabled look.
 //   `variant="aux"`: the Figma Hover-Aux and Active-Aux rows. Hover and checked fill with --select-aux,
 //     label --text-auxiliary, the control turns --control-oncolor (the checkbox mark --control-aux), and
@@ -24,7 +26,8 @@
 // Which state wins: disabled, then negative, then checked, then pressed, then hover, then resting. The
 // state is worked out in React from the group's value and written to the row as data-state,
 // data-disabled and data-invalid; each state picks one set of classes, and hover and pressed classes
-// exist only on the resting row, so no two states compete in CSS.
+// exist only on the resting row. The negative classes sit on top of the resting or checked ones and skip
+// the row whose control has keyboard focus.
 //
 // Use ChoiceRadioGroup for one choice among options that each need a line of explanation, and
 // ChoiceCheckboxGroup for several (vois-components JOB-BINARY-PREFERENCE, and instead of hand-built
@@ -163,10 +166,11 @@ type ChoiceControlProps = {
 function ChoiceControl({ ctx, value, checked, disabled, labelId, descriptionId, className }: ChoiceControlProps) {
   const a11y = { "aria-labelledby": labelId, "aria-describedby": descriptionId }
   if (ctx.kind === "radio") {
-    return <RadioGroupItem data-choice-control="" value={value} disabled={disabled} className={className} {...a11y} />
+    return <RadioGroupItem size="compact" data-choice-control="" value={value} disabled={disabled} className={className} {...a11y} />
   }
   return (
     <Checkbox
+      size="compact"
       data-choice-control=""
       name={ctx.name}
       value={value}
@@ -183,9 +187,13 @@ function ChoiceControl({ ctx, value, checked, disabled, labelId, descriptionId, 
 // Negative styling for enabled controls in an invalid group (Figma Negative rows).
 function negativeControlClass(kind: "radio" | "checkbox") {
   return kind === "radio"
-    ? "shadow-[inset_0_0_0_3px_var(--border-negative)] data-[state=checked]:shadow-[inset_0_0_0_8px_var(--icon-negative)]"
-    : "shadow-[inset_0_0_0_2px_var(--border-negative)] bg-[color:var(--bg-negative)]"
+    ? "not-focus-visible:data-[state=unchecked]:shadow-[inset_0_0_0_3px_var(--border-negative)] not-focus-visible:data-[state=checked]:shadow-[inset_0_0_0_6px_var(--icon-negative)]"
+    : "not-focus-visible:bg-[color:var(--bg-negative)]" // its red edge comes from the Checkbox itself (aria-invalid)
 }
+
+// The negative row, over the resting or checked row. It skips the row whose control has keyboard focus.
+const negativeRowClass =
+  "not-has-[[data-choice-control]:focus-visible]:bg-[color:var(--select-negative)] not-has-[[data-choice-control]:focus-visible]:text-[color:var(--text-negative)] not-has-[[data-choice-control]:focus-visible]:before:hidden"
 
 const choiceRowVariants = cva(
   [
@@ -199,7 +207,6 @@ const choiceRowVariants = cva(
           "cursor-pointer bg-[color:var(--select-resting)] text-[color:var(--text-state-resting)] active:bg-[color:var(--select-pressed)] active:text-[color:var(--text-state-hover)]",
         checked:
           "cursor-pointer bg-[color:var(--select-soft-active)] text-[color:var(--text-state-hover)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border-2 before:border-[color:var(--border-accent)]",
-        invalid: "cursor-pointer bg-[color:var(--select-negative)] text-[color:var(--text-negative)]",
         disabled: "cursor-not-allowed bg-transparent text-[color:var(--text-state-disabled)]",
       },
       variant: { default: "", aux: "" },
@@ -217,7 +224,7 @@ const choiceRowVariants = cva(
 // control keeps its disabled look: the control's own disabled: and :not(:disabled) rules win in CSS.
 function auxControlClass(kind: "radio" | "checkbox", checked: boolean) {
   if (kind === "radio") {
-    return checked ? "data-[state=checked]:shadow-[inset_0_0_0_8px_var(--control-oncolor)]" : "group-hover/choice:shadow-[inset_0_0_0_3px_var(--control-oncolor)]"
+    return checked ? "data-[state=checked]:shadow-[inset_0_0_0_6px_var(--control-oncolor)]" : "group-hover/choice:shadow-[inset_0_0_0_3px_var(--control-oncolor)]"
   }
   return checked
     ? "data-[state=checked]:not-disabled:bg-[color:var(--control-oncolor)] text-[color:var(--control-aux)]"
@@ -238,19 +245,21 @@ function ChoiceListItem({
   disabled?: boolean
 }) {
   const { ctx, checked, disabled, state } = useChoiceItem(value, itemDisabled)
+  const invalid = state === "invalid"
+  // An invalid row is a default row under its red, also in an aux group.
+  const variant = invalid ? "default" : ctx.variant
   const id = React.useId()
   const labelId = `${id}-label`
   const descriptionId = description ? `${id}-description` : undefined
-  const controlClass =
-    state === "invalid" ? negativeControlClass(ctx.kind) : ctx.variant === "aux" ? auxControlClass(ctx.kind, checked) : undefined
+  const controlClass = invalid ? negativeControlClass(ctx.kind) : variant === "aux" ? auxControlClass(ctx.kind, checked) : undefined
   return (
     <label
       data-slot="choice-list-item"
       data-state={checked ? "checked" : "unchecked"}
       data-disabled={disabled ? "" : undefined}
       data-invalid={ctx.invalid ? "" : undefined}
-      data-variant={ctx.variant}
-      className={cn(choiceRowVariants({ state, variant: ctx.variant }), className)}
+      data-variant={variant}
+      className={cn(choiceRowVariants({ state: !invalid ? state : checked ? "checked" : "resting", variant }), invalid && negativeRowClass, className)}
       {...props}
     >
       <span className="flex size-[var(--size-32)] shrink-0 items-center justify-center">

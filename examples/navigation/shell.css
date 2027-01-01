@@ -7,7 +7,7 @@ button,a{display:inline-flex;align-items:center;justify-content:center;min-block
 :is(button,a):hover{background-color:var(--bg-hover)}
 :is(button,a):active{background-color:var(--bg-pressed)}
 :focus-visible{outline:2px solid var(--border-state-focus);outline-offset:-2px}
-.skip{position:fixed;top:-100px;z-index:8;background:var(--bg-card);padding:0 16px}.skip:focus{top:0}
+.skip{position:fixed;top:-100px;z-index:8;background:var(--bg-surface);padding:0 16px}.skip:focus{top:0}
 svg{width:var(--size-20);height:var(--size-20);flex:none}
 h1,h2,h3,p{margin:0}h1{font-size:var(--font-size-medium);flex:1}h2{font-size:var(--font-size-large);letter-spacing:-.025em}h3{font-size:var(--font-size-small)}
 #app{height:100dvh;display:flex;overflow:hidden}
@@ -40,13 +40,13 @@ small,time,.muted{display:block;color:var(--text-subtle);font-size:var(--font-si
 #lines{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--grid-gutter);pointer-events:none;z-index:1}
 #lines i{background:var(--base-accent-solid);opacity:.10}
 #lines output{position:absolute;bottom:16px;inset-inline-start:var(--grid-margin);padding:8px 12px;border-radius:6px;background:var(--bg-always-dark);color:var(--text-on-dark);font-size:var(--font-size-tiny)}
-#inspector,dialog{background:var(--bg-card);color:var(--text-primary);padding:var(--space-24);overflow:auto}
+#inspector,dialog{background:var(--bg-surface);color:var(--text-primary);padding:var(--space-24);overflow:auto}
 #inspector{width:var(--panel-w);border-inline-start:var(--rule);flex:none;background:var(--bg-subtle)}
 #inspector :is(h2,p){margin-block:var(--space-16)}
 [data-panel=overlay] aside,[data-panel=full] aside{position:fixed;inset-block:0;inset-inline-end:0;z-index:5;box-shadow:0 8px 32px var(--bg-overlay-dark)}
 dialog{width:min(28rem,95vw);max-height:85dvh;border:none;border-radius:var(--radius-small-container)}
 dialog::backdrop{background:var(--bg-overlay-dark)}
-dialog input{border:1px solid var(--border-default);padding:12px;width:100%;border-radius:6px}
+dialog input{border:1px solid var(--border-interactive);padding:12px;width:100%;border-radius:6px}
 dialog .row{min-height:var(--size-48)}
 [data-nav=bottom]{flex-direction:column-reverse!important}
 [data-nav=bottom] #nav{width:100%;background:var(--bg-default);border-top:var(--rule);flex-direction:row;gap:0;padding:4px env(safe-area-inset-right) max(4px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
@@ -110,9 +110,9 @@ dialog .row{min-height:var(--size-48)}
 .settings select {
   min-height:var(--hit);
   width:100%;
-  background:var(--bg-card);
+  background:var(--bg-surface);
   color:inherit;
-  border:1px solid var(--border-default);
+  border:1px solid var(--border-interactive);
   border-radius:var(--radius-buttons-and-controls);
   font:inherit;
   padding-inline:var(--space-12);

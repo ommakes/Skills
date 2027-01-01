@@ -155,7 +155,7 @@
       "text": "A value filled in for the user is marked as prefilled and stays editable.",
       "support": "native",
       "evidence": "registry/vois/input/input.tsx: the prefill prop sets data-prefill and the info edge and fill; an error look wins",
-      "note": "Pass prefill. An error look wins over the prefill look. vois-fields owns the prefill rules.",
+      "note": "Pass prefill. An error look wins over the prefill look, and focus wins over both. vois-fields owns the prefill rules.",
       "rules": []
     },
     {
@@ -172,7 +172,7 @@
       "group": "accessibility",
       "text": "The field is named by a visible label that stays visible. A placeholder is not a label.",
       "support": "supply",
-      "note": "Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-default boundary on every input; a visible label does not substitute for contrast.",
+      "note": "Use FieldLabel inside Field, with the input in FieldControl. Use the functional border-interactive boundary on every input; a visible label does not substitute for contrast.",
       "rules": [
         "DS-A11Y-006",
         "DS-A11Y-004"

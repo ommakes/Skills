@@ -21,7 +21,7 @@
   --action-icon-disabled: oklch(0.9128 0 0 / 0);
   --action-icon-focus: var(--white);
   --action-icon-hover: var(--bg-hover);
-  --action-icon-outlined-border: var(--border-default);
+  --action-icon-outlined-border: var(--border-interactive);
   --action-icon-outlined-border-disabled: var(--border-state-disabled);
   --action-icon-outlined-border-pressed: var(--border-transparent);
   --action-icon-outlined-disabled: var(--gray-2);
@@ -100,10 +100,10 @@
   --bg-always-light: var(--white);
   --bg-aux: var(--black);
   --bg-background: var(--warm-gray-2);
-  --bg-card: var(--white);
+  --bg-card: var(--bg-surface);
   --bg-default: var(--white);
   --bg-disabled: var(--gray-3);
-  --bg-foreground: var(--white);
+  --bg-foreground: var(--bg-surface);
   --bg-hover: var(--black-a1);
   --bg-info: var(--blue-3);
   --bg-negative: var(--tomato-2);
@@ -116,6 +116,7 @@
   --bg-recessed: var(--black-a0-5);
   --bg-recessed-strong: var(--black-a2);
   --bg-subtle: var(--warm-gray-1);
+  --bg-surface: var(--white);
   --black: oklch(0.1684 0 0);
   --black-a0: oklch(0 0 0 / 0);
   --black-a0-5: oklch(0 0 0 / 0.016);
@@ -181,8 +182,9 @@
   --blurple-a9: oklch(0.6215 0.2116 283.25 / 0.996);
   --border-accent: var(--blue-10);
   --border-aux: var(--black);
-  --border-default: var(--gray-6);
+  --border-default: var(--border-interactive);
   --border-info: var(--blue-10);
+  --border-interactive: var(--gray-6);
   --border-negative: var(--tomato-9);
   --border-notice: var(--yellow-9);
   --border-on-dark: var(--white);
@@ -192,7 +194,7 @@
   --border-pretty: var(--gray-3);
   --border-state-active: var(--blue-10);
   --border-state-disabled: var(--gray-4);
-  --border-state-filled: var(--border-default);
+  --border-state-filled: var(--border-interactive);
   --border-state-focus: var(--blue-11);
   --border-state-hover: var(--gray-7);
   --border-subtle: var(--black-a4);
@@ -201,6 +203,25 @@
   --breakpoint-md: 768px;
   --breakpoint-sm: 600px;
   --calendar-text-outside: var(--gray-7);
+  --chart-axis: var(--border-subtle);
+  --chart-div-a: var(--blue-10);
+  --chart-div-b: var(--orange-10);
+  --chart-div-mid: var(--gray-3);
+  --chart-grid: var(--border-pretty);
+  --chart-label: var(--text-secondary);
+  --chart-muted: var(--gray-6);
+  --chart-seq-100: var(--blue-5);
+  --chart-seq-200: var(--blue-7);
+  --chart-seq-300: var(--blue-8);
+  --chart-seq-400: var(--blue-9);
+  --chart-seq-500: var(--blue-10);
+  --chart-seq-600: var(--blue-11);
+  --chart-seq-700: var(--blue-12);
+  --chart-status-critical: var(--icon-negative);
+  --chart-status-good: var(--icon-positive);
+  --chart-status-serious: var(--orange-11);
+  --chart-status-warning: var(--icon-notice);
+  --chart-surface: var(--bg-surface);
   --chip-disabled: oklch(1 0 0);
   --chip-focus: oklch(1 0 0);
   --chip-hover: oklch(1 0 0);
@@ -208,7 +229,7 @@
   --chip-pressed: oklch(1 0 0);
   --chip-resting: oklch(1 0 0);
   --control-aux: var(--black);
-  --control-border: var(--border-default);
+  --control-border: var(--border-interactive);
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
@@ -387,7 +408,7 @@
   --icon-subtle: var(--gray-7);
   --icon-transparent: var(--black-a6);
   --input-active: var(--bg-default);
-  --input-border: var(--border-default);
+  --input-border: var(--border-interactive);
   --input-disabled: var(--bg-disabled);
   --input-focus: var(--bg-default);
   --input-hover: var(--bg-default);
@@ -802,11 +823,17 @@
   --switch-off: var(--bg-recessed);
   --switch-on: var(--base-accent-solid);
   --switch-oncolor: var(--icon-on-dark);
-  --switch-outline: var(--border-default);
+  --switch-outline: var(--border-interactive);
   --tab-disabled: var(--gray-1);
   --tab-hover: var(--gray-2);
   --tab-resting: var(--white);
   --tab-selected: var(--gray-12);
+  --table-divider: var(--gray-3);
+  --table-frame: var(--black-a2);
+  --table-header-h: 40px;
+  --table-row-h-comfortable: 56px;
+  --table-row-h-dense: 32px;
+  --table-row-h-regular: 44px;
   --text-accent: var(--blue-11);
   --text-auxiliary: var(--white);
   --text-hint: var(--gray-8);
@@ -949,7 +976,7 @@
 }
 @media (prefers-contrast: more) {
   :root {
-    --border-default: var(--gray-7);
+    --border-interactive: var(--gray-7);
   }
 }
 .dark {
@@ -966,7 +993,7 @@
   --action-icon-disabled: oklch(0.2768 0 0 / 0);
   --action-icon-focus: var(--gray-9);
   --action-icon-hover: var(--bg-hover);
-  --action-icon-outlined-border: var(--border-default);
+  --action-icon-outlined-border: var(--border-interactive);
   --action-icon-outlined-border-disabled: var(--border-state-disabled);
   --action-icon-outlined-border-pressed: var(--border-transparent);
   --action-icon-outlined-disabled: var(--white-a4);
@@ -1033,10 +1060,10 @@
   --bg-always-light: var(--white);
   --bg-aux: var(--white);
   --bg-background: var(--warm-gray-12);
-  --bg-card: var(--warm-gray-11);
+  --bg-card: var(--bg-surface);
   --bg-default: var(--warm-gray-12);
   --bg-disabled: var(--gray-8);
-  --bg-foreground: var(--warm-gray-11);
+  --bg-foreground: var(--bg-surface);
   --bg-hover: var(--white-a2);
   --bg-info: var(--blue-a3);
   --bg-negative: var(--tomato-a4);
@@ -1049,6 +1076,7 @@
   --bg-recessed: var(--white-a1);
   --bg-recessed-strong: var(--white-a4);
   --bg-subtle: var(--warm-gray-11);
+  --bg-surface: var(--warm-gray-11);
   --black-a1: oklch(0 0 0 / 0.039);
   --black-a10: oklch(0 0 0 / 0.8);
   --black-a11: oklch(0 0 0 / 0.898);
@@ -1087,8 +1115,9 @@
   --blurple-a9: oklch(0.7869 0.1018 283.81 / 0.765);
   --border-accent: var(--blue-7);
   --border-aux: var(--white);
-  --border-default: var(--gray-5);
+  --border-default: var(--border-interactive);
   --border-info: var(--blue-7);
+  --border-interactive: var(--gray-5);
   --border-negative: var(--tomato-6);
   --border-notice: var(--yellow-5);
   --border-on-dark: var(--white);
@@ -1098,18 +1127,37 @@
   --border-pretty: var(--white-a2);
   --border-state-active: var(--blue-8);
   --border-state-disabled: var(--gray-9);
-  --border-state-filled: var(--border-default);
+  --border-state-filled: var(--border-interactive);
   --border-state-focus: var(--blue-8);
   --border-state-hover: var(--gray-4);
   --border-subtle: var(--white-a4);
   --border-transparent: var(--white-a1);
   --calendar-text-outside: var(--white-a7);
+  --chart-axis: var(--border-subtle);
+  --chart-div-a: var(--blue-8);
+  --chart-div-b: var(--orange-8);
+  --chart-div-mid: var(--gray-9);
+  --chart-grid: var(--border-pretty);
+  --chart-label: var(--text-secondary);
+  --chart-muted: var(--gray-6);
+  --chart-seq-100: var(--blue-12);
+  --chart-seq-200: var(--blue-11);
+  --chart-seq-300: var(--blue-10);
+  --chart-seq-400: var(--blue-9);
+  --chart-seq-500: var(--blue-8);
+  --chart-seq-600: var(--blue-7);
+  --chart-seq-700: var(--blue-5);
+  --chart-status-critical: var(--icon-negative);
+  --chart-status-good: var(--icon-positive);
+  --chart-status-serious: var(--orange-6);
+  --chart-status-warning: var(--icon-notice);
+  --chart-surface: var(--bg-surface);
   --control-aux: var(--white);
-  --control-border: var(--border-default);
+  --control-border: var(--border-interactive);
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
-  --control-on: var(--base-accent-solid);
+  --control-on: var(--icon-accent);
   --control-oncolor: var(--icon-on-light);
   --cyan-a1: oklch(0.8685 0.1474 195.86 / 0.027);
   --cyan-a10: oklch(0.8685 0.1474 195.86 / 0.847);
@@ -1182,7 +1230,7 @@
   --icon-subtle: var(--gray-5);
   --icon-transparent: var(--white-a4);
   --input-active: var(--white-a2);
-  --input-border: var(--border-default);
+  --input-border: var(--border-interactive);
   --input-disabled: var(--bg-disabled);
   --input-focus: var(--white-a3);
   --input-hover: var(--white-a2);
@@ -1436,13 +1484,15 @@
   --switch-focus: var(--border-state-focus);
   --switch-knob: var(--white);
   --switch-off: var(--bg-recessed);
-  --switch-on: var(--base-accent-solid);
+  --switch-on: var(--icon-accent);
   --switch-oncolor: var(--icon-on-light);
-  --switch-outline: var(--border-default);
+  --switch-outline: var(--border-interactive);
   --tab-disabled: var(--white-a2);
   --tab-hover: var(--white-a2);
   --tab-resting: var(--black);
   --tab-selected: var(--white);
+  --table-divider: var(--white-a3);
+  --table-frame: var(--white-a3);
   --text-accent: var(--blue-6);
   --text-auxiliary: var(--black);
   --text-hint: var(--gray-4);
@@ -1524,4 +1574,25 @@
   --glass-shadow-subtle: 0 2px 8px 0 oklch(0 0 0 / 0.161);
   --glass-shadow-standard: 0 8px 32px 0 oklch(0 0 0 / 0.2);
   --glass-shadow-strong: 0 16px 48px 0 oklch(0 0 0 / 0.239);
+}
+/* The chart series colors. shadcn sets --chart-1 to --chart-5 too, and these selectors outrank its :root and .dark. */
+:root:root {
+  --chart-1: var(--blue-10);
+  --chart-2: var(--orange-9);
+  --chart-3: var(--cyan-10);
+  --chart-4: var(--violet-12);
+  --chart-5: var(--rose-8);
+  --chart-6: var(--goldie-11);
+  --chart-7: var(--lipstick-11);
+  --chart-8: var(--smurf-8);
+}
+.dark.dark {
+  --chart-1: var(--blue-8);
+  --chart-2: var(--orange-8);
+  --chart-3: var(--cyan-8);
+  --chart-4: var(--violet-9);
+  --chart-5: var(--rose-7);
+  --chart-6: var(--goldie-8);
+  --chart-7: var(--lipstick-9);
+  --chart-8: var(--smurf-6);
 }

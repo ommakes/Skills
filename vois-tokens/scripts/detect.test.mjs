@@ -1379,7 +1379,7 @@ test("DS-ELEVATION-007 flags a blurred shadow in every syntax it reads", () => {
 test("DS-ELEVATION-007 stays quiet on tokens, rings, keywords and things it cannot read", () => {
   for (const code of [
     '<div className="shadow-[var(--shadow-medium)]" />',
-    '<div className="shadow-[inset_0_0_0_1px_var(--border-default),var(--shadow-base)]" />',
+    '<div className="shadow-[inset_0_0_0_1px_var(--border-interactive),var(--shadow-base)]" />',
     '<div className="shadow-[0_0_0_2px_var(--border-state-focus)]" />', // zero blur is a ring
     '<div className="shadow-[0_0_0_0_transparent]" />',
     '<div className="shadow-[0_1px_0_0_red]" />', // a hard edge: blur 0, spread 0
@@ -1415,7 +1415,7 @@ test("DS-ELEVATION-007 stays quiet on tokens, rings, keywords and things it cann
   ]) assert.equal(elevHits("DS-ELEVATION-007", code).length, 0, code);
   for (const css of [
     ".a { box-shadow: none; }",
-    ".a { box-shadow: 0 0 0 1px var(--border-default); }",
+    ".a { box-shadow: 0 0 0 1px var(--border-interactive); }",
     ".a { box-shadow: inset 0 0 0 2px red, var(--shadow-small); }",
     ".a { --shadow-custom: 0 4px 12px red; }", // a custom property definition is not a use
     ".a { --box-shadow: 0 4px 12px red; }", // a custom property definition
@@ -1846,7 +1846,7 @@ test("DS-TOKEN-001 flags a palette step used as a value, in every form a compone
 
 test("DS-TOKEN-001 leaves aliases, definitions, comments and longer names alone", () => {
   for (const [code, file] of [
-    [":root { --bg-card: var(--white); }", "a.css"], // a token aliasing the palette
+    [":root { --bg-surface: var(--white); }", "a.css"], // a token aliasing the palette
     [":root { --blue-9: oklch(0.6 0.2 250); }", "a.css"], // the palette defining itself
     [".a { --x: var(--a, var(--blue-9)); }", "a.css"], // a fallback inside an alias
     ['className="[--accent:var(--blue-9)] bg-(--accent)"', "a.tsx"], // Tailwind arbitrary property
@@ -2351,6 +2351,20 @@ test("blanking comments is linear, and a // or /* inside a string is not a comme
   assert.equal(hex("const b = <i className=\"text-[#ff0000]\" />; // text-[#00ff00]"), 1, "the comment half of a line is still blanked");
   assert.equal(hex("// note /* not a block\nconst b = <i className=\"text-[#ff0000]\" />;\n/* real */"), 1, "a // comment that holds /* does not start a block");
   assert.equal(has(detectFile("a.css", '.a::after { content: "/* x */"; color: red !important; }'), "DS-TAILWIND-004").length, 1, "a CSS string is not a comment");
+});
+
+test("DS-COLOR-001 skips a hex that an attribute selector looks for, and nothing else", () => {
+  const hex = (src, file = "a.tsx") => has(detectFile(file, src), "DS-COLOR-001").length;
+  assert.equal(hex(`const c = "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-dot[stroke='#fff']]:stroke-transparent"`), 0, "shadcn's chart.tsx");
+  assert.equal(hex('.a [fill="#808080"], .a [stroke=#ccc], .a [fill^="#fff" i] { fill: var(--x); }', "a.css"), 0, "in CSS, with or without quotes");
+  // From the other side: a color that is set still counts, also right beside a selector.
+  assert.equal(hex(`<i className="[&_[stroke='#ccc']]:stroke-[#bbb]" />`), 1, "the color after the selector");
+  assert.equal(hex('<path stroke="#ccc" />'), 1, "a JSX attribute");
+  assert.equal(hex("<path stroke='#ccc' fill={x[1]} />"), 1);
+  assert.equal(hex('<i className="bg-[#cccccc] [color:#fff] [--x:#fff]" />'), 3, "arbitrary values and properties");
+  assert.equal(hex("const a = [x='#ccc', 'y'];"), 1, "a closing bracket has to follow the value");
+  const long = "[a='#" + "f".repeat(60000);
+  const t = Date.now(); hex(long.repeat(3)); hex("[a=".repeat(40000)); assert.ok(Date.now() - t < 1500, "stays fast");
 });
 
 test("a quote inside a regex literal opens no string, so the comment after it is still a comment", () => {
@@ -2984,7 +2998,7 @@ test("DS-SPLIT-005 flags a hand-built drag handle and a focusable separator that
 test("DS-SPLIT-005 passes a complete hand-built divider, a static separator and a resize cursor with no drag", () => {
   const text = [
     'export const A = () => <div role="separator" tabIndex={0} aria-valuenow={30} aria-valuemin={10} aria-valuemax={60} onKeyDown={keys} aria-label="Resize list" className="cursor-col-resize" onPointerDown={start} />;',
-    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-default)]" />;',
+    'export const B = () => <div role="separator" className="h-px bg-[color:var(--border-interactive)]" />;',
     'export const C = () => <div className="cursor-col-resize">Columns</div>;',
     'export const D = () => <div className="cursor-col-resize" onPointerDown={start} {...separatorProps} />;',
   ].join("\n");

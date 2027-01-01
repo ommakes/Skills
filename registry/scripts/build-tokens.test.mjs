@@ -16,7 +16,7 @@ const realPending = JSON.parse(read("source/figma-pending.json"));
 const realContrast = JSON.parse(read("source/more-contrast.json"));
 
 // A tiny export with one brand slot, used to try each guard.
-const mini = (over = {}) => ({ format: 1, brandSlots: ["--base-brand"], tokens: { "--white": "#ffffff", "--blue-9": "#1d88ff", "--base-brand": null, "--bg-card": ["=--white", "=--blue-9"], ...over.tokens }, shadows: over.shadows ?? {}, ...(over.top ?? {}) });
+const mini = (over = {}) => ({ format: 1, brandSlots: ["--base-brand"], tokens: { "--white": "#ffffff", "--blue-9": "#1d88ff", "--base-brand": null, "--bg-surface": ["=--white", "=--blue-9"], ...over.tokens }, shadows: over.shadows ?? {}, ...(over.top ?? {}) });
 const brand = (tokens = { "--base-brand": "=--blue-9" }) => ({ name: "test", file: "brand-test.json", tokens });
 
 test("the committed CSS is exactly what the generator writes", () => {
@@ -51,8 +51,8 @@ test("values: numbers become px, aliases var(), colors oklch", () => {
 test("light goes in :root, dark goes in .dark only where it differs", () => {
   const css = build(mini(), brand());
   const [rootPart, darkPart] = css.split(".dark {");
-  assert.match(rootPart, /--bg-card: var\(--white\);/);
-  assert.match(darkPart, /--bg-card: var\(--blue-9\);/);
+  assert.match(rootPart, /--bg-surface: var\(--white\);/);
+  assert.match(darkPart, /--bg-surface: var\(--blue-9\);/);
   assert.doesNotMatch(darkPart, /--white:/, "a value that is the same in dark is not repeated");
 });
 
@@ -84,7 +84,7 @@ test("brand slots: null in the export, filled by the brand file and only there",
   assert.throws(() => build(mini({ top: { brandSlots: [] } }), brand()), /brandSlots must be a non-empty list/);
   assert.throws(() => build(mini(), brand({})), /brand slot --base-brand has no value/);
   assert.throws(() => build(mini(), brand({ "--base-brand": null })), /has no value/);
-  assert.throws(() => build(mini(), brand({ "--base-brand": "=--blue-9", "--bg-card": "=--white" })), /--bg-card is not a brand slot/);
+  assert.throws(() => build(mini(), brand({ "--base-brand": "=--blue-9", "--bg-surface": "=--white" })), /--bg-surface is not a brand slot/);
   assert.throws(() => build(mini(), { tokens: [] }), /tokens must be an object/);
 });
 
@@ -284,7 +284,7 @@ test("motion: a { css } value is a four-number cubic-bezier on an ease token, no
   for (const bad of ["ease-out", "cubic-bezier(1, 2, 3)", "cubic-bezier(.1, .2, .3, .4) ; color: red", "cubic-bezier(a, b, c, d)", "steps(4)", "cubic-bezier(.1,.2,.3,.4))"]) {
     assert.throws(() => cssValue({ css: bad }, names, "--motion-ease-x"), /not a cubic-bezier/, bad);
   }
-  assert.throws(() => cssValue({ css: "cubic-bezier(.1, .2, .3, .4)" }, names, "--bg-card"), /only allowed for --motion-ease/);
+  assert.throws(() => cssValue({ css: "cubic-bezier(.1, .2, .3, .4)" }, names, "--bg-surface"), /only allowed for --motion-ease/);
   assert.throws(() => cssValue({ css: "x", extra: 1 }, names, "--motion-ease-x"), /unsupported value/);
   assert.equal(cssValue({ css: "cubic-bezier(.1, -1.2, .3, 1)" }, names, "--motion-ease-x"), "cubic-bezier(.1, -1.2, .3, 1)", "a negative y is valid CSS");
 });
@@ -344,7 +344,7 @@ const edgeColors = (() => {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const solid = (token, mode) => { const p = parse(value(token, mode)); assert.equal(p.a, 1, `${token} must be opaque`); return p.c; };
   const surfaces = (mode) => {
-    const pageTokens = ["--bg-background", "--bg-card", "--bg-subtle", "--elevation-surface-popup"];
+    const pageTokens = ["--bg-background", "--bg-surface", "--bg-subtle", "--elevation-surface-popup"];
     const pages = pageTokens.map((t) => ({ name: t, rgb: solid(t, mode) }));
     const fill = parse(value("--input-resting", mode));
     return {
@@ -362,7 +362,7 @@ const edgeColors = (() => {
 test("edges: field, filled, checkbox, radio and switch share the functional boundary in both modes", () => {
   const { grayOf, worst, surfaces } = edgeColors;
   for (const mode of [0, 1]) {
-    const g = grayOf("--border-default", mode), s = surfaces(mode);
+    const g = grayOf("--border-interactive", mode), s = surfaces(mode);
     assert.equal(g, grayOf(mode ? "--gray-5" : "--gray-6", mode));
     for (const [token, list] of [["--input-border", s.field], ["--border-state-filled", s.field], ["--control-border", s.control], ["--switch-outline", s.switch]]) {
       assert.equal(grayOf(token, mode), g, token);
@@ -374,9 +374,9 @@ test("edges: field, filled, checkbox, radio and switch share the functional boun
 
 test("edges: the contrast preference strengthens the shared light edge", () => {
   const { grayOf, worst, surfaces } = edgeColors;
-  assert.deepEqual(realContrast.light, { "--border-default": "=--gray-7" });
+  assert.deepEqual(realContrast.light, { "--border-interactive": "=--gray-7" });
   const g = grayOf("--gray-7");
-  assert.ok(g < grayOf("--border-default"));
+  assert.ok(g < grayOf("--border-interactive"));
   assert.ok(worst(g, surfaces(0).field).ratio >= 3);
 });
 
@@ -399,8 +399,25 @@ test("semantic roles: recessed, subtle, pretty and state aliases", () => {
 test("selected marks use the contrasting foreground for the default brand", () => {
   const { value, parse, ratio } = edgeColors;
   for (const mode of [0, 1]) {
-    for (const name of ["--control-oncolor", "--switch-oncolor"]) {
-      assert.ok(ratio(parse(value(name, mode)).c, parse(value("--base-accent-solid", mode)).c) >= 4.5, name);
+    for (const [name, fill] of [["--control-oncolor", "--control-on"], ["--switch-oncolor", "--switch-on"]]) {
+      assert.ok(ratio(parse(value(name, mode)).c, parse(value(fill, mode)).c) >= 4.5, name);
+    }
+  }
+});
+
+// The mid blue of --base-accent-solid read too strong as a checked box or a switch on a dark page.
+test("selected controls: the accent in light, and the lighter accent of the solid badge in dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
+  for (const name of ["--control-on", "--switch-on"]) assert.deepEqual(realExport.tokens[name], ["=--base-accent-solid", "=--icon-accent"]);
+  const lightness = (token) => hexToOklch(value(token, 1)).L;
+  assert.ok(lightness("--control-on") - lightness("--base-accent-solid") >= 0.1, "clearly lighter than the mid blue");
+  for (const mode of [0, 1]) {
+    const fill = parse(value("--control-on", mode)).c;
+    for (const surface of ["--bg-background", "--bg-surface", "--elevation-surface-popup"]) {
+      const page = parse(value(surface, mode)).c;
+      assert.ok(ratio(fill, page) >= 3, `fill on ${surface}`);
+      assert.ok(ratio(fill, over(parse(value("--bg-info", mode)), page)) >= 3, `fill on a selected row over ${surface}`);
     }
   }
 });
@@ -423,29 +440,29 @@ test("edges: the divider inside a field uses the field's own edge, so it is neve
   const src = read("vois/input-group/input-group.tsx");
   assert.match(src, /border-l border-\[color:var\(--input-border\)\]/, "the segment button");
   assert.match(src, /border-r border-\[color:var\(--input-border\)\]/, "the segment prefix");
-  assert.doesNotMatch(src, /--border-default/);
+  assert.doesNotMatch(src, /--border-interactive/);
 });
 
 test("more contrast: written between :root and .dark, so dark mode keeps its own values", () => {
   const css = read("vois/tokens/vois-tokens.css");
   const at = css.indexOf("@media (prefers-contrast: more) {");
   assert.ok(at > css.indexOf(":root {") && at < css.indexOf(".dark {"));
-  assert.match(css, /@media \(prefers-contrast: more\) \{\n  :root \{\n    --border-default: var\(--gray-7\);\n  \}\n\}\n\.dark \{/);
+  assert.match(css, /@media \(prefers-contrast: more\) \{\n  :root \{\n    --border-interactive: var\(--gray-7\);\n  \}\n\}\n\.dark \{/);
   for (const t of Object.keys(realContrast.light)) assert.match(css.slice(css.indexOf(".dark {")), new RegExp(`${t}: `), `${t} must be set in .dark, or the light value would show there`);
 });
 
 test("more contrast: a value that would do nothing or point nowhere fails the build", () => {
-  const ok = { format: 1, light: { "--bg-card": "=--blue-9" } };
-  assert.match(build(mini(), brand(), { moreContrast: ok }), /@media \(prefers-contrast: more\) \{\n  :root \{\n    --bg-card: var\(--blue-9\);/);
+  const ok = { format: 1, light: { "--bg-surface": "=--blue-9" } };
+  assert.match(build(mini(), brand(), { moreContrast: ok }), /@media \(prefers-contrast: more\) \{\n  :root \{\n    --bg-surface: var\(--blue-9\);/);
   assert.doesNotMatch(build(mini(), brand()), /prefers-contrast/, "no file, no block");
   const bad = (light, re, over = {}) => assert.throws(() => build(mini(), brand(), { moreContrast: { format: 1, light, ...over } }), re);
-  bad({ "--bg-card": "=--blue-9" }, /format must be 1/, { format: 2 });
+  bad({ "--bg-surface": "=--blue-9" }, /format must be 1/, { format: 2 });
   for (const empty of [{}, [], null, undefined, "x"]) bad(empty, /non-empty object/);
   bad({ "--nope": "=--blue-9" }, /--nope is not a token/);
-  bad({ "--bg-card": "=--nope" }, /unknown token/);
-  bad({ "--bg-card": "=--bg-card" }, /points at itself/);
-  bad({ "--bg-card": "=--white" }, /does nothing/);
-  for (const v of ["#000000", 4, null, ["=--white", "=--blue-9"]]) bad({ "--bg-card": v }, /must be an alias/);
+  bad({ "--bg-surface": "=--nope" }, /unknown token/);
+  bad({ "--bg-surface": "=--bg-surface" }, /points at itself/);
+  bad({ "--bg-surface": "=--white" }, /does nothing/);
+  for (const v of ["#000000", 4, null, ["=--white", "=--blue-9"]]) bad({ "--bg-surface": v }, /must be an alias/);
 });
 
 // ---- Focus ring: one color token, 3:1 on every surface in both modes, and a fixed width and offset ----
@@ -483,7 +500,7 @@ test("focus: the ring is not a pale blue: at least 4.5:1 on the page in light an
 test("focus: the ring is chromatic and no neutral edge token is, so an edge never competes with the ring", () => {
   const { value } = edgeColors;
   const chroma = (hex) => hexToOklch(hex).C;
-  const edges = ["--border-default", "--input-border", "--control-border", "--switch-outline", "--border-state-hover", "--border-state-filled", "--border-state-disabled"];
+  const edges = ["--border-interactive", "--input-border", "--control-border", "--switch-outline", "--border-state-hover", "--border-state-filled", "--border-state-disabled"];
   for (const mode of [0, 1]) {
     const name = mode ? "dark" : "light";
     const ring = chroma(value("--border-state-focus", mode));
@@ -566,11 +583,11 @@ test("dark shadows: the committed export has Medium, Large, XLarge, the four doc
 test("dark fills: each step up the ladder is lighter than the one below, and light stays white", () => {
   const { value, parse } = edgeColors;
   const L = (token, mode) => hexToOklch(value(token, mode)).L;
-  const page = L("--bg-background", 1), card = L("--bg-card", 1), small = L("--elevation-surface-small", 1), raised = L("--elevation-surface-raised", 1), popup = L("--elevation-surface-popup", 1);
+  const page = L("--bg-background", 1), card = L("--bg-surface", 1), small = L("--elevation-surface-small", 1), raised = L("--elevation-surface-raised", 1), popup = L("--elevation-surface-popup", 1);
   // About 0.02 OKLCH lightness is the smallest step that reads as a different surface on a real screen.
   // The popup step is for a menu, select list or hover card. It stacks above a Dialog (z-index 1400 and 1500 over 1300), so it is lighter than the Dialog's raised fill.
   for (const [lo, hi, name] of [[page, card, "card over page"], [card, small, "small over base"], [small, raised, "raised over small"], [raised, popup, "popup over a Dialog"]]) assert.ok(hi - lo >= 0.02, `${name}: only ${(hi - lo).toFixed(4)} lighter`);
-  for (const token of ["--elevation-surface-small", "--elevation-surface-raised", "--elevation-surface-popup"]) assert.equal(value(token, 0), value("--bg-card", 0), `${token} in light is the card white`);
+  for (const token of ["--elevation-surface-small", "--elevation-surface-raised", "--elevation-surface-popup"]) assert.equal(value(token, 0), value("--bg-surface", 0), `${token} in light is the card white`);
   // The hairline draws nothing in light, so adding it changes no light pixel.
   assert.equal(parse(value("--elevation-hairline", 0)).a, 0);
   assert.ok(parse(value("--elevation-hairline", 1)).a > 0);
@@ -579,12 +596,12 @@ test("dark fills: each step up the ladder is lighter than the one below, and lig
 test("dark fills: text meets 4.5:1 and edges meet 3:1 on every elevated fill", () => {
   const { value, parse, ratio } = edgeColors;
   const rgb = (token, mode) => { const p = parse(value(token, mode)); assert.equal(p.a, 1, `${token} must be opaque`); return p.c; };
-  for (const fill of ["--bg-card", "--elevation-surface-small", "--elevation-surface-raised", "--elevation-surface-popup"]) {
+  for (const fill of ["--bg-surface", "--elevation-surface-small", "--elevation-surface-raised", "--elevation-surface-popup"]) {
     for (const text of ["--text-primary", "--text-secondary"]) {
       const r = ratio(rgb(text, 1), rgb(fill, 1));
       assert.ok(r >= 4.5, `${text} on ${fill} (dark) is ${r.toFixed(2)}:1, under 4.5:1`);
     }
-    for (const edge of ["--input-border", "--control-border", "--border-default"]) {
+    for (const edge of ["--input-border", "--control-border", "--border-interactive"]) {
       const r = ratio(rgb(edge, 1), rgb(fill, 1));
       assert.ok(r >= 3, `${edge} on ${fill} (dark) is ${r.toFixed(2)}:1, under 3:1`);
     }
@@ -606,7 +623,7 @@ test("dark fills: text stays 4.5:1 on a menu or select item hover over the raise
   }
 });
 
-test("dark fills: the built components read the new fills, never --bg-card on an elevated surface", () => {
+test("dark fills: the built components read the new fills, never --bg-surface on an elevated surface", () => {
   const uses = (file, token) => assert.match(read(file), new RegExp(`bg-\\[color:var\\(${token}\\)\\]`), `${file} should use ${token}`);
   // A popup (menu, select list, hover card) is lighter than the Dialog it can open from. The Dialog keeps the raised fill.
   for (const f of ["vois/hover-card/hover-card.tsx", "vois/dropdown-menu/dropdown-menu.tsx", "vois/select/select.tsx"]) {
@@ -615,7 +632,7 @@ test("dark fills: the built components read the new fills, never --bg-card on an
   }
   uses("vois/dialog/dialog.tsx", "--elevation-surface-raised");
   for (const f of ["vois/hover-card/hover-card.tsx", "vois/dropdown-menu/dropdown-menu.tsx", "vois/select/select.tsx", "vois/dialog/dialog.tsx"]) {
-    assert.doesNotMatch(read(f).replace(/^\s*\/\/.*$/gm, ""), /bg-\[color:var\(--bg-card\)\]/, `${f} still fills with --bg-card`);
+    assert.doesNotMatch(read(f).replace(/^\s*\/\/.*$/gm, ""), /bg-\[color:var\(--bg-surface\)\]/, `${f} still fills with --bg-surface`);
   }
   assert.match(read("vois/hover-card/hover-card.tsx"), /fill-\[color:var\(--elevation-surface-popup\)\]/, "the Hover Card arrow takes the same fill");
   assert.match(read("vois/card/card.tsx"), /hover:bg-\[color:var\(--elevation-surface-small\)\]/);
@@ -759,11 +776,11 @@ test("segmented track: test actual composite, never count a decorative shadow as
   const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
   const track = (surface, mode) => over(parse(value("--segment-inactive", mode)), parse(value(surface, mode)).c);
   const white = parse(value("--segment-active", 0)).c;
-  const lightTrack = track("--bg-card", 0);
+  const lightTrack = track("--bg-surface", 0);
   assert.ok(ratio(white, lightTrack) < 3, "a white knob on a pale track is not enough");
-  const lightEdge = parse(value("--border-default", 0)).c;
+  const lightEdge = parse(value("--border-interactive", 0)).c;
   assert.ok(ratio(lightEdge, lightTrack) >= 3, "defined edge on light card track");
-  for (const surface of ["--bg-background", "--bg-card", "--bg-subtle", "--elevation-surface-popup"]) {
+  for (const surface of ["--bg-background", "--bg-surface", "--bg-subtle", "--elevation-surface-popup"]) {
     const darkTrack = track(surface, 1);
     assert.ok(ratio(white, darkTrack) >= 3, surface + ": white knob distinguishes selection");
     const t = track(surface, 0);
@@ -779,7 +796,7 @@ test("gray palette: twelve ordered primitives and a deprecated alias only", () =
   assert.deepEqual(Object.keys(t).filter(k => /^--gray-\d+(?:-\d+)?$/.test(k) && !String(t[k]).startsWith("=")).sort(), Array.from({length: 12}, (_, i) => "--gray-" + (i + 1)).sort());
   assert.equal(t["--gray-6"], "#858585");
   assert.equal(t["--gray-5-5"], "=--gray-6");
-  assert.deepEqual(t["--border-default"], ["=--gray-6", "=--gray-5"]);
+  assert.deepEqual(t["--border-interactive"], ["=--gray-6", "=--gray-5"]);
   assert.deepEqual(t["--text-state-disabled"], ["=--gray-6", "=--white-a6"]);
   assert.deepEqual(t["--action-text-disabled"], ["=--text-state-disabled", "=--gray-6"]);
   assert.deepEqual(t["--icon-subtle"], ["=--gray-7", "=--gray-5"]);
@@ -791,12 +808,27 @@ test("gray palette: twelve ordered primitives and a deprecated alias only", () =
   for (const [k, v] of Object.entries(t)) if (k !== "--gray-5-5") assert.ok(!JSON.stringify(v).includes("=--gray-5-5"), k);
 });
 
+// Renamed on December 31, 2026. Installed components and apps still read the old names, so each one stays as an alias of
+// the new name, in light and in dark, and nothing in the token set points at an old name.
+test("old names: border-default, bg-card and bg-foreground still work, as aliases of the new names", () => {
+  const t = realExport.tokens, css = read("vois/tokens/vois-tokens.css");
+  const dark = css.slice(css.indexOf("\n.dark {"));
+  const old = { "--border-default": "--border-interactive", "--bg-card": "--bg-surface", "--bg-foreground": "--bg-surface" };
+  for (const [from, to] of Object.entries(old)) {
+    assert.equal(t[from], `=${to}`, from);
+    // In .dark as well: a custom property inherits its resolved value, so a dark section in a light page needs its own.
+    assert.ok(css.slice(0, css.length - dark.length).includes(`\n  ${from}: var(${to});`), `${from} in :root`);
+    assert.ok(dark.includes(`\n  ${from}: var(${to});`), `${from} in .dark`);
+    for (const [k, v] of Object.entries(t)) assert.ok(![v].flat().includes(`=${from}`), `${k} points at the old name ${from}`);
+  }
+});
+
 test("subtle icons retain 3:1 on standard surfaces and composited generic avatar fills", () => {
   const { value, parse, ratio } = edgeColors;
   const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
   for (const mode of [0, 1]) {
     const icon = parse(value("--icon-subtle", mode)).c;
-    for (const surface of ["--bg-background", "--bg-card", "--bg-subtle", "--elevation-surface-raised", "--elevation-surface-popup"]) {
+    for (const surface of ["--bg-background", "--bg-surface", "--bg-subtle", "--elevation-surface-raised", "--elevation-surface-popup"]) {
       const bg = parse(value(surface, mode)).c;
       assert.ok(ratio(icon, bg) >= 3, surface + ": subtle icon");
       const avatar = over(parse(value("--avatar-generic", mode)), bg);
@@ -823,7 +855,7 @@ test("outlined icon button uses independent palette aliases and shared functiona
     "=--gray-2",
     "=--white-a4"
   ],
-  "--action-icon-outlined-border": "=--border-default",
+  "--action-icon-outlined-border": "=--border-interactive",
   "--action-icon-outlined-border-pressed": "=--border-transparent",
   "--action-icon-outlined-border-disabled": "=--border-state-disabled",
   "--action-icon-outlined-focus-ring": "=--border-state-focus"
@@ -837,5 +869,70 @@ test("outlined icon button uses independent palette aliases and shared functiona
   for (const [name, alias] of Object.entries(expected)) {
     const refs = Array.isArray(alias) ? alias : [alias, alias];
     for (const ref of refs) assert.ok(css.includes(`${name}: var(${ref.slice(1)});`), `${name} → ${ref}`);
+  }
+});
+
+// ---- Chart colors ----------------------------------------------------------------------------
+
+const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `--chart-${n}`);
+
+test("chart series colors: in their own blocks, so they win over the --chart-1 to --chart-5 that shadcn init writes", () => {
+  const css = read("vois/tokens/vois-tokens.css");
+  const at = css.indexOf("\n:root:root {"), darkAt = css.indexOf("\n.dark.dark {");
+  assert.ok(at > css.indexOf("\n.dark {") && darkAt > at, "after the plain blocks, and dark after light, because both match a dark page");
+  const names = (block) => [...block.matchAll(/^  (--[\w-]+): /gm)].map((m) => m[1]);
+  assert.deepEqual(names(css.slice(at, darkAt)), SERIES);
+  assert.deepEqual(names(css.slice(darkAt)), SERIES, "each one is set again in dark, or the light value would win there");
+  for (const k of SERIES) assert.ok(!css.slice(0, at).includes(`\n  ${k}: `), `${k} is not in a plain block too`);
+  assert.match(css.slice(0, at), /\n  --chart-seq-100: /, "the other chart tokens have no shadcn name, so they stay plain");
+  assert.doesNotMatch(build(mini(), brand()), /:root:root/, "no series colors, no block");
+});
+
+test("chart colors: every one points at a color Vois already has", () => {
+  const chart = Object.entries(realExport.tokens).filter(([k]) => k.startsWith("--chart-"));
+  assert.equal(chart.length, 27);
+  for (const [k, v] of chart) for (const x of [v].flat()) assert.match(x, /^=--/, k);
+});
+
+test("chart colors: every mark is 3:1 on the chart's surface, and its text 4.5:1, in light and dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  const status = ["good", "warning", "serious", "critical"].map((s) => `--chart-status-${s}`);
+  for (const mode of [0, 1]) {
+    const on = (token) => ratio(parse(value(token, mode)).c, parse(value("--chart-surface", mode)).c);
+    for (const t of [...SERIES, ...status, "--chart-muted", "--chart-div-a", "--chart-div-b"]) assert.ok(on(t) >= 3, `${t} in ${mode ? "dark" : "light"} is ${on(t).toFixed(2)}:1`);
+    assert.ok(on("--chart-label") >= 4.5);
+  }
+});
+
+test("chart colors: the steps for one amount move away from the surface, one by one, in light and dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  for (const mode of [0, 1]) {
+    const on = [100, 200, 300, 400, 500, 600, 700].map((n) => ratio(parse(value(`--chart-seq-${n}`, mode)).c, parse(value("--chart-surface", mode)).c));
+    for (let i = 1; i < on.length; i++) assert.ok(on[i] > on[i - 1], `step ${(i + 1) * 100} in ${mode ? "dark" : "light"}`);
+  }
+});
+
+// How far apart two colors look: OKLab distance times 100, in full color and as the three kinds of color blindness see them
+// (Machado, Oliveira and Fernandes 2009, full strength, on linear RGB). 15 in full color and 8 for the others are the floors.
+test("chart colors: neighbors in the series order stay apart, with and without color blindness, and the first four in any order except for blue color blindness", () => {
+  const { value, parse } = edgeColors;
+  const SEES = {
+    full: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+    tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+  };
+  const lab = (rgb, m) => {
+    const lin = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const [r, g, b] = m.map((row) => Math.min(1, Math.max(0, row.reduce((t, x, i) => t + x * lin[i], 0))));
+    const [l, a, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
+    return [0.2104542553 * l + 0.793617785 * a - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * a + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * a - 0.808675766 * s];
+  };
+  const apart = (a, b, mode, sees) => { const [x, y] = [a, b].map((t) => lab(parse(value(t, mode)).c, SEES[sees])); return 100 * Math.hypot(...x.map((n, i) => n - y[i])); };
+  for (const mode of [0, 1]) for (const sees of Object.keys(SEES)) {
+    for (let i = 1; i < 8; i++) assert.ok(apart(SERIES[i - 1], SERIES[i], mode, sees) >= (sees === "full" ? 15 : 8), `${SERIES[i - 1]} and ${SERIES[i]}, ${sees}, mode ${mode}: ${apart(SERIES[i - 1], SERIES[i], mode, sees).toFixed(1)}`);
+    // Two of the first four are 14.7 apart in full color in dark. They meet only in a scatter or a map. Blue and teal are close
+    // for blue color blindness, which is rare. implementation.md asks for marker shapes in a scatter because of it.
+    if (sees !== "tritan") for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) assert.ok(apart(SERIES[i], SERIES[j], mode, sees) >= (sees === "full" ? 14.5 : 8), `${SERIES[i]} and ${SERIES[j]}, ${sees}, mode ${mode}: ${apart(SERIES[i], SERIES[j], mode, sees).toFixed(1)}`);
   }
 });

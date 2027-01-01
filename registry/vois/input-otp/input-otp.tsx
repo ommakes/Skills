@@ -18,7 +18,8 @@
 //
 // A slot is 40 x 40 (--size-40) with the --radius-input corners on the outer edges of a group only. Slots in
 // a group share one edge, so a group reads as one box. Its look comes from one state, picked in this order:
-// disabled, read-only, error (aria-invalid), active, filled, resting.
+// disabled, read-only, error (aria-invalid), active, filled, resting. Error or focus, never both: while the field has
+// focus no slot is red, and the red comes back when focus leaves.
 //   resting   --input-resting fill, --input-border edge
 //   filled    --input-active (white) fill, --border-state-filled edge, --shadow-base   (Figma "Success" cell)
 //   active    white fill, --border-state-active edge, --shadow-base, and a fake caret on an empty slot
@@ -26,7 +27,7 @@
 //   disabled  --input-disabled fill, --border-state-disabled edge, --text-state-disabled
 //   read-only no edge, --input-resting fill, --text-state-instruction, one pixel between slots
 // The active slot also gets the shared focus ring (--focus-ring-width and -offset, DS-FOCUS rule), which the
-// Figma cell does not draw; it stays on in the error and read-only states. The caret blinks only where motion is allowed. It loops on the spin duration, since a blink is a loop and the tokens have no other one.
+// Figma cell does not draw; it stays on in the read-only state. The caret blinks only where motion is allowed. It loops on the spin duration, since a blink is a loop and the tokens have no other one.
 //
 // The label, the status icon beside it and the Resend link in the Figma Pin Code are not part of this
 // item. Compose them with Field (vois-field) and Button: the label and the error text come from Field, and
@@ -126,11 +127,14 @@ function InputOTPSlot({ index, className, ...props }: React.ComponentProps<"div"
   const { disabled, readOnly, invalid } = React.useContext(OtpStateContext)
   const { char, hasFakeCaret, isActive } = slots[index] ?? { char: null, hasFakeCaret: false, isActive: false }
 
+  // The slots are one field, so focus on any slot takes the red off all of them.
+  const focused = slots.some((slot) => slot.isActive)
+
   const look: SlotLook = disabled
     ? "disabled"
     : readOnly
       ? "readOnly"
-      : invalid
+      : invalid && !focused
         ? "invalid"
         : isActive
           ? "active"

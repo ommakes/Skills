@@ -177,6 +177,7 @@ jobs:
         run: |
           node scripts/build-tokens.test.mjs
           node scripts/check-registry.test.mjs
+          node scripts/old-names.test.mjs
           node scripts/check-registry.mjs
 
       # --ignore-scripts: the build only needs the CLI, so no dependency's install script runs.
@@ -232,6 +233,8 @@ jobs:
         run: npm run tabs:test
       - name: Data table actions and selection in a real browser
         run: npm run data-table:test
+      - name: Table sizes, sorting and stacked rows, and Chart text, keys and colors in a real browser
+        run: node scripts/table-chart.test.mjs
       - name: InputOTP typing, paste and states in a real browser
         run: npm run input-otp:test
       - name: Drawer focus, keys, drag and reduced motion in a real browser
@@ -269,6 +272,10 @@ jobs:
 
       - name: Build the registry (shadcn validates every item against its schema)
         run: npm run build
+      - name: Old token names as backups in the built install files, as the deploy writes them
+        run: |
+          node scripts/old-names.mjs
+          node scripts/old-names.mjs --check
       # Reads the built pages in public/, so it has to come after the build.
       - name: Documentation on narrow screens, navigation and table scrolling, in a real browser
         run: npm run docs-responsive:test

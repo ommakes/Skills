@@ -226,7 +226,7 @@
       "group": "state",
       "text": "Empty shows a green plus in the bottom-right corner; filled shows a white ellipsis there.",
       "support": "native",
-      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the add mark is --base-positive with a 2px --border-overlap ring; the edit mark is --icon-auxiliary with a 1px --border-default edge and --shadow-base",
+      "evidence": "registry/vois/avatar-upload/avatar-upload.tsx: the add mark is --base-positive with a 2px --border-overlap ring; the edit mark is --icon-auxiliary with a 1px --border-interactive edge and --shadow-base",
       "rules": []
     },
     {

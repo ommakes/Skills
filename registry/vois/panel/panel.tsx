@@ -5,7 +5,7 @@
 // PanelFooter.
 //
 // From the Figma Panel set (Components page, 8080:2138):
-//   Panel: --bg-card, full height of its column, one 1px --border-pretty edge on the side that faces
+//   Panel: --bg-surface, full height of its column, one 1px --border-pretty edge on the side that faces
 //     the main area. `side` says where the panel sits: "right" (the default) puts the edge on its left,
 //     "left" puts it on its right. `width` is the push-panel tokens: "min" --panel-push-min (280),
 //     "default" --panel-push-default (320), "max" --panel-push-max (400). The width does not shrink in a
@@ -25,7 +25,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const panelVariants = cva(
-  "flex h-full shrink-0 flex-col overflow-hidden bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
+  "flex h-full shrink-0 flex-col overflow-hidden bg-[color:var(--bg-surface)] text-[color:var(--text-primary)]",
   {
     variants: {
       side: {

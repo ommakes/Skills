@@ -7,7 +7,7 @@
 //
 // From the Figma Menubar (`5188:14596`), Menubar Item (`5188:14584`) and Menubar Menu (`5188:15143`) in the
 // Vois Figma file:
-//   Bar: --bg-card fill, 1px --border-pretty edge, --shape-subtle corners, 4 padding, 4 between triggers (Figma has 2, which is not on the 4 grid).
+//   Bar: --bg-surface fill, 1px --border-pretty edge, --shape-subtle corners, 4 padding, 4 between triggers (Figma has 2, which is not on the 4 grid).
 //   Trigger: 12 by 6 padding, 14/20 medium, --shape-subtle corners, --text-secondary.
 //     Active (its menu is open) --bg-hover fill with --text-state-hover. Focus a 2px --border-state-focus
 //     edge. Disabled --text-state-disabled.
@@ -181,7 +181,7 @@ function Menubar({
           safe.move({ x: event.clientX, y: event.clientY }, over)
         }}
         className={cn(
-          "flex w-fit items-center justify-center gap-[var(--space-4)] rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-[var(--space-4)]",
+          "flex w-fit items-center justify-center gap-[var(--space-4)] rounded-[var(--shape-subtle)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] p-[var(--space-4)]",
           className,
         )}
         {...props}

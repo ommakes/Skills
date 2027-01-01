@@ -21,7 +21,7 @@ Standalone: no orchestrator or MCP server required. It can optionally call `vois
 ```bash
 # Before coding: check a chart spec against the rules and the decision tree
 node vois-dataviz/scripts/check-spec.mjs spec.json
-node vois-dataviz/scripts/check-spec.mjs --tree time      # forms reachable for a job
+node vois-dataviz/scripts/check-spec.mjs --tree single time   # the chart guide: questions, results and gates for these jobs
 
 # After coding: find the auto-checkable rules in chart code
 node vois-dataviz/scripts/detect.mjs src/components/charts/*.tsx
@@ -39,7 +39,7 @@ Start with `SKILL.md`. Read it after `vois-patterns` has decided that the screen
 
 ```
 vois-dataviz/
-  SKILL.md                     entry point: BUILD and REVIEW procedures, which branch of the tree, quick reference
+  SKILL.md                     entry point: BUILD and REVIEW procedures, which jobs to ask the chart guide for, quick reference
   data/                        canonical, machine-readable (JSON wins on conflict)
     dataviz-rules.json         principles + rules
     decision-tree.json         chart selection as a graph
@@ -61,7 +61,7 @@ vois-dataviz/
 ## Known gaps
 
 - The Vois MCP server may not accept `DV-*` ids in `vois_record_rule_usage` yet. The call is optional and non-blocking.
-- Chart token roles (`chart-1` to `chart-8`, sequential, diverging, status, furniture) are specified in `references/implementation.md`. Their values live in the workspace tokens, which aren't in this repo.
+- Chart token roles (`chart-1` to `chart-8`, sequential, diverging, status, furniture) are specified in `references/implementation.md`. Their values are in the registry's `vois-tokens.css`. A workspace that gets its tokens from the Vois MCP has them once its own set does.
 
 ---
 

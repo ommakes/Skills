@@ -20,6 +20,8 @@ const SYSTEM = /^--(?:bg-|text-|icon-|border-|solid-|elevation-|status-)/;
 export function colorLayer(name, value) {
   if (!COLOR.test(value)) return null;
   if (/^--base-/.test(name)) return "Base";
+  // --chart-1 and --chart-seq-100 end in a number, but they are not steps of a hue.
+  if (/^--chart-/.test(name)) return "Component";
   if (PALETTE.test(name) || ["--black", "--white"].includes(name)) return "Global";
   if (SYSTEM.test(name)) return "System";
   return "Component";

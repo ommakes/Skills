@@ -5,18 +5,19 @@
 // Figma Calendar Picker (`4646:6331`) and its Date Picker Dates set (`2719:4635`) in the Vois Figma file.
 //
 // From Figma:
-//   Card: --bg-card fill, 1px --border-pretty edge, --shape-subtle corners, 12 padding, 8 between the header,
+//   Card: --bg-surface fill, 1px --border-pretty edge, --shape-subtle corners, 12 padding, 8 between the header,
 //     the weekday row and the dates, --shadow-medium.
 //   Header: the month and year on the left, a previous and a next chevron on the right.
 //   Weekday row: two letters ("Su"), medium, one cell wide each.
 //   Date cell: --shape-subtle corners, medium text.
-//     Resting --text-state-resting. Hover --bg-hover fill with --text-state-active. Selected --select-solid-active
-//     fill with --text-on-dark. Disabled --text-state-disabled. In Figma a day from the next or last month looks
+//     Resting --text-state-resting. Hover --bg-hover fill with --text-state-active. Selected --icon-accent
+//     fill with --label-on-solid-text-on-dark (white on the accent in light, dark text on a lighter step of it in dark,
+//     as on the solid accent Badge; Figma has white on the mid blue in both). Disabled --text-state-disabled. In Figma a day from the next or last month looks
 //     disabled but can still be chosen. Here it is --calendar-text-outside, a step darker, so it can be read
 //     (DS-A11Y-004).
 //
 // Gaps in Figma, with the choice made here:
-//   - Today has no look in Figma. It gets a 1px --border-default edge, so it is not told apart by color alone.
+//   - Today has no look in Figma. It gets a 1px --border-interactive edge, so it is not told apart by color alone.
 //   - Focus has no look. A 2px --border-state-focus outline is drawn inside the cell.
 //   - Range start, middle and end have no look. A selected range uses the Selected look on its ends and
 //     a continuous --select-soft-active band with --text-accent in the middle of each week.
@@ -79,7 +80,7 @@ function Calendar({
       labels={{ labelDayButton: dayButtonName, ...labels }}
       data-slot="calendar"
       className={cn(
-        "relative w-fit [--cal-cell:var(--hit-area-min)] [@media(any-pointer:coarse)]:[--cal-cell:var(--hit-area-coarse)] rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] p-[var(--space-12)] shadow-[var(--shadow-medium)]",
+        "relative w-fit [--cal-cell:var(--hit-area-min)] [@media(any-pointer:coarse)]:[--cal-cell:var(--hit-area-coarse)] rounded-[var(--shape-subtle)] [corner-shape:superellipse(1.32)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] p-[var(--space-12)] shadow-[var(--shadow-medium)]",
         className,
       )}
       classNames={{
@@ -161,11 +162,11 @@ function CalendarDayButton({ className, day, modifiers, ...props }: React.Compon
           "text-[length:var(--font-size-xsmall)] leading-[var(--line-height-xsmall)] [font-weight:var(--font-weight-medium)] text-[color:var(--text-state-resting)]",
           "transition-[background-color,color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           !rangeMiddle && "group-hover/btn:bg-[color:var(--bg-hover)] group-hover/btn:text-[color:var(--text-state-active)]",
-          "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-default)]",
+          "group-data-[today]/day:border group-data-[today]/day:border-[color:var(--border-interactive)]",
           "group-data-[outside]/day:text-[color:var(--calendar-text-outside)]",
           "group-data-[range-middle=true]/btn:text-[color:var(--text-accent)]",
-          "group-data-[selected-single=true]/btn:bg-[color:var(--select-solid-active)] group-data-[selected-single=true]/btn:text-[color:var(--text-on-dark)]",
-          "group-data-[range-edge=true]/btn:bg-[color:var(--select-solid-active)] group-data-[range-edge=true]/btn:text-[color:var(--text-on-dark)]",
+          "group-data-[selected-single=true]/btn:bg-[color:var(--icon-accent)] group-data-[selected-single=true]/btn:text-[color:var(--label-on-solid-text-on-dark)]",
+          "group-data-[range-edge=true]/btn:bg-[color:var(--icon-accent)] group-data-[range-edge=true]/btn:text-[color:var(--label-on-solid-text-on-dark)]",
           "group-disabled/btn:text-[color:var(--text-state-disabled)]",
         )}
       >

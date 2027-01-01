@@ -14,7 +14,7 @@
 //     Figma states (--action-secondary-hover, --action-secondary-pressed, --border-state-disabled).
 //   `orientation="vertical"` stacks the group and joins the top and bottom edges the same way.
 // ButtonGroupText is a label segment (a count, a unit) with the Button's edge. ButtonGroupSeparator is a 1px
-// --border-default line between two groups of Buttons that should read as one control, such as a split button.
+// --border-interactive line between two groups of Buttons that should read as one control, such as a split button.
 //
 // Serves vois-components JOB-TRIGGER-ACTION and JOB-SWITCH-VIEWS: a few related actions that read as one
 // control. For a choice of one view or mode, use the SegmentedControl; this is for actions.
@@ -81,7 +81,7 @@ function ButtonGroupText({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="button-group-text"
       className={cn(
-        "inline-flex items-center gap-[var(--space-padding-x-small)] rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-default)] bg-[color:var(--bg-subtle)] px-[var(--space-padding-small)]",
+        "inline-flex items-center gap-[var(--space-padding-x-small)] rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-interactive)] bg-[color:var(--bg-subtle)] px-[var(--space-padding-small)]",
         "text-[color:var(--text-secondary)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] [font-weight:var(--font-weight-medium)]",
         "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[var(--size-20)]",
         className
@@ -102,7 +102,7 @@ function ButtonGroupSeparator({
       aria-orientation={orientation}
       data-slot="button-group-separator"
       className={cn(
-        "self-stretch bg-[color:var(--border-default)]",
+        "self-stretch bg-[color:var(--border-interactive)]",
         orientation === "vertical" ? "w-px" : "h-px",
         className
       )}
