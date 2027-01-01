@@ -24,6 +24,7 @@ export const SHARED_CODE = [
   "vois-components/scripts/retrieval.test.mjs",
   "vois-components/data/component-names.json",
   "vois-components/data/retrieval-index.json",
+  "vois-components/data/retrieval-copies.json",
   // The behavior card format and its checker, so the cards below are read and checked the same way in both repos.
   "vois-components/data/behavior-card.schema.json",
   "vois-components/scripts/behaviors.mjs",
