@@ -223,7 +223,7 @@
       "group": "accessibility",
       "text": "In a field, the description and the error describe the trigger, and an invalid select is marked invalid.",
       "support": "supply",
-      "note": "FieldControl puts aria-describedby and aria-invalid on SelectTrigger, and the trigger draws the invalid look.",
+      "note": "FieldControl puts aria-describedby and aria-invalid on SelectTrigger, and the trigger draws the invalid look while it has no focus and its list is closed.",
       "rules": [
         "DS-A11Y-031"
       ]

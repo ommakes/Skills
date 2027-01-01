@@ -399,8 +399,25 @@ test("semantic roles: recessed, subtle, pretty and state aliases", () => {
 test("selected marks use the contrasting foreground for the default brand", () => {
   const { value, parse, ratio } = edgeColors;
   for (const mode of [0, 1]) {
-    for (const name of ["--control-oncolor", "--switch-oncolor"]) {
-      assert.ok(ratio(parse(value(name, mode)).c, parse(value("--base-accent-solid", mode)).c) >= 4.5, name);
+    for (const [name, fill] of [["--control-oncolor", "--control-on"], ["--switch-oncolor", "--switch-on"]]) {
+      assert.ok(ratio(parse(value(name, mode)).c, parse(value(fill, mode)).c) >= 4.5, name);
+    }
+  }
+});
+
+// The mid blue of --base-accent-solid read too strong as a checked box or a switch on a dark page.
+test("selected controls: the accent in light, and the lighter accent of the solid badge in dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
+  for (const name of ["--control-on", "--switch-on"]) assert.deepEqual(realExport.tokens[name], ["=--base-accent-solid", "=--icon-accent"]);
+  const lightness = (token) => hexToOklch(value(token, 1)).L;
+  assert.ok(lightness("--control-on") - lightness("--base-accent-solid") >= 0.1, "clearly lighter than the mid blue");
+  for (const mode of [0, 1]) {
+    const fill = parse(value("--control-on", mode)).c;
+    for (const surface of ["--bg-background", "--bg-surface", "--elevation-surface-popup"]) {
+      const page = parse(value(surface, mode)).c;
+      assert.ok(ratio(fill, page) >= 3, `fill on ${surface}`);
+      assert.ok(ratio(fill, over(parse(value("--bg-info", mode)), page)) >= 3, `fill on a selected row over ${surface}`);
     }
   }
 });
@@ -852,5 +869,70 @@ test("outlined icon button uses independent palette aliases and shared functiona
   for (const [name, alias] of Object.entries(expected)) {
     const refs = Array.isArray(alias) ? alias : [alias, alias];
     for (const ref of refs) assert.ok(css.includes(`${name}: var(${ref.slice(1)});`), `${name} → ${ref}`);
+  }
+});
+
+// ---- Chart colors ----------------------------------------------------------------------------
+
+const SERIES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `--chart-${n}`);
+
+test("chart series colors: in their own blocks, so they win over the --chart-1 to --chart-5 that shadcn init writes", () => {
+  const css = read("vois/tokens/vois-tokens.css");
+  const at = css.indexOf("\n:root:root {"), darkAt = css.indexOf("\n.dark.dark {");
+  assert.ok(at > css.indexOf("\n.dark {") && darkAt > at, "after the plain blocks, and dark after light, because both match a dark page");
+  const names = (block) => [...block.matchAll(/^  (--[\w-]+): /gm)].map((m) => m[1]);
+  assert.deepEqual(names(css.slice(at, darkAt)), SERIES);
+  assert.deepEqual(names(css.slice(darkAt)), SERIES, "each one is set again in dark, or the light value would win there");
+  for (const k of SERIES) assert.ok(!css.slice(0, at).includes(`\n  ${k}: `), `${k} is not in a plain block too`);
+  assert.match(css.slice(0, at), /\n  --chart-seq-100: /, "the other chart tokens have no shadcn name, so they stay plain");
+  assert.doesNotMatch(build(mini(), brand()), /:root:root/, "no series colors, no block");
+});
+
+test("chart colors: every one points at a color Vois already has", () => {
+  const chart = Object.entries(realExport.tokens).filter(([k]) => k.startsWith("--chart-"));
+  assert.equal(chart.length, 27);
+  for (const [k, v] of chart) for (const x of [v].flat()) assert.match(x, /^=--/, k);
+});
+
+test("chart colors: every mark is 3:1 on the chart's surface, and its text 4.5:1, in light and dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  const status = ["good", "warning", "serious", "critical"].map((s) => `--chart-status-${s}`);
+  for (const mode of [0, 1]) {
+    const on = (token) => ratio(parse(value(token, mode)).c, parse(value("--chart-surface", mode)).c);
+    for (const t of [...SERIES, ...status, "--chart-muted", "--chart-div-a", "--chart-div-b"]) assert.ok(on(t) >= 3, `${t} in ${mode ? "dark" : "light"} is ${on(t).toFixed(2)}:1`);
+    assert.ok(on("--chart-label") >= 4.5);
+  }
+});
+
+test("chart colors: the steps for one amount move away from the surface, one by one, in light and dark", () => {
+  const { value, parse, ratio } = edgeColors;
+  for (const mode of [0, 1]) {
+    const on = [100, 200, 300, 400, 500, 600, 700].map((n) => ratio(parse(value(`--chart-seq-${n}`, mode)).c, parse(value("--chart-surface", mode)).c));
+    for (let i = 1; i < on.length; i++) assert.ok(on[i] > on[i - 1], `step ${(i + 1) * 100} in ${mode ? "dark" : "light"}`);
+  }
+});
+
+// How far apart two colors look: OKLab distance times 100, in full color and as the three kinds of color blindness see them
+// (Machado, Oliveira and Fernandes 2009, full strength, on linear RGB). 15 in full color and 8 for the others are the floors.
+test("chart colors: neighbors in the series order stay apart, with and without color blindness, and the first four in any order except for blue color blindness", () => {
+  const { value, parse } = edgeColors;
+  const SEES = {
+    full: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+    tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+  };
+  const lab = (rgb, m) => {
+    const lin = rgb.map((c) => c / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const [r, g, b] = m.map((row) => Math.min(1, Math.max(0, row.reduce((t, x, i) => t + x * lin[i], 0))));
+    const [l, a, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
+    return [0.2104542553 * l + 0.793617785 * a - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * a + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * a - 0.808675766 * s];
+  };
+  const apart = (a, b, mode, sees) => { const [x, y] = [a, b].map((t) => lab(parse(value(t, mode)).c, SEES[sees])); return 100 * Math.hypot(...x.map((n, i) => n - y[i])); };
+  for (const mode of [0, 1]) for (const sees of Object.keys(SEES)) {
+    for (let i = 1; i < 8; i++) assert.ok(apart(SERIES[i - 1], SERIES[i], mode, sees) >= (sees === "full" ? 15 : 8), `${SERIES[i - 1]} and ${SERIES[i]}, ${sees}, mode ${mode}: ${apart(SERIES[i - 1], SERIES[i], mode, sees).toFixed(1)}`);
+    // Two of the first four are 14.7 apart in full color in dark. They meet only in a scatter or a map. Blue and teal are close
+    // for blue color blindness, which is rare. implementation.md asks for marker shapes in a scatter because of it.
+    if (sees !== "tritan") for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) assert.ok(apart(SERIES[i], SERIES[j], mode, sees) >= (sees === "full" ? 14.5 : 8), `${SERIES[i]} and ${SERIES[j]}, ${sees}, mode ${mode}: ${apart(SERIES[i], SERIES[j], mode, sees).toFixed(1)}`);
   }
 });

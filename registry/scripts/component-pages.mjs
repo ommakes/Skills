@@ -39,7 +39,7 @@ export const CARDS_WITHOUT_COMPONENT = {};
  */
 export const PRIMARY_STORY = { "vois-field": "input" };
 
-const COLOR_PREFIXES = ["action-", "text-", "bg-", "border-", "base-", "elevation-", "icon-", "status-"];
+const COLOR_PREFIXES = ["action-", "text-", "bg-", "border-", "base-", "elevation-", "icon-", "status-", "chart-"];
 
 /**
  * A token file's text without comments and without its `@media (prefers-contrast: more) { :root { ... } }` block: the
@@ -47,7 +47,10 @@ const COLOR_PREFIXES = ["action-", "text-", "bg-", "border-", "base-", "elevatio
  */
 const plainText = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media \(prefers-contrast: more\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "")
   // The size-scaled shape roles (DS-SHAPE-010). The table shows their fallback, the base radius.
-  .replace(/@supports \(width: calc\(1px \* tan\(atan2\(1px, 1px\)\)\)\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "");
+  .replace(/@supports \(width: calc\(1px \* tan\(atan2\(1px, 1px\)\)\)\)\s*\{\s*:root\s*\{[^{}]*\}\s*\}/g, "")
+  // The chart series colors sit in `:root:root` and `.dark.dark`, to outrank shadcn's (build-tokens.mjs). They read as plain
+  // light and dark. A block with any other token in it keeps its selector, and so still fails.
+  .replace(/(:root|\.dark)\1(\s*\{(?:\s*--chart-[1-8]\s*:[^;{}]*;)+\s*\})/g, "$1$2");
 
 /** Custom properties set in `selector { ... }` blocks of a CSS file. Comments are removed first. */
 export function declarations(css, selector) {

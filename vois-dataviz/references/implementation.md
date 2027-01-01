@@ -19,19 +19,27 @@ cd <your app> && yes n | npx shadcn@4.23.0 add https://registry.voisdesign.com/r
 
 ## Chart token roles
 
-Token values are live, not stored here. Ask for these roles. If the workspace lacks one, report the gap (`vois_report_pattern_gap` if available) and stop short of inventing a value `[DV-IMPL-004]`. The Vois tokens have none of these roles yet. Until they do, `vois-chart` draws the furniture in the system border and text tokens, one series can use `var(--icon-accent)`, and what it is compared with `var(--icon-subtle)`. For more series, ask the person for the colors. After `shadcn init`, `--chart-1` to `--chart-5` exist but hold shadcn's colors, so do not take them for Vois ones.
+Token values are live, not stored here. Ask for these roles. If the workspace lacks one, report the gap (`vois_report_pattern_gap` if available) and stop short of inventing a value `[DV-IMPL-004]`. The registry's `vois-tokens.css` has all of them, in light and dark, and `vois-chart` reads the furniture ones itself. Look for `--chart-seq-100` in the app's token file first. If it is not there, the file is older than the chart colors, and `--chart-1` to `--chart-5` are the ones `shadcn init` wrote, not Vois ones: say so, and ask before you update the file.
 
 | Role | Used for | Rule |
 |---|---|---|
-| chart-1 to chart-8 | Categorical series, in this order, never cycled | `[DV-COLOR-003]` |
-| chart-seq-100 to chart-seq-700 | One hue light to dark: magnitude, heatmap, ordinal stages | `[DV-COLOR-005]` |
-| chart-div-a, chart-div-mid, chart-div-b | Two opposing hues and a neutral midpoint | `[DV-COLOR-005]` |
+| chart-1 to chart-8 | Categorical series, in this order, never cycled: blue, orange, teal, deep violet, pink, gold, magenta, light purple | `[DV-COLOR-003]` |
+| chart-seq-100 to chart-seq-700 | One hue, blue, from least to most: magnitude, heatmap, ordinal stages. 100 is the step nearest the surface, so the ramp runs the other way in dark | `[DV-COLOR-005]` |
+| chart-div-a, chart-div-mid, chart-div-b | Blue and orange with a neutral midpoint. Mix each end toward the middle for the steps between, `color-mix(in oklab, var(--chart-div-a) 50%, var(--chart-div-mid))` | `[DV-COLOR-005]` |
 | chart-status-good, -warning, -serious, -critical | State only, always with icon, sign or label | `[DV-COLOR-006]` |
 | chart-muted | De-emphasis gray, "Other", previous period, sparkline body | `[DV-COLOR-009]` |
 | chart-grid, chart-axis, chart-label | Furniture: solid 1px hairlines and text | `[DV-CLARITY-002]` |
 | chart-surface | The color the plot sits on, for 2px gaps and marker rings | `[DV-CLARITY-006]` |
 
-**Status roles map to the system roles.** `chart-status-good` is the system `positive` role, `chart-status-warning` is `notice`, and `chart-status-critical` is `negative` (`[DS-COLOR-008]` in `vois-tokens`). `chart-status-serious` is chart-only: a fourth level between notice and negative that the system roles don't have. The workspace token set defines the aliases, so a chart never writes a value `[DV-IMPL-004]`.
+**How far the series colors go.** The order is chosen so that neighbors stay apart, for full color vision and for red-green and blue color blindness, in light and dark. In any order, only the first four do for red-green color blindness. So:
+
+- **Up to four series:** any form, including scatter, where any two colors can meet. Give a scatter's points a shape per series too: blue and teal look close with blue color blindness, which is rare.
+- **Five to eight:** keep the order, put the series next to each other in it (stacks, lines, grouped bars), and add labels, markers or a pattern `[DV-A11Y-001]`.
+- **Every mark is at least 3:1 on `chart-surface`**, and pink, the lowest, is 3.1:1 in light. On the gray page, outside a card, it is 2.8:1, so put charts on a card.
+- **No green, yellow or red among the series.** Those are for status. In dark, `chart-status-good` and `chart-status-critical` look almost the same to a red-green color-blind reader, which is why status always has an icon, sign or label.
+- **One series** can use `var(--icon-accent)` in place of `chart-1` to take the product's brand color.
+
+**Status roles map to the system roles.** `chart-status-good` is the system `positive` role, `chart-status-warning` is `notice`, and `chart-status-critical` is `negative` (`[DS-COLOR-008]` in `vois-tokens`). `chart-status-serious` is chart-only: a fourth level between notice and negative that the system roles don't have. The token set defines the aliases, so a chart never writes a value `[DV-IMPL-004]`.
 
 Dark mode is its own selection of steps from the same ramps, checked against the dark surface `[DV-COLOR-008]`. If the environment has the `dataviz` skill, run its `validate_palette.js` on the resolved categorical palette once per mode. Contrast targets: marks 3:1, text 4.5:1 `[DV-A11Y-002]`.
 

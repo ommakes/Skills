@@ -147,7 +147,7 @@ const toggleGroupItemClasses = [
   // Inactive focus: the ring sits inside the cell. On the chosen item the ring moves to the indicator.
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--segment-focus-ring)] data-[state=off]:focus-visible:bg-[color:var(--segment-focus-inactive)]",
   "data-[state=on]:not-disabled:text-[color:var(--text-on-light)] data-[state=on]:focus-visible:outline-transparent",
-  "data-[state=off]:hover:not-disabled:not-focus-visible:bg-[color:var(--bg-hover)] data-[state=off]:active:not-disabled:not-focus-visible:bg-[color:var(--bg-pressed)] aria-invalid:not-disabled:outline-2 aria-invalid:not-disabled:outline-[color:var(--border-negative)]",
+  "data-[state=off]:hover:not-disabled:not-focus-visible:bg-[color:var(--bg-hover)] data-[state=off]:active:not-disabled:not-focus-visible:bg-[color:var(--bg-pressed)] aria-invalid:not-[:disabled,:focus-visible]:outline-2 aria-invalid:not-[:disabled,:focus-visible]:outline-[color:var(--border-negative)]",
   "disabled:cursor-not-allowed disabled:bg-[color:var(--segment-disabled)] disabled:text-[color:var(--text-state-disabled)]",
 ]
 

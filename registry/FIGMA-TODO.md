@@ -1,5 +1,20 @@
 # Figma to-do
 
+## Error edge outside a switch or a radio that is on (done in Figma, January 1, 2027)
+
+`Web Switch` and `Web Switch / Compact`, `State=Error, Selection=Selected`: the 1px `Border-Negative` stroke inside the track is now a 2px ring, 2px outside it, as `Checkbox` already had. Off is the same. The variants kept their size. Versions of Vois Core were saved before and after, and the library is not published yet.
+
+- **Radio:** the ring of `Radio` `8600:5312` and `Radio / Compact` `8600:5378` (`State=Error, Selection=Selected`) was square. It is round now, with the same radius variable as their Focus variants.
+- **Error or focus, never both:** no variant in Vois Core shows a red edge with the focus ring, so the field sets needed no change. Only the code did.
+- The iOS and Android switches have no error variant.
+
+## Lighter selected fill in dark (done in Figma, January 1, 2027)
+
+`Component/Control/Control-On` and `Component/Switch/Switch-On` point at `System/Icon/Icon-Accent` in Dark (`Blue-7`, was `Base/Accent Solid`, `Blue-9`). Light is the same. Checkbox, Radio, Slider, Range Slider and the web, iOS and Android switches follow them, compact ones too. Versions of Vois Core were saved before and after, and the library is not published yet.
+
+- **Not changed:** `Select-Solid-Active` and the Survey Option keycap still use `Base/Accent Solid`.
+- **Personify Design System** has its own copies of these variables and was not changed.
+
 ## Renamed in Figma (December 31, 2026)
 
 Done in **Vois Core** and in **Personify Design System**, which has its own copies. Both were renamed in place, so every layer stays connected. Neither library is published yet.
@@ -9,11 +24,17 @@ Done in **Vois Core** and in **Personify Design System**, which has its own copi
 - `System/Surface/Bg-Foreground` now points at Bg-Surface. No layer uses it in either file. **Left to do:** hide it or delete it. If it is deleted, move `--bg-foreground` to `add` in `figma-pending.json`, so the old name keeps working in code.
 - **Left to do:** the softer lines are in code only. In Figma, bind the unfinished line of Stepper Line (`1181:2240`) to `Border-Subtle`; it is on an old color with no code name. Menu List Divider (`2687:4536`) is filled with `Border-Interactive`, and a divider is not a control, so rebind it to `Border-Pretty`.
 
+## Chart colors: done in Figma (January 1, 2027)
+
+A version was saved first: "Before the chart colors (Jan 1)". The library is not published yet.
+
+- **27 new variables** under `Component/Chart/`, in Light and Dark. Each one points at a color that was already there: `Chart-1` to `Chart-8`, `Chart-Seq-100` to `Chart-Seq-700`, `Chart-Div-A`, `-Mid` and `-B`, `Chart-Status-Good`, `-Warning`, `-Serious` and `-Critical`, `Chart-Muted`, `Chart-Grid`, `Chart-Axis`, `Chart-Label` and `Chart-Surface`. They are in `source/figma-export.json`, added by hand, not by a full re-export.
+- **Left to do:** nothing in Figma uses them yet. `Component/Viz/*` (Ring Track, Active Track, Active OnDark) is older, has no code name and is unchanged.
+
 ## Table and Chart (added December 31, 2026)
 
 What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
 
-- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-surface` for the surface. It has no colors for several series.
 - **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-surface`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
 - **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. Table / Slotted shows them, set by hand on each cell. A Number option on Table / Cell would do it.
 - **A 14px cell.** Data table has 14/20 text. Table / Cell and Table / Column Header have 16/24 only, and Table / Slotted sets the 14 styles by hand.

@@ -203,9 +203,9 @@
     {
       "id": "BHV-RADIO-GROUP-021",
       "group": "state",
-      "text": "An invalid option keeps its selected indication and receives an error boundary; provide readable error text.",
+      "text": "An invalid option keeps its selected indication and receives an error boundary, except while it has keyboard focus; provide readable error text.",
       "support": "supply",
-      "note": "Pass aria-invalid on the affected item; keep the group error associated.",
+      "note": "Pass aria-invalid on the affected item; keep the group error associated. Unselected, its own ring turns red. Selected, a 2px ring sits outside it.",
       "rules": [
         "DS-A11Y-004",
         "DS-A11Y-017"

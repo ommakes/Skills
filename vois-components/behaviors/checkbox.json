@@ -116,7 +116,7 @@
       "group": "state",
       "text": "An invalid checkbox is marked invalid, and its error says so in words.",
       "support": "supply",
-      "note": "FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash; supply visible error text.",
+      "note": "FieldControl sets aria-invalid. The checkbox uses border-negative while retaining its check or dash, and shows only the focus ring while it has keyboard focus; supply visible error text.",
       "rules": [
         "DS-A11Y-031",
         "DS-A11Y-017"

@@ -97,7 +97,7 @@
       { "id": "Breadcrumb", "shadcn": "breadcrumb" },
       { "id": "ContextMenu", "shadcn": "context-menu" },
       { "id": "Table", "card": "table", "shadcn": "table", "registry": "vois-table", "status": "have", "note": "The simple table, from the Figma Table / Cell and Table / Column Header sets. Bulk actions, pinned columns and paging are DataTable's." },
-      { "id": "Chart", "card": "chart", "shadcn": "chart", "registry": "vois-chart", "status": "have", "note": "The frame around a Recharts chart, with its table view and its loading, empty and failed states. Pick the form in vois-dataviz first. Vois has no chart color tokens yet, so more than one or two series need colors from the app." },
+      { "id": "Chart", "card": "chart", "shadcn": "chart", "registry": "vois-chart", "status": "have", "note": "The frame around a Recharts chart, with its table view and its loading, empty and failed states. Pick the form in vois-dataviz first. Series colors are the tokens --chart-1 to --chart-8, in that order." },
       { "id": "Sidebar", "shadcn": "sidebar" },
       { "id": "EmptyState", "shadcn": "empty" },
       { "id": "PollResults", "shadcn": null, "registry": "vois-questionnaire", "card": "questionnaire" },

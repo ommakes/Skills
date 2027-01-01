@@ -48,10 +48,10 @@ const selectTriggerVariants = cva(
     "flex items-center justify-between gap-[var(--space-padding-x-small)] whitespace-nowrap",
     // Filled: a chosen value turns the box white, as in the Input. not-* rules come first, so every other state wins.
     "not-data-[placeholder]:bg-[color:var(--input-active)]",
-    // data-* variants are written after disabled and aria-*, so each one here is guarded so that disabled
-    // and error still win: the placeholder color skips a disabled trigger, and open skips an invalid one.
+    // data-* variants are written after disabled, so the placeholder color skips a disabled trigger. Open needs no
+    // guard: a disabled trigger cannot open, and the red of an invalid one goes away while it is open, as on focus.
     "data-[placeholder]:not-disabled:text-[color:var(--text-state-instruction)]",
-    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
+    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:border-[color:var(--border-state-active)] data-[state=open]:bg-[color:var(--input-focus)]",
     "[&>span]:truncate [&_svg]:pointer-events-none [&_svg]:shrink-0",
     "[&:disabled_[data-slot=select-icon]]:text-[color:var(--icon-state-disabled)]",
   ],

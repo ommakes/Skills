@@ -65,7 +65,7 @@ Choose one value from a short list in a popup. The trigger shows the chosen valu
 
 - **BHV-SELECT-018** `native` The trigger has the combobox role and the popup is a listbox of options.
 - **BHV-SELECT-019** `supply` The trigger is named by its visible label. The chosen value shown in the trigger is not its name. Use FieldLabel inside Field with SelectTrigger in FieldControl, or aria-labelledby. Use aria-label only when the design shows no label. (DS-A11Y-030)
-- **BHV-SELECT-020** `supply` In a field, the description and the error describe the trigger, and an invalid select is marked invalid. FieldControl puts aria-describedby and aria-invalid on SelectTrigger, and the trigger draws the invalid look. (DS-A11Y-031)
+- **BHV-SELECT-020** `supply` In a field, the description and the error describe the trigger, and an invalid select is marked invalid. FieldControl puts aria-describedby and aria-invalid on SelectTrigger, and the trigger draws the invalid look while it has no focus and its list is closed. (DS-A11Y-031)
 
 ## Common mistakes
 

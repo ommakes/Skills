@@ -106,7 +106,7 @@ Delight is motion that goes beyond orientation or feedback: an easter egg, a par
 
 A short horizontal shake says "that was rejected". Use it only after a rejected submit or a server rejection, such as a wrong PIN. Never shake while the user types or on blur. Shake only the first invalid field, which also takes focus, and shake the element that owns the visible border. It runs the same for a pointer submit and an Enter submit, because it answers the result and does not decorate the key press. This is the one exception to `[DS-ANIMATION-003]`.
 
-The shake is never the only signal. The error border and message stay until the value is fixed, with no timed revert. The field sets `aria-invalid` and links the message with `aria-describedby`. Under reduced motion there is no shake, and everything else stays.
+The shake is never the only signal. The message stays until the value is fixed, with no timed revert. The field sets `aria-invalid` and links the message with `aria-describedby`. The shaken field has focus, so it shows the focus look: the ring and the active edge, no red. Its error border shows when focus leaves, if the value is still wrong, and the other invalid fields show theirs at once (`DS-A11Y-018`). Under reduced motion there is no shake, and everything else stays.
 
 ```css
 @media (prefers-reduced-motion: no-preference) {

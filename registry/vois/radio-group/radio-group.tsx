@@ -8,11 +8,16 @@
 // --border-state-focus ring 2px outside the circle, as in Figma's 32 frame. The hit area is at least
 // --hit-area-min, and --hit-area-coarse (48) on a coarse pointer (DS-A11Y-001).
 //
+// Error (aria-invalid on the item): an unselected radio's own ring turns --border-negative. A selected one gets a 2px
+// --border-negative ring 2px outside the circle, because red beside the blue disc hardly shows. The aux
+// set keeps it inside, as the Checkbox does. Error or focus, never
+// both: with keyboard focus the red goes away, and comes back when focus leaves.
+//
 // Use a radio group for one choice among a few options in a form (vois-components
 // JOB-BINARY-PREFERENCE), and instead of buttons given the radio role by hand (LOOKALIKE-003). Radix gives
 // arrow-key movement and one tab stop for the group.
 //
-// Which state wins: disabled, then checked, then resting. The disabled rules are disabled: and
+// Which state wins: disabled, then focus, then error, then checked, then resting. The disabled rules are disabled: and
 // data-[state=checked]:disabled:, which are more specific than the checked ring, so they win.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -33,14 +38,16 @@ const radioGroupItemVariants = cva(
     "transition-[box-shadow] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] motion-reduce:transition-none",
     "focus-visible:outline-2 focus-visible:outline-offset-[var(--focus-ring-offset)] focus-visible:outline-[color:var(--border-state-focus)]",
     "disabled:cursor-not-allowed disabled:shadow-[inset_0_0_0_3px_var(--control-disabled)] data-[state=checked]:disabled:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-disabled)]",
-    "aria-invalid:not-disabled:before:absolute aria-invalid:not-disabled:before:inset-0 aria-invalid:not-disabled:before:rounded-[var(--shape-circle)] aria-invalid:not-disabled:before:ring-2 aria-invalid:not-disabled:before:ring-inset aria-invalid:not-disabled:before:ring-[color:var(--border-negative)] aria-invalid:not-disabled:before:content-['']",
+    "data-[state=unchecked]:aria-invalid:not-disabled:not-focus-visible:shadow-[inset_0_0_0_3px_var(--border-negative)]",
+    // The error ring on a chosen radio. It gives way to the focus ring, which takes the same place.
+    "data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:pointer-events-none data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:absolute data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:inset-[var(--radio-error-inset)] data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:rounded-[var(--shape-circle)] data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:border-[length:var(--focus-ring-width)] data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:border-[color:var(--border-negative)] data-[state=checked]:aria-invalid:not-disabled:not-focus-visible:before:content-['']",
   ],
   {
     variants: {
       size: { default: "size-[22px] [--radio-selected-width:8px]", compact: "size-[18px] [--radio-selected-width:6px]" },
       variant: {
-        default: "shadow-[inset_0_0_0_3px_var(--border-interactive)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-on)] data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_3px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_3px_var(--border-state-active)] data-[state=checked]:not-disabled:hover:bg-[color:var(--bg-hover)] data-[state=checked]:not-disabled:active:bg-[color:var(--bg-pressed)]",
-        aux: "shadow-[inset_0_0_0_3px_var(--control-aux)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-aux)]",
+        default: "[--radio-error-inset:calc(-1*(var(--focus-ring-offset)+var(--focus-ring-width)))] shadow-[inset_0_0_0_3px_var(--border-interactive)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-on)] data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_3px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_3px_var(--border-state-active)] data-[state=checked]:not-disabled:hover:bg-[color:var(--bg-hover)] data-[state=checked]:not-disabled:active:bg-[color:var(--bg-pressed)]",
+        aux: "[--radio-error-inset:0px] shadow-[inset_0_0_0_3px_var(--control-aux)] data-[state=checked]:shadow-[inset_0_0_0_var(--radio-selected-width)_var(--control-aux)]",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

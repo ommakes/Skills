@@ -46,7 +46,7 @@ const triggerVariants = cva(
   [
     ...fieldClasses,
     "flex cursor-pointer items-center gap-[var(--space-8)] text-left whitespace-nowrap",
-    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:not-aria-invalid:border-[color:var(--border-state-active)] data-[state=open]:not-aria-invalid:bg-[color:var(--input-focus)]",
+    "data-[state=open]:outline-[length:var(--focus-ring-width)] data-[state=open]:outline-offset-[var(--focus-ring-offset)] data-[state=open]:outline-[color:var(--border-state-focus)] data-[state=open]:border-[color:var(--border-state-active)] data-[state=open]:bg-[color:var(--input-focus)]",
   ],
   {
     variants: {

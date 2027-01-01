@@ -140,9 +140,9 @@
     {
       "id": "BHV-TEXTAREA-013",
       "group": "state",
-      "text": "A field marked invalid shows the error look.",
+      "text": "A field marked invalid shows the error look, except while it has focus. Then it shows the focus look only.",
       "support": "native",
-      "evidence": "registry/vois/input/input.tsx: fieldClasses gives aria-invalid a --border-negative edge and --input-negative fill, unless disabled",
+      "evidence": "registry/vois/input/input.tsx: fieldClasses gives aria-invalid a --border-negative edge and --input-negative fill, unless it is disabled or has focus",
       "rules": [
         "DS-A11Y-031"
       ]

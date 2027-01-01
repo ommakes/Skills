@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.74.0
+version: 1.77.0
 ---
 
 # Vois Tokens Skill
@@ -187,7 +187,7 @@ Run this regardless of which reference files you read — it's the universal gat
 - [ ] Springs use `motionSpring` with `bounce: 0`, and a retargeted transition continues from its current velocity `[DS-MOTION-006]`
 - [ ] Delight never gates the task, loops pause under reduced motion, one-off effects play once `[DS-MOTION-007]`
 - [ ] No keyboard-triggered animations, except the error shake `[DS-ANIMATION-003]`
-- [ ] Error shake only after a rejected submit, first invalid field only, error stays until fixed `[DS-ANIMATION-010]`
+- [ ] Error shake only after a rejected submit, first invalid field only, message stays until fixed `[DS-ANIMATION-010]`
 - [ ] `transform-origin` set to trigger point, not center `[DS-ANIMATION-006]`
 - [ ] No animations from `scale(0)` `[DS-ANIMATION-005]`
 - [ ] `prefers-reduced-motion` handled: nothing moves, and what would have moved crossfades over `--motion-duration-fast` instead of cutting `[DS-ANIMATION-004]`

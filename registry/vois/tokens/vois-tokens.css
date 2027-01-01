@@ -203,6 +203,25 @@
   --breakpoint-md: 768px;
   --breakpoint-sm: 600px;
   --calendar-text-outside: var(--gray-7);
+  --chart-axis: var(--border-subtle);
+  --chart-div-a: var(--blue-10);
+  --chart-div-b: var(--orange-10);
+  --chart-div-mid: var(--gray-3);
+  --chart-grid: var(--border-pretty);
+  --chart-label: var(--text-secondary);
+  --chart-muted: var(--gray-6);
+  --chart-seq-100: var(--blue-5);
+  --chart-seq-200: var(--blue-7);
+  --chart-seq-300: var(--blue-8);
+  --chart-seq-400: var(--blue-9);
+  --chart-seq-500: var(--blue-10);
+  --chart-seq-600: var(--blue-11);
+  --chart-seq-700: var(--blue-12);
+  --chart-status-critical: var(--icon-negative);
+  --chart-status-good: var(--icon-positive);
+  --chart-status-serious: var(--orange-11);
+  --chart-status-warning: var(--icon-notice);
+  --chart-surface: var(--bg-surface);
   --chip-disabled: oklch(1 0 0);
   --chip-focus: oklch(1 0 0);
   --chip-hover: oklch(1 0 0);
@@ -1114,12 +1133,31 @@
   --border-subtle: var(--white-a4);
   --border-transparent: var(--white-a1);
   --calendar-text-outside: var(--white-a7);
+  --chart-axis: var(--border-subtle);
+  --chart-div-a: var(--blue-8);
+  --chart-div-b: var(--orange-8);
+  --chart-div-mid: var(--gray-9);
+  --chart-grid: var(--border-pretty);
+  --chart-label: var(--text-secondary);
+  --chart-muted: var(--gray-6);
+  --chart-seq-100: var(--blue-12);
+  --chart-seq-200: var(--blue-11);
+  --chart-seq-300: var(--blue-10);
+  --chart-seq-400: var(--blue-9);
+  --chart-seq-500: var(--blue-8);
+  --chart-seq-600: var(--blue-7);
+  --chart-seq-700: var(--blue-5);
+  --chart-status-critical: var(--icon-negative);
+  --chart-status-good: var(--icon-positive);
+  --chart-status-serious: var(--orange-6);
+  --chart-status-warning: var(--icon-notice);
+  --chart-surface: var(--bg-surface);
   --control-aux: var(--white);
   --control-border: var(--border-interactive);
   --control-disabled: var(--bg-disabled);
   --control-focus: var(--border-state-focus);
   --control-off: var(--bg-recessed);
-  --control-on: var(--base-accent-solid);
+  --control-on: var(--icon-accent);
   --control-oncolor: var(--icon-on-light);
   --cyan-a1: oklch(0.8685 0.1474 195.86 / 0.027);
   --cyan-a10: oklch(0.8685 0.1474 195.86 / 0.847);
@@ -1446,7 +1484,7 @@
   --switch-focus: var(--border-state-focus);
   --switch-knob: var(--white);
   --switch-off: var(--bg-recessed);
-  --switch-on: var(--base-accent-solid);
+  --switch-on: var(--icon-accent);
   --switch-oncolor: var(--icon-on-light);
   --switch-outline: var(--border-interactive);
   --tab-disabled: var(--white-a2);
@@ -1536,4 +1574,25 @@
   --glass-shadow-subtle: 0 2px 8px 0 oklch(0 0 0 / 0.161);
   --glass-shadow-standard: 0 8px 32px 0 oklch(0 0 0 / 0.2);
   --glass-shadow-strong: 0 16px 48px 0 oklch(0 0 0 / 0.239);
+}
+/* The chart series colors. shadcn sets --chart-1 to --chart-5 too, and these selectors outrank its :root and .dark. */
+:root:root {
+  --chart-1: var(--blue-10);
+  --chart-2: var(--orange-9);
+  --chart-3: var(--cyan-10);
+  --chart-4: var(--violet-12);
+  --chart-5: var(--rose-8);
+  --chart-6: var(--goldie-11);
+  --chart-7: var(--lipstick-11);
+  --chart-8: var(--smurf-8);
+}
+.dark.dark {
+  --chart-1: var(--blue-8);
+  --chart-2: var(--orange-8);
+  --chart-3: var(--cyan-8);
+  --chart-4: var(--violet-9);
+  --chart-5: var(--rose-7);
+  --chart-6: var(--goldie-8);
+  --chart-7: var(--lipstick-9);
+  --chart-8: var(--smurf-6);
 }

@@ -49,8 +49,8 @@ Put an icon, a prefix, a unit or a button inside the same box as an input, such 
 
 ## State
 
-- **BHV-INPUT-GROUP-008** `native` Error, disabled and prefill on the input show on the whole box, in the Input's order: disabled, then error, then focus, then prefill, then hover.
-- **BHV-INPUT-GROUP-009** `native` Icons in the box follow its state: primary on hover and focus, negative on error, faded when disabled.
+- **BHV-INPUT-GROUP-008** `native` Error, disabled and prefill on the input show on the whole box, in the Input's order: disabled, then focus, then error, then prefill, then hover. Error and focus never show together: the red comes back when focus leaves.
+- **BHV-INPUT-GROUP-009** `native` Icons in the box follow its state: primary on hover and focus, negative on error while the input has no focus, faded when disabled.
 - **BHV-INPUT-GROUP-010** `native` The box is 36 tall, 48 in the native size and 32 when compact in a table or dense row. (DS-COMPONENT-007)
 
 ## Accessibility

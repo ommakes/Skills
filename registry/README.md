@@ -103,7 +103,7 @@ The defaults use a **generic blue brand**. The Base layer sets the brand (`DS-TO
 
 `vois/tokens/vois-tokens.css`, `vois/tokens/motion-tokens.css` and `vois/tokens/shape-tokens.css` are generated. Don't edit them by hand.
 
-- Light values go in `:root`, dark values in `.dark`, and only the tokens that differ appear in `.dark` (`DS-TOKEN-003`).
+- Light values go in `:root`, dark values in `.dark`, and only the tokens that differ appear in `.dark` (`DS-TOKEN-003`). The eight chart series colors are in `:root:root` and `.dark.dark`, because shadcn uses five of the same names.
 - Colors are OKLCH (`color.md`). Every color is within 1/255 per channel of the Figma value, and a test checks that.
 - Dimensions are px, and aliases stay `var()`, so the layers survive: `--bg-surface: var(--white)`, `--radius-input: var(--radii-6)`.
 - `--grid-margin` and `--grid-gutter` are generated as one `clamp()` each from their four line tokens (`DS-GRID-004`), the same line as `vois-tokens/scripts/grid-logic.mjs`.
@@ -317,7 +317,7 @@ Motion is for new items only. The components that ship today keep their CSS tran
 
 **Read-only** shows the value as plain text, as in Figma.
 
-**When two states apply**, the first in this list wins: disabled, read-only, error, focus (or an open Select), prefill, hover, filled. So a focused field with an error keeps its red border inside the blue ring, and a disabled field never shows hover. The Select trigger imports the same classes from the Input (`fieldClasses`), so install `vois-input` with `vois-select`.
+**When two states apply**, the first in this list wins: disabled, read-only, focus (or an open Select), error, prefill, hover, filled. So it is either error or focus, never both: a field with an error looks like any other field while you use it, and turns red again when focus leaves. Its message and `aria-invalid` stay. A disabled field never shows hover. The Select trigger imports the same classes from the Input (`fieldClasses`), so install `vois-input` with `vois-select`.
 
 **Contextual boundaries.** Standalone inputs use the shared `--border-interactive` functional edge (Gray-6 light, Gray-5 dark). A softer `--border-subtle` edge is an explicit contextual treatment only when independent essential visual cues are verified at rest; a label alone is not proof. More contrast strengthens the light functional edge to Gray-7.
 
@@ -350,9 +350,12 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 |---|---|---|
 | Size | 24 box, 2px inside border; 18 (`compact`) when it is nested | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
 | Off | `--control-border` border | `--switch-off` track with a 1px `--switch-outline` edge |
-| On | `--control-on`, mark `--icon-on-dark` (also indeterminate) | `--switch-on` track, `--switch-knob` knob |
+| On | `--control-on`, mark `--control-oncolor` (also indeterminate) | `--switch-on` track, `--switch-oncolor` knob |
 | Disabled | `--control-disabled`, mark `--icon-state-disabled` | `--switch-disabled`, knob `--icon-state-disabled` |
 | Focus | 2px `--control-focus` (the same color as `--border-state-focus`), 2px out | 2px `--border-state-focus`, 2px out |
+| Error, empty or off | its own 2px border in `--border-negative` | its own 1px edge in `--border-negative` |
+| Error, checked or on | a 2px `--border-negative` ring, 2px out | the same |
+| Error and keyboard focus | the focus ring only. The red comes back when focus leaves | the same |
 | Other | `variant="aux"` for a strong background | The knob slides in `--motion-duration-fast` |
 
 **A nested checkbox is 18.** On its own, as a field in a form, a Checkbox is 24. Inside another component it is 18 (`DS-COMPONENT-010`). With no `size` it finds out itself inside a table, a grid, a menu or a list of options, hand-written ones too. ChoiceList, ChoiceCard and the questionnaire's ChoiceGroup set it, and their radios are 18 to match. In a row, card or list item of your own, pass `size="compact"`. `size` always wins.
@@ -372,7 +375,10 @@ Space toggles the Switch, and Enter never does. As in a native checkbox, Enter s
 | Unselected | a 22 circle with a 3px `--control-border` ring |
 | Selected | the ring grows to 8px in `--control-on`, leaving a 6px hole |
 | Disabled | `--control-disabled`, as a ring or a disc. Disabled wins over selected |
-| Focus | a 2px `--border-state-focus` ring, 3px out |
+| Focus | a 2px `--border-state-focus` ring, 2px out |
+| Error, unselected | its own 3px ring in `--border-negative` |
+| Error, selected | a 2px `--border-negative` ring, 2px out |
+| Error and keyboard focus | the focus ring only. The red comes back when focus leaves |
 | `variant="aux"` | `--control-aux`, for a strong background |
 
 The group spaces items by `--space-v-between-items`. Pair each item with a `<label>`.
@@ -397,7 +403,7 @@ The trigger and the panel do not lean on a host's reset. The trigger sets its ow
 
 ### `vois-textarea` and `vois-field`
 
-`vois/textarea/textarea.tsx` is shadcn's Textarea on the Vois Input's box (`fieldClasses`), so the two can't drift. Same state order as the Input: disabled, read-only, error, focus, prefill, hover. Text is 16/24. `size="default"` pads like the Input (12 across, 8 down) so text lines up in one form, and `size="native"` pads 16 on every side, as in the Figma Text Box.
+`vois/textarea/textarea.tsx` is shadcn's Textarea on the Vois Input's box (`fieldClasses`), so the two can't drift. Same state order as the Input: disabled, read-only, focus, error, prefill, hover. Text is 16/24. `size="default"` pads like the Input (12 across, 8 down) so text lines up in one form, and `size="native"` pads 16 on every side, as in the Figma Text Box.
 
 It grows with the text (`DS-LAYOUT-FIELD-001` to `004`): `field-sizing: content` inside `@supports`, with a minimum of 3 lines and a maximum of 12, then it scrolls inside. Change the limits with a class such as `[--textarea-max-lines:8]`. Browsers without `field-sizing` get `rows` (3 unless given) and a vertical resize handle.
 
@@ -416,11 +422,11 @@ It grows with the text (`DS-LAYOUT-FIELD-001` to `004`): `field-sizing: content`
 
 `vois/input-group/input-group.tsx` is shadcn's InputGroup (`InputGroup`, `InputGroupAddon`, `InputGroupInput`, `InputGroupButton`, `InputGroupText`) on the Vois Input, from the Figma Search, Email, Password, URL and Input Field with Button sets. It imports `fieldClasses`, so install `vois-input` with it. `size` gives 36, 48 or 32, as the Input does.
 
-The states sit on the inner input, so the box reads them with `:has()`: disabled, then error, then focus, then prefill, then hover. A focused button inside draws its own 2px ring and the box does not light up.
+The states sit on the inner input, so the box reads them with `:has()`: disabled, then focus, then error, then prefill, then hover. A focused button inside draws its own 2px ring and the box does not light up.
 
 | Part | Use |
 |---|---|
-| `InputGroupAddon align="inline-start"` or `"inline-end"` | 20px icons, text or buttons. Icons are `--icon-state-resting`, `--icon-primary` on hover, focus and prefill, `--icon-negative` on error |
+| `InputGroupAddon align="inline-start"` or `"inline-end"` | 20px icons, text or buttons. Icons are `--icon-state-resting`, `--icon-primary` on hover, focus and prefill, `--icon-negative` on error without focus |
 | `InputGroupButton` | `size="icon-xs"`, `"icon-sm"` or `"xs"` for clear and copy; `size="segment"` is the Figma Inline Input Button, full height with a 1px divider |
 | `InputGroupText segment` | the "https://" prefix in `--text-state-resting`, with a divider on its right |
 | `InputGroupPasswordToggle` | a real button; its name flips between "Show password" and "Hide password" (no `aria-pressed`, so a screen reader does not read both) |
@@ -525,7 +531,7 @@ Marks use `--label-on-solid-text-on-dark`, because Figma's white is under 3:1 on
 | resting | `--select-resting`, label `--text-state-resting` |
 | hover and pressed | `--select-hover` and `--select-pressed`, label `--text-state-hover` |
 | checked | `--select-soft-active` with a 2px `--border-accent` edge |
-| `invalid` on the group | `--select-negative`, label `--text-negative`, control edge `--border-negative`, selected radio `--icon-negative` |
+| `invalid` on the group | `--select-negative`, label `--text-negative`, control edge `--border-negative`, selected radio `--icon-negative`. The row whose control has keyboard focus shows its normal look |
 | disabled | no fill, `--text-state-disabled` |
 | `variant="aux"` | hover and checked fill `--select-aux`, text `--text-auxiliary`, control `--control-oncolor` |
 
@@ -684,7 +690,7 @@ Variants: `default` (the inverse of the page), `notice`, `negative`, `positive` 
 
 Underneath is one real input with `autocomplete="one-time-code"` and a numeric keyboard, so a browser or password manager can fill the whole code. Pass `pattern` (for example `REGEXP_ONLY_DIGITS` from `input-otp`) to limit the characters, and `inputMode` if the pattern is letters. Paste is never blocked: spaces and dashes are removed first, a whole code replaces what is there, a short paste is inserted at the caret and a long one is cut. Pass `pasteTransformer` to clean differently. A read-only or disabled field ignores paste.
 
-Slot looks come from the Figma frame: resting, filled, active (an external focus ring and a blinking caret on an empty slot, still when reduced motion is on), invalid (set `aria-invalid` on `InputOTP`), read-only and disabled. `onComplete` fires only when the code goes from partial to full. It does not fire when a full code is replaced by another full code, so handle `onChange` for that.
+Slot looks come from the Figma frame: resting, filled, active (an external focus ring and a blinking caret on an empty slot, still when reduced motion is on), invalid (set `aria-invalid` on `InputOTP`; no slot is red while the code has focus), read-only and disabled. `onComplete` fires only when the code goes from partial to full. It does not fire when a full code is replaced by another full code, so handle `onChange` for that.
 
 The library adds no accessible name, `aria-invalid` or `aria-describedby`. Compose the label, the error and the Resend link with `vois-field` and `vois-button`, as the harness page does, and pass `aria-label` or an `id` for the label.
 
@@ -831,8 +837,8 @@ To shade a row yourself, give `TableRow` a background class. The hover and selec
 
 ```tsx
 const config = {
-  current: { label: "This week", color: "var(--icon-accent)" },
-  previous: { label: "Last week", color: "var(--icon-subtle)", dashed: true },
+  current: { label: "This week", color: "var(--chart-1)" },
+  previous: { label: "Last week", color: "var(--chart-muted)", dashed: true },
 } satisfies ChartConfig
 
 <ChartContainer config={config} label="Class visits by day. Every day is up on last week, and Saturday is highest at 2,140.">
@@ -849,7 +855,9 @@ const config = {
 
 `label` is required, because it is the chart's text alternative. `ChartTable` shows the same data as a table, from the same config. `ChartSkeleton` and `ChartMessage` keep the chart's height while it loads or when there is nothing to draw, and `refetching` dims the old chart while new data loads.
 
-Vois has no chart color tokens yet. `--icon-accent` and `--icon-subtle` cover one series and what it is compared with. For more, set your own `--chart-1` to `--chart-8`: after `shadcn init`, `--chart-1` to `--chart-5` hold shadcn's colors. `FIGMA-TODO.md` lists what is missing.
+**Colors.** `--chart-1` to `--chart-8` are the series colors, used in that order. `--chart-muted` is for what a series is compared with. `--chart-seq-100` to `-700` show how much of one thing, `--chart-div-a`, `-mid` and `-b` show two directions from a middle, and `--chart-status-*` is for status only, with an icon or a label. All of them have light and dark values. `vois-dataviz/references/implementation.md` says how to use them.
+
+`shadcn init` also writes `--chart-1` to `--chart-5`, in `:root` and `.dark`. The Vois ones come last in `vois-tokens.css`, in `:root:root` and `.dark.dark`, so they win wherever shadcn's are. To set your own, use the same two selectors. If your app keeps a `vois-tokens.css` from before January 1, 2027, those five names still hold shadcn's colors, so take the new file first.
 
 Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium installed. It builds the harness itself.
 

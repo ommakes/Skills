@@ -17,7 +17,7 @@
 //   disabled cards keep --shadow-base.
 //   Active (checked): 2px --border-state-active.
 //   Focus (the control has keyboard focus): 2px --border-state-focus on the card, as in Figma, and the
-//     control keeps its own ring.
+//     control keeps its own ring. It replaces the negative edge, on the card and the control.
 //   Not in Figma, added with the nearest tokens: negative (`invalid` on the group) is a --border-negative
 //     edge (2px when checked); disabled is a --border-state-disabled edge with --text-state-disabled text.
 //

@@ -129,5 +129,12 @@ test("a token file with any block but plain :root or .dark is a problem, so valu
   for (const css of [":root:root { --a: 1; }", ":root, .light { --a: 1; }", "@media (min-width: 1px) { :root { --a: 1; } }", ".dark.dark { --a: 2; }"]) {
     assert.equal(tokenFileProblems([{ name: "a.css", css }]).length > 0, true, css);
   }
+  // The chart series colors outrank shadcn's with a doubled selector. Only those eight may.
+  const series = ":root { --a: 1; }\n.dark { --a: 2; }\n:root:root { --chart-1: 3; --chart-8: 4; }\n.dark.dark { --chart-1: 5; }";
+  assert.deepEqual(tokenFileProblems([{ name: "a.css", css: series }]), []);
+  assert.deepEqual([declarations(series, ":root").get("--chart-8"), declarations(series, ".dark").get("--chart-1")], ["4", "5"]);
+  for (const css of [":root:root { --chart-1: 3; --a: 1; }", ":root:root { --chart-9: 3; }", ".dark:root { --chart-1: 3; }", "@media print { :root:root { --chart-1: 3; } }"]) {
+    assert.equal(tokenFileProblems([{ name: "a.css", css }]).length > 0, true, css);
+  }
   assert.match(pageModels(base({ tokenProblems: ["a.css: bad"] })).problems.join("\n"), /a.css: bad/);
 });
