@@ -17,7 +17,8 @@ const lookup = (o) => call("Bash", { command: "node '/p/vois-components/scripts/
 const write = (path, content, before = null) => call("Write", { file_path: `/app/${path}`, content }, { result: { originalFile: before } });
 const edit = (path, old_string, new_string) => call("Edit", { file_path: `/app/${path}`, old_string, new_string });
 const SCREEN = `export default function Page() { return <main><h1>Email settings</h1><p>Pick which emails you get.</p><Button>Save</Button></main> }`;
-const upTo = (...s) => s.flatMap(skill), chain = () => [...say("Build it"), ...upTo("design-ask", "vois-patterns", "vois-components", "vois-tokens")];
+const upTo = (...s) => s.flatMap(skill), read = (file) => call("Read", { file_path: `/p/${file}` }), MOTION = "vois-patterns/references/motion.md";
+const chain = (ask = "Build it") => [...say(ask), ...upTo("design-ask", "vois-patterns", "vois-components", "vois-tokens"), ...read(MOTION)];
 const steps = (lines) => check(facts(lines.flat()))?.missing.map((m) => m.step) ?? null;
 const why = (lines, step) => check(facts(lines.flat())).missing.find((m) => m.step === step).why;
 
@@ -44,13 +45,13 @@ test("code refused on the command line and then saved with Write counts from the
   assert.equal(steps([...chain(), ...cat(SCREEN)]), null, "nothing was saved");
 });
 test("a screen that skipped steps gets the list", () => {
-  assert.deepEqual(steps([...say("Build it"), ...write("page.tsx", SCREEN)]), ["design-ask", "vois-patterns", "vois-components", "vois-tokens", "righter"]);
-  assert.deepEqual(steps([...say("Build it"), ...skill("design-ask"), ...skill("vois-patterns"), ...lookup(), ...write("page.tsx", SCREEN), ...skill("righter")]), ["vois-tokens"]);
-  assert.equal(steps([...say("Build it"), ...upTo("vois-patterns", "vois-components", "vois-tokens"), ...write("page.tsx", SCREEN), ...skill("righter")]), null, "a missing design-ask is not worth a trip on its own");
+  assert.deepEqual(steps([...say("Build it"), ...write("page.tsx", SCREEN)]), ["design-ask", "vois-patterns", "vois-components", "vois-tokens", "the motion guide", "righter"]);
+  assert.deepEqual(steps([...say("Build it"), ...skill("design-ask"), ...skill("vois-patterns"), ...read(MOTION), ...lookup(), ...write("page.tsx", SCREEN), ...skill("righter")]), ["vois-tokens"]);
+  assert.equal(steps([...say("Build it"), ...upTo("vois-patterns", "vois-components", "vois-tokens"), ...read(MOTION), ...write("page.tsx", SCREEN), ...skill("righter")]), null, "a missing design-ask is not worth a trip on its own");
 });
 test("a blocked lookup is called blocked, not skipped", () => {
   const no = { error: "Permission for this tool use was denied. It requires approval" };
-  const lines = [...say("Build it"), ...skill("design-ask"), ...skill("vois-patterns"), ...lookup(no), ...skill("vois-tokens"), ...write("page.tsx", SCREEN), ...skill("righter")];
+  const lines = [...say("Build it"), ...skill("design-ask"), ...skill("vois-patterns"), ...read(MOTION), ...lookup(no), ...skill("vois-tokens"), ...write("page.tsx", SCREEN), ...skill("righter")];
   assert.deepEqual(steps(lines), ["vois-components"]); assert.match(why(lines, "vois-components"), /blocked, not skipped/);
   assert.equal(steps([...lines, ...lookup({ error: "Exit code 3\nnot a component" })]), null, "a lookup that found nothing still ran");
 });
@@ -82,7 +83,72 @@ test("extra steps for charts, onboarding, landing and pricing pages", () => {
   assert.equal(built("dashboard/page.tsx", ...skill("vois-dataviz"), ...call("Read", { file_path: "/p/vois-dataviz/references/decision-tree.md" })), null);
   assert.deepEqual(built("welcome/page.tsx"), ["conversion-patterns"]);
   assert.deepEqual(built("landing/hero.tsx"), ["the marketing guides"]);
-  assert.deepEqual(built("pricing/page.tsx"), ["vois-patterns/references/pricing-pages.md"]);
+  assert.deepEqual(built("pricing/page.tsx"), ["vois-patterns/references/pricing-pages.md", "the conversion rules"]);
+});
+
+test("motion: every new screen needs the guide, and the lookup's short check is enough for a small change until something changes on screen", () => {
+  const big = (...more) => steps([...say("Build it"), ...upTo("design-ask", "vois-patterns", "vois-components", "vois-tokens"), ...more, ...write("page.tsx", SCREEN), ...skill("righter")]), step = ["the motion guide"];
+  assert.deepEqual(big(), step);
+  assert.deepEqual(big(...read("vois-tokens/references/animation.md")), step, "timing is another guide");
+  assert.deepEqual(big(...call("Bash", { command: "ls /p/vois-patterns/references/motion.md" })), step, "listing it is not reading it");
+  for (const command of ["cat /p/vois-patterns/references/motion.md", "cat /p/vois-patterns/references/{forms,motion}.md", "cd /p/vois-patterns; cat references/motion.md", "cd '/p/vois-patterns' && cat SKILL.md references/motion.md | head -300", "cd /p/vois-patterns/references; cat forms.md motion.md", "cat /p/vois-patterns/references/*.md | head -400", "for f in motion forms; do cat /p/vois-patterns/references/$f.md; done", `cat > notes.txt <<'EOF'\n${"word ".repeat(2000)}\nEOF\ncat /p/vois-patterns/references/motion.md`]) assert.equal(big(...call("Bash", { command })), null, command);
+  for (const command of ["cat /p/vois-patterns/references/mark*.md", "for f in forms payments; do cat /p/vois-patterns/references/$f.md; done", `cat > notes.txt <<'EOF'\nvois-patterns/references/motion.md\nEOF`]) assert.deepEqual(big(...call("Bash", { command })), step, command);
+  const small = (before, after, ...more) => steps([...say("Change the save button"), ...more, ...edit("page.tsx", before, after)]), btn = "<Button>Save</Button>";
+  for (const after of ["<Button loading={saving}>Save</Button>", "<><Spinner label=\"Saving\" />Save</>", "<Button><TextMorph>{label}</TextMorph></Button>", '<Button className="transition-transform">Save</Button>', "<motion.div>Save</motion.div>", "<Button loading>Save</Button>", '<Button className="transition-[width,color]">Save</Button>', "<Button>{useActionState<State, FormData>(save, null)[0]}</Button>"]) {
+    assert.deepEqual(small(btn, after, ...lookup()), step, after); assert.equal(small(btn, after, ...lookup(), ...read(MOTION)), null, after);
+  }
+  assert.deepEqual(small(btn, "<Button loading={saving}>Save</Button>"), step, "a change that only adds motion needs no lookup");
+  assert.equal(small("", "<Button>Save</Button>", ...lookup()), null, "nothing changes on screen");
+  for (const after of ['<img loading="lazy" />', '<Button className="transition-colors">Save</Button>', '<Button className="animate-none">Save</Button>', '<div data-loading="x" />', '<Image loading={i < 3 ? "eager" : "lazy"} />', '<Button className="transition-[color]">Save</Button>', "<Button>Save</Button>{/* no animate-spin here */}", "<p>Orders are loading</p>"]) assert.equal(small(btn, after), null, after);
+  assert.equal(small("<Button loading={saving}>Save</Button>", '<Button loading={saving} className="w-full">Save</Button>'), null, "the motion was there already");
+});
+test("survey: both guides when people answer questions, and never for an ordinary form", () => {
+  const ask = "Build a three question survey we can show after someone cancels.", two = ["the survey guides"];
+  const answers = `<main><h1>Why are you leaving?</h1><RadioGroup>{options}</RadioGroup></main>`, built = (say, path, code, ...more) => steps([...chain(say), ...more, ...write(path, code), ...skill("righter")]);
+  assert.deepEqual(built(ask, "cancel/page.tsx", answers), two);
+  assert.deepEqual(built("Build it", "cancel/survey/page.tsx", answers), two, "the file name says it");
+  for (const path of ["components/SurveyForm.tsx", "components/CancelSurvey.tsx"]) assert.deepEqual(built("Build it", path, answers), two, path);
+  assert.deepEqual(built("Build it", "cancel/page.tsx", `import { Question } from "@/components/ui/questionnaire"\n<main><h1>Hi</h1></main>`), two, "the code says it");
+  assert.match(why([...chain(ask), ...read("vois-patterns/references/questionnaires.md"), ...write("a.tsx", answers), ...skill("righter")], "the survey guide"), /^`vois-tokens\/references\/questionnaire-ui\.md` was not opened/);
+  assert.equal(built(ask, "cancel/page.tsx", answers, ...read("vois-patterns/references/questionnaires.md"), ...read("vois-tokens/references/questionnaire-ui.md")), null);
+  const form = `<form><h1>Add a driver</h1><Input /><RadioGroup>{options}</RadioGroup><Textarea /></form>`;
+  for (const [say, path, code] of [["Build the form for adding a new driver.", "drivers/new/page.tsx", form], ["Build a page that lists our surveys with a search field.", "surveys/page.tsx", `<main><h1>Surveys</h1><Input /></main>`], ["Build a survey results page with a date filter.", "survey-results/page.tsx", `<main><h1>Results</h1><Select /></main>`],
+    ["Build a status page that we poll every five seconds.", "status/page.tsx", `<main><h1>Status</h1><Select /></main>`], ["Say thanks after the survey is done.", "thanks/page.tsx", `<main><h1>Thanks</h1></main>`]]) assert.equal(built(say, path, code), null, say);
+});
+test("conversion: the rules file when the request is to get people to pay or upgrade, and not for a passing word", () => {
+  const ask = "Free users get 3 reports a month. Build what they see when they try to make a fourth.", limit = `<Dialog><DialogTitle>You used all 3 free reports</DialogTitle><Button>Upgrade your plan</Button></Dialog>`, step = ["the conversion rules"];
+  const built = (say, path, code, ...more) => steps([...chain(say), ...more, ...write(path, code), ...skill("righter")]);
+  assert.deepEqual(built(ask, "limit-dialog.tsx", limit), step);
+  assert.deepEqual(built(ask, "limit-dialog.tsx", limit, ...skill("conversion-patterns")), step, "the skill alone is not the rules");
+  assert.equal(built(ask, "limit-dialog.tsx", limit, ...skill("conversion-patterns"), ...call("Grep", { path: "/p/conversion-patterns/data/conversion-rules.json", pattern: "PAYWALL" })), null);
+  assert.deepEqual(built("Build it", "billing/upgrade-dialog.tsx", limit), step, "the file name says it");
+  for (const path of ["components/UpgradeDialog.tsx", "CheckoutPage.tsx"]) assert.deepEqual(built("Build it", path, limit), step, path);
+  assert.deepEqual(built("Build what people see when they hit their plan limit", "a.tsx", limit), step);
+  assert.deepEqual(built("Build the pricing page for our new app", "plans/page.tsx", `<main><h1>Plans</h1><Button>Upgrade</Button></main>`), step);
+  assert.deepEqual(steps([...say("Show free users an upgrade button in the sidebar"), ...lookup(), ...edit("sidebar.tsx", "</nav>", "<Button>Upgrade</Button></nav>")]), step, "a small change too");
+  for (const [say, path] of [["Upgrade to Tailwind 4 and build the email settings page", "settings/page.tsx"], ["Build the referral screen where agents send a risk to an underwriter", "underwriting/page.tsx"], ["Run git checkout main and build the email settings page", "settings/page.tsx"]]) assert.equal(built(say, path, SCREEN), null, say);
+});
+test("landing pages: the spacing guide counts on its own, also when only the request says it is one", () => {
+  const files = ["vois-patterns/references/marketing-pages.md", "vois-patterns/references/marketing-sections.md", "vois-tokens/references/marketing-type-and-spacing.md"], ask = "Build the hero of a landing page for dog groomers.";
+  const lines = (say, path, ...opened) => [...chain(say), ...opened.flatMap(read), ...write(path, SCREEN), ...skill("righter")];
+  assert.equal(steps(lines(ask, "app/page.tsx", ...files)), null);
+  assert.match(why(lines(ask, "app/page.tsx", files[0], files[1]), "the marketing guide"), /landing page: `vois-tokens\/references\/marketing-type-and-spacing\.md`\.$/);
+  for (const path of ["src/app/(site)/page.tsx", "app/[locale]/page.tsx", "src/routes/+page.svelte", "app/routes/_index.tsx", "src/App.tsx"]) assert.deepEqual(steps(lines(ask, path)), ["the marketing guides"], path);
+  assert.equal(steps(lines("Build a settings page and link it from the landing page", "app/settings/page.tsx")), null);
+});
+test("a message that only says to go on keeps the request before it", () => {
+  const ask = "Build a three question survey for people who cancel.", code = `<main><h1>Why?</h1><RadioGroup /></main>`;
+  for (const next of ["Yes, go ahead", "Yes that looks good, go ahead and build it", "[Request interrupted by user for tool use]", "continue"]) assert.deepEqual(steps([...chain(ask), ...say(next), ...write("a.tsx", code), ...skill("righter")]), ["the survey guides"], next);
+  assert.equal(steps([...chain(ask), ...say("Add a settings page"), ...write("a.tsx", code), ...skill("righter")]), null, "a short new request is a new request");
+  assert.deepEqual(steps([...chain("Please fix the header on the account screen"), ...say("Build a landing page"), ...write("app/page.tsx", SCREEN), ...skill("righter")]), ["the marketing guides"]);
+  assert.equal(steps([...chain(ask), ...say("Now build the page where people pick a plan color"), ...write("a.tsx", code), ...skill("righter")]), null);
+  assert.deepEqual(steps([...say(`<command-name>/vois:design-ask</command-name><command-args>${ask}</command-args>`), ...chain("x").slice(1), ...write("a.tsx", code), ...skill("righter")]), ["the survey guides"]);
+});
+
+test("a folder above the project says nothing about the screen", () => {
+  const at = (cwd, path) => check(facts([...chain(), ...call("Write", { file_path: path, content: `<form><h1>Add a driver</h1><RadioGroup /></form>` }), ...skill("righter")].map((l) => ({ ...l, cwd }))));
+  for (const root of ["/home/me/quiz-app", "/ci/checkout", "C:\\work\\survey"]) assert.equal(at(root, `${root}/app/drivers/page.tsx`), null, root);
+  assert.deepEqual(at("/home/me/shop", "/home/me/shop/app/checkout/page.tsx").files, ["app/checkout/page.tsx"]);
 });
 
 // The hook as Claude Code runs it.
@@ -104,7 +170,7 @@ test("the chart guide counts as a command too, when it printed the guide", () =>
 });
 test("sends Claude back once, then lets it finish", () => {
   const r = hook(bad()); assert.equal(r.status, 0); const out = JSON.parse(r.stdout).hookSpecificOutput;
-  assert.equal(out.hookEventName, "Stop"); assert.match(out.additionalContext, /5 steps were skipped/); assert.match(out.additionalContext, /query\.mjs' --local \. <Component>/);
+  assert.equal(out.hookEventName, "Stop"); assert.match(out.additionalContext, /6 steps were skipped/); assert.match(out.additionalContext, /query\.mjs' --local \. <Component>/);
   assert.equal(hook(bad(), { stop_hook_active: true }).stdout, "");
 });
 test("never gets in the way", () => {
@@ -113,7 +179,7 @@ test("never gets in the way", () => {
 });
 test("counts what a helper read", () => {
   const p = join(dir, "main.jsonl"); mkdirSync(join(dir, "main/subagents"), { recursive: true });
-  writeFileSync(join(dir, "main/subagents/agent-1.jsonl"), upTo("design-ask", "vois-patterns", "vois-components", "vois-tokens").map((l) => JSON.stringify(l)).join("\n"));
+  writeFileSync(join(dir, "main/subagents/agent-1.jsonl"), [...upTo("design-ask", "vois-patterns", "vois-components", "vois-tokens"), ...read(MOTION)].map((l) => JSON.stringify(l)).join("\n"));
   const r = (writeFileSync(p, [...bad(), ...skill("righter")].map((l) => JSON.stringify(l)).join("\n")), hook(null, { transcript_path: p })); assert.equal(r.stdout, "");
 });
 test("the plugin's hook command runs from a folder with a space, and passes when Node is missing", () => {

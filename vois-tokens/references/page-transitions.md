@@ -2,9 +2,18 @@
 
 How a page change moves: what moves, which way, when to fade instead, how many elements may travel, and what the app has to do after every navigation. The timing, easing and reduced-motion rules in `references/animation.md` still apply. A page transition is one more morph, so it runs inside one duration token `[DS-MOTION-003]`.
 
+## Contents
+
+- Only the content area moves (`DS-MOTION-008`)
+- Direction comes from the destination: forward, back, peers, over its parent, no relation, and the timing (`DS-MOTION-009`)
+- Slow pages fade: the 100ms line, loading states (`DS-MOTION-010`)
+- Shared elements: few and unique (`DS-MOTION-011`)
+- Navigation upkeep: scroll, focus and title (`DS-MOTION-012`)
+- Next.js App Router recipe: link types, the page wrapper, the chrome, the CSS, a shared element, upkeep
+
 ## Only the content area moves `[DS-MOTION-008]`
 
-The header, sidebar, tab bar and any other app chrome stay exactly where they are. They do not slide, scale or fade with the page. Chrome is how the user knows they are still in the same app, so it is the fixed point the eye measures the move against. A change inside the chrome, such as the active nav item, is a color change and keeps its usual timing.
+The header, sidebar, tab bar and any other app chrome stay exactly where they are. They do not slide, scale or fade with the page. Chrome is the fixed point the eye measures the move against. A change inside the chrome, such as the active nav item, is a color change and keeps its usual timing.
 
 Wrap only the region that changes from page to page. In the Next.js App Router that is the page, never the layout. The layout holds the chrome, and it stays mounted across navigations, so a wrapper there either never animates or moves the chrome with the page.
 
@@ -21,7 +30,7 @@ Where the user is going sets the direction. The user should be able to tell from
 - **No relation**, such as a jump to another top-level section or a link from search: a crossfade. A slide would claim a relation that is not there.
 - Right-to-left languages flip the inline direction.
 
-The page slides along its axis by `--motion-distance-short`, a small fraction of its width, and fades while it does. With the MOTION dial at 1 to 3, which allows no travel, every page change is a crossfade. It never scales and never blurs. A page that grows or shrinks reads as a zoom into or out of something, which is the job of a shared element, and a blurred page is hard to read for the whole move. The one exception is the context treatment in `[DS-MOTION-005]`: while a shared element travels, the page it leaves behind may dim and blur up to the `[DS-SURFACE-014]` value. The new page is never blurred.
+The page slides along its axis by `--motion-distance-short`, a small fraction of its width, and fades while it does. With the MOTION dial at 1 to 3, which allows no travel, every page change is a crossfade. It never scales and never blurs. Growing and shrinking is the job of a shared element, and a blurred page is hard to read. The one exception is the context treatment in `[DS-MOTION-005]`: while a shared element travels, the page it leaves behind may dim and blur up to the `[DS-SURFACE-014]` value. The new page is never blurred.
 
 Timing follows `references/animation.md`. The new page slides and fades in on `--motion-duration-base`. The old page fades out on `--motion-duration-instant` and moves on the same clock, so the two overlap and the move takes one token. A route tab bar, which the user changes often, uses `--motion-duration-fast`. Easing is `--motion-ease-standard`.
 
@@ -34,7 +43,7 @@ A slide only works when the next page is ready to show. If it cannot render with
 - Never hold the old page on screen while the network answers so that the slide can play once data arrives. The user taps and nothing happens.
 - Never start a slide and then pause it halfway while the page loads.
 - The skeleton or loading state appears at once, and the real content fades in over it when it arrives (`[DS-A11Y-037]` covers how it is announced). Build the skeleton with skullet, so it takes the exact space of the content and the reveal moves nothing (`vois-components`, Skeletons).
-- In practice, a link to a route that usually needs more than about 100ms carries no direction, so the whole move is the fade.
+- So a link to a route that usually needs more than about 100ms carries no direction, and the whole move is the fade.
 
 ## Shared elements: few and unique `[DS-MOTION-011]`
 
@@ -159,7 +168,7 @@ html[dir="rtl"] { --page-shift: calc(var(--motion-distance-short) * -1); }
 </ViewTransition>
 ```
 
-The shared element is the one place this recipe moves by default and takes the movement away under `reduce`, which `references/animation.md` otherwise advises against. The browser builds the travel animation for each name itself, so it cannot be added back inside a `no-preference` block; switching it off under `reduce` is the only way to keep the crossfade.
+This is the one place the recipe moves by default and takes the movement away under `reduce`. The browser builds the travel animation for each name itself, so it cannot be added inside a `no-preference` block.
 
 ```css
 ::view-transition-group(.shared) {

@@ -1,7 +1,7 @@
 ---
 name: vois-patterns
 description: Decides the structure of anything people see or click in an app or site. Use it for any request to build, add, change or design interface, right after design-ask and before any code, from a whole page down to one form or dialog, even when the request is one short line. Also use it when someone asks which container or layout fits. Structural decision trees for container types, form states, table layouts, page-level patterns, landing and pricing pages, and marketing feature media. Leads to vois-components next, then vois-tokens, then righter for the words.
-version: 1.36.0
+version: 1.38.0
 ---
 
 # Vois Patterns Skill
@@ -63,16 +63,18 @@ A new screen, form, dialog or flow takes every step. When there is nothing to bu
    If neither tool is available, name the gap in your own output. Either way, when no path and no combination of paths fits, stop and ask before you invent new structure `[PATH-COMPOSITION-INVENT-LAST]`.
 
 5. **Write plain, specific words as you build**, never placeholder text. `righter` checks all of them once the code is saved, at step 5 of the route. See `references/microcopy-routing.md` for the full list of what counts as copy.
-6. **Open the extra skills this request needs**, before you pick components:
+6. **Open `references/motion.md`, every time**, and run its decision test on everything that will open, close, save, load, move or change in place. "Nothing moves here" is a fine answer, but it comes from the test. For a small change, the lookup prints a short motion check instead, and says when to open this file.
+
+   **Then open only the extra skills this request needs**, before you pick components. Skip every row that doesn't fit:
 
    | The request involves | Also open |
    |---|---|
    | A dashboard, a chart, or figures people compare | `vois-dataviz`, and run the chart guide it names before you pick a form |
    | Onboarding: sign-up, setup or a first run | `onboarding-flow`, and `conversion-patterns` |
    | A website landing page or homepage | `references/marketing-pages.md` and `references/marketing-sections.md` now, `references/marketing-feature-media.md` when a block shows the product, then `vois-tokens/references/marketing-type-and-spacing.md` at step 4 and `righter/references/marketing-copy.md` at step 5 |
-   | A pricing page | `references/pricing-pages.md`, and `conversion-patterns` |
-   | Paying, upgrading, a trial, checkout, a referral, or bringing people back | `conversion-patterns` |
-   | Something that changes in place, moves through steps, or reports the result of an action | `references/motion.md` |
+   | A pricing page | `references/pricing-pages.md`, `conversion-patterns` and `conversion-patterns/data/conversion-rules.json` |
+   | Paying, upgrading, a plan limit, a trial, checkout, a referral, or bringing people back | `conversion-patterns`, and the rules that fit in `conversion-patterns/data/conversion-rules.json` |
+   | A survey, questionnaire, quiz, poll, or a feedback or intake form with several questions. Not an ordinary form, where people fill in their own details | `references/questionnaires.md` now, then `vois-tokens/references/questionnaire-ui.md` at step 4 |
 
 7. **Open `vois-components`** and pick the components. Run its lookup for them: one plain command, with all the names in it.
 8. **Open `vois-tokens`** for tokens, spacing and motion values, write the code and save it. Only then open `righter` and check the words in those files.

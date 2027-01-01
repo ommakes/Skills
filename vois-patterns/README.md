@@ -1,6 +1,6 @@
 # vois-patterns
 
-**Version 1.36.0** · Works standalone: no MCP server or orchestrator required.
+**Version 1.38.0** · Works standalone: no MCP server or orchestrator required.
 
 Structural decision trees and UI patterns for building consistent interfaces with Vois design tokens and components.
 

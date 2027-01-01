@@ -23,6 +23,19 @@ const PARTS = /<(?:form|table|DataTable|PageFrame|(?:AlertDialog|Dialog|Drawer|S
 const CONTROLS = /<(?:button|input|select|textarea|dialog)\b/g;
 const ELEMENTS = /<[A-Za-z][\w.]*(?=[\s/>])/g;
 
+/** Code, without its comments, where something changes on screen after it loads: a result shown in place, a morph, or movement written by hand. What a component does by itself, such as a Select opening, is not in here. */
+const MOVES = /(?<![\w-])(?:loading|isLoading)=(?!\{[^}]*\b(?:lazy|eager)\b|["'](?:lazy|eager)\b)|\sloading(?=\s*\/?>|\s+[\w-]+=)|(?<![\w-])(?:aria-busy|layoutId)=|<(?:Spinner|Skeleton|TextMorph|IconMorph|NumberRoll|SharedElement|Tray|AnimatePresence|motion\.\w+)\b|\buse(?:FormStatus|ActionState|Optimistic|Transition)(?:<[^()]*>)?\(|@keyframes\b|\banimate-(?!none\b)[\w[]|\btransition-(?:all|transform|opacity|\[[^\]]*(?:all|transform|translate|scale|rotate|width|height|inset|top|left|margin|opacity|grid|clip|filter))/g;
+
+// Guides that only some requests need. Each takes two signs, because one word proves little: what the person asked for (or the name of the file), and what the code shows.
+const SURVEY = { ask: /\b(?:survey|questionnaire|quiz|intake form|feedback form\b.{0,40}\bquestions|(?:a|an|our|the|live|quick|question) poll)\b(?! (?:results?|reports?|dashboards?|builder|editor|templates?|lists?|table|data|api)\b)/i,
+  path: /(?:^|[/_.-])(?:survey|questionnaire|quiz|poll)(?:[/_.-]|$)(?!(?:results?|reports?|dashboard|builder|editor|list|table)\b)/i,
+  code: /<(?:RadioGroup|Checkbox|Choice\w*|Question|Likert\w*|TapToRank|Rating|Slider|SegmentedControl|Select|Textarea|textarea|input|Input)\b/, sure: /\bfrom\s+["'][^"']*\/questionnaire(?:\/[^"']*)?["']|<PollResults\b/ };
+const CONVERSION = { ask: /\b(?:paywall|upgrad(?:e|es|ing)|upsell|(?:free|paid) (?:plans?|tiers?|users?|trials?|accounts?)|trial (?:ends?|ending|expires?|expired|banner|offer)|(?:plan|usage|monthly|account|seat|free) limits?|pricing page|checkout|abandoned carts?|referrals?|(?:refer|invite) (?:a |their |your )?friends?|win(?:ning)? (?:people |them |customers )?back|streaks?)\b/i,
+  path: /(?:^|[/_.-])(?:paywall|upsell|upgrade|pricing|checkout|free-?trial)(?:[/_.-]|$)/i,
+  words: /\b(?:upgrade|see (?:all |the )?plans|free trial|(?:start|extend) (?:your |my |a )?trial|trial ends|checkout|pay now|place (?:your )?order|refer a friend|invite (?:a )?friends?|referral (?:link|code|reward)|day streak|unlock)\b/i };
+const LANDING = { path: /landing|marketing/i, ask: /\b(?:landing page|marketing (?:page|site)|website home ?page)\b/i,
+  root: /(?:^|\/)(?:app|pages|routes|src)\/(?:(?:\([^/)]*\)|\[(?:locale|lang)\])\/)*(?:\+?page|_?index|app)\.\w+$|hero/im }; // the site's first page, when its path doesn't say landing
+
 let names;
 /** Tags of the components Vois knows, such as <Button> and <Select>. */
 function known(text) {
@@ -39,6 +52,17 @@ export function strings(code) {
 }
 const moreThanALabel = (list) => list.length >= 3 || list.some((s) => s.split(" ").length >= 3);
 
+/** A command with the guide files it opens written out: {a,b}.md, *.md, and "$f.md" in a loop over names. */
+function spell(line, skill) {
+  const braces = line.replace(/([^\s"'{}]*)\{([^{}\s]*,[^{}\s]*)\}([^\s"'{}]*)/g, (_, a, list, b) => list.split(",").map((x) => a + x + b).join(" ")), out = [line, braces];
+  for (const [, dir, name] of braces.matchAll(/\b(references|data)\/([^\s"';|&)]*[*$][^\s"';|&)]*)/g)) {
+    let files = []; try { files = readdirSync(join(ROOT, skill, dir)); } catch { /* not installed here */ }
+    const glob = new RegExp(`^${name.replace(/[.+?^()[\]\\]/g, "\\$&").replace(/\$\{?\w+\}?|\*+/g, "[^/]*").replace(/[{}]/g, "")}$`);
+    for (const f of files) if (glob.test(f) && (!name.includes("$") || new RegExp(`(?<![\\w-])${f.replace(/\.\w+$/, "")}(?![\\w-])`).test(line))) out.push(`${dir}/${f}`);
+  }
+  return out.join(" ");
+}
+
 /** One write to a screen file, as what it added. */
 function writeFact(path, before, after, created) {
   const kit = OWN_KIT.test(path), added = (re) => count(after, re) - count(before, re);
@@ -46,19 +70,22 @@ function writeFact(path, before, after, created) {
   return { t: "write", path, code: after, words,
     big: !kit && (added(PARTS) > 0 || (created && count(after, HEADINGS) > 0)),
     small: added(CONTROLS) > 0 || known(after) > known(before),
+    moves: count(plain(after), MOVES) > count(plain(before), MOVES),
     elements: added(ELEMENTS) };
 }
 
 /** Transcript lines to an ordered list of facts: prompt, skill, file, lookup, blocked lookup, write. */
 export function facts(lines) {
-  const out = [], pending = new Map();
+  const out = [], pending = new Map(), cwd = (lines.find((e) => e?.cwd)?.cwd ?? "").replace(/\\/g, "/").replace(/\/$/, "");
+  // Inside the project, a path starts at the project: a folder above it, such as ~/quiz-app, says nothing about the screen.
+  const local = (path) => { const p = String(path ?? "").replace(/\\/g, "/"); return cwd && p.startsWith(`${cwd}/`) ? p.slice(cwd.length + 1) : p; };
   for (const e of lines) {
     const content = e?.message?.content;
     if (e?.type === "user" && !e.isMeta) {
       const text = typeof content === "string" ? content : Array.isArray(content) && !content.some((b) => b.type === "tool_result") ? content.map((b) => b.text ?? "").join("\n") : null;
       if (text !== null) {
         const command = text.match(/<command-name>\/?([\w:-]+)/);
-        if (command) out.push({ t: "prompt", text: "" }, { t: "skill", skill: command[1].split(":").pop() });
+        if (command) out.push({ t: "prompt", text: text.match(/<command-args>([\s\S]*?)<\/command-args>/)?.[1] ?? "" }, { t: "skill", skill: command[1].split(":").pop() });
         else if (!/^\s*<(local-command|system-reminder|task-notification)/.test(text)) out.push({ t: "prompt", text });
         continue;
       }
@@ -79,8 +106,9 @@ export function facts(lines) {
       if (/check-spec\.mjs\b.*--tree\b/.test(line)) { if (denied) out.push({ t: "guide blocked" }); else if (/\bCHART-[QR]-/.test(said)) out.push({ t: "file", skill: "vois-dataviz", path: "vois-dataviz/references/decision-tree.md" }); }
       const saved = [...line.matchAll(/>\s*["']?([^\s"'<>|;&]+)["']?\s*<<|<<-?\s*["']?\w+["']?\s*>\s*["']?([^\s"'<>|;&]+)/g)].map((m) => m[1] ?? m[2]).filter((path) => SCREEN.test(path) && !NOT_SCREEN.test(path));
       if (denied) { for (const path of saved) out.push({ ...writeFact(path, "", line, true), t: "refused" }); return; }
+      const head = line.replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\s*\1\b/g, " ").slice(0, 4000); // code saved on the command line is not reading
       const reads = !/^\s*(ls|wc|find)\b[^;&|\n]*$/.test(line); // only listing or counting files is not reading them
-      for (const s of SKILLS) if (reads && new RegExp(`(?<![\\w-])${s}(?![\\w-])`).test(line)) { if (/SKILL\.md/.test(line)) out.push({ t: "skill", skill: s }); if (new RegExp(`${s}/(references|data|scripts)/`).test(line)) out.push({ t: "file", skill: s, path: line }); }
+      for (const s of SKILLS) if (reads && new RegExp(`(?<![\\w-])${s}(?![\\w-])`).test(line)) { const spelled = spell(head, s); if (/SKILL\.md/.test(line)) out.push({ t: "skill", skill: s }); if (new RegExp(`${s}/(references|data|scripts)(?![\\w-])`).test(spelled) || new RegExp(`\\bcd\\s[^;&|\\n]*${s}/?["']?\\s*(?:;|&&|\\n)[\\s\\S]*(?<![\\w/-])(?:\\./)?(references|data)/`).test(head)) out.push({ t: "file", skill: s, path: spelled }); }
       if (!failed) for (const path of saved) out.push(writeFact(path, "", line, true));
       return;
     }
@@ -90,12 +118,12 @@ export function facts(lines) {
       const m = String(i.file_path ?? i.path ?? "").replace(/\\/g, "/").match(/\/([\w-]+)\/(SKILL\.md|(?:references|data|scripts)\/.+)$/);
       if (m && SKILLS.includes(m[1])) out.push(m[2] === "SKILL.md" ? { t: "skill", skill: m[1] } : { t: "file", skill: m[1], path: `${m[1]}/${m[2]}` });
     } else if (name === "Write" || name === "Edit") {
-      const path = String(i.file_path ?? "").replace(/\\/g, "/"); if (!SCREEN.test(path) || NOT_SCREEN.test(path)) return;
+      const path = local(i.file_path); if (!SCREEN.test(path) || NOT_SCREEN.test(path)) return;
       if (name === "Edit") out.push(writeFact(path, String(i.old_string ?? ""), String(i.new_string ?? ""), false));
       else {
         const before = result?.originalFile ?? "", fact = writeFact(path, before, String(i.content ?? ""), !before.trim() || !strings(before).length);
         // Some agents save with `cat > file <<EOF`, get refused, and save it with Write later, with righter's fixes in it. It was written at the first try.
-        const first = out.findLast((f) => f.t === "refused" && path.endsWith(`/${f.path.replace(/^(\.?\/)+/, "")}`));
+        const first = out.findLast((f) => f.t === "refused" && `/${path}`.endsWith(`/${f.path.replace(/^(\.?\/)+/, "")}`));
         if (first && fact.words.filter((w) => first.words.includes(w)).length * 2 >= fact.words.length) Object.assign(first, fact);
         else out.push(fact);
       }
@@ -103,11 +131,20 @@ export function facts(lines) {
   }
 }
 
+const GO_ON = new Set("yes yep yeah y ok okay sure please go ahead on continue keep going carry do it that this these all looks look sounds good great perfect nice fine right correct thanks thank you lets let's build start make proceed approved lgtm and then the plan option one first second with is a b c now".split(" "));
+/** What the person asked for: this message, or the one before it when this one only says to go on ("Yes, that looks good, build it") or is an interruption. */
+function asked(list, start) {
+  const said = list.slice(0, start + 1).filter((f) => f.t === "prompt").map((f) => f.text.replace(/\[Request interrupted[^\]]*\]/g, "").trim());
+  return said.findLast((text) => text && !text.slice(0, 200).toLowerCase().split(/[^a-z']+/).every((w) => !w || GO_ON.has(w))) ?? said.at(-1) ?? "";
+}
+/** Paths with SurveyForm.tsx split into Survey-Form.tsx, so a name reads the same in any casing. */
+const spaced = (paths) => paths.replace(/([a-z0-9])([A-Z])/g, "$1-$2");
+
 /** The steps this message's work skipped, as {kind, missing: [{step, why}], files}. Null when there is nothing to say. */
 export function check(list) {
   if (list.some((f) => f.t === "skill" && /^vois-(router|loop)$/.test(f.skill))) return null; // those run their own order and their own last check
   const start = list.findLastIndex((f) => f.t === "prompt"), turn = list.slice(start + 1), writes = turn.filter((f) => f.t === "write");
-  const big = writes.some((w) => w.big), small = !big && writes.some((w) => w.small); if (!big && !small) return null; // nothing to look at, or only words and styles changed
+  const big = writes.some((w) => w.big), small = !big && writes.some((w) => w.small), moves = writes.some((w) => w.moves); if (!big && !small && !moves) return null; // nothing to look at, or only words and styles changed
   const opened = (s) => list.some((f) => f.t === "skill" && f.skill === s), read = (re) => list.some((f) => f.t === "file" && re.test(f.path));
   const looked = list.some((f) => f.t === "lookup"), blocked = !looked && list.some((f) => f.t === "blocked"), missing = [], add = (step, why) => missing.push({ step, why });
   if (big) {
@@ -119,13 +156,29 @@ export function check(list) {
       else if (!guide) add("the chart guide in vois-dataviz", stopped ? "the command was blocked, not skipped. Read `vois-dataviz/references/decision-tree.md` instead, and check that each chart's form is where you land." : "not opened. Get it the way `vois-dataviz` says, or read `references/decision-tree.md` there, and check that each chart's form is where you land.");
     }
     if (/onboarding|welcome|get-?started|first-run/i.test(at) && !opened("conversion-patterns")) add("conversion-patterns", "not opened, and this looks like onboarding.");
-    if (/landing|marketing/i.test(at) && !read(/marketing-/)) add("the marketing guides", "not opened, and this is a landing page: `vois-patterns/references/marketing-pages.md` and `marketing-sections.md`.");
+    if (LANDING.path.test(at) || (LANDING.ask.test(asked(list, start)) && LANDING.root.test(at))) {
+      const files = ["vois-patterns/references/marketing-pages.md", "vois-patterns/references/marketing-sections.md", "vois-tokens/references/marketing-type-and-spacing.md"].filter((f) => !read(new RegExp(`\\b${f.split("/").pop().replace(".", "\\.")}`)));
+      if (files.length) add(files.length > 1 ? "the marketing guides" : "the marketing guide", `not opened, and this is a landing page: ${files.map((f) => `\`${f}\``).join(", ")}.`);
+    }
     if (/pricing/i.test(at) && !read(/pricing-pages\.md/)) add("vois-patterns/references/pricing-pages.md", "not opened, and this is a pricing page.");
     if (!opened("vois-components") && !looked) add("vois-components", blocked ? "the lookup was blocked, not skipped. Open the skill itself, and check that you used the components the project has." : "not opened, and no lookup was run. Check that you used the components the project has.");
     if (!opened("vois-tokens")) add("vois-tokens", "not opened. Check spacing, type, color and motion against it.");
-    if (missing.length && !opened("design-ask")) missing.unshift({ step: "design-ask", why: "not opened. Check that what you built answers the real request." }); // too late to be worth a trip on its own
-  } else if (!looked && !opened("vois-components")) add("the component lookup", blocked ? "it was blocked, not skipped. Open `vois-components` instead." : "not run. Look up the component you changed.");
-  const words = [...new Set(writes.flatMap((w) => w.words))];
+  } else if (small && !looked && !opened("vois-components")) add("the component lookup", blocked ? "it was blocked, not skipped. Open `vois-components` instead." : "not run. Look up the component you changed.");
+  // Motion, every time. A screen needs the guide. A small change gets the short check the lookup prints, so it needs the guide only when something changes on screen.
+  if (!read(/\bmotion\.md\b/)) {
+    if (big) add("the motion guide", "`vois-patterns/references/motion.md` was not opened. Run its decision test on everything here that opens, closes, saves, loads, moves or changes in place. \"Nothing moves\" is a fine answer.");
+    else if (moves) add("the motion guide", "something changes on screen here, and `vois-patterns/references/motion.md` was not opened. Run its decision test on that change.");
+  }
+  const words = [...new Set(writes.flatMap((w) => w.words))], paths = spaced(writes.map((w) => w.path).join("\n")), code = writes.map((w) => plain(w.code)).join("\n"), ask = asked(list, start);
+  if (SURVEY.sure.test(code) || ((SURVEY.ask.test(ask) || SURVEY.path.test(paths)) && SURVEY.code.test(code))) {
+    const files = [["vois-patterns/references/questionnaires.md", /\bquestionnaires\.md\b/], ["vois-tokens/references/questionnaire-ui.md", /\bquestionnaire-ui\.md\b/]].filter(([, re]) => !read(re)).map(([f]) => `\`${f}\``);
+    if (files.length) add(files.length > 1 ? "the survey guides" : "the survey guide", `${files.join(" and ")} ${files.length > 1 ? "were" : "was"} not opened, and this is a survey. Check the questions against ${files.length > 1 ? "them" : "it"}.`);
+  }
+  if ((big && CONVERSION.path.test(paths)) || (CONVERSION.ask.test(ask) && words.some((w) => CONVERSION.words.test(w)))) {
+    const rules = read(/\bconversion-rules\.json\b/);
+    if (!rules) add("the conversion rules", `\`conversion-patterns/data/conversion-rules.json\` was not opened${opened("conversion-patterns") ? "" : ", and neither was `conversion-patterns`"}, and this asks people to pay or upgrade. Pick the rules whose condition fits, the way \`conversion-patterns\` says, and check the screen against them.`);
+  }
+  if (missing.length && big && !opened("design-ask")) missing.unshift({ step: "design-ask", why: "not opened. Check that what you built answers the real request." }); // too late to be worth a trip on its own
   if (big ? words.length : moreThanALabel(words)) {
     const last = list.findLastIndex((f) => f.t === "write" && f.words.length && (f.big || (f.elements > 0 && moreThanALabel(f.words)))), wordy = last > start ? last : list.findIndex((f, i) => i > start && f.t === "write" && f.words.length);
     const checked = (from, to = Infinity) => list.some((f, i) => i > from && i < to && (f.t === "skill" || f.t === "file") && f.skill === "righter");

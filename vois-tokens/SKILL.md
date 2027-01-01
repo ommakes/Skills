@@ -1,7 +1,7 @@
 ---
 name: vois-tokens
 description: Rules and patterns for building UI with shadcn/ui, Tailwind v4 or StyleX, and Motion against a Vois design token set. Use when building components, pages, or any UI that should conform to the workspace design system. Covers spacing, typography, color tokens, component architecture, animation, accessibility, and modern CSS/StyleX patterns.
-version: 1.77.0
+version: 1.78.0
 ---
 
 # Vois Tokens Skill
@@ -52,7 +52,9 @@ If vois-router loaded `VOIS.md`, you'll be handed three 1-10 dials —
 value: animations stay under the 300/500ms caps and honor `prefers-reduced-motion`
 even at MOTION 10; contrast, touch targets, and spacing-on-the-4/8-scale hold
 even at DENSITY 10. Dials choose *within* the allowed range; they never widen it.
-If no dials were passed, assume the mid defaults (V/M/D = 5/4/5).
+If no dials were passed, use 5 for VARIANCE and DENSITY. For MOTION go by the
+product: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an
+internal tool or an API platform, and 4 if you can't tell which it is.
 
 ---
 

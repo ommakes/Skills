@@ -42,9 +42,9 @@ Use only when a committing action replaces its surface: confirming a transaction
 
 **Behavior**
 
-1. The button eases to its disabled look, narrows to a pill, then to a circle that holds a spinner, all in one move. This takes about 100 to 150ms on a shipped wallet.
+1. The button eases to its disabled look, narrows to a pill, then to a circle that holds a spinner, all in one move.
 2. The indicator then travels to the place the result will appear (Shared element context, indicator hand-off). That is a second, separate move. It starts when the surface closes and runs over the screen the user returns to, so the user never waits for it. The wait is the collapse alone. It keeps one identity.
-3. The button is still never disabled in the DOM while it works. Ignore taps instead, so focus is not lost. The accessible name follows the state (`Confirm`, `Confirming…`).
+3. As in the status button, never disable it in the DOM while it works (ignore taps, so focus is not lost), and the accessible name follows the state (`Confirm`, `Confirming…`).
 4. A failure returns the surface to its normal button at once. No success colour.
 5. If the surface will not be replaced, or the indicator has nowhere to go, do not collapse. Use the status button.
 

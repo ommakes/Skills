@@ -2,6 +2,19 @@
 
 The specs in `motion-morphs.md` are enough to build from. This file holds the small pieces that are easy to get subtly wrong, as plain TypeScript with no dependencies. `scripts/motion-logic.test.mjs` runs every code block here and checks each "Check your port" line. Copy and adapt it, or install the registry's `vois-motion-logic` item, which is these blocks in one file, generated from this doc. No timing value appears in this code. Values come from the motion tokens in `vois-tokens/references/animation.md`.
 
+## Contents
+
+1. Reading tokens: `readMotionMs`, `readMotionEase`, `readFadeMs`, `prefersReducedMotion`
+2. Label split: `splitLabel`, the cheap check
+3. Digit keys for the ticker: `keyedNumberChars`, `changedKeys`, `withinRateLimit`
+4. Input source: `inputSource`
+5. Plans: `planIconChange`, `directionFor`, `transformOriginFor`
+6. Label alignment: `alignLabels`, which decides a morph
+7. Typed input keys: `keyedTypedChars`, `enterLeaveKeys`
+8. Fit to width: `fitScale`
+9. Series morph for a chart: `resampleSeries`, `morphSeries`
+10. Tray plan: `trayPlan`, `heightFor`
+
 ## 1. Reading tokens
 
 A missing or unreadable token means no motion (0), never an invented default. Reduced motion gives 0 too, so nothing travels. `readFadeMs` is not zeroed: it times the crossfade that replaces the movement (`DS-ANIMATION-004`).

@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.97.1] - 2027-01-01
+
+### Changed
+- `references/motion-morphs.md` and `references/motion-logic.md` start with a contents list. The easing token and the reduced-motion crossfade, the same in every section, are in Shared rules once. Section numbers and every code block are the same.
+- `references/motion-tray.md` leaves the layout timings of the resize test to `prds/tray-benchmark/`.
+
+---
+
+## [1.97.0] - 2027-01-01
+
+### Changed
+- A component lookup (`query.mjs <Component>`) starts with a short motion check, taken from `vois-patterns/references/motion.md`. It says when to open that file, so a one-button change gets a motion check without reading it whole.
+- The lookup names the survey guides (`questionnaires.md`, `questionnaire-ui.md`) for a survey component or job, and the conversion guide and rules for a name such as `UpgradeDialog`. An ordinary form or dialog prints neither. `--json` has both as `guides`, and `motion`.
+
+---
+
 ## [1.96.0] - 2027-01-01
 
 ### Changed

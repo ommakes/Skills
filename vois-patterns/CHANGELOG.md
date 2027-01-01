@@ -1,3 +1,20 @@
+## [1.38.0] - 2027-01-01
+
+### Changed
+- `references/motion.md` starts with a contents list. The decision test now holds everything the "Use when" column repeated, and one paragraph replaces the "Reduced motion" column: every type crossfades in place, and it names the three that add to that.
+- The MOTION level follows the kind of product when nothing sets it: 7 for a consumer app, 4 for a marketplace or B2B software, 2 for an internal tool or an API platform. It stays 4 when the kind isn't known.
+- Two anti-patterns that repeated earlier rules are gone: motion for its own sake (the opening and the remove-the-motion test say it) and delight that gates the task (`DS-MOTION-007`, under Delight tiers).
+
+---
+
+## [1.37.0] - 2027-01-01
+
+### Changed
+- `references/motion.md` is opened on every new screen, form, dialog or flow. It used to wait for a request that changes something in place, and builds skipped it.
+- The table of extra skills has a row for surveys, with both guides, and says that an ordinary form is not one. The pricing and upgrade rows name `data/conversion-rules.json`, not only the skill.
+
+---
+
 ## [1.36.0] - 2026-12-31
 
 ### Changed
