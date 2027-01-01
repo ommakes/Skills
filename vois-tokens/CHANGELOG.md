@@ -7,7 +7,7 @@ All notable changes to the Vois Tokens skill are documented here.
 ## [1.76.0] - 2027-01-01
 
 ### Changed
-- `references/color.md` and `references/figma-variables.md`: a checked control is `--control-on`, which is the accent in light and the lighter `--icon-accent` in dark. The mid blue read too strong on a dark page. Switches keep `--base-accent-solid`.
+- `references/color.md` and `references/figma-variables.md`: a checked control is `--control-on` and a switch that is on is `--switch-on`. Both are the accent in light and the lighter `--icon-accent` in dark. The mid blue read too strong on a dark page.
 
 ---
 

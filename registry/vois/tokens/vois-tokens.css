@@ -1484,7 +1484,7 @@
   --switch-focus: var(--border-state-focus);
   --switch-knob: var(--white);
   --switch-off: var(--bg-recessed);
-  --switch-on: var(--base-accent-solid);
+  --switch-on: var(--icon-accent);
   --switch-oncolor: var(--icon-on-light);
   --switch-outline: var(--border-interactive);
   --tab-disabled: var(--white-a2);

@@ -350,7 +350,7 @@ Place these inputs inside `FieldControl` with a visible `FieldLabel`. The callin
 |---|---|---|
 | Size | 24 box, 2px inside border; 18 (`compact`) when it is nested | `default` 32 x 20, knob 14; `native` 52 x 32, knob 28 |
 | Off | `--control-border` border | `--switch-off` track with a 1px `--switch-outline` edge |
-| On | `--control-on`, mark `--control-oncolor` (also indeterminate) | `--switch-on` track, `--switch-knob` knob |
+| On | `--control-on`, mark `--control-oncolor` (also indeterminate) | `--switch-on` track, `--switch-oncolor` knob |
 | Disabled | `--control-disabled`, mark `--icon-state-disabled` | `--switch-disabled`, knob `--icon-state-disabled` |
 | Focus | 2px `--control-focus` (the same color as `--border-state-focus`), 2px out | 2px `--border-state-focus`, 2px out |
 | Other | `variant="aux"` for a strong background | The knob slides in `--motion-duration-fast` |

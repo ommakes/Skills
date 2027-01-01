@@ -2,9 +2,9 @@
 
 ## Lighter selected fill in dark (done in Figma, January 1, 2027)
 
-`Component/Control/Control-On` points at `System/Icon/Icon-Accent` in Dark (`Blue-7`, was `Base/Accent Solid`, `Blue-9`). Light is the same. Checkbox, Radio, Slider and Range Slider follow it, compact ones too. Versions of Vois Core were saved before and after, and the library is not published yet.
+`Component/Control/Control-On` and `Component/Switch/Switch-On` point at `System/Icon/Icon-Accent` in Dark (`Blue-7`, was `Base/Accent Solid`, `Blue-9`). Light is the same. Checkbox, Radio, Slider, Range Slider and the web, iOS and Android switches follow them, compact ones too. Versions of Vois Core were saved before and after, and the library is not published yet.
 
-- **Not changed:** `Switch-On`, `Select-Solid-Active` and the Survey Option keycap still use `Base/Accent Solid`.
+- **Not changed:** `Select-Solid-Active` and the Survey Option keycap still use `Base/Accent Solid`.
 - **Personify Design System** has its own copies of these variables and was not changed.
 
 ## Renamed in Figma (December 31, 2026)

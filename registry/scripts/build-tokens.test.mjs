@@ -405,11 +405,11 @@ test("selected marks use the contrasting foreground for the default brand", () =
   }
 });
 
-// The mid blue of --base-accent-solid read too strong as a checked box on a dark page.
+// The mid blue of --base-accent-solid read too strong as a checked box or a switch on a dark page.
 test("selected controls: the accent in light, and the lighter accent of the solid badge in dark", () => {
   const { value, parse, ratio } = edgeColors;
   const over = (top, under) => top.c.map((x, i) => Math.round(x * top.a + under[i] * (1 - top.a)));
-  assert.deepEqual(realExport.tokens["--control-on"], ["=--base-accent-solid", "=--icon-accent"]);
+  for (const name of ["--control-on", "--switch-on"]) assert.deepEqual(realExport.tokens[name], ["=--base-accent-solid", "=--icon-accent"]);
   const lightness = (token) => hexToOklch(value(token, 1)).L;
   assert.ok(lightness("--control-on") - lightness("--base-accent-solid") >= 0.1, "clearly lighter than the mid blue");
   for (const mode of [0, 1]) {

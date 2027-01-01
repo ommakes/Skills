@@ -830,7 +830,7 @@
   "--switch-focus": "=--border-state-focus",
   "--switch-knob": ["=--white","=--gray-4"],
   "--switch-off": "=--bg-recessed",
-  "--switch-on": "=--base-accent-solid",
+  "--switch-on": ["=--base-accent-solid","=--icon-accent"],
   "--switch-oncolor": ["=--icon-on-dark","=--icon-on-light"],
   "--switch-outline": "=--border-interactive",
   "--tab-disabled": ["=--gray-1","=--white-a2"],
