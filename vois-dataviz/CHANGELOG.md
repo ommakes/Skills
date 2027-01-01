@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.8.0] - 2027-01-01
+
+### Changed
+- Vois has chart colors. `references/implementation.md` no longer tells agents to ask for them or to make do with `--icon-accent` and `--icon-subtle`. It names the eight series colors, says how many series each form can take before it needs labels, and how to tell an app with an older token file, where `--chart-1` to `--chart-5` are still shadcn's.
+
+---
+
 ## [1.7.0] - 2026-12-31
 
 ### Added

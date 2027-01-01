@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **New: chart colors.** 27 tokens, in light and dark, each pointing at a color Vois already has: eight series colors (`--chart-1` to `--chart-8`), seven steps for how much of one thing (`--chart-seq-*`), two directions from a middle (`--chart-div-*`), four statuses (`--chart-status-*`), a quiet gray (`--chart-muted`), and the grid, axis, label and surface. All of them are in Figma.
+- The series colors win over the `--chart-1` to `--chart-5` that `shadcn init` writes. If your app sets its own, set them on `:root:root` and `.dark.dark` instead. With a `vois-tokens.css` from before January 1, 2027, the five names still hold shadcn's colors.
+- Chart reads the new grid, axis, label and surface tokens. They look the same. Its legend now lists the series in the order they are drawn, which is the order of their colors. Recharts sorted them by letter.
 - **Table and Data table look different:** a table that stands alone sits on a tinted, rounded frame. The header and totals are on the frame, with no strong line under the header, and the rows are one rounded card. `frame={false}` brings the plain table back.
 - **Table in a Card:** the frame goes away by itself, the lines run to the Card's edges, and the first column lines up with the Card's title. Card now sets `--card-inset`, its padding, which the table reads. If you change a Card's padding with a class other than `p-0` or `px-0` and it holds a table, set `[--card-inset:...]` instead.
 - **Rows are shorter:** 32, 44 and 56 in Table (they were 48, 61 and 72) and 44 and 56 in Data table (48 and 64), with a 40 header. Text is the same size. With a touch screen no row is under 48. In a compact Table a checkbox's hit area stops at the edge of its row.

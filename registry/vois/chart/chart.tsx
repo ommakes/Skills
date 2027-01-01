@@ -17,11 +17,11 @@
 //   ChartSkeleton (first load) and ChartMessage (empty or failed) fill the same 240 frame, so nothing jumps
 //     (DV-STATE-001 to 003). For another height, give all of them the same class, such as h-80.
 //
-// Colors: a series color is a token, never a value (DV-COLOR-001). Vois has no chart tokens yet (chart-1 to chart-8,
-// chart-grid, chart-axis, chart-label, chart-surface). The grid, axis, labels and surface use the system border, text and card
-// tokens until then. Series colors have no stand-in: one series can use var(--icon-accent), and what it is compared with
-// var(--icon-subtle). For more, set chart-1 to chart-8 in your app. After `shadcn init`,
-// --chart-1 to --chart-5 hold shadcn's own colors, not Vois ones.
+// Colors: a series color is a token, never a value (DV-COLOR-001). Use --chart-1 to --chart-8 in order, and --chart-muted for
+// what a series is compared with. vois-dataviz/references/implementation.md lists the rest: one amount, two directions, status.
+// The grid, axis, labels and surface read --chart-grid, --chart-axis, --chart-label and --chart-surface. Each names the system
+// token it points at as a backup, for an app whose vois-tokens.css is older than the chart colors. Series colors have no
+// backup: in such an app --chart-1 to --chart-5 are still shadcn's, so take the new token file first.
 //
 // Unlike shadcn's file: `theme` is gone, because a token already has its dark value; colors are set as a style, not in an
 // injected <style>; the plot keeps its focus ring, because the arrow keys move through its points; and ChartTooltip
@@ -37,7 +37,7 @@ export type ChartConfig = Record<
   {
     /** The name people read. */
     label: string
-    /** A token, such as "var(--icon-accent)". */
+    /** A token, such as "var(--chart-1)". */
     color?: string
     /** One format for this metric everywhere it shows (DV-CONSIST-001). Default: the reader's own number format. */
     format?: (value: number) => string
@@ -93,11 +93,11 @@ function ChartContainer({
           "relative text-[length:var(--font-size-tiny)] leading-[var(--line-height-tiny)]",
           // Each rule replaces one of Recharts' own default grays, so a color you set yourself still wins. Recharts writes a
           // text color as a style, which is why those two are important.
-          "[&_.recharts-text[fill='#666']]:fill-[color:var(--text-secondary)]! [&_.recharts-text[fill='#808080']]:fill-[color:var(--text-secondary)]!",
-          "[&_[stroke='#ccc']]:stroke-[color:var(--border-pretty)] [&_.recharts-cartesian-axis_line[stroke='#666']]:stroke-[color:var(--border-subtle)]",
-          "[&_.recharts-tooltip-cursor[stroke='#ccc']]:stroke-[color:var(--border-subtle)] [&_.recharts-tooltip-cursor[fill='#ccc']]:fill-[color:var(--bg-hover)]",
+          "[&_.recharts-text[fill='#666']]:fill-[color:var(--chart-label,var(--text-secondary))]! [&_.recharts-text[fill='#808080']]:fill-[color:var(--chart-label,var(--text-secondary))]!",
+          "[&_[stroke='#ccc']]:stroke-[color:var(--chart-grid,var(--border-pretty))] [&_.recharts-cartesian-axis_line[stroke='#666']]:stroke-[color:var(--chart-axis,var(--border-subtle))]",
+          "[&_.recharts-tooltip-cursor[stroke='#ccc']]:stroke-[color:var(--chart-axis,var(--border-subtle))] [&_.recharts-tooltip-cursor[fill='#ccc']]:fill-[color:var(--bg-hover)]",
           // The ring of a marker and the gap between slices are the color the plot sits on (DV-CLARITY-006).
-          "[&_[stroke='#fff']]:stroke-[color:var(--bg-surface)]",
+          "[&_[stroke='#fff']]:stroke-[color:var(--chart-surface,var(--bg-surface))]",
           "[&_.recharts-surface]:rounded-[var(--shape-subtle)] [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-[color:var(--control-focus)]",
           "motion-safe:transition-opacity motion-safe:duration-[var(--motion-duration-fast)]",
           refetching && "opacity-60",
@@ -201,7 +201,8 @@ function ChartTooltipContent({
 
 /** Needed for two series or more. One series is named by the title (DV-CLARITY-004). */
 function ChartLegend({ content, ...props }: Omit<React.ComponentProps<typeof RechartsPrimitive.Legend>, "ref">) {
-  return <RechartsPrimitive.Legend content={content ?? <ChartLegendContent />} {...props} />
+  // Recharts sorts the names by letter. null keeps the order the series are drawn in, which is the order of their colors.
+  return <RechartsPrimitive.Legend itemSorter={null} content={content ?? <ChartLegendContent />} {...props} />
 }
 
 function ChartLegendContent({ payload, className }: { payload?: readonly Item[]; className?: string }) {
@@ -211,7 +212,7 @@ function ChartLegendContent({ payload, className }: { payload?: readonly Item[];
   return (
     <ul
       data-slot="chart-legend"
-      className={cn("flex flex-wrap items-center justify-center gap-x-[var(--space-16)] gap-y-[var(--space-4)] pt-[var(--space-12)] text-[color:var(--text-secondary)]", className)}
+      className={cn("flex flex-wrap items-center justify-center gap-x-[var(--space-16)] gap-y-[var(--space-4)] pt-[var(--space-12)] text-[color:var(--chart-label,var(--text-secondary))]", className)}
     >
       {items.map((item, index) => {
         const series = seriesOf(config, item)

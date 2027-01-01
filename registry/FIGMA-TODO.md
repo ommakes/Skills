@@ -9,11 +9,17 @@ Done in **Vois Core** and in **Personify Design System**, which has its own copi
 - `System/Surface/Bg-Foreground` now points at Bg-Surface. No layer uses it in either file. **Left to do:** hide it or delete it. If it is deleted, move `--bg-foreground` to `add` in `figma-pending.json`, so the old name keeps working in code.
 - **Left to do:** the softer lines are in code only. In Figma, bind the unfinished line of Stepper Line (`1181:2240`) to `Border-Subtle`; it is on an old color with no code name. Menu List Divider (`2687:4536`) is filled with `Border-Interactive`, and a divider is not a control, so rebind it to `Border-Pretty`.
 
+## Chart colors: done in Figma (January 1, 2027)
+
+A version was saved first: "Before the chart colors (Jan 1)". The library is not published yet.
+
+- **27 new variables** under `Component/Chart/`, in Light and Dark. Each one points at a color that was already there: `Chart-1` to `Chart-8`, `Chart-Seq-100` to `Chart-Seq-700`, `Chart-Div-A`, `-Mid` and `-B`, `Chart-Status-Good`, `-Warning`, `-Serious` and `-Critical`, `Chart-Muted`, `Chart-Grid`, `Chart-Axis`, `Chart-Label` and `Chart-Surface`. They are in `source/figma-export.json`, added by hand, not by a full re-export.
+- **Left to do:** nothing in Figma uses them yet. `Component/Viz/*` (Ring Track, Active Track, Active OnDark) is older, has no code name and is unchanged.
+
 ## Table and Chart (added December 31, 2026)
 
 What `vois-table`, `vois-data-table` and `vois-chart` still need from it:
 
-- **Chart colors.** `vois-dataviz` names chart-1 to chart-8, chart-seq, chart-div, chart-status, chart-muted, chart-grid, chart-axis, chart-label and chart-surface. Figma has none of them, so the registry has none either. Until then Chart uses `--border-pretty` for the grid, `--border-subtle` for the axis, `--text-secondary` for labels and `--bg-surface` for the surface. It has no colors for several series.
 - **Table variables with no code name.** `Component/Table/*` (Resting, Hover, Locked, Error, Zebra, Active, Header) have no web code syntax, so they are not in the export. Table uses `--bg-surface`, `--bg-hover` and `--bg-info`. The dark header fill is `White-A3` in Figma and `--bg-hover` (`White-A2`) in code.
 - **Numbers.** Table / Cell has one text style for every value. Code sets numbers in the mono styles: `Global/Mono Label/Medium` in Table, `Global/Mono Label/Small` in Data table, and `Global/Mono Heading/Small 3X` for totals. Table / Slotted shows them, set by hand on each cell. A Number option on Table / Cell would do it.
 - **A 14px cell.** Data table has 14/20 text. Table / Cell and Table / Column Header have 16/24 only, and Table / Slotted sets the 14 styles by hand.

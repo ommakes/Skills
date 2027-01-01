@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.95.0] - 2027-01-01
+
+### Changed
+- The `Chart` card and its lookup entry use the new chart colors, `--chart-1` to `--chart-8` and `--chart-muted`. They said Vois had none.
+
+---
+
 ## [1.94.0] - 2027-01-01
 
 ### Changed

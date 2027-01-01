@@ -103,7 +103,7 @@ The defaults use a **generic blue brand**. The Base layer sets the brand (`DS-TO
 
 `vois/tokens/vois-tokens.css`, `vois/tokens/motion-tokens.css` and `vois/tokens/shape-tokens.css` are generated. Don't edit them by hand.
 
-- Light values go in `:root`, dark values in `.dark`, and only the tokens that differ appear in `.dark` (`DS-TOKEN-003`).
+- Light values go in `:root`, dark values in `.dark`, and only the tokens that differ appear in `.dark` (`DS-TOKEN-003`). The eight chart series colors are in `:root:root` and `.dark.dark`, because shadcn uses five of the same names.
 - Colors are OKLCH (`color.md`). Every color is within 1/255 per channel of the Figma value, and a test checks that.
 - Dimensions are px, and aliases stay `var()`, so the layers survive: `--bg-surface: var(--white)`, `--radius-input: var(--radii-6)`.
 - `--grid-margin` and `--grid-gutter` are generated as one `clamp()` each from their four line tokens (`DS-GRID-004`), the same line as `vois-tokens/scripts/grid-logic.mjs`.
@@ -831,8 +831,8 @@ To shade a row yourself, give `TableRow` a background class. The hover and selec
 
 ```tsx
 const config = {
-  current: { label: "This week", color: "var(--icon-accent)" },
-  previous: { label: "Last week", color: "var(--icon-subtle)", dashed: true },
+  current: { label: "This week", color: "var(--chart-1)" },
+  previous: { label: "Last week", color: "var(--chart-muted)", dashed: true },
 } satisfies ChartConfig
 
 <ChartContainer config={config} label="Class visits by day. Every day is up on last week, and Saturday is highest at 2,140.">
@@ -849,7 +849,9 @@ const config = {
 
 `label` is required, because it is the chart's text alternative. `ChartTable` shows the same data as a table, from the same config. `ChartSkeleton` and `ChartMessage` keep the chart's height while it loads or when there is nothing to draw, and `refetching` dims the old chart while new data loads.
 
-Vois has no chart color tokens yet. `--icon-accent` and `--icon-subtle` cover one series and what it is compared with. For more, set your own `--chart-1` to `--chart-8`: after `shadcn init`, `--chart-1` to `--chart-5` hold shadcn's colors. `FIGMA-TODO.md` lists what is missing.
+**Colors.** `--chart-1` to `--chart-8` are the series colors, used in that order. `--chart-muted` is for what a series is compared with. `--chart-seq-100` to `-700` show how much of one thing, `--chart-div-a`, `-mid` and `-b` show two directions from a middle, and `--chart-status-*` is for status only, with an icon or a label. All of them have light and dark values. `vois-dataviz/references/implementation.md` says how to use them.
+
+`shadcn init` also writes `--chart-1` to `--chart-5`, in `:root` and `.dark`. The Vois ones come last in `vois-tokens.css`, in `:root:root` and `.dark.dark`, so they win wherever shadcn's are. To set your own, use the same two selectors. If your app keeps a `vois-tokens.css` from before January 1, 2027, those five names still hold shadcn's colors, so take the new file first.
 
 Run `node scripts/table-chart.test.mjs` in registry with Playwright and Chromium installed. It builds the harness itself.
 

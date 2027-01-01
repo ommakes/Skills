@@ -1490,7 +1490,7 @@
       "name": "vois-chart",
       "type": "registry:ui",
       "title": "Vois Chart",
-      "description": "shadcn/ui's Chart (Recharts) on Vois tokens: a frame with a text alternative, a shared tooltip and legend that read one config, the same data as a table, and loading, empty and failed states in the same frame. Adds the recharts package. Vois has no chart color tokens yet, so set chart-1 to chart-8 in your app for more than one series.",
+      "description": "shadcn/ui's Chart (Recharts) on Vois tokens: a frame with a text alternative, a shared tooltip and legend that read one config, the same data as a table, and loading, empty and failed states in the same frame. Adds the recharts package. Series colors are the tokens chart-1 to chart-8, in light and dark.",
       "dependencies": [
         "recharts"
       ],
