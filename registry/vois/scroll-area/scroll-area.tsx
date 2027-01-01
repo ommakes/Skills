@@ -5,7 +5,7 @@
 //
 // From the Figma Scrollbar set (Selectors page, 8086:3446): a 16 wide track (--space-16) that is transparent,
 // with an 8 wide thumb (--space-8) centered in it, so 4 on each side (--space-4), and a capsule end (--shape-pill). The
-// thumb is --border-default at rest, so it reaches 3:1 on the page and on cards (WCAG 1.4.11), and
+// thumb is --border-interactive at rest, so it reaches 3:1 on the page and on cards (WCAG 1.4.11), and
 // --border-state-hover on hover and while it is dragged. A horizontal bar is the same turned 90 degrees.
 // Radix shows the bar when the pointer is over the area, scrolls, or the area is in use (type="hover"). Pass
 // type="always" to keep it on screen, which is better where the scrollbar is the only sign that there is more.
@@ -85,7 +85,7 @@ function ScrollBar({
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
         className={cn(
-          "relative flex-1 rounded-[var(--shape-pill)] bg-[color:var(--border-default)]",
+          "relative flex-1 rounded-[var(--shape-pill)] bg-[color:var(--border-interactive)]",
           "transition-[background-color] duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)]",
           "hover:bg-[color:var(--border-state-hover)] active:bg-[color:var(--border-state-hover)]"
         )}

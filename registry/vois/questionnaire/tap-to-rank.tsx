@@ -64,7 +64,7 @@ function Row({ id, label, index, total, ranked, showMoveButtons, onMove, copy }:
       onPointerDown={listeners?.onPointerDown as React.PointerEventHandler<HTMLLIElement> | undefined}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "flex min-h-14 select-none items-center gap-[var(--space-8)] rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)] px-[var(--space-12)] py-[var(--space-8)]",
+        "flex min-h-14 select-none items-center gap-[var(--space-8)] rounded-[var(--radius-small-container)] border border-[color:var(--border-interactive)] bg-[color:var(--bg-default)] px-[var(--space-12)] py-[var(--space-8)]",
         "data-[ranked]:border-[color:var(--border-state-active)] data-[ranked]:bg-[color:var(--bg-hover)]",
         "data-[dragging]:relative data-[dragging]:z-10 data-[dragging]:cursor-grabbing data-[dragging]:shadow-[var(--shadow-small)]"
       )}
@@ -166,7 +166,7 @@ export function TapToRank({
                   onMove={(d) => move(order.indexOf(id), d)} copy={copy}
                 />
                 {mode === "top_n" && i === limit - 1 && shown.length > limit ? (
-                  <li aria-hidden="true" className="border-t border-[color:var(--border-default)] pt-[var(--space-4)] text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.rankCutoff(limit)}</li>
+                  <li aria-hidden="true" className="border-t border-[color:var(--border-pretty)] pt-[var(--space-4)] text-[length:var(--font-size-xsmall)] text-[color:var(--text-secondary)]">{copy.rankCutoff(limit)}</li>
                 ) : null}
               </React.Fragment>
             ))}

@@ -4,7 +4,7 @@
 // shadcn components that call buttonVariants({ variant: "outline" }) or size "icon" keep working.
 //
 // Colors carry a `color:` type hint (bg-, text-, border-, outline-) so tailwind-merge in cn() merges
-// them correctly, and a className override such as bg-[color:var(--bg-card)] replaces the variant's.
+// them correctly, and a className override such as bg-[color:var(--bg-surface)] replaces the variant's.
 //
 // Every value is a Vois token from vois-tokens (registry item vois-tokens). Heights: sm 28, default 36
 // (the web default), lg 48 (the native default), circular 56 (vois-tokens DS-COMPONENT-007). Icon-only sizes
@@ -42,7 +42,7 @@ import { Spinner, useDelayedLoading } from "@/components/ui/spinner"
 
 // glass.subtle from the vois-glass item (lib/glass.ts), copied here so the Button installs without it;
 // check-registry.test.mjs keeps the two equal.
-const GLASS_SUBTLE = "border-[color:var(--border-default)] bg-[color:var(--elevation-surface-small)] shadow-[inset_0_1px_0_var(--glass-highlight-subtle),var(--glass-shadow-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:border-[color:var(--glass-stroke-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:bg-[color:var(--glass-tint-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-blur-[var(--glass-blur-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:border-[color:var(--border-default)] [@media(prefers-reduced-transparency:reduce)]:bg-[color:var(--elevation-surface-small)] [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
+const GLASS_SUBTLE = "border-[color:var(--border-interactive)] bg-[color:var(--elevation-surface-small)] shadow-[inset_0_1px_0_var(--glass-highlight-subtle),var(--glass-shadow-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:border-[color:var(--glass-stroke-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:bg-[color:var(--glass-tint-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-blur-[var(--glass-blur-subtle)] supports-[(backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px))]:backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:border-[color:var(--border-interactive)] [@media(prefers-reduced-transparency:reduce)]:bg-[color:var(--elevation-surface-small)] [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none"
 
 const buttonVariantStyles = cva(
   [
@@ -102,14 +102,14 @@ const buttonVariantStyles = cva(
           "disabled:bg-[color:var(--soft-negative-disabled)] disabled:text-[color:var(--soft-negative-disabled-text)]",
         ],
         secondary: [
-          "border border-[color:var(--border-default)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)] focus-visible:outline-[color:var(--border-state-focus)]",
+          "border border-[color:var(--border-interactive)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)] focus-visible:outline-[color:var(--border-state-focus)]",
           "hover:bg-[color:var(--action-secondary-hover)] active:border-[color:var(--border-transparent)] active:bg-[color:var(--action-secondary-pressed)]",
           "disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
         ],
         // Vois has no separate outline component: outline is the Secondary look, so shadcn components that
         // ask for outline get it.
         outline: [
-          "border border-[color:var(--border-default)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)] focus-visible:outline-[color:var(--border-state-focus)]",
+          "border border-[color:var(--border-interactive)] bg-[color:var(--action-secondary-resting)] text-[color:var(--text-primary)] focus-visible:outline-[color:var(--border-state-focus)]",
           "hover:bg-[color:var(--action-secondary-hover)] active:border-[color:var(--border-transparent)] active:bg-[color:var(--action-secondary-pressed)]",
           "disabled:border-[color:var(--border-state-disabled)] disabled:bg-[color:var(--action-secondary-disabled)] disabled:text-[color:var(--text-state-disabled)]",
         ],

@@ -14,10 +14,10 @@
 // panel next to it, and a double click resets it. Give each handle an `aria-label` ("Resize sidebar") so a screen reader
 // says what it moves. A disabled handle (`disabled`) is not movable, reads as aria-disabled and shows the library's not-allowed cursor.
 //
-// Look. The line is 1px --border-default. Its hit area is wider than the line: the library grows it to 10 px with a fine
+// Look. The line is 1px --border-interactive. Its hit area is wider than the line: the library grows it to 10 px with a fine
 // pointer and 20 px with a coarse one (resizeTargetMinimumSize), and the ring draws on the line. The line turns
 // --border-state-active while it is hovered (after the hover wait below) or dragged. A focused handle gets the shared focus ring (--focus-ring-width and
-// -offset, --border-state-focus), drawn from the keyboard only. The grip is a 12 by 16 --bg-card chip with a --border-default
+// -offset, --border-state-focus), drawn from the keyboard only. The grip is a 12 by 16 --bg-surface chip with a --border-interactive
 // edge and two columns of dots in --icon-subtle.
 //
 // Hover intent (vois-tokens DS-SPLIT-001). The hover color waits --motion-duration-instant, so a pointer that only crosses
@@ -64,7 +64,7 @@ function ResizableHandle({
       data-slot="resizable-handle"
       className={cn(
         // The library names the pointer and focus state in data-separator: inactive, hover, active, focus, disabled.
-        "group/handle relative flex shrink-0 items-center justify-center bg-[color:var(--border-default)] outline-hidden",
+        "group/handle relative flex shrink-0 items-center justify-center bg-[color:var(--border-interactive)] outline-hidden",
         // aria-orientation is the line's own direction: vertical is a line between two columns.
         "aria-[orientation=vertical]:w-px aria-[orientation=horizontal]:h-px",
         "data-[separator=hover]:bg-[color:var(--border-state-active)] data-[separator=active]:bg-[color:var(--border-state-active)]",
@@ -82,7 +82,7 @@ function ResizableHandle({
       {withHandle ? (
         <div
           data-slot="resizable-grip"
-          className="z-10 flex h-[var(--size-16)] w-[var(--size-12)] items-center justify-center rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-default)] bg-[color:var(--bg-card)] text-[color:var(--icon-subtle)] group-aria-[orientation=horizontal]/handle:rotate-90"
+          className="z-10 flex h-[var(--size-16)] w-[var(--size-12)] items-center justify-center rounded-[var(--radius-buttons-and-controls)] border border-[color:var(--border-interactive)] bg-[color:var(--bg-surface)] text-[color:var(--icon-subtle)] group-aria-[orientation=horizontal]/handle:rotate-90"
         >
           <Grip className="size-[var(--size-12)]" />
         </div>

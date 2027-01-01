@@ -78,7 +78,7 @@ export function LikertBattery({
           const isOpen = open === i;
           const a = answers[i] ?? null;
           return (
-            <li key={i} data-slot="battery-item" className="rounded-[var(--radius-small-container)] border border-[color:var(--border-default)] bg-[color:var(--bg-default)]">
+            <li key={i} data-slot="battery-item" className="rounded-[var(--radius-small-container)] border border-[color:var(--border-pretty)] bg-[color:var(--bg-default)]">
               <h4>
                 <button
                   type="button"

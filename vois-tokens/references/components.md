@@ -47,7 +47,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-[var(--action-primary-resting)] text-[color:var(--text-on-dark)] hover:bg-[var(--action-primary-hover)]",
         destructive: "bg-[var(--solid-negative-resting)] text-[color:var(--text-on-dark)] hover:bg-[var(--solid-negative-hover)]",
-        outline: "border border-[color:var(--border-default)] bg-[var(--action-secondary-resting)] hover:bg-[var(--action-secondary-hover)]",
+        outline: "border border-[color:var(--border-interactive)] bg-[var(--action-secondary-resting)] hover:bg-[var(--action-secondary-hover)]",
         ghost: "text-[color:var(--action-ghost-resting)] hover:bg-[var(--action-icon-hover)]",
       },
       size: {

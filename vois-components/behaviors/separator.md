@@ -33,16 +33,16 @@ A horizontal or vertical line that divides groups of content a reader should tak
 
 - **BHV-SEPARATOR-004** `native` The separator can run horizontally or vertically. A bad value falls back to horizontal.
 - **BHV-SEPARATOR-005** `supply` A vertical separator takes the height of its row and stretches to the tallest item. Radix draws no line. vois-separator gives a vertical one h-full, which fills only a parent with a set height. In a flex row without one, add self-stretch, or set a height.
-- **BHV-SEPARATOR-007** `differs` The line is drawn with a token color and a 1px thickness. Radix has no styles. vois-separator draws the line.
+- **BHV-SEPARATOR-007** `differs` The line is drawn with a token color and a 1px thickness. Radix has no styles. vois-separator draws the line. --border-subtle is 1.6:1 on white, under the 3:1 a line needs when it is the only sign of a division, so give the groups a heading or clear space as well. With more contrast turned on, the meaningful line takes the stronger --border-interactive.
 
 ## Accessibility
 
 - **BHV-SEPARATOR-001** `native` A screen reader announces a separator between the groups it divides. Horizontal is the default for the role, so aria-orientation is left off. vois-separator is decorative by default, so pass decorative={false} to get this.
-- **BHV-SEPARATOR-002** `native` A line that adds no information can be marked decorative. It gets no role and no orientation for assistive technology and is skipped. Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line alone shows the division.
+- **BHV-SEPARATOR-002** `native` A line that adds no information can be marked decorative. It gets no role and no orientation for assistive technology and is skipped. Decorative is off by default in Radix. vois-separator turns it on by default, as shadcn does; set decorative to false when the line marks a real division.
 - **BHV-SEPARATOR-003** `native` A decorative separator keeps its orientation for styling.
 
 ## Common mistakes
 
-- **BHV-SEPARATOR-008** `supply` Do not mark a separator decorative unless the surrounding content already conveys the division.
+- **BHV-SEPARATOR-008** `supply` Do not mark a separator decorative unless the surrounding content already conveys the division, and do not let a line be the only sign of one.
 - **BHV-SEPARATOR-009** `supply` Do not use a separator as a spacer. Use spacing tokens.
 - **BHV-SEPARATOR-010** `supply` Do not add dividers to marketing pages. The marketing rules say none. vois-patterns marketing rules. The component stays for lists and menus.

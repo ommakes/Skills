@@ -5,7 +5,7 @@
 // From the Figma sets Table / Cell (Vois Core Design System, node 9920:2073) and Table / Column Header (9921:2063):
 //   density: compact (row 48, header 40), balanced (61 and 54, the default) or spacious (72 and 64), set once on Table.
 //     The odd sizes are Figma's: a 60 row plus its 1px line, and a 52 header plus its 2px line.
-//   TableCell: 16/24 regular in --text-primary on --bg-card, 12 at the sides and 8 above and below.
+//   TableCell: 16/24 regular in --text-primary on --bg-surface, 12 at the sides and 8 above and below.
 //   TableHead: 16/24 semibold in --text-subtle on a tinted fill, over a 2px --border-pretty line. (Figma's line is
 //     --border-subtle, which read too strong at rest. FIGMA-TODO.md has the difference.)
 //   Hover and selected fill the whole row. For selected, set data-state="selected" on the TableRow, as in shadcn/ui.
@@ -54,7 +54,7 @@ function Table({
         data-striped={striped ? "" : undefined}
         className={cn(
           // Separate borders, so a sticky header keeps its line (DS-TABLE-007).
-          "group/table w-full table-fixed border-separate border-spacing-0 bg-[color:var(--bg-card)] text-left",
+          "group/table w-full table-fixed border-separate border-spacing-0 bg-[color:var(--bg-surface)] text-left",
           "font-[family-name:var(--font-family-system)] text-[length:var(--font-size-small)] leading-[var(--line-height-small)] text-[color:var(--text-primary)]",
           // Stacked: the sections carry the fill, so the caption stays off it, as it does beside a real table.
           "@max-[37.5em]/stack:block @max-[37.5em]/stack:bg-transparent",
@@ -72,7 +72,7 @@ function TableHeader({ className, sticky = false, ...props }: React.ComponentPro
       role="rowgroup"
       data-slot="table-header"
       data-sticky={sticky ? "" : undefined}
-      className={cn("group/header @max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-card)]", className)}
+      className={cn("group/header @max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-surface)]", className)}
       {...props}
     />
   )
@@ -83,7 +83,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
     <tbody
       role="rowgroup"
       data-slot="table-body"
-      className={cn("@max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-card)]", className)}
+      className={cn("@max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-surface)]", className)}
       {...props}
     />
   )
@@ -95,7 +95,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       role="rowgroup"
       data-slot="table-footer"
-      className={cn("font-[number:var(--font-weight-semi-bold)] @max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-card)]", className)}
+      className={cn("font-[number:var(--font-weight-semi-bold)] @max-[37.5em]/stack:block @max-[37.5em]/stack:bg-[color:var(--bg-surface)]", className)}
       {...props}
     />
   )
@@ -108,7 +108,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       className={cn(
         // Mixed from the text color, because --bg-subtle is the same as the card in the dark theme. As in vois-data-table.
-        "in-[tbody]:group-data-[striped]/table:even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]",
+        "in-[tbody]:group-data-[striped]/table:even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]",
         "in-[tbody]:hover:bg-[color:var(--bg-hover)] in-[tbody]:data-[state=selected]:bg-[color:var(--bg-info)]",
         // Stacked: the line moves from the cells to the row.
         "@max-[37.5em]/stack:flex @max-[37.5em]/stack:flex-col",
@@ -191,7 +191,7 @@ function TableHead({
         "group-data-[density=compact]/table:h-10 group-data-[density=spacious]/table:h-16",
         "font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]",
         // The tint is see-through, so it lies on the card fill and rows do not show under a sticky header.
-        "bg-[color:var(--bg-card)] bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))]",
+        "bg-[color:var(--bg-surface)] bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))]",
         "group-data-[sticky]/header:sticky group-data-[sticky]/header:top-[var(--app-header-h,0px)] group-data-[sticky]/header:z-1",
         align === "end" && "text-right",
         // Stacked: a header is for screen readers only, unless it sorts.

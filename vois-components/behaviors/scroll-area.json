@@ -165,7 +165,7 @@
       "group": "state",
       "text": "The thumb is visible at rest against the page and cards, and darkens on hover and drag.",
       "support": "native",
-      "evidence": "registry/vois/scroll-area/scroll-area.tsx: the thumb is --border-default at rest (3:1) and --border-state-hover on hover and while pressed",
+      "evidence": "registry/vois/scroll-area/scroll-area.tsx: the thumb is --border-interactive at rest (3:1) and --border-state-hover on hover and while pressed",
       "rules": []
     },
     {

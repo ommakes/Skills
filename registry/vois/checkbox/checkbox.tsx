@@ -2,7 +2,7 @@
 // plus `variant` and `size`.
 //
 // From the Figma Checkbox set (Selectors page): a 24 box (--size-24, --radii-4) with a 2px
-// --border-default inside border (3:1 or more on the page, WCAG 1.4.11). Checked and indeterminate
+// --border-interactive inside border (3:1 or more on the page, WCAG 1.4.11). Checked and indeterminate
 // fill with --control-on and show the mark in --control-oncolor. Disabled fills with --control-disabled and the mark turns --icon-state-disabled. Focus
 // is a 2px --border-state-focus ring 2px outside the box, as in Figma's 32 frame. `variant="aux"` is the
 // Figma Aux set (--border-aux, --control-aux, --icon-auxiliary), for a checkbox on a strong color.
@@ -42,7 +42,7 @@ const checkboxVariants = cva(
       },
       variant: {
         default: [
-          "shadow-[inset_0_0_0_2px_var(--border-default)] text-[color:var(--control-oncolor)]",
+          "shadow-[inset_0_0_0_2px_var(--border-interactive)] text-[color:var(--control-oncolor)]",
           "data-[state=unchecked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_2px_var(--border-state-hover)] data-[state=unchecked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_2px_var(--border-state-active)]",
           "data-[state=checked]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=indeterminate]:not-disabled:not-aria-invalid:hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] data-[state=checked]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)] data-[state=indeterminate]:not-disabled:not-aria-invalid:active:shadow-[inset_0_0_0_999px_var(--bg-pressed)]",
           "data-[state=checked]:not-disabled:bg-[color:var(--control-on)] data-[state=indeterminate]:not-disabled:bg-[color:var(--control-on)]",

@@ -4,7 +4,7 @@
 // CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut and CommandSeparator.
 //
 // From the Figma Command Menu (Molecules page, 5256:7993), Cmd Menu Search and Cmd Menu List:
-//   Surface: --bg-card (CommandDialog lets the Dialog fill show), --shape-rounded corners. Command itself has no edge or shadow, so it can sit in a Popover
+//   Surface: --bg-surface (CommandDialog lets the Dialog fill show), --shape-rounded corners. Command itself has no edge or shadow, so it can sit in a Popover
 //     or a Dialog. CommandDialog is the Figma menu: a 460 wide Dialog (--border-pretty edge, --shadow-large).
 //   Search row: 56 tall, 16 above and below and 24 at the sides, a 20 search icon in --icon-state-resting, 16/24
 //     --text-primary text, --text-hint placeholder, and a 1px --border-pretty line under it.
@@ -57,7 +57,7 @@ function Command({ className, loop = true, ...props }: React.ComponentProps<type
       data-slot="command"
       loop={loop}
       className={cn(
-        "group/command flex h-full w-full flex-col overflow-hidden rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] text-[color:var(--text-primary)]",
+        "group/command flex h-full w-full flex-col overflow-hidden rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)] text-[color:var(--text-primary)]",
         className
       )}
       {...props}

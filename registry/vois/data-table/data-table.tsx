@@ -109,17 +109,17 @@ const SKELETONS = 6
 const INTERACTIVE = "a,button,input,select,textarea,label,[role=checkbox],[role^=menuitem]"
 const DOTTED = "underline decoration-dotted underline-offset-4 [&_[data-slot=middle-truncate-text]]:underline [&_[data-slot=middle-truncate-text]]:decoration-dotted [&_[data-slot=middle-truncate-text]]:underline-offset-4"
 // Mixed from the text color, because --bg-subtle is the same as the card in the dark theme.
-const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
+const STRIPE = "even:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
 // Pinned cells paint over the row, so they carry the stripe themselves. Hover, open and selected sit on top of it.
-const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-card))]"
-const BAR = "h-3 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--border-default)_30%,transparent)] motion-reduce:animate-none"
+const PINNED_STRIPE = "group-even/row:bg-[color:color-mix(in_srgb,var(--text-primary)_2.5%,var(--bg-surface))]"
+const BAR = "h-3 animate-pulse rounded-full bg-[color:var(--border-subtle)] motion-reduce:animate-none"
 const FOCUS = "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--control-focus)]"
 
 // Pinned cells need a solid base, and the see-through row tints laid over it.
-const PINNED = "sticky bg-[color:var(--bg-card)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
+const PINNED = "sticky bg-[color:var(--bg-surface)] group-hover/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[open=true]/row:bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] group-data-[selected=true]/row:bg-[image:linear-gradient(var(--bg-info),var(--bg-info))]"
 const OPEN = "group-data-[open=true]/row:[box-shadow:inset_3px_0_0_var(--control-focus)]"
 // The tint is see-through, so it lies on the card fill and rows do not show under the header.
-const HEAD = "sticky top-0 h-10 border-b-2 border-[color:var(--border-pretty)] bg-[color:var(--bg-card)] bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]"
+const HEAD = "sticky top-0 h-10 border-b-2 border-[color:var(--border-pretty)] bg-[color:var(--bg-surface)] bg-[image:linear-gradient(var(--bg-hover),var(--bg-hover))] font-[family-name:var(--font-family-brand)] font-[number:var(--font-weight-semi-bold)] text-[color:var(--text-subtle)]"
 // The header over floating row actions has no background, so the column under it shows through.
 const HEAD_BARE = "sticky top-0 h-10 border-b-2 border-[color:var(--border-pretty)]"
 const NUMERIC = "font-[family-name:var(--font-family-mono)] font-[number:var(--font-weight-medium)] tabular-nums"
@@ -438,7 +438,7 @@ export function DataTable<T>({
     const buttons = actions?.(row)
     return (
       <div ref={node => { if (node && node.offsetWidth + 8 !== actionsWidth) setActionsWidth(node.offsetWidth + 8) }} data-floating-actions
-        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)] px-1 shadow-[var(--shadow-base)]">
+        className="pointer-events-auto absolute top-1/2 right-1 z-2 flex w-max -translate-y-1/2 cursor-default items-center gap-4 rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)] px-1 shadow-[var(--shadow-base)]">
         {opens && <IconButton size="icon-sm" label={"Open " + rowLabel(row)} icon={OPEN_ICON} onClick={() => open(row)} />}
         {/* Two buttons, then the menu. With Open, the second quick action is only in the menu. */}
         {buttons?.quick.slice(0, opens ? 1 : 2).map((action, slot) => <IconButton key={slot} size="icon-sm" {...action} />)}
@@ -453,7 +453,7 @@ export function DataTable<T>({
 
   return (
     <div ref={root} tabIndex={-1} className="group/table relative min-w-0 w-full font-[family-name:var(--font-family-system)] text-sm text-[color:var(--text-primary)]" data-more-start={edges.start} data-more-end={edges.end}>
-      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-card)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
+      {loading && ordered.length > 0 && <span aria-hidden className="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-[color:var(--bg-surface)] px-2 py-0.5 text-xs shadow-[var(--shadow-base)]">Updating…</span>}
       {stacked ? (
         <div>
           <div className="flex flex-wrap items-center gap-3 pb-2">
@@ -474,7 +474,7 @@ export function DataTable<T>({
           {skeleton && <div aria-hidden>{Array.from({ length: SKELETONS }, (_, row) => (
             <div key={row} data-skeleton className="space-y-2 border-b border-[color:var(--border-pretty)] p-3"><div className={BAR + " w-1/2"} /><div className={BAR + " w-3/4"} /></div>
           ))}</div>}
-          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-card)]">
+          <ul role="list" aria-label={label} aria-busy={loading} className="rounded-[var(--shape-rounded)] bg-[color:var(--bg-surface)]">
             {ordered.map((row, index) => (
               <li key={rowId(row)} {...rowProps(row, index)} className={["group/row relative flex min-h-14 items-center gap-3 border-b border-[color:var(--border-pretty)] px-3 py-2 data-[open=true]:bg-[color:var(--bg-hover)] data-[selected=true]:bg-[color:var(--bg-info)] data-[selected=true]:[box-shadow:inset_3px_0_0_var(--control-focus)]", OPEN, opens || picks ? "cursor-pointer" : "", striped ? STRIPE : "", FOCUS].join(" ")}>
                 <div className="min-w-0 flex-1">
@@ -496,7 +496,7 @@ export function DataTable<T>({
       ) : (
       <>
       <div ref={scroller} role="region" aria-label={label} tabIndex={0} onScroll={updateEdges}
-        className="isolate overflow-auto bg-[color:var(--bg-card)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
+        className="isolate overflow-auto bg-[color:var(--bg-surface)] overscroll-x-contain rounded-[var(--shape-rounded)] [scrollbar-gutter:stable] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-[color:var(--control-focus)]"
         // Scroll padding keeps a focused control out from under the pinned header and columns.
         style={{ maxHeight, scrollPaddingTop: "3rem", scrollPaddingLeft: checkWidth + (widths[0] ?? 0), scrollPaddingRight: narrow ? 0 : endWidth }}>
         <table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0 text-left whitespace-nowrap"

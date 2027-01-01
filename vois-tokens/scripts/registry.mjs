@@ -767,7 +767,7 @@ export const RULES = [
     title: "Raw shadow with blur instead of a tier token",
     severity: "quality",
     extensions: ALL_EXT,
-    fixHint: "Use a tier token, var(--shadow-base) to var(--shadow-xlarge). A zero-blur ring such as 0 0 0 1px var(--border-default) is fine.",
+    fixHint: "Use a tier token, var(--shadow-base) to var(--shadow-xlarge). A zero-blur ring such as 0 0 0 1px var(--border-interactive) is fine.",
     check: rawShadow,
   },
   {

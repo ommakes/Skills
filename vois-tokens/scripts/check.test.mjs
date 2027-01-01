@@ -14,7 +14,7 @@ import { isFileIgnored } from "./hook-lib.mjs";
 const HEX = 'export const A = () => <div className="text-[#ff0000]">a</div>;\n'; // DS-COLOR-001, required
 const PALETTE = 'export const B = () => <div className="bg-(--blue-9)">b</div>;\n'; // DS-TOKEN-001, required
 const CLICK = "export const C = () => <div onClick={go}>c</div>;\n"; // LOOKALIKE-005, recommended
-const CLEAN = 'export const D = () => <div className="bg-(--bg-card)">d</div>;\n';
+const CLEAN = 'export const D = () => <div className="bg-(--bg-surface)">d</div>;\n';
 
 function project(files) {
   const root = mkdtempSync(join(tmpdir(), "vois-check-"));

@@ -6,7 +6,7 @@ This file is about panes that share one box and a divider between them. A side p
 
 ## The divider `[DS-SPLIT-001]`
 
-The visible line stays thin: 1px of `--border-default`, the same as any other border between two regions. Never make the line thicker so that it is easier to grab. Make the area that takes the pointer wider instead, centered on the line and invisible.
+The visible line stays thin: 1px of `--border-interactive`, the stronger edge, because people drag it. A line nobody can press or drag uses `--border-subtle` or `--border-pretty` instead. Never make the line thicker so that it is easier to grab. Make the area that takes the pointer wider instead, centered on the line and invisible.
 
 - The grab area is at least 10px across the line with a fine pointer (a mouse or trackpad) and at least 20px with a coarse one (a finger). These are the `vois-resizable` defaults (the library's `resizeTargetMinimumSize`). Do not lower them.
 - This is narrower than `--hit-area-min` `[DS-A11Y-001]` on purpose. Along the line the target runs the full height or width of the group, far past the minimum. Across it, a wider band would sit over the edges of both panes and take clicks and scrollbar drags meant for them. The keyboard is the alternative to dragging `[DS-SPLIT-005]` `[DS-A11Y-023]`.

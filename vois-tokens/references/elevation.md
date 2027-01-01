@@ -71,7 +71,7 @@ A 4 to 5% black shadow is invisible on a dark surface, so dark mode does not use
 | Tier | Dark rendering |
 |---|---|
 | none | No shadow |
-| Base | No shadow. The `--bg-card` fill and the component's own edge |
+| Base | No shadow. The `--bg-surface` fill and the component's own edge |
 | Small | No shadow. The `--elevation-surface-small` fill and the component's own edge |
 | Medium, Large, XLarge | `--elevation-surface-raised` fill, a blacker shadow, and the component's own edge |
 
@@ -79,7 +79,7 @@ The tokens, all from Figma:
 
 | Token | Light | Dark |
 |---|---|---|
-| `--elevation-surface-small` | white (same as `--bg-card`) | `--warm-gray-10` |
+| `--elevation-surface-small` | white (same as `--bg-surface`) | `--warm-gray-10` |
 | `--elevation-surface-raised` | white | `--warm-gray-9` |
 | `--elevation-surface-popup` | white | `--warm-gray-8` |
 | `--elevation-hairline` | transparent | `--white-a3` |
@@ -90,7 +90,7 @@ A component that reads a tier token gets the dark shadow from `.dark` for free. 
 
 Dark text (4.5:1) and control edges (3:1) are tested on every fill, and text on a menu item hover over the raised and popup fills (`DS-ELEVATION-012`). The decorative edge `--border-pretty` is not tested: on the raised fill it is nearly the same color, so a menu is outlined against the page by its edge and separated from a Dialog behind it by its shadow only.
 
-**Popups sit one step above the Dialog.** A menu, select list or hover card can open from inside a Dialog (the z-index order is modal 1300, dropdown 1400, overlay 1500), so in dark it fills with `--elevation-surface-popup`, one step lighter than the Dialog's `--elevation-surface-raised`. The fill follows the layer, not the tier: page elements use Base and Small, the modal layer uses Raised, and the dropdown and overlay layers use Popup. The Tooltip is a dark fill in both themes and keeps its own. Light is unchanged: all of them are the card white. A stock shadcn popover, menu or select list follows the same fill: `popover` maps to `--elevation-surface-popup` (`DS-TOKEN-005`), and `card` stays on `--bg-card`.
+**Popups sit one step above the Dialog.** A menu, select list or hover card can open from inside a Dialog (the z-index order is modal 1300, dropdown 1400, overlay 1500), so in dark it fills with `--elevation-surface-popup`, one step lighter than the Dialog's `--elevation-surface-raised`. The fill follows the layer, not the tier: page elements use Base and Small, the modal layer uses Raised, and the dropdown and overlay layers use Popup. The Tooltip is a dark fill in both themes and keeps its own. Light is unchanged: all of them are the card white. A stock shadcn popover, menu or select list follows the same fill: `popover` maps to `--elevation-surface-popup` (`DS-TOKEN-005`), and `card` stays on `--bg-surface`.
 
 ## Docked panels `[DS-ELEVATION-006]`
 
