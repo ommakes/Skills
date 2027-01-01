@@ -16,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PUBLIC = { repository: "ommakes/Skills", url: "https://github.com/ommakes/Skills", license: "CC-BY 4.0" };
+export const PUBLIC = { repository: "ommakes/Skills", url: "https://github.com/ommakes/Skills", license: "MIT" };
 
 /** Folders that hold a tracked SKILL.md, relative to the root, without a trailing slash. */
 export function skillFolders(root) {

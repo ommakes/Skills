@@ -1,0 +1,99 @@
+{
+  "why": "Text that the store version changes in its own copy of a skill. Only the package changes, never the skill. Each `find` must be in the file exactly once, and `from` and `to` are whole lines, so a skill edit that moves the text stops the build instead of passing quietly.",
+  "leaveOut": {
+    "why": "The check that runs after each edit, and the script that sets it up in a project. The directory refuses hooks until it has verified the organization.",
+    "files": [
+      "vois-tokens/scripts/hook-admin.mjs",
+      "vois-tokens/scripts/hook.mjs",
+      "vois-tokens/scripts/hook-before-edit.mjs"
+    ]
+  },
+  "changes": [
+    {
+      "file": "vois-tokens/SKILL.md",
+      "find": ", and can run as a per-edit hook in Claude Code, Cursor, or Codex. The hook only nudges; `scripts/check.mjs`",
+      "replace": ". `scripts/check.mjs`"
+    },
+    {
+      "file": "vois-tokens/SKILL.md",
+      "find": "Setting up the automated per-edit checker, managing ignores",
+      "replace": "Running the automated checks in CI and in the editor, managing ignores"
+    },
+    {
+      "file": "vois-tokens/README.md",
+      "find": ", and can run as a per-edit hook in Claude Code, Cursor, or Codex. `scripts/check.mjs`",
+      "replace": ". `scripts/check.mjs`"
+    },
+    {
+      "file": "vois-tokens/README.md",
+      "find": " + hook.mjs/hook-before-edit.mjs/hook-admin.mjs",
+      "replace": ""
+    },
+    {
+      "file": "vois-tokens/README.md",
+      "find": ", so `hook-admin.mjs ignore-file \"src/legacy/**\"` now works when",
+      "replace": "; this now works when"
+    },
+    {
+      "file": "vois-tokens/README.md",
+      "find": ", plus a per-edit hook (Claude Code, Cursor, Codex) and `hook-admin.mjs` CLI",
+      "replace": ""
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "find": " and can be wired into a hook that fires automatically on every file edit in Claude Code, Cursor, or Codex. The hook nudges and never fails a build; `scripts/check.mjs` runs the same detectors as a CI gate that does (see",
+      "replace": ". `scripts/check.mjs` runs the same detectors as a CI gate (see"
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "find": "**This is purely additive.** It catches violations the instant they're written — seconds after generation, inside the same harness that wrote the code. It does",
+      "replace": "**This plugin has no hook.** The Vois repo also has an optional check that runs after each edit. It is not in this plugin. Where this page says \"the hook\", it means that check; the gate and the ESLint plugin here use the same rules.\n\n**This is purely additive.** It does"
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "find": " The hook only ever writes new files under the consumer project's `.vois/` directory; it never edits token source files and never calls GitHub.",
+      "replace": ""
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "find": " `node hook-admin.mjs status` lists every team override and marks each as applied, ignored, or not checked, lists `add` rules, and names any file or override it skipped and why.",
+      "replace": ""
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "find": " `status` lists them so they are not forgotten.",
+      "replace": ""
+    },
+    {
+      "file": "vois-tokens/references/hooks.md",
+      "from": "## Setup",
+      "to": "## Team overrides",
+      "replace": "## Managing exceptions\n\nTo waive a finding for the whole project, write it in `.vois/config.json` and commit the file. The gate and the ESLint plugin both read it:\n\n```json\n{\n  \"ignoredRules\": [\"DS-TAILWIND-005\"],\n  \"ignoredFiles\": [\"src/legacy/**\"],\n  \"ignoredValues\": { \"DS-COLOR-001\": [\"#FAFAFA\"] }\n}\n```\n\n`ignoredFiles` globs are relative to the project root. `**` crosses folders and `*` stays inside one.\n\n"
+    },
+    {
+      "file": "vois-tokens/scripts/detect.mjs",
+      "find": "// it never blocks. (Blocking, where it happens at all, is hook-before-edit.mjs's job.)",
+      "replace": "// it never blocks. check.mjs is the one that can fail a build."
+    },
+    {
+      "file": "vois-tokens/scripts/hook-lib.mjs",
+      "find": "// Shared logic for hook.mjs (non-blocking) and hook-before-edit.mjs (blocking).",
+      "replace": "// Reads the waivers in .vois/config.json for check.mjs. The rest is for an optional check that this plugin leaves out."
+    },
+    {
+      "file": "vois-tokens/scripts/hook-lib.mjs",
+      "find": "// ---- Denial-fatigue safeguard for hook-before-edit.mjs ----",
+      "replace": "// ---- Denial-fatigue safeguard ----"
+    },
+    {
+      "file": "vois-tokens/scripts/hook-lib.mjs",
+      "find": "Run \"node hook-admin.mjs ignore-rule <id>\" if these are intentional, or \"node hook-admin.mjs reset\" to clear.",
+      "replace": "Add the rule to ignoredRules in .vois/config.json if these are intentional."
+    },
+    {
+      "file": "vois-tokens/scripts/team-overrides.mjs",
+      "find": " * One line per team override, for `hook-admin.mjs status`: what the hook applies, what it ignores",
+      "replace": " * One line per team override: what the checks apply, what they ignore"
+    }
+  ]
+}

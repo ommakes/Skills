@@ -19,7 +19,7 @@
 // A component lookup starts with a short motion check, and names the survey or conversion guide when what was asked for needs it.
 // It never falls back to reading the whole skill. What it cannot provide, it says.
 //
-// It reads the index, the job file and the behavior cards, all inside vois-components, so an installed skill works alone.
+// It reads the index (two files, see retrieval.mjs), the job file and the behavior cards, all inside vois-components, so an installed skill works alone.
 // The index carries a copy of the vois-patterns and vois-fields rule text for the same reason.
 import { readFileSync, existsSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,8 @@ const SKILL = join(here, "..");
 
 export function loadAll(skill = SKILL) {
   const read = (rel) => JSON.parse(readFileSync(join(skill, rel), "utf8"));
-  const index = read("data/retrieval-index.json");
+  const { patterns, fields } = read("data/retrieval-copies.json");
+  const index = { ...read("data/retrieval-index.json"), patterns, fields };
   const rules = read("data/components-rules.json");
   const card = (id) => {
     const p = join(skill, "behaviors", `${id}.json`);

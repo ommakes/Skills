@@ -1,0 +1,33 @@
+name: Publish the store plugin
+
+# Puts a built copy of the vois bundle on the vois-plugin branch, which Claude's plugin directory follows.
+# It runs when store/ changes on main, and when someone presses "Run workflow" to release the newest skills.
+# It submits nothing: that is done by hand, once, in Claude's developer portal.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "store/**"
+  workflow_dispatch:
+
+# One at a time, so two releases cannot take the same version number.
+concurrency:
+  group: store-plugin
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build, check and push
+        run: node scripts/store-plugin.mjs --publish

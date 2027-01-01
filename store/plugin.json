@@ -1,0 +1,13 @@
+{
+  "name": "vois",
+  "displayName": "Vois design skills",
+  "version": "1.0.0",
+  "description": "Design skills for building app and web interfaces. They read the request, pick the structure, components and tokens, then check the words.",
+  "author": { "name": "Personify Labs", "url": "https://github.com/ommakes" },
+  "homepage": "https://github.com/ommakes/Skills",
+  "repository": "https://github.com/ommakes/Skills",
+  "documentationUrl": "https://github.com/ommakes/Skills#readme",
+  "supportUrl": "https://github.com/ommakes/Skills/issues",
+  "license": "MIT",
+  "keywords": ["design-system", "ui", "ux", "components", "design-tokens", "accessibility", "ux-writing", "dashboards", "onboarding", "forms"]
+}

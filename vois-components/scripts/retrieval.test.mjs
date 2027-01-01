@@ -6,7 +6,7 @@ import { existsSync, mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { load, build, run, wordRe, serialize, groupOf, INDEX_REL } from "./retrieval.mjs";
+import { load, build, run, wordRe, serialize, groupOf, filesFor, INDEX_REL, COPIES_REL } from "./retrieval.mjs";
 import { resolve, main, loadAll, groupPacket, componentPacket } from "./query.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -54,6 +54,23 @@ test("a stale or missing index fails", () => {
   assert.ok(has(run(dir), /stale/));
   rmSync(p);
   assert.ok(has(run(dir), /missing; run/));
+});
+
+test("the whole copies are a second file, checked the same way, and the two together are the index", () => {
+  const { index } = build(fresh());
+  const files = new Map(filesFor(index));
+  assert.deepEqual([...files.keys()], [INDEX_REL, COPIES_REL]);
+  const { patterns, fields } = JSON.parse(files.get(COPIES_REL));
+  assert.deepEqual({ ...JSON.parse(files.get(INDEX_REL)), patterns, fields }, index);
+  assert.deepEqual(loadAll().index, index, "query.mjs reads both");
+  for (const text of files.values()) assert.ok(Buffer.byteLength(text) < 256 * 1024, "Claude's plugin directory holds a bigger file for a reviewer: split it again");
+  const dir = copyRepo(), p = join(dir, COPIES_REL);
+  writeFileSync(p, files.get(COPIES_REL).replace("PATH-B-ROW-OPEN", "PATH-B-ROW-GONE"));
+  assert.ok(has(run(dir), /retrieval-copies\.json: stale/));
+  rmSync(p);
+  assert.ok(has(run(dir), /retrieval-copies\.json: missing; run/));
+  assert.throws(() => loadAll(join(dir, "vois-components")), /retrieval-copies/, "a half install fails, it never answers without the page rules");
+  assert.deepEqual(run(dir, { write: true }), [], "--write repairs it");
 });
 
 test("cards: a missing file, a card claimed twice and a card nobody claims all fail", () => {

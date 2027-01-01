@@ -65,7 +65,7 @@ Most of the 247 `vois-tokens` rules are cross-cutting (accessibility, color, spa
 
 ### 4.4 The index ships inside the skill
 
-Skills install one at a time, so a root-level `retrieval/` folder would not ship with `vois-components`. The generated index lives at `vois-components/data/retrieval-index.json` and carries the text of every rule it links to. `query.mjs` reads only that file, so an installed skill works on its own. CI rebuilds the index and fails when the committed copy is stale, the same way `behaviors.mjs` checks its generated `.md`.
+Skills install one at a time, so a root-level `retrieval/` folder would not ship with `vois-components`. The generated index lives at `vois-components/data/retrieval-index.json` and carries the text of every rule it links to. The whole copies of the page and field rules are beside it in `retrieval-copies.json`. `query.mjs` reads only files in the skill, so an installed skill works on its own. CI rebuilds the index and fails when the committed copy is stale, the same way `behaviors.mjs` checks its generated `.md`.
 
 ### 4.5 Result states
 

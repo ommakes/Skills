@@ -105,6 +105,11 @@ jobs:
       - name: Subagent harness tests (vois-eval)
         run: node --test vois-eval/run/subagent-harness.test.mjs
 
+      - name: The plugin for Claude's directory builds and is within its limits
+        run: |
+          node scripts/store-plugin.test.mjs
+          node scripts/store-plugin.mjs
+
       - name: Design previews are well formed
         run: bash design-previews/scripts/validate-previews.sh
 

@@ -40,6 +40,8 @@ Every skill in this repo is also a plugin with the skill's own name. To install 
 
 The list of plugins is in [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json).
 
+A version of the `vois` plugin for Claude's plugin directory, without the two hooks, is built from [`store/`](./store) and the skill folders onto the `vois-plugin` branch. Nothing is installed from there by hand.
+
 ---
 
 ## Design System Skills (Read in Order)
